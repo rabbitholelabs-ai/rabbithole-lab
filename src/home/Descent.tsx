@@ -121,7 +121,7 @@ function Strike() {
   return (
     <div className="descent-strike" data-shared={Boolean(sharedFail)}>
       <div>
-        <p className="descent-cap descent-in">{fill(L.cycle, { n: 1 })}<i>·</i>{fill(L.proposed, { n: losers.length })}<i>·</i>{fill(L.struck, { n: losers.length })}</p>
+        <p className="descent-cap descent-in">{fill(L.cycle, { n: 1 })}<i aria-hidden="true">·</i>{fill(L.proposed, { n: losers.length })}<i aria-hidden="true">·</i>{fill(L.struck, { n: losers.length })}</p>
         <ul className="descent-fallen">
           {losers.map((n, i) => {
             const f = failing(n);
@@ -192,7 +192,7 @@ function Surface() {
     <article className="descent-card descent-in">
       <div className="descent-card-top">
         <span className="descent-leap" aria-hidden="true"><Rabbit pose="leaping" /></span>
-        <p><b>{finding.name}</b><span>{finding.cycle && <>{fill(L.cycle, { n: finding.cycle })}<i>·</i></>}{finding.tried && fill(L.survivedOf, { n: finding.tried })}</span></p>
+        <p><b>{finding.name}</b><span>{finding.cycle && <>{fill(L.cycle, { n: finding.cycle })}<i aria-hidden="true">·</i></>}{finding.tried && fill(L.survivedOf, { n: finding.tried })}</span></p>
         <Chip kind="pass">{COPY.notebook.stamp.title}</Chip>
       </div>
       <p className="descent-claim">{finding.claim}</p>

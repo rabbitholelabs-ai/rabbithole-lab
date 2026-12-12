@@ -159,7 +159,8 @@ function Check({ id, name, result }: { id: string; name: string; result: Verdict
 }
 
 // One part of a row that opens and closes by height, so rows grow and shrink smoothly inside the fixed panel.
-const Fold = ({ open, children }: { open: boolean; children: ReactNode }) => <div className="why-fold" data-open={open}>{children}</div>;
+// The bare inner box is what collapses: padding and margins on the content would otherwise hold the row open.
+const Fold = ({ open, children }: { open: boolean; children: ReactNode }) => <div className="why-fold" data-open={open}><div>{children}</div></div>;
 
 function IdeaRow({ idea, run, stage, checks, dense, n }: { idea: Idea; run: Specimen; stage: Stage; checks: number; dense: boolean; n: number }) {
   const [open, setOpen] = useState(false), uid = useId();
@@ -180,7 +181,7 @@ function IdeaRow({ idea, run, stage, checks, dense, n }: { idea: Idea; run: Spec
       <span className="why-checks">{idea.checks.map((c, k) => <Check key={c.id} id={c.id} name={c.name} result={k < checks ? c.result : "pending"} />)}</span>
       <span className="why-verdict">{settled && <Chip kind={won ? "pass" : unreviewed ? "unknown" : "fail"}>{verdict}</Chip>}</span>
       <div className="why-text" id={`${uid}-text`}>
-        <Fold open={!dug}><div aria-hidden="true"><i className="why-ghost" style={{ width: `${46 + ((n * 19) % 34)}%` }} /></div></Fold>
+        <Fold open={!dug}><i className="why-ghost" aria-hidden="true" style={{ width: `${46 + ((n * 19) % 34)}%` }} /></Fold>
         <Fold open={dug && !(folded && idea.why)}><p className="why-hyp">{idea.hypothesis}</p></Fold>
         {idea.why && <Fold open={settled}><p className="why-after why-fell"><b>{stop?.id ?? ""} · {known ? C.verdicts.known : idea.why.check}{idea.why.result === "unknown" && ` · ${C.verdicts.unknown}`}</b>{!folded && <> {idea.why.note}</>}</p></Fold>}
         {proof && <Fold open={settled && !folded}><p className="why-after why-proof"><b>{COPY.notebook.fields.falsify}</b> {proof}</p></Fold>}
@@ -321,7 +322,7 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
                 <Fragment key={`${run.slug}-${round}-${idea.id}`}>
                   {i > 0 && run.ideas[i - 1].cycle !== idea.cycle && (
                     <li className="why-fold" data-open={f.revised.has(idea.cycle)}>
-                      <p className="why-revised"><b>{L.revised}</b>{run.lessons[0] && <span>{run.lessons[0]}</span>}</p>
+                      <div><p className="why-revised"><b>{L.revised}</b>{run.lessons[0] && <span>{run.lessons[0]}</span>}</p></div>
                     </li>
                   )}
                   <IdeaRow idea={idea} run={run} stage={f.ideas[i].stage} checks={f.ideas[i].checks} dense={dense} n={i} />

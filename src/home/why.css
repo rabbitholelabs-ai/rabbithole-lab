@@ -28,7 +28,7 @@
 .cross .why-panel-in { position:absolute; inset:0; display:flex; flex-direction:column; }
 .cross .why-head { display:grid; grid-template-columns:36px minmax(0,1fr) auto; column-gap:14px; align-items:start; padding:18px 24px 17px; }
 .cross .why-q { font:600 20px/1.25 var(--display); letter-spacing:-.015em; text-wrap:balance; padding-top:1px; }
-.cross .why-meta { display:flex; flex-wrap:wrap; margin-top:7px; } .cross .why-meta span:not(:last-child)::after { content:"·"; margin-inline:8px; opacity:.6; }
+.cross .why-meta { display:flex; flex-wrap:wrap; margin-top:7px; } .cross .why-meta span:not(:last-child)::after { content:"·"; margin-inline:8px; }
 .cross .why-head-end { display:flex; align-items:center; gap:14px; min-height:40px; }
 .cross .why-status { display:inline-flex; align-items:center; justify-content:flex-end; gap:8px; min-width:14ch; font:500 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-ink); white-space:nowrap; }
 /* The live dot, the ellipsis and the digging only move while the replay is really advancing. */
