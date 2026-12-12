@@ -7,7 +7,7 @@
 .cross .why-pick { display:flex; flex-direction:column; min-width:0; border-right:1px solid var(--hair); }
 .cross .why-pick-head { padding:19px 28px 18px var(--gutter); }
 .cross .why-tabs { position:relative; display:grid; }
-.cross .why-tab { position:relative; z-index:1; display:grid; align-content:start; gap:5px; min-width:0; padding:19px 28px 21px var(--gutter); border-top:1px solid var(--hair); transition:background var(--t-fast); }
+.cross .why-tab { position:relative; z-index:1; display:grid; align-content:start; gap:5px; min-width:0; padding:19px 28px 21px var(--gutter); border-top:1px solid var(--hair); transition:background var(--t-fast); scroll-margin-top:64px; }
 @media (hover:hover) { .cross .why-tab:hover:not([aria-selected=true]) { background:#24170f08; } }
 .cross .why-tab:focus-visible { outline-offset:-3px; outline-color:var(--carrot-ink); }
 .cross .why-tab-field { font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); transition:color var(--t-fast); }
@@ -20,7 +20,8 @@
 .cross .why-key dl { display:grid; margin-top:12px; } .cross .why-key dl>div { display:grid; grid-template-columns:30px minmax(0,1fr); align-items:baseline; padding-block:5px; }
 .cross .why-key dt { font:500 12px/20px var(--mono); letter-spacing:.04em; color:var(--label); }
 .cross .why-key dd { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px; line-height:20px; color:var(--ink); }
-.cross .why-tally { display:inline-flex; gap:3px; color:var(--struck-ink); } .cross .why-tally .why-mark { width:11px; height:11px; }
+.cross .why-tally { display:inline-flex; gap:3px; color:var(--struck-ink); } .cross .why-tally .why-mark { display:block; width:14px; height:14px; }
+.cross .why-tally [data-result=unknown],.cross .why-fell[data-result=unknown] b { color:var(--soft); }
 .cross .why-real { display:flex; align-items:center; min-height:92px; padding:14px 28px 14px var(--gutter); border-top:1px solid var(--hair); font-size:14px; line-height:20px; color:var(--soft); text-wrap:pretty; }
 
 /* Right: the run, its counters, the kill list, and where the survivor stands. */
@@ -35,10 +36,12 @@
 .cross .why-status>i { width:7px; height:7px; border-radius:50%; background:var(--carrot); } .cross .why-panel[data-playing=true] .why-status>i { animation:why-live 1s ease-in-out infinite alternate; }
 .cross .why-status[data-state=done] { color:var(--leaf-ink); } .cross .why-status[data-state=done]>i { background:var(--leaf-ink); }
 .cross .why-dots { margin-left:-7px; } .cross .why-dots b { font-weight:500; } .cross .why-panel[data-playing=true] .why-dots b { animation:why-dot-1 .8s steps(1) infinite; } .cross .why-panel[data-playing=true] .why-dots b:nth-child(2) { animation-name:why-dot-2; } .cross .why-panel[data-playing=true] .why-dots b:nth-child(3) { animation-name:why-dot-3; }
+.cross .why-replay { min-width:120px; }
 .cross .why-replay .icon { width:16px; height:16px; animation:why-turn 500ms var(--ease); }
 
 /* The kill counter sits right under the question, so the numbers and the run are read together. */
 .cross .why-count { flex:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr); border-block:1px solid var(--hair); }
+@media (min-width:641px) { .cross .why-count[data-cost=false] { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .cross .why-count>div { min-width:0; padding:13px 12px 15px 24px; } .cross .why-count>div+div { border-left:1px solid var(--hair); }
 .cross .why-count dt { display:flex; align-items:center; gap:7px; white-space:nowrap; } .cross .why-count dt .icon { width:16px; height:16px; color:var(--soft); }
 .cross .why-count dd { margin-top:8px; min-height:28px; font:400 28px/1 var(--mono); letter-spacing:-.04em; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
@@ -129,12 +132,16 @@
 @keyframes why-dig { from { transform:rotate(-5deg); } to { transform:rotate(4deg) translateY(1.5px); } }
 @keyframes why-leap { 0% { transform:translateY(9px) scale(.85); } 45% { transform:translateY(-9px) scale(1.06); } 100% { transform:none; } }
 
+@media (max-width:1199px) {
+  .cross .why-count>div { padding-left:18px; padding-right:8px; }
+  .cross .why-count dt .icon { display:none; }
+}
 @media (max-width:1100px) {
   .cross .why-pick-head,.cross .why-tab,.cross .why-key,.cross .why-real { padding-right:20px; }
   .cross .why-idea { grid-template-columns:36px minmax(0,1fr) auto; }
   .cross .why-checks { grid-column:2; grid-row:2; } .cross .why-verdict { grid-column:3; } .cross .why-text { grid-column:2/4; grid-row:3; } .cross .why-more { grid-column:3; grid-row:2; align-self:center; }
   .cross .why-idea .why-den { grid-row:1/span 3; }
-  .cross .why-count>div { padding-left:18px; padding-right:8px; } .cross .why-count dt .icon { display:none; } .cross .why-count dd { font-size:20px; min-height:20px; } .cross .why-count [data-id=struck] dd { color:var(--struck-ink); }
+  .cross .why-count dd { font-size:20px; min-height:20px; } .cross .why-count [data-id=struck] dd { color:var(--struck-ink); }
   .cross .why-out { min-height:112px; padding-left:24px; }
 }
 /* Phone and tablet: chips, then the key to the checks, then the run. Everything takes its own height and nothing scrolls inside. */
@@ -154,6 +161,8 @@
   .cross .why-ideas { overflow:visible; background:none; } .cross .why-out[data-on=false] { display:none; }
   .cross .why-head,.cross .why-idea,.cross .why-revised { padding-inline:var(--gutter); } .cross .why-out { min-height:0; padding:14px var(--gutter); }
   .cross .why-count>div { padding-left:var(--gutter); }
+  .cross .why-closest a { display:inline-block; padding-block:10px; vertical-align:middle; }
+  .cross .why-more,.cross .why-links .more,.cross .why-replay { min-height:44px; }
 }
 @media (max-width:640px) {
   .cross .why-head { grid-template-columns:36px minmax(0,1fr); row-gap:10px; padding-bottom:12px; } .cross .why-head-end { grid-column:1/-1; justify-content:space-between; } .cross .why-status { justify-content:flex-start; min-width:0; }
@@ -166,9 +175,16 @@
   .cross .why-key dl { grid-template-columns:minmax(0,1fr); }
   /* A row that has not been proposed yet is one 44 px line; it grows when its turn comes. */
   .cross .why-ideas .why-idea[data-stage=undug] { row-gap:0; padding-block:4px; } .cross .why-idea[data-stage=undug] :is(.why-checks,.why-text) { display:none; } .cross .why-idea[data-stage=undug] .why-den { margin-top:0; }
-  .cross .why-more,.cross .why-links .more,.cross .why-replay { min-height:44px; }
+  .cross .why-more { scroll-margin-top:120px; }
   .cross .why-out { grid-template-columns:minmax(0,1fr); gap:6px; } .cross .why-links { display:flex; flex-wrap:wrap; gap:0 22px; }
   .cross .why-lift { inset:5px 6px; }
+}
+@media (max-width:389px) {
+  .cross .why-count>div,.cross .why-count>div:nth-child(n+2) { flex-direction:column; justify-content:center; gap:3px; padding:8px 2px; }
+  .cross .why-idea .why-den { grid-row:1; margin-top:0; }
+  .cross .why-name { flex-wrap:wrap; gap:4px 8px; }
+  .cross .why-checks,.cross .why-text { grid-column:1/-1; }
+  .cross .why-checks { justify-self:start; }
 }
 /* On phones cost and time sit with the closest earlier work, once the run is done. */
 .cross .why-late { display:none; }

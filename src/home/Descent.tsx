@@ -23,6 +23,7 @@ const LOCAL_COPY = {
   search: "{n} search", searchesN: "{n} searches", unused: "Not used in this dig",
   cycle: "Cycle {n}", proposed: "{n} ideas proposed", struck: "{n} struck down",
   stoppedBy: "Stopped by", shared: "One check stopped all {n}",
+  whyFell: "Why {name} fell", whyPassed: "Why {name} passed {check}",
   rule: "New rule {n}",
   team: "The team, revised", added: "Added", gone: "left the team",
   passed: "{n} of {m} passed",
@@ -118,6 +119,7 @@ function Search({ on, live }: { on: boolean; live: boolean }) {
 // 03. The first cycle's ideas, and the check that stopped them.
 function Strike() {
   const stop = sharedFail ? lab.checks.findIndex((c) => c.name === sharedFail) : -1;
+  const example = losers[0], reason = example && failing(example)?.note;
   return (
     <div className="descent-strike" data-shared={Boolean(sharedFail)}>
       <div>
@@ -144,7 +146,7 @@ function Strike() {
           <p className="descent-cap">{fill(L.shared, { n: count(losers.length).toLowerCase() })}</p>
           <p className="descent-shared-name"><b>K{stop + 1}</b>{checkName(sharedFail)}</p>
           <p className="descent-shared-q">{lab.checks[stop]?.question}</p>
-          <p className="descent-pips" aria-hidden="true">{losers.map((n) => <Mark key={n.id} pass={false} />)}</p>
+          {reason && <p className="descent-reason"><b>{fill(L.whyFell, { name: example.title })}</b>{reason}</p>}
         </div>
       )}
     </div>
@@ -188,6 +190,9 @@ function Revise() {
 // 05. The idea that came up alive, on paper.
 function Surface() {
   const closest = finding.closest;
+  // Close the loop on the very check that stopped the first cycle.
+  const recovered = finding.checks?.find((c) => c.name === sharedFail && c.pass);
+  const checkIndex = lab.checks.findIndex((c) => c.name === sharedFail);
   return (
     <article className="descent-card descent-in">
       <div className="descent-card-top">
@@ -199,6 +204,9 @@ function Surface() {
       <ul className="descent-passes">
         {finding.checks?.map((c, i) => <li key={c.name}><Mark pass={c.pass} /><b>K{i + 1}</b>{checkName(c.name)}<span className="sr">: {c.pass ? L.pass : L.fail}.</span></li>)}
       </ul>
+      {recovered?.note && checkIndex >= 0 && finding.name && (
+        <p className="descent-reason"><b>{fill(L.whyPassed, { name: finding.name, check: `K${checkIndex + 1}` })}</b>{recovered.note}</p>
+      )}
       <div className="descent-card-end">
         {closest && <p><span className="mono-label">{COPY.notebook.fields.closest}</span><a href={closest.url} target="_blank" rel="noreferrer">{closest.title}<Icon name="external" /><span className="sr"> ({L.newTab})</span></a>{closest.year && <small>{closest.year}</small>}</p>}
         <a className="more" href="#notebook" onClick={() => dispatchEvent(new CustomEvent("rabbithole:entry", { detail: { slug: "earworms" } }))}>{L.notebook}<i aria-hidden="true">›</i></a>
@@ -209,44 +217,56 @@ function Surface() {
 
 export function Descent() {
   const uid = useId(), reduced = usePrefersReducedMotion(), awake = useAwake(), handheld = useHandheld();
-  const [on, setOn] = useState(0);
-  const [auto, setAuto] = useState(true); // advances by itself until the visitor clicks or types, then never again
-  const [held, setHeld] = useState(false); // waits while the pointer or the keyboard is on it
+  const [on, setOn] = useState(reduced ? C.steps.length - 1 : 0);
+  const [auto, setAuto] = useState(!reduced);
   const box = useRef<HTMLDivElement>(null), tabs = useRef<HTMLDivElement>(null);
-  const near = useInView(box), running = auto && !reduced && !handheld;
+  const near = useInView(box), running = auto && !reduced && !handheld && on < C.steps.length - 1;
+  const playing = running && near && awake;
   const stop = () => setAuto(false);
+  const select = (i: number) => { stop(); setOn(i); };
 
   // On a phone the tabs scroll sideways: keep the open one in view without moving the page.
   useEffect(() => {
-    const list = tabs.current, tab = list?.children[on + 1] as HTMLElement | undefined;
+    const list = tabs.current, tab = list?.querySelector<HTMLElement>("[aria-selected=true]");
     if (list && tab && list.scrollWidth > list.clientWidth) list.scrollTo({ left: tab.offsetLeft - 20, behavior: reduced ? "auto" : "smooth" });
-  }, [on, reduced]);
+  }, [on, reduced, handheld]);
 
   const move = (e: KeyboardEvent) => {
     const by = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     const next = e.key === "Home" ? 0 : e.key === "End" ? C.steps.length - 1 : by ? (on + by + C.steps.length) % C.steps.length : -1;
     if (next < 0) return;
     e.preventDefault();
-    setOn(next);
-    (tabs.current?.children[next + 1] as HTMLElement | undefined)?.focus();
+    select(next);
+    tabs.current?.querySelectorAll<HTMLElement>("[role=tab]")[next]?.focus({ preventScroll: true });
   };
-  const shows: ReactNode[] = [<Build />, <Search on={on === 1} live={near && awake && !reduced && !handheld} />, <Strike />, <Revise />, <Surface />];
+  const advance = () => {
+    const next = (on + 1) % C.steps.length;
+    select(next);
+    const list = tabs.current;
+    if (!list) return;
+    // On a tall step the button is below the new explanation. Bring the selected tab back under the header.
+    if (list.getBoundingClientRect().top < 64) {
+      list.querySelectorAll<HTMLElement>("[role=tab]")[next]?.focus({ preventScroll: true });
+      list.scrollIntoView({ block: "start" });
+    }
+  };
+  const shows: ReactNode[] = [<Build />, <Search on={on === 1} live={playing} />, <Strike />, <Revise />, <Surface />];
 
   return (
     <Section id="how" depth={2} label={C.label} soil>
       <div className="descent-crust" aria-hidden="true"><LiveStrata rows={5} from={.02} to={.42} /></div>
       <Head align="left" title={C.h2} />
-      <div className="descent-box bleed" ref={box} data-auto={running ? (near && awake && !held ? "run" : "wait") : "off"} style={{ "--on": on, "--at": `${RUNGS[on]}%` } as CSSProperties}
-        onPointerDown={stop} onKeyDown={stop} onPointerEnter={(e) => { if (e.pointerType === "mouse") setHeld(true); }} onPointerLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
+      <div className="descent-box bleed" ref={box} data-auto={running ? (playing ? "run" : "wait") : "off"} style={{ "--on": on, "--at": `${RUNGS[on]}%` } as CSSProperties}
+        onPointerDown={stop} onKeyDown={stop} onPointerEnter={stop} onFocus={stop}>
         <div className="descent-steps" role="tablist" aria-label={L.steps} onKeyDown={move} ref={tabs}>
-          <i className="descent-lit" aria-hidden="true"><i key={on} className="descent-fill" onAnimationEnd={() => { if (running) setOn((on + 1) % C.steps.length); }} /></i>
+          <i className="descent-lit" aria-hidden="true"><i key={on} className="descent-fill" onAnimationEnd={() => { if (playing) setOn(on + 1); }} /></i>
           {C.steps.map((s, i) => (
-            <button key={s.tab} type="button" role="tab" id={`${uid}-tab-${i}`} aria-selected={i === on} aria-controls={`${uid}-pane-${i}`} tabIndex={i === on ? 0 : -1} onClick={() => setOn(i)}>
+            <button key={s.tab} type="button" role="tab" id={`${uid}-tab-${i}`} aria-selected={i === on} aria-controls={`${uid}-pane-${i}`} tabIndex={i === on ? 0 : -1} onClick={() => select(i)}>
               <span className="descent-num">{two(i + 1)}</span>{s.tab}
             </button>
           ))}
         </div>
+        <p className="sr" role="status">{two(on + 1)} {C.steps[on].tab}. {C.steps[on].title.bold}</p>
         <div className="descent-stage">
           <div className="descent-ruler" aria-hidden="true">
             {C.steps.map((s, i) => <span key={s.tab} data-on={i === on} style={{ top: `${RUNGS[i]}%` }}>{two(i + 1)}</span>)}
@@ -263,7 +283,7 @@ export function Descent() {
             </div>
           ))}
           <p className="descent-nav">
-            <button type="button" className="btn quiet" onClick={() => setOn((on + 1) % C.steps.length)}>
+            <button type="button" className="btn quiet" onClick={advance}>
               {on < C.steps.length - 1 ? fill(L.next, { step: C.steps[on + 1].tab }) : L.again}<Icon name={on < C.steps.length - 1 ? "arrow" : "repeat"} />
             </button>
           </p>
