@@ -23,7 +23,7 @@ const APPS = [
   { name: "Claude", inLabel: "Claude", icon: claudeIcon },
   { name: "Cursor", inLabel: "Cursor", icon: cursorIcon },
   { name: "ChatGPT", inLabel: "ChatGPT", icon: chatgptIcon },
-  { name: "Any MCP client", inLabel: "any MCP client", icon: mcpIcon },
+  { name: "Any MCP app", inLabel: "any MCP app", icon: mcpIcon },
 ];
 
 // The first figure in a lead sentence ("250M+") is set in the accent ink. With no figure the sentence is left alone.
@@ -33,7 +33,7 @@ function Lead({ text }: { text: string }) {
 }
 
 // The lab works through its indexes one at a time: every few seconds the next instrument lights and taps.
-// Quiet on purpose. It rests off screen, in a hidden tab and under reduced motion, and stops for good once the visitor reaches the row.
+// Quiet on purpose. It rests off screen, in a hidden tab and under reduced motion, and stops for good once the pointer reaches the row.
 function useScan(count: number) {
   const ref = useRef<HTMLUListElement>(null), seen = useInView(ref), reduced = usePrefersReducedMotion();
   const [on, setOn] = useState(0), [stopped, setStopped] = useState(false);
@@ -52,10 +52,10 @@ export function Proof() {
     <div className="in proof">
       <div className="proof-row">
         <Lead text={C.indexes} />
-        <ul ref={scan.ref} className="proof-tiles" aria-label={LOCAL_COPY.indexesLabel} data-scan={scan.on >= 0 || undefined} onPointerEnter={scan.stop} onFocus={scan.stop}>
+        <ul ref={scan.ref} className="proof-tiles" aria-label={LOCAL_COPY.indexesLabel} data-scan={scan.on >= 0 || undefined} onPointerEnter={scan.stop}>
           {TOOLS.map((t, i) => (
-            // Focusable so the line that appears on hover can also be reached from the keyboard.
-            <li key={t.id} className="proof-tile" tabIndex={0} data-on={scan.on === i || undefined}>
+            // Not a control: what each index covers is always on show, so nothing here needs hover or focus.
+            <li key={t.id} className="proof-tile" data-on={scan.on === i || undefined}>
               <span className="proof-name"><Instrument id={t.id} /><b>{t.name}</b></span>
               <small className="proof-does">{t.does}</small>
             </li>
