@@ -30,7 +30,7 @@ export const COPY = {
   hero: {
     pill: "Digs are live. Experiment launch is in preview.",
     h1: { before: "Put your name on ", accent: "something new", after: "." },
-    lead: "Your AI lab generates rival ideas, strikes down the ones the evidence rules out and shows you what to test next.",
+    lead: "Ask a question. RabbitHole autonomously investigates, designs and runs computational experiments, and analyzes the results.",
     primary: "Watch a real dig",
     secondary: "Connect your agent", // fixed, and the only link on the page with this name
     ask: {
@@ -40,13 +40,6 @@ export const COPY = {
       modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
       submit: "Dig in",
       tooShort: "Enter at least 3 characters.",
-      tryLabel: "Try",
-      examples: [
-        "Why dreams feel real",
-        "Computing on encrypted data",
-        "Solar cells that recover overnight",
-        "Why cats knock things off tables",
-      ],
       fieldsLabel: "Or start from a field",
       fields: ["Biology", "Astronomy", "Neuroscience", "Cryptography", "Number theory", "Machine learning"],
       reassurance: "You review the question and spending cap before the dig starts.",
@@ -327,7 +320,7 @@ type Shape = {
     pill: string; h1: Heading; lead: string; primary: string; secondary: string;
     ask: {
       label: string; placeholder: string; placeholderShort: string; modes: { guided: string; direct: string }; submit: string; tooShort: string;
-      tryLabel: string; examples: Of<string, 4>; fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
+      fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
     };
   };
   proof: { indexes: string; apps: string };

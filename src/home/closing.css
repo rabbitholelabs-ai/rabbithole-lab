@@ -22,7 +22,6 @@
 .cross .closing-line { margin-top:18px; max-width:30em; font-size:clamp(16px,1.35vw,18px); line-height:1.5; color:var(--soft); text-wrap:balance; }
 .cross .closing .closing-centre .asker { max-width:640px; margin-inline:auto; }
 .cross .closing .closing-centre .asker .ask-ways { justify-content:center; }
-@media (min-width:701px) { .cross .closing .closing-centre .asker .tries { justify-content:center; } }
 .cross .closing-agent { margin-top:16px; font-size:14px; line-height:20px; color:var(--soft); }
 .cross .closing .closing-agent .more { gap:6px; margin-left:2px; padding-block:12px; font-size:14px; }
 .cross .closing-agent .icon { width:16px; height:16px; }
