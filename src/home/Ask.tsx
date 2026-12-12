@@ -47,7 +47,7 @@ export function Ask({ typed, onStart, onDirect, big, label, extra }: { typed: Ty
   }, []);
   const rest = compact ? C.placeholderShort : C.placeholder;
   const placeholder = useTypedPlaceholder(C.examples, rest, Boolean(big) && !touched && !text && !reduced && !compact && visible);
-  // Modern browsers size the field to its content. Keep the same three-line limit on older engines.
+  // Modern browsers size the field to its content. The CSS height limit also applies on older engines.
   useLayoutEffect(() => {
     const el = input.current;
     if (!el || CSS.supports("field-sizing", "content")) return;

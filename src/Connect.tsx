@@ -30,7 +30,7 @@ export const PICKER: ConnectionView = { client: "claude", opened: false };
 
 // Navigation only selects instructions. The key form and its one-time secret stay mounted.
 export function connectionFromHash(hash: string): ConnectionView | null {
-  if (hash === "#connect") return PICKER;
+  if (hash === "#connect" || hash === "#agents") return PICKER;
   const app = APPS.find(({ id }) => hash === `#connect-${id}`);
   return app ? { client: app.id, opened: true } : null;
 }

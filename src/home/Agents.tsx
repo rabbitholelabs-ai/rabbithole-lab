@@ -215,7 +215,7 @@ export function Agents() {
   const [connection, setConnection] = useState(PICKER);
   const [landing, setLanding] = useState<{ id: string; panel: boolean } | null>(null);
   // A shared URL, history navigation and a second click on the same fragment all
-  // select the same view. Only the hero shortcut treats #agents as #connect.
+  // select the same view. The hero and saved #agents links both open the setup panel.
   useEffect(() => {
     function navigate(hash: string) {
       const next = TAB_IDS.find((id) => hash === `#example-${id}`);
@@ -234,8 +234,7 @@ export function Agents() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
       if (!link || link.target === "_blank") return;
-      if (link.hash === "#agents" && !link.closest("nav")) navigate("#connect");
-      else if (link.hash === location.hash) followHash(); // same fragment fires no hashchange
+      if (link.hash === location.hash) followHash(); // same fragment fires no hashchange
     }
     followHash();
     window.addEventListener("hashchange", followHash);
@@ -259,7 +258,7 @@ export function Agents() {
 
   return (
     <Section id="agents" depth={5} label={C.label}>
-      <Head title={C.h2} lede={C.sub} align="split">
+      <Head id="agent-examples" title={C.h2} lede={C.sub} align="split">
         <a className="more ag-jump" href="#connect">{LOCAL_COPY.choose}<i aria-hidden="true">↓</i></a>
       </Head>
       <div className="ag-split bleed">

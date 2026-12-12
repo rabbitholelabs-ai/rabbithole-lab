@@ -139,12 +139,10 @@ export const COPY = {
       closest: "Closest earlier work",
       adds: "What this adds",
       falsify: "How to prove it wrong",
-      proposedBy: "Proposed by",
     },
     namePlaceholder: "Your name",
     nameHelper: "Your name stays in this browser. Signing this sample gives no authorship credit.",
     stamp: { title: "Survived AI review", checks: "{passed} of {total} checks" },
-    citation: "{name} ({year}). Proposed with Rabbithole. Survived AI review, not yet tested.",
     actions: { start: "Start a dig", download: "Download Markdown" },
     sampleLink: "Explore the earworm sample report", // fixed
     footnote: "A survivor is a hypothesis worth testing, with the test attached. AI review is not proof.",
@@ -171,7 +169,7 @@ export const COPY = {
       result: "Result",
       computeHours: "Compute hours",
     },
-    closing: "This console illustrates the launch workflow. No experiments are running here.",
+    caption: "The test plans come from recorded digs. The queue and timings are simulated. No experiments are running.",
   },
 
   agents: {
@@ -342,14 +340,14 @@ type Shape = {
   };
   how: { label: string; h2: Heading; steps: Of<{ tab: string; title: TwoTone; note: string }, 5> };
   notebook: Section & {
-    fields: Record<"entry" | "date" | "question" | "claim" | "closest" | "adds" | "falsify" | "proposedBy", string>;
-    namePlaceholder: string; nameHelper: string; stamp: { title: string; checks: string }; citation: string;
+    fields: Record<"entry" | "date" | "question" | "claim" | "closest" | "adds" | "falsify", string>;
+    namePlaceholder: string; nameHelper: string; stamp: { title: string; checks: string };
     actions: { start: string; download: string }; sampleLink: string; footnote: string;
   };
   launch: Section & {
     tag: string; cells: Of<Cell, 3>;
     console: Record<"queued" | "running" | "day" | "stopRule" | "result" | "computeHours", string>;
-    closing: string;
+    caption: string;
   };
   agents: Section & {
     tabs: Record<"prompt" | "mcp" | "sdk" | "curl", string>; prompt: string;

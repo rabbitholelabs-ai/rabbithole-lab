@@ -48,7 +48,7 @@ export function Bar({ here }: { here: number }) {
 
   const jump = () => { sheet.current?.close(); focusAsk(); };
   const links = N.links.map(({ id, label }) => (
-    <a key={id} href={`#${id}`} aria-current={current === id ? "location" : undefined}
+    <a key={id} href={id === "agents" ? "#agent-examples" : `#${id}`} aria-current={current === id ? "location" : undefined}
       onClick={() => sheet.current?.close()}>{label}</a>
   ));
   return (
@@ -79,7 +79,7 @@ export function Bar({ here }: { here: number }) {
   );
 }
 
-export function Hero({ typed, onStart, onDirect }: { typed: Typed; onStart: (topic: string) => void; onDirect: (question: string) => void }) {
+export function Hero({ typed, onStart, onDirect, onWatch }: { typed: Typed; onWatch: () => void; onStart: (topic: string) => void; onDirect: (question: string) => void }) {
   const H = COPY.hero;
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
@@ -94,7 +94,9 @@ export function Hero({ typed, onStart, onDirect }: { typed: Typed; onStart: (top
         <div className="launch">
           <Ask typed={typed} onStart={onStart} onDirect={onDirect} big extra={
             <>
-              <a className="more watch" href="#replay">
+              <a className="more watch" href="#replay" onClick={e => {
+                if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) onWatch();
+              }}>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="currentColor" /><path d="M7 5.5 12.5 9 7 12.5Z" fill="currentColor"/></svg>
                 {H.primary}
               </a>

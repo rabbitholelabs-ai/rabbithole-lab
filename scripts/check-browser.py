@@ -67,6 +67,10 @@ def check_journey(browser, origin, width):
         connector.press("Enter")
         expect(page).to_have_url(origin + "/#agents")
         expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
+        # A saved shortcut must reopen the same picker without creating a key.
+        page.reload()
+        expect(page.locator("#connect")).to_be_focused()
+        expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
         picker = page.get_by_role("group", name="Choose your app")
         marks = picker.locator("img")
         expect(marks).to_have_count(4)

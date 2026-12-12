@@ -11,7 +11,7 @@
 .cross .ag-stack [role=tabpanel],.cross .ag-sizer { grid-area:2 / 1; min-width:0; } .cross .ag-sizer { visibility:hidden; pointer-events:none; }
 .cross .ag-pair pre { margin:0; overflow:visible; font:400 12px/20px var(--mono); color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2; } .cross .ag-pair code,.cross .ag-ask-code code { font:inherit; }
 .cross .ag-pair .ag-stack pre { padding:14px 18px 20px; }
-.cross .ag-pair [role=tab],.cross .ag-terminal :focus { scroll-margin-top:96px; }
+.cross #agent-examples,.cross .ag-pair [role=tab],.cross .ag-terminal :focus { scroll-margin-top:96px; }
 .cross .ag-pair [role=tab]:focus-visible,.cross .ag-pair pre:focus-visible { outline-offset:-3px; }
 .cross .ag-pair[data-tab=prompt] [role=tabpanel] pre,.cross .ag-pair .ag-sizer[data-tab=prompt] pre { font-size:14px; line-height:22px; }
 /* The tabs sit in a tray and one raised pill slides to the chosen one. */

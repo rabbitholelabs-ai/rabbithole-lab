@@ -170,16 +170,13 @@ function Console() {
 }
 
 export function Launch() {
-  // The closing line takes the carrot on the three things the visitor never touches.
-  const [, lead, things, stop] = C.closing.match(/^(.*?\btouch )(.*?)([.!?]?)$/) ?? [];
   return (
     <Section id="launch" depth={4} label={C.label} tag={C.tag}>
       <Head title={C.h2} lede={C.sub} align="center" />
-      {EXPS.length > 0 && <Console />}
+      {EXPS.length > 0 && <><Console /><p className="launch-caption">{C.caption}</p></>}
       <Cells className="launch-cells">
         {C.cells.map((c, i) => <Cell key={c.title}><Icon name={CELL_ICONS[i]} /><h3>{c.title}</h3><p>{c.body}</p></Cell>)}
       </Cells>
-      <p className="launch-closing">{things ? <>{lead}<em>{things}</em>{stop}</> : C.closing}</p>
     </Section>
   );
 }

@@ -1,6 +1,6 @@
 // Section 8 and the footer: the closing statement, the question box again, the visitor's digs, and the bottom of the burrow.
 import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { API_BASE as DOCS_API_BASE } from "../api";
+import { DOCS_API_BASE } from "../api";
 import { Icon } from "../brand/icons";
 import { EARWORM_EXAMPLE_URL } from "../example-route";
 import { Rabbit } from "../Rabbit";

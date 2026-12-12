@@ -1,4 +1,4 @@
-/* Launch: the console (a soil window on paper), three cells and the closing line. */
+/* Launch: the console (a soil window on paper), a caption and three cells. */
 /* The PREVIEW chip is taller than the label's line. This keeps the label row the same height as every other section's. */
 .cross #launch .depth-tag { margin-block:-5px; }
 .cross .launch-console { --icon-glow:var(--carrot-lit); border:0; border-radius:20px; background:linear-gradient(var(--s4),var(--s5) 55%,var(--s6)); color:var(--cream); font-family:var(--mono);
@@ -50,9 +50,9 @@
 .cross .launch-sheet dt { margin-bottom:6px; font-size:12px; line-height:16px; letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-lit); }
 .cross .launch-sheet dd { margin:0; font-size:12px; line-height:20px; color:var(--cream); text-wrap:pretty; }
 
-/* Cells and the closing line. */
+/* The caption and the three cells below the console. */
 .cross .launch-cells { margin-top:clamp(48px,6vw,88px); } .cross .launch-cells .icon { display:block; width:28px; height:28px; margin-bottom:20px; }
-.cross .launch-closing { max-width:17em; margin-inline:auto; padding-top:clamp(56px,6.5vw,88px); font-family:var(--display); font-size:clamp(28px,3.4vw,40px); font-weight:500; line-height:1.1; letter-spacing:-.03em; text-align:center; text-wrap:balance; } .cross .launch-closing em { color:var(--carrot); }
+.cross .launch-caption { max-width:60ch; margin:24px auto 0; font-size:14px; line-height:1.5; color:var(--soft); text-align:center; text-wrap:balance; }
 
 @media (max-width:1099px) { .cross .launch-row { grid-template-columns:36px minmax(0,200px) minmax(0,1fr) minmax(0,300px); } }
 @media (max-width:899px) {

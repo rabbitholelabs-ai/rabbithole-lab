@@ -27,7 +27,7 @@ const LOCAL_COPY = {
   rule: "New rule {n}",
   team: "The team, revised", added: "Added", gone: "left the team",
   passed: "{n} of {m} passed",
-  survivedOf: "1 of {n} ideas survived",
+  survivedOf: "1\u00a0of\u00a0{n} ideas survived",
   pass: "passed", fail: "failed", newTab: "opens in a new tab",
   notebook: "See its notebook entry",
   next: "Next: {step}", again: "Back to step one",
