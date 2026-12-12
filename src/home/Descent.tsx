@@ -35,6 +35,20 @@ const L = LOCAL_COPY;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));
 const two = (n: number) => String(n).padStart(2, "0");
 const nth = (i: number) => ({ "--n": i }) as CSSProperties; // a group arrives 60 ms apart
+// Where each step sits on the ladder, as a share of its height: four steps down, then back up to the surface.
+const RUNGS = [27, 46, 65, 84, 9];
+
+// True on touch screens and narrow windows, where the panel sizes to each step and must not change by itself.
+function useHandheld() {
+  const query = "(pointer: coarse), (max-width: 899px)";
+  const [handheld, setHandheld] = useState(() => typeof matchMedia === "function" && matchMedia(query).matches);
+  useEffect(() => {
+    const q = matchMedia(query), on = () => setHandheld(q.matches);
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
+  return handheld;
+}
 
 function useAwake() {
   const [awake, setAwake] = useState(() => typeof document === "undefined" || !document.hidden);
@@ -194,11 +208,12 @@ function Surface() {
 }
 
 export function Descent() {
-  const uid = useId(), reduced = usePrefersReducedMotion(), awake = useAwake();
+  const uid = useId(), reduced = usePrefersReducedMotion(), awake = useAwake(), handheld = useHandheld();
   const [on, setOn] = useState(0);
-  const [auto, setAuto] = useState(true); // advances by itself until the visitor touches it, then never again
+  const [auto, setAuto] = useState(true); // advances by itself until the visitor clicks or types, then never again
+  const [held, setHeld] = useState(false); // waits while the pointer or the keyboard is on it
   const box = useRef<HTMLDivElement>(null), tabs = useRef<HTMLDivElement>(null);
-  const near = useInView(box), running = auto && !reduced;
+  const near = useInView(box), running = auto && !reduced && !handheld;
   const stop = () => setAuto(false);
 
   // On a phone the tabs scroll sideways: keep the open one in view without moving the page.
@@ -215,14 +230,15 @@ export function Descent() {
     setOn(next);
     (tabs.current?.children[next + 1] as HTMLElement | undefined)?.focus();
   };
-  const shows: ReactNode[] = [<Build />, <Search on={on === 1} live={near && awake && !reduced} />, <Strike />, <Revise />, <Surface />];
+  const shows: ReactNode[] = [<Build />, <Search on={on === 1} live={near && awake && !reduced && !handheld} />, <Strike />, <Revise />, <Surface />];
 
   return (
     <Section id="how" depth={2} label={C.label} soil>
       <div className="descent-crust" aria-hidden="true"><LiveStrata rows={5} from={.02} to={.42} /></div>
       <Head align="left" title={C.h2} />
-      <div className="descent-box bleed" ref={box} data-auto={running ? (near && awake ? "run" : "wait") : "off"} style={{ "--on": on } as CSSProperties}
-        onPointerDown={stop} onKeyDown={stop} onFocus={stop} onPointerMove={(e) => { if (auto && e.pointerType === "mouse" && (e.movementX || e.movementY)) stop(); }}>
+      <div className="descent-box bleed" ref={box} data-auto={running ? (near && awake && !held ? "run" : "wait") : "off"} style={{ "--on": on, "--at": `${RUNGS[on]}%` } as CSSProperties}
+        onPointerDown={stop} onKeyDown={stop} onPointerEnter={(e) => { if (e.pointerType === "mouse") setHeld(true); }} onPointerLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
         <div className="descent-steps" role="tablist" aria-label={L.steps} onKeyDown={move} ref={tabs}>
           <i className="descent-lit" aria-hidden="true"><i key={on} className="descent-fill" onAnimationEnd={() => { if (running) setOn((on + 1) % C.steps.length); }} /></i>
           {C.steps.map((s, i) => (
@@ -233,8 +249,8 @@ export function Descent() {
         </div>
         <div className="descent-stage">
           <div className="descent-ruler" aria-hidden="true">
-            {C.steps.map((s, i) => <span key={s.tab} data-on={i === on}>−{two(i + 1)} M</span>)}
-            <i className="descent-digger"><Rabbit pose="digging" /></i>
+            {C.steps.map((s, i) => <span key={s.tab} data-on={i === on} style={{ top: `${RUNGS[i]}%` }}>{two(i + 1)}</span>)}
+            <i className="descent-digger" data-up={on === C.steps.length - 1}><Rabbit key={on === C.steps.length - 1 ? "up" : "down"} pose={on === C.steps.length - 1 ? "leaping" : "digging"} /></i>
           </div>
           {C.steps.map((s, i) => (
             <div key={s.tab} role="tabpanel" id={`${uid}-pane-${i}`} aria-labelledby={`${uid}-tab-${i}`} className="descent-pane" data-on={i === on} inert={i !== on}>
