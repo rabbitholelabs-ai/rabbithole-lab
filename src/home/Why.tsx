@@ -16,12 +16,12 @@ const LOCAL_COPY = {
   revised: "The lab revised its strategy",
   ran: "Ran {date}", searches: "{n} searches", cycle: "{n} cycle", cycles: "{n} cycles",
   ideas: "Ideas, in the order the lab proposed them",
-  checksHeading: "The checks for this run", stopped: "stopped {n}",
+  checksHeading: "An idea must pass every check", priorWork: "Prior work",
   checks: { pass: "passed", fail: "failed", unknown: "unknown", pending: "not reviewed yet" },
   more: "More", less: "Less", about: "about {name}",
   notebook: "See its notebook entry", notebookAny: "See a notebook entry",
   dig: "Dig this question yourself",
-  replay: "Replay",
+  replay: "Replay", skip: "Show all",
   newTab: "opens in a new tab",
 } as const;
 const L = LOCAL_COPY;
@@ -148,7 +148,7 @@ const MARKS: Record<Verdict | "pending", ReactNode> = {
 };
 function Check({ id, name, result }: { id: string; name: string; result: Verdict | "pending" }) {
   return (
-    <span className="why-k" title={name} data-result={result}>
+    <span className="why-k" title={`${name} · ${L.checks[result]}`} data-result={result}>
       <Chip kind={result === "pending" ? "plain" : result}>
         <span aria-hidden="true">{id}</span>
         <svg key={result} viewBox="0 0 12 12" className="why-mark" aria-hidden="true">{MARKS[result]}</svg>
@@ -165,16 +165,17 @@ const Fold = ({ open, children }: { open: boolean; children: ReactNode }) => <di
 function IdeaRow({ idea, run, stage, checks, dense, n }: { idea: Idea; run: Specimen; stage: Stage; checks: number; dense: boolean; n: number }) {
   const [open, setOpen] = useState(false), uid = useId();
   const dug = stage !== "undug", settled = stage === "settled", won = idea.status === "survived";
-  const pose: RabbitPose = settled ? (won ? "leaping" : "asleep") : stage === "reviewing" ? "digging" : "idle";
-  const stop = idea.why && idea.checks.find((c) => c.name === idea.why!.check);
-  const known = stop?.id === "K1" && idea.why?.result === "fail"; // a failed search check means the idea is already out there
+  const pose: RabbitPose = stage === "reviewing" ? "digging" : !settled || idea.status === "unreviewed" ? "idle" : won ? "leaping" : "asleep";
+  // The saved note covers the first non-pass. A different check can also have failed.
+  const misses = idea.checks.filter((c) => c.result !== "pass");
+  const known = misses.some((c) => c.id === "K1" && c.result === "fail");
   const unreviewed = idea.status === "unreviewed"; // the run stopped before this idea was reviewed
   const verdict = won ? C.verdicts.survived : unreviewed ? C.verdicts.unknown : known ? C.verdicts.known : C.verdicts.struck;
   const proof = won && idea.id === run.survivor.id ? run.survivor.proveWrong : null;
   // A long list folds a settled row: a struck idea keeps the name of the check that stopped it, the survivor keeps its claim.
   const folded = dense && settled && !open, toggles = dense && settled && Boolean(idea.why || proof);
   return (
-    <li className="why-idea" data-stage={stage} data-end={settled ? idea.status : undefined} data-open={open}>
+    <li className="why-idea" data-stage={stage} data-end={settled ? idea.status : undefined} data-open={open} aria-hidden={!dug}>
       {won && <i className="why-lift" aria-hidden="true" />}
       <span className="why-den" aria-hidden="true">{dug && <Rabbit key={pose} pose={pose} />}</span>
       <p className="why-name"><small>{idea.id}</small><b><span>{idea.name}</span></b></p>
@@ -183,7 +184,15 @@ function IdeaRow({ idea, run, stage, checks, dense, n }: { idea: Idea; run: Spec
       <div className="why-text" id={`${uid}-text`}>
         <Fold open={!dug}><i className="why-ghost" aria-hidden="true" style={{ width: `${46 + ((n * 19) % 34)}%` }} /></Fold>
         <Fold open={dug && !(folded && idea.why)}><p className="why-hyp">{idea.hypothesis}</p></Fold>
-        {idea.why && <Fold open={settled}><p className="why-after why-fell"><b>{stop?.id ?? ""} · {known ? C.verdicts.known : idea.why.check}{idea.why.result === "unknown" && ` · ${C.verdicts.unknown}`}</b>{!folded && <> {idea.why.note}</>}</p></Fold>}
+        {idea.why && <Fold open={settled}>
+          {misses.map((c) => (
+            <p key={c.id} className="why-after why-fell" data-result={c.result}>
+              <b>{c.id} · {c.id === "K1" ? (known ? C.verdicts.known : L.priorWork) : c.name}
+                {c.result === "unknown" ? ` · ${C.verdicts.unknown}` : c.id !== "K1" && ` · ${L.checks.fail}`}</b>
+              {!folded && c.name === idea.why?.check && <> {idea.why.note}</>}
+            </p>
+          ))}
+        </Fold>}
         {proof && <Fold open={settled && !folded}><p className="why-after why-proof"><b>{COPY.notebook.fields.falsify}</b> {proof}</p></Fold>}
       </div>
       {toggles && <button type="button" className="why-more" aria-expanded={open} aria-controls={`${uid}-text`} onClick={() => setOpen(!open)}>{open ? L.less : L.more}<span className="sr"> {L.about.replace("{name}", idea.name)}</span><i aria-hidden="true">›</i></button>}
@@ -247,11 +256,13 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
   };
 
   const closest = run.survivor.closest, dense = run.ideas.length > 3;
+  // The earworm report uses an illustrative cost. Only display recorded estimates.
+  const showCost = run.slug !== "earworms";
   const values: Record<keyof typeof C.counters, ReactNode> = {
     proposed: <span key={f.proposed} className="why-tick">{f.proposed}</span>,
     struck: <span key={f.struck} className="why-tick">{f.struck}</span>,
     survived: <span key={f.survived} className="why-tick">{f.survived}</span>,
-    cost: <Decode text={`$${run.costUsd}`} on={f.done} />,
+    cost: showCost ? <Decode text={`$${run.costUsd}`} on={f.done} /> : null,
     time: <Decode text={clock(run.seconds)} on={f.done} />,
   };
   return (
@@ -276,11 +287,24 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
               <p className="mono-label">{L.checksHeading}</p>
               <dl>
                 {run.criteria.map((k) => {
-                  const n = run.ideas.filter((idea, i) => f.ideas[i].stage === "settled" && idea.why?.check === k.name).length;
+                  const misses = run.ideas.flatMap((idea, i) => {
+                    if (f.ideas[i].stage !== "settled") return [];
+                    const check = idea.checks.find((c) => c.id === k.id);
+                    return check && check.result !== "pass" ? [{ name: idea.name, result: check.result }] : [];
+                  });
                   return (
                     <div key={k.id} title={k.question}>
                       <dt>{k.id}</dt>
-                      <dd>{k.name}{n > 0 && <span className="why-tally"><span className="sr">, {L.stopped.replace("{n}", String(n))}</span>{Array.from({ length: n }, (_, j) => <svg key={j} viewBox="0 0 12 12" className="why-mark" aria-hidden="true">{MARKS.fail}</svg>)}</span>}</dd>
+                      <dd>{k.name}{misses.length > 0 && (
+                        <span className="why-tally">
+                          {misses.map(({ name, result }) => (
+                            <span key={name} data-result={result} title={`${name} · ${L.checks[result]}`}>
+                              <span className="sr"> {name}, {L.checks[result]}.</span>
+                              <svg viewBox="0 0 12 12" className="why-mark" aria-hidden="true">{MARKS[result]}</svg>
+                            </span>
+                          ))}
+                        </span>
+                      )}</dd>
                     </div>
                   );
                 })}
@@ -304,11 +328,15 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
                   <i aria-hidden="true" />{L.status[f.status]}{!f.done && <span className="why-dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></span>}
                   {f.done && <span className="sr"> {L.summary.replace("{proposed}", String(f.proposed)).replace("{struck}", String(f.struck)).replace("{survived}", String(f.survived))}</span>}
                 </p>
-                {!reduced && <button type="button" className="btn quiet why-replay" onClick={() => play(on)}><Icon name="repeat" />{L.replay}</button>}
+                {!reduced && (
+                  <button type="button" className="btn quiet why-replay" onClick={() => f.done ? play(on) : setStep(beats.length)}>
+                    <Icon name={f.done ? "repeat" : "check"} />{f.done ? L.replay : L.skip}
+                  </button>
+                )}
               </div>
             </div>
-            <dl className="why-count">
-              {COUNTERS.map(({ id, icon }) => (
+            <dl className="why-count" data-cost={showCost}>
+              {COUNTERS.filter(({ id }) => values[id] !== null).map(({ id, icon }) => (
                 <div key={id} data-id={id}>
                   <dt className="mono-label"><Icon name={icon} />{C.counters[id]}</dt>
                   <dd>{values[id]}</dd>
@@ -317,7 +345,7 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
             </dl>
 
             <ol className="why-ideas" aria-label={L.ideas} data-dense={dense} ref={rows} tabIndex={scrolls ? 0 : undefined}
-              onWheel={() => { follow.current = false; }} onTouchMove={() => { follow.current = false; }} onKeyDown={() => { follow.current = false; }}>
+              onWheel={() => { follow.current = false; }} onPointerDown={() => { follow.current = false; }} onFocus={() => { follow.current = false; }}>
               {run.ideas.map((idea, i) => (
                 <Fragment key={`${run.slug}-${round}-${idea.id}`}>
                   {i > 0 && run.ideas[i - 1].cycle !== idea.cycle && (
@@ -339,7 +367,7 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
                 </p>
               )}
               <dl className="why-late">
-                <div><dt className="mono-label">{C.counters.cost}</dt><dd>${run.costUsd}</dd></div>
+                {showCost && <div><dt className="mono-label">{C.counters.cost}</dt><dd>${run.costUsd}</dd></div>}
                 <div><dt className="mono-label">{C.counters.time}</dt><dd>{clock(run.seconds)}</dd></div>
               </dl>
               <p className="why-links">
