@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { strata } from "../primitives";
 import { SPECKS, useLive } from "./Drift";
 
-export function LiveStrata({ rows, from, to, className = "" }: { rows: number; from?: number; to?: number; className?: string }) {
+export function LiveStrata({ rows, from, to, className = "", paused = false }: { rows: number; from?: number; to?: number; className?: string; paused?: boolean }) {
   const ref = useRef<HTMLPreElement>(null);
   // One string per row, so each row is its own text node and a change re-lays one line, not the whole ground.
   const lines = useMemo(() => strata(rows, 240, from, to).split("\n").map((line) => line + "\n"), [rows, from, to]);
   const { live } = useLive(ref);
   useEffect(() => {
     const pre = ref.current;
-    if (!live || !pre) return;
+    if (!live || !pre || paused) return;
     let timer = 0;
     const settle = () => {
       const nodes = pre.childNodes, wide = Math.min(240, Math.ceil(pre.clientWidth / (pre.scrollWidth / 240 || 9))), tall = Math.min(nodes.length, Math.ceil(pre.clientHeight / 13));
@@ -27,6 +27,6 @@ export function LiveStrata({ rows, from, to, className = "" }: { rows: number; f
     };
     timer = window.setTimeout(settle, 300);
     return () => clearTimeout(timer);
-  }, [live, lines]);
+  }, [live, lines, paused]);
   return <pre ref={ref} className={`strata ${className}`} aria-hidden="true">{lines}</pre>;
 }
