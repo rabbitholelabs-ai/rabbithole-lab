@@ -1,8 +1,46 @@
-"""Verify explicit key replacement and read-only MCP discovery on the built frontend."""
+"""Verify setup links, explicit key replacement and read-only MCP discovery offline."""
 
 from playwright.sync_api import expect
 
 from browser_guest import mock_guest
+
+
+def check_agent_links(page, origin):
+    # The first fragment is a cold load, the rest are same-document changes.
+    for slug, name in (("chatgpt", "ChatGPT"), ("cursor", "Cursor"), ("other", "Another app"), ("claude", "Claude")):
+        page.goto(origin + "/#connect-" + slug)
+        heading = page.get_by_role("heading", name=name, exact=True)
+        expect(heading).to_be_focused()
+        expect(heading).to_be_in_viewport()
+        if slug == "chatgpt":
+            expect(page.get_by_text("ChatGPT setup is coming", exact=False)).to_be_visible()
+            expect(page.get_by_label("Key name", exact=True)).to_be_hidden()
+        else:
+            expect(page.get_by_label("Key name", exact=True)).to_be_visible()
+            expect(page.locator(".ag-snip")).not_to_contain_text("placeholder.supabase.co")
+
+    # Opening setup, changing the choice and following the very same link again
+    # needs to recover the picker even though the second click fires no hashchange.
+    choose = page.get_by_role("link", name="Choose your app", exact=True)
+    choose.click()
+    expect(page.locator("#connect")).to_be_focused()
+    page.get_by_role("button", name="ChatGPT", exact=True).click()
+    choose.click()
+    expect(page.locator("#connect")).to_be_focused()
+    expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
+    expect(page.locator("#connect-claude")).to_have_attribute("aria-pressed", "true")
+
+    for tab, command in (("SDK", "await rh.runs.preview"), ("MCP", "claude mcp add")):
+        page.goto(origin + "/#example-" + tab.lower())
+        selected = page.get_by_role("tab", name=tab, exact=True)
+        expect(selected).to_be_focused()
+        expect(selected).to_be_in_viewport()
+        expect(selected).to_have_attribute("aria-selected", "true")
+        expect(page.locator("#example-panel")).to_contain_text(command)
+        expect(page.locator("#example-panel")).not_to_contain_text("placeholder.supabase.co")
+    selected.press("End")
+    expect(page.locator("#example-curl")).to_be_focused()
+    expect(page.locator("#example-panel")).to_contain_text("curl --fail-with-body")
 
 
 def check_connector(browser, origin, make_page, width):
@@ -48,6 +86,8 @@ def check_connector(browser, origin, make_page, width):
     context.route(api + "/v1/keys", issue)
     context.route(api + "/mcp", discover)
     try:
+        check_agent_links(page, origin)
+        assert not signups and not created and not discoveries, "Opening setup must not use a credential"
         page.goto(origin + "/#agents")
         page.get_by_role("button", name="Claude", exact=True).click()
         create = page.get_by_role("button", name="Create key", exact=True)

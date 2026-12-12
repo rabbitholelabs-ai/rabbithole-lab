@@ -72,11 +72,33 @@ export function Window({ title, state, className = "", children }: { title: Reac
   );
 }
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
-  const [done, setDone] = useState(false);
-  useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(false), 2000); return () => clearTimeout(t); }, [done]);
-  const copy = async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { /* clipboard blocked: the text stays selectable */ } };
-  return <button type="button" className="copy-btn" data-done={done} onClick={copy} aria-label={label}><span aria-live="polite">{done ? "Copied" : "Copy"}</span></button>;
+export function CopyButton({ text, label, className = "copy-btn" }: { text: string; label: string; className?: string }) {
+  const [status, setStatus] = useState<"Copied" | "Failed" | null>(null);
+  const attempt = useRef(0);
+  useEffect(() => {
+    setStatus(null);
+    return () => { attempt.current++; };
+  }, [text]);
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(null), status === "Copied" ? 2000 : 5000);
+    return () => clearTimeout(timer);
+  }, [status]);
+  const copy = async () => {
+    const id = ++attempt.current;
+    setStatus(null);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (id === attempt.current) setStatus("Copied");
+    } catch {
+      if (id === attempt.current) setStatus("Failed");
+    }
+  };
+  const message = status === "Failed" ? "Copy failed. Select the text and copy it manually." : status;
+  return <>
+    <button type="button" className={className} data-done={status === "Copied"} onClick={copy} aria-label={label} title={message ?? label}>{status ?? "Copy"}</button>
+    <span className="sr" role="status">{message}</span>
+  </>;
 }
 
 // Colour comments and strings only. Anything cleverer misleads on mixed shell, JSON and TypeScript.
@@ -95,25 +117,27 @@ function tint(code: string) {
   });
 }
 
-export type CodeTab = { id: string; label: string; code: string; note?: string };
+export type CodeTab<Id extends string = string> = { id: Id; label: string; code: string; note?: string };
 /** Tabbed code with a copy button. Arrow keys move between tabs. */
-export function CodeTabs({ tabs, label, initial }: { tabs: CodeTab[]; label: string; initial?: string }) {
-  const [on, setOn] = useState(initial ?? tabs[0].id), uid = useId();
-  const tab = tabs.find((t) => t.id === on) ?? tabs[0];
+export function CodeTabs<Id extends string>({ tabs, label, selected, onSelect, idPrefix }: {
+  tabs: CodeTab<Id>[]; label: string; selected: Id; onSelect: (id: Id) => void; idPrefix?: string;
+}) {
+  const generated = useId(), uid = idPrefix ?? generated;
+  const tab = tabs.find((t) => t.id === selected) ?? tabs[0];
   const move = (e: React.KeyboardEvent) => {
     const at = tabs.indexOf(tab);
     const to = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
     if (to === null) return;
     e.preventDefault();
     const next = tabs[(to + tabs.length) % tabs.length];
-    setOn(next.id);
+    onSelect(next.id);
     document.getElementById(`${uid}-${next.id}`)?.focus();
   };
   return (
     <div className="code-tabs">
       <div className="code-bar">
         <div role="tablist" aria-label={label} onKeyDown={move}>
-          {tabs.map((t) => <button key={t.id} id={`${uid}-${t.id}`} role="tab" type="button" aria-selected={t.id === tab.id} aria-controls={`${uid}-panel`} tabIndex={t.id === tab.id ? 0 : -1} onClick={() => setOn(t.id)}>{t.label}</button>)}
+          {tabs.map((t) => <button key={t.id} id={`${uid}-${t.id}`} role="tab" type="button" aria-selected={t.id === tab.id} aria-controls={`${uid}-panel`} tabIndex={t.id === tab.id ? 0 : -1} onClick={() => onSelect(t.id)}>{t.label}</button>)}
         </div>
         <CopyButton text={tab.code} label={`Copy the ${tab.label} example`} />
       </div>
