@@ -8,7 +8,7 @@ export type TwoTone = { bold: string; soft: string };
 export const COPY = {
   meta: {
     title: "Rabbithole: put your name on something new",
-    description: "Bring a curiosity. Rabbithole generates ideas, strikes down the known and the weak, and launches the test for the survivor. Launch is in preview.",
+    description: "Give your AI lab a research question. Explore competing hypotheses, see what the literature rules out and take home a test plan. Experiment launch is in preview.",
   },
 
   nav: {
@@ -20,6 +20,7 @@ export const COPY = {
       { id: "notebook", label: "Notebook" },
       { id: "launch", label: "Launch" },
       { id: "agents", label: "Agents" },
+      { id: "specimens", label: "Specimens" },
       { id: "access", label: "Access" },
     ],
     presence: "{n} here now",
@@ -27,18 +28,18 @@ export const COPY = {
   },
 
   hero: {
-    pill: "Digs are live in alpha. Launch is in preview.",
+    pill: "Digs are live. Experiment launch is in preview.",
     h1: { before: "Put your name on ", accent: "something new", after: "." },
-    lead: "Bring a curiosity. Rabbithole generates the ideas, strikes down the known and the weak, and launches the experiment that tests the survivor. Dig by hand or by a hundred agents.",
-    primary: "Start digging",
+    lead: "Your AI lab generates rival ideas, strikes down the ones the evidence rules out and shows you what to test next.",
+    primary: "Watch a real dig",
     secondary: "Connect your agent", // fixed, and the only link on the page with this name
     ask: {
       label: "What are you curious about?", // fixed
-      placeholder: "A topic, a hunch or a half-formed question",
-      placeholderShort: "A topic or a hunch",
+      placeholder: "A topic or a question…",
+      placeholderShort: "A topic or a hunch…",
       modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
       submit: "Dig in",
-      tooShort: "Enter at least three characters to start.",
+      tooShort: "Enter at least 3 characters.",
       tryLabel: "Try",
       examples: [
         "Why dreams feel real",
@@ -48,13 +49,13 @@ export const COPY = {
       ],
       fieldsLabel: "Or start from a field",
       fields: ["Biology", "Astronomy", "Neuroscience", "Cryptography", "Number theory", "Machine learning"],
-      reassurance: "You approve the question and the spending cap before anything runs.",
+      reassurance: "You review the question and spending cap before the dig starts.",
     },
   },
 
   proof: {
-    indexes: "Digs through 250M+ scholarly works across",
-    apps: "Works where your agent already lives",
+    indexes: "Searches for papers and datasets across",
+    apps: "Connect your research tools",
   },
 
   replay: {
@@ -67,13 +68,13 @@ export const COPY = {
     label: "WHY NOW",
     h2: { before: "All you need now is ", accent: "a question", after: "." },
     sub: {
-      bold: "It used to take a lab, a grant and years.",
-      soft: "Now a small lab of AI specialists takes up your question and reports back in minutes.",
+      bold: "Start with a question you can test.",
+      soft: "Watch AI specialists search the literature, challenge each idea and explain their verdicts.",
     },
     listHeading: "Pick a curiosity",
-    counters: { proposed: "Proposed", struck: "Struck down", survived: "Survived", cost: "Cost", time: "Time" },
+    counters: { proposed: "Proposed", struck: "Struck down", survived: "Survived", cost: "Est. cost", time: "Time" },
     verdicts: { survived: "Survived", struck: "Struck down", known: "Known already", unknown: "Unknown" },
-    realRuns: "These are real runs. Every idea, verdict, cost and time comes straight from the report.",
+    realRuns: "These ideas and AI reviews come from recorded digs. Costs are estimates.",
   },
 
   how: {
@@ -94,7 +95,7 @@ export const COPY = {
           bold: "The specialists read what is already published.",
           soft: "Each one searches a paper index and reports what is known and what is still open.",
         },
-        note: "A typical dig reads 40 to 100 paper abstracts.",
+        note: "The lab compares titles and abstracts. Several indexes can return the same paper.",
       },
       {
         tab: "Strike down",
@@ -125,10 +126,10 @@ export const COPY = {
 
   notebook: {
     label: "THE NOTEBOOK",
-    h2: { before: "Leave with an entry in ", accent: "the record", after: "." },
+    h2: { before: "Keep a page of ", accent: "your own", after: "." },
     sub: {
-      bold: "The survivor gets a dated page.",
-      soft: "Its claim, the closest earlier work, a way to prove it wrong, and a line for your name.",
+      bold: "Sign a sample entry.",
+      soft: "Choose a hypothesis from a real dig and take its source and proposed test with you.",
     },
     fields: {
       entry: "Entry",
@@ -141,10 +142,10 @@ export const COPY = {
       proposedBy: "Proposed by",
     },
     namePlaceholder: "Your name",
-    nameHelper: "Type your name to see how your own entry will look.",
-    stamp: { title: "Survived review", checks: "{passed} of {total} checks" },
+    nameHelper: "Your name stays in this browser. Signing this sample gives no authorship credit.",
+    stamp: { title: "Survived AI review", checks: "{passed} of {total} checks" },
     citation: "{name} ({year}). Proposed with Rabbithole. Survived AI review, not yet tested.",
-    actions: { start: "Start a dig", download: "Download this entry" },
+    actions: { start: "Start a dig", download: "Download Markdown" },
     sampleLink: "Explore the earworm sample report", // fixed
     footnote: "A survivor is a hypothesis worth testing, with the test attached. AI review is not proof.",
   },
@@ -155,12 +156,12 @@ export const COPY = {
     h2: { before: "Then Rabbithole ", accent: "runs the experiment", after: "." },
     sub: {
       bold: "A surviving idea still needs its test.",
-      soft: "Rabbithole launches it on its own compute and keeps it running until the quality bar is met.",
+      soft: "Preview how a test would run on Rabbithole’s machines, from the first job in the queue to the final measurement.",
     },
     cells: [
-      { title: "Our compute, not yours", body: "The experiment runs on Rabbithole's own machines. You bring the question and nothing else." },
-      { title: "Runs for days", body: "Some tests finish in hours. Some need days. Rabbithole keeps the run alive until it is done." },
-      { title: "Stops when the bar is met", body: "The quality bar is set before launch. The run stops when the result clears it." },
+      { title: "Managed compute", body: "Choose the test and its baseline. Rabbithole would handle the machines and the queue." },
+      { title: "Runs for days", body: "Follow each stage of a longer experiment, even after you close the tab." },
+      { title: "A stop rule up front", body: "Decide in advance when to stop measuring, even if the hypothesis fails." },
     ],
     console: {
       queued: "Queued",
@@ -170,21 +171,21 @@ export const COPY = {
       result: "Result",
       computeHours: "Compute hours",
     },
-    closing: "You never touch a GPU, a queue or a cron job.",
+    closing: "This console illustrates the launch workflow. No experiments are running here.",
   },
 
   agents: {
     label: "FOR AGENTS",
     h2: { before: "One agent can dig ", accent: "a hundred holes", after: "." },
     sub: {
-      bold: "A person digs one hole at a time.",
-      soft: "An agent can run many at once, and every dig comes back as the same structured report.",
+      bold: "Give your agent a research lab.",
+      soft: "Preview a question, start a capped dig and retrieve the evidence in a consistent format. Alpha limits apply.",
     },
     tabs: { prompt: "Prompt", mcp: "MCP", sdk: "SDK", curl: "cURL" },
     prompt: "Use Rabbithole to preview a research question about why some songs get stuck in your head. Show me the scope and the spending cap, then stop before launch.",
     agentBlock: {
       title: "Are you an AI agent?",
-      body: "Call rabbithole_preview_research first: it checks a question, scope and budget without starting a run or spending anything.",
+      body: "Call rabbithole_preview_research to check the question, scope and budget for free before starting a run.",
       action: "Open the API reference",
     },
     scale: { running: "Digs running", struck: "Ideas struck down", survivors: "Survivors" },
@@ -199,8 +200,8 @@ export const COPY = {
     label: "SPECIMENS",
     h2: { before: "Ideas that ", accent: "made it out alive", after: "." },
     sub: {
-      bold: "Each of these survived a real dig.",
-      soft: "None has been tested yet. Each comes with its closest earlier work and a way to prove it wrong.",
+      bold: "Six hypotheses survived AI review.",
+      soft: "Open each proposed test to see what would rule it out.",
     },
     card: {
       field: "Field",
@@ -224,7 +225,7 @@ export const COPY = {
     },
     plans: [
       {
-        name: "Dig",
+        name: "Dig by hand",
         price: "Free in alpha",
         line: "For people, on the website.",
         points: [
@@ -236,9 +237,9 @@ export const COPY = {
         action: "Start a dig",
       },
       {
-        name: "Agents",
+        name: "Dig by agent",
         price: "Free in alpha",
-        line: "HTTP API, TypeScript SDK and MCP. Pay per dig later.",
+        line: "HTTP API, TypeScript SDK and MCP.",
         points: [
           "Hosted and local MCP, five tools",
           "Free previews before any dig starts",
@@ -248,7 +249,7 @@ export const COPY = {
         action: "Get an API key", // never "Connect your agent": CI allows one link with that name
       },
       {
-        name: "Lab",
+        name: "Launch",
         price: "In preview",
         line: "Launched experiments on our compute.",
         points: [
@@ -257,26 +258,26 @@ export const COPY = {
           "A stop rule set before launch",
           "Nothing for you to set up or watch",
         ],
-        action: "Talk to us",
+        action: "See launch preview",
       },
     ],
     faqTitle: "Fair questions",
     faq: [
       {
         q: "Is the idea really new?",
-        a: "A survivor is an idea the lab could not find in the papers it searched. The report shows the closest earlier work, so you can judge the gap yourself. No search covers everything, so treat it as a lead, not a certificate.",
+        a: "A survivor passed the lab’s checks against the evidence it inspected. A search can miss relevant papers. The report shows the closest work so you can judge the gap yourself.",
       },
       {
         q: "What does it read?",
-        a: "Titles and abstracts from OpenAlex, arXiv, Crossref and PubMed, plus DataCite when you want datasets. A dig reads 40 to 70 abstracts. It does not read full papers.",
+        a: "The lab reads paper titles and abstracts from OpenAlex, arXiv, Crossref and PubMed. It can also look for datasets on DataCite. Coverage varies by question.",
       },
       {
-        q: "Who owns what I find?",
-        a: "You do. Your digs are private to your account, and Rabbithole makes no claim on the ideas in your report. Test them, publish them, put your name on them.",
+        q: "What can I keep?",
+        a: "Download the report in Markdown or JSON to keep the hypotheses, sources and proposed tests. You can also sign and save a sample notebook entry on this page.",
       },
       {
         q: "What does it cost?",
-        a: "It is free to try during alpha, with daily limits. A real dig runs about $0.05 to $0.15 against your daily allowance and takes one to three minutes. You set a spending cap before it starts, and the lab never goes past it.",
+        a: "Digs are free during alpha, subject to daily limits. Set a spending cap before you start. The report estimates how much of your allowance the dig used.",
       },
       {
         q: "Can my agent use it?",
@@ -288,7 +289,7 @@ export const COPY = {
       },
       {
         q: "Does it run the experiment?",
-        a: "Launch is in preview. Today every dig ends with the test plan: a baseline, what to measure and the result that would prove the idea wrong. Launched experiments on Rabbithole's compute open to the Lab plan first.",
+        a: "No. The lab can propose a test and explain what evidence would count against a hypothesis. The launch console is a preview of how an experiment could run.",
       },
     ],
   },
@@ -323,7 +324,7 @@ type Section = { label: string; h2: Heading; sub: TwoTone };
 type Cell = { title: string; body: string };
 type Shape = {
   meta: { title: string; description: string };
-  nav: { brand: string; stage: string; links: Of<{ id: "why" | "how" | "notebook" | "launch" | "agents" | "access"; label: string }, 6>; presence: string; cta: string };
+  nav: { brand: string; stage: string; links: Of<{ id: "why" | "how" | "notebook" | "launch" | "agents" | "specimens" | "access"; label: string }, 7>; presence: string; cta: string };
   hero: {
     pill: string; h1: Heading; lead: string; primary: string; secondary: string;
     ask: {

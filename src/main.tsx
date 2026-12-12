@@ -1,6 +1,6 @@
-import { StrictMode, useEffect, useMemo, useState } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { checkName, countPapers, featured, loadMine, loadNodes, loadRecent, loadRun, type Node, nudge, openLab, type Run, supabase } from "./data";
+import { checkName, countPapers, loadMine, loadNodes, loadRecent, loadRun, type Node, nudge, openLab, type Run, supabase } from "./data";
 import { Hole } from "./Hole";
 import { Home } from "./Home";
 import { RequestCard, RequestDraft } from "./Request";
@@ -14,25 +14,6 @@ import { Feed, Stats, Trace } from "./Telemetry";
 import "./style.css";
 
 const STATUS = { draft: "Spec ready", survived: "Idea passed lab review", exhausted: "No idea passed lab review", failed: "Stopped" };
-const ms = (s: string) => new Date(s).getTime();
-
-// Play a finished dig back at speed, from its real timestamps.
-function useReplay(run: Run | null, nodes: Node[], on: boolean) {
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (!on || !run || !nodes.length) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setT(1); return; }
-    const began = performance.now(), PLAY = 9000;
-    const id = setInterval(() => setT(Math.min(1, (performance.now() - began) / PLAY)), 120); // play once, then rest on the result
-    return () => clearInterval(id);
-  }, [on, run?.id, nodes.length]);
-  const order = useMemo(() => [...new Set(nodes.flatMap((n) => [ms(n.created_at), n.finished_at ? ms(n.finished_at) : 0]))].filter(Boolean).sort((a, b) => a - b), [nodes]);
-  const now = order[Math.min(order.length - 1, Math.floor(t * order.length))] ?? 0;
-  const seen = useMemo(() => !on ? nodes : nodes.filter((n) => ms(n.created_at) <= now).map((n) =>
-    n.finished_at && ms(n.finished_at) <= now ? n
-    : { ...n, output: null, status: nodes.some((k) => k.parent_id === n.id && k.role !== "tool" && ms(k.created_at) <= now) ? "waiting" as const : "running" as const }), [nodes, now, on]);
-  return { seen, finished: !on ? run?.status !== "running" : t >= 1 };
-}
 
 // Mission control for one lab: telemetry, its spec, and what it has taught itself.
 function LabPanel({ run, seen, version, note, onNew }: { run: Run; seen: Node[]; version: number; note: string; onNew: () => void }) {
@@ -106,7 +87,7 @@ function App() {
       setRun(r); setNodes(n);
       return r;
     };
-    if (!id) { setRun(featured.run); setNodes(featured.nodes); return; }
+    if (!id) return;
     let timer = 0, silentSince = 0;
     const tick = async () => {
       let again = true;
@@ -165,7 +146,7 @@ function App() {
     try { await navigator.clipboard.writeText(`${location.origin}/?dig=${run!.id}`); setNote("Link copied."); } catch { setNote(`${location.origin}/?dig=${run!.id}`); }
   };
 
-  const { seen, finished } = useReplay(run, nodes, !id);
+  const seen = nodes, finished = run?.status !== "running";
   const agents = seen.filter((n) => n.role !== "tool").length;
   const version = Math.max(1, ...seen.filter((n) => n.role === "learner" && n.status === "done").map((n) => n.round + 1));
   const papers = countPapers(seen);
@@ -219,7 +200,7 @@ function App() {
     </div>
   );
   if (!id && !draft) return (
-    <Home key={fresh} seen={seen} finished={finished} here={here} typed={typed} onStart={begin} onDirect={direct} onExplore={() => go(featured.run.id)}
+    <Home key={fresh} here={here} typed={typed} onStart={begin} onDirect={direct}
       labs={<><YourRuns onOpen={goRun} />{list("Your public demo labs (legacy)", mine, LEGACY_MINE)}{list("Public demo labs from the room", room, undefined, true)}</>} />
   );
   if (!id) return (

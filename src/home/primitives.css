@@ -16,7 +16,7 @@
 /* Soil bands: the same frame, underground. */
 .cross .sec.soil { background:linear-gradient(var(--s2),var(--s5)); color:var(--cream); border-top-color:var(--s0); }
 .cross .sec.soil>.in { border-color:var(--rule); } .cross .sec.soil>.in::before,.cross .sec.soil>.in::after { color:#ffffff40; }
-.cross .sec.soil .depth-label { color:var(--label-soil); } .cross .sec.soil .depth-label b,.cross .sec.soil .title em { color:var(--carrot-on-soil); }
+.cross .sec.soil .depth-label { color:var(--tan); } .cross .sec.soil .depth-label b { color:var(--sun); } .cross .sec.soil .title em { color:var(--carrot-on-soil); }
 .cross .sec.soil .two-tone { color:var(--tan); } .cross .sec.soil .two-tone b { color:var(--cream); }
 .cross .sec.soil .kicker { color:var(--cream); border-color:var(--rule); } .cross .sec.soil .kicker i { color:var(--label-soil); }
 
@@ -100,4 +100,4 @@
   .cross .head.center { justify-items:start; text-align:left; }
   .cross .title { font-size:32px; }
 }
-.cross .asker .note { min-height:20px; }
+.cross :is(a, button, summary, input, textarea, select) { scroll-margin-block-start:84px; touch-action:manipulation; }
