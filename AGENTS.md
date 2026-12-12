@@ -21,7 +21,9 @@ Rabbithole is a callable research lab, in capped alpha. A person or an agent sen
 - The workspace always comes from the verified credential, never from the request body.
 - Avoid the word "recursive" in product copy. Say the lab "revises its strategy".
 - Plain words on screen. Warm, playful, soil and rabbits. No generic dark dashboard.
-- The look is a hairline grid above ground and soil below it. Light sections sit in one framed column with thin rules, small monospace labels (`[ 01 / 04 ]`, `[ DEPTH 02 ]`) and one carrot accent per heading. "How a run works" goes underground into soil. Tokens are in `src/style.css` (`--hair`, `--card`, `--mono`); buttons on carrot use dark text for contrast.
+- The look and voice follow the brand kit, [`docs/brand.md`](docs/brand.md): notebook paper inside one hairline frame, soil as deliberate dark bands, one carrot accent, the rabbit in four fixed poses, monospace labels that count depth (`[ −03 M ] · THE NOTEBOOK`). Colour tokens live in `src/style.css` and a test keeps the kit, its generator and the share image in step with them.
+- The homepage is an investor-facing prototype of the end product. It may present the full loop (generate, strike down, launch), with launch marked as a preview. Report and run pages keep their careful wording: a "survivor" cleared AI review; nothing is called proven or a discovery.
+- All CSS ships in one bundle. Every homepage rule is scoped under `.cross` (a test enforces it; `node scripts/scope-home-css.mjs <file>` adds the prefix).
 
 ## Where things stand
 

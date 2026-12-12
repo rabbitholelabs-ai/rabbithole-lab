@@ -8,6 +8,8 @@ Live: https://rabbithole-psi-ten.vercel.app · API base: `https://vkgwylcynvnnti
 
 Explore a finished example before starting a run. It uses a recorded public lab with illustrative usage figures and opens without an account. [Open the earworm report](https://rabbithole-psi-ten.vercel.app/?example=earworms)
 
+The homepage is a prototype of the finished product: bring a curiosity, the lab generates ideas, strikes down the known and the weak, and (in preview) launches the experiment that tests the survivor. Its design brief is [`docs/superpowers/specs/2026-12-11-notebook-underground-design.md`](docs/superpowers/specs/2026-12-11-notebook-underground-design.md) and its brand kit is [`docs/brand.md`](docs/brand.md).
+
 ## Use it
 
 | From | How |
