@@ -2,37 +2,22 @@
 // dig down like roots, dust drifts, and soil rises either side of the question box. It never crosses the words:
 // everything is kept to where the grid shows and away from every line of text and every control.
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { type Box, CH, CW, Sheet, clamp01, ease, every, hash, monoFont, nearest, noise, pixelRatio, rgb, useLive, wordBoxes } from "./Drift";
+import { type Box, CELL, CH, CW, type Drawing, Sheet, clamp01, ease, every, hash, monoFont, nearest, noise, paintDrawing, pixelRatio, rgb, seeded, sketch, tend, useLive, wordBoxes } from "./Drift";
 import "./motion.css";
 
-const CELL = 101, HALF = CELL / 2; // the grid pitch; tunnels also turn at the half pitch
+const HALF = CELL / 2;              // tunnels turn on the grid lines and half way between them
 const BEND = 12;                   // radius of a tunnel's corner
 const AIR = 24;                    // a tunnel keeps this far from any word
 const FPS = 24;                    // drawing; specks and soil step at 12
 
-// Pixel drawings from our world, 9 by 9. `#` is a square, `c` a carrot square.
-const GLYPHS = [
-  ["..#...#..", "..##.##..", "..##.##..", "..##.##..", ".#######.", ".#.###.#.", ".#######.", ".###c###.", "..#####.."], // rabbit
-  [".#..#..#.", "..#.#.#..", "...###...", ".#######.", "..#####..", "..##c##..", "...###...", "...#c#...", "....#...."], // carrot
-  [".........", "...###...", ".#######.", ".##...##.", "##.....##", "##.....##", "##..c..##", "##.....##", "#########"], // burrow mouth
-  [".........", ".##...##.", ".###.###.", "..##.##..", "...#c#...", "....#....", "....#....", "..#####..", ".#######."], // sprout
-  [".........", "........#", ".......##", "......##.", "#....##..", "##..##...", ".####....", "..c#.....", "........."], // tick
-  [".........", ".#.....#.", "..#...#..", "...#.#...", "....c....", "...#.#...", "..#...#..", ".#.....#.", "........."], // cross
-  ["..###....", ".#...#...", "#.....#..", "#.....#..", "#.....#..", ".#...#...", "..###.c..", ".......#.", "........#"], // magnifier
-  [".#####...", ".#....#..", ".#.....#.", ".#.##..#.", ".#.....#.", ".#.###.#.", ".#.....#.", ".#.c#..#.", ".#######."], // page
-];
 const DUST = [".", ".", "·", "·", ":", "°"];
 
 type Part = { len: number; x0: number; y0: number; x1: number; y1: number; turn?: { cx: number; cy: number; from: number; to: number } };
 type Tunnel = { parts: Part[]; len: number; dug: number; speed: number; alpha: number; fade: number; nodes: number[]; cells: number[]; start: number };
 type Home = { id: number; x: number; y: number; show: number };
-type Glyph = { home: Home; art: string[]; squares: number[][]; steps: number[]; step: number; next: number; lit: number; end: number };
+type Glyph = Drawing & { home: Home };
 type Field = { x: number; y: number; cols: number; rows: number; side: number; seed: number; sheet: Sheet; open: Float32Array };
 type Mote = { x: number; y: number; ch: string; alpha: number; fall: number; phase: number; show: number };
-
-function seeded(seed: number) { // mulberry32: the still frame must be the same on every visit
-  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
 
 function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const host = root.parentElement!, ctx = canvas.getContext("2d")!, font = monoFont(root);
@@ -167,13 +152,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
   }
 
   // ── Glyphs: a drawing builds in a few steps, flashes once as it lands, rests, then clears ──
-  function grow(home: Home, done = false): Glyph {
-    const art = pick(GLYPHS.filter((a) => !glyphs.some((g) => g.art === a))), order = pick([(x: number, y: number) => -y, (x: number, y: number) => Math.hypot(x - 4, y - 4), (x: number, y: number) => x + y]);
-    const squares = art.flatMap((row, y) => [...row].map((ch, x) => [x, y, ch === "c" ? 1 : 0, order(x, y) + rnd() * 1.5, ch === "."  ? 0 : 1])).filter((s) => s[4]).sort((p, q) => p[3] - q[3]);
-    const count = 4 + Math.floor(rnd() * 5), steps = Array.from({ length: count }, (_, i) => Math.ceil(squares.length * (i + 1) / count));
-    const life = Math.max(2500, Math.min(9500, (count - 1) * 500 + 600 + rnd() * 6400));
-    return { home, art, squares, steps, step: done ? count - 1 : 0, next: done ? Infinity : clock + 400 + rnd() * 200, lit: done ? 0 : Infinity, end: clock + life };
-  }
+  const grow = (home: Home, done = false): Glyph => ({ home, ...sketch(clock, rnd, glyphs, done) });
   const homeFree = (h: Home) => !glyphs.some((g) => Math.abs(g.home.x - h.x) <= CELL && Math.abs(g.home.y - h.y) <= CELL) && !tunnels.some((t) => t.cells.includes(h.id));
 
   // Where the words are, as one string: if a late font or a new line moves them, the scene is laid out again.
@@ -195,9 +174,16 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
       return g;
     };
     lines = []; dots = [];
-    for (let x = CELL; x < W; x += CELL) lines.push({ x, y: 0, w: 1, h: H, fill: faded(x, 0, x, H) }); // none at 0: the rail is already there
-    for (let y = 0; y < H; y += CELL) lines.push({ x: 0, y, w: W, h: 1, fill: faded(0, y, W, y) });
-    for (let x = CELL; x < W; x += CELL) for (let y = CELL; y < H; y += CELL) if (mask(x, y) > .02) dots.push([x + .5, y + .5, mask(x, y)]);
+    // No hairline runs through a word: each line is drawn in pieces that stop 5 px short of any word it would cross.
+    const pieces = (at: number, length: number, upright: boolean) => {
+      const cuts = words.filter((b) => upright ? b.x - 5 <= at && at <= b.x + b.w + 5 : b.y - 5 <= at && at <= b.y + b.h + 5).map((b) => upright ? [b.y - 5, b.y + b.h + 5] : [b.x - 5, b.x + b.w + 5]).sort((p, q) => p[0] - q[0]);
+      const fill = upright ? faded(at, 0, at, length) : faded(0, at, length, at);
+      let from = 0;
+      for (const [a, b] of [...cuts, [length, length]]) { if (a > from) lines.push(upright ? { x: at, y: from, w: 1, h: a - from, fill } : { x: from, y: at, w: a - from, h: 1, fill }); from = Math.max(from, b); }
+    };
+    for (let x = CELL; x < W; x += CELL) pieces(x, H, true); // none at 0: the rail is already there
+    for (let y = 0; y < H; y += CELL) pieces(y, W, false);
+    for (let x = CELL; x < W; x += CELL) for (let y = CELL; y < H; y += CELL) if (mask(x, y) > .02 && !hits(x, y, 1, 1, 5)) dots.push([x + .5, y + .5, mask(x, y)]);
 
     fields = [];
     const form = host.querySelector("form"), ask = (form?.parentElement ?? form)?.getBoundingClientRect();
@@ -244,7 +230,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     for (const t of tunnels) if (t.dug < t.len) t.dug = Math.min(t.len, t.dug + t.speed * dt / 1000); else t.fade += dt / 1000;
     if (tunnels.some((t) => t.fade >= 1)) { tunnels = tunnels.filter((t) => t.fade < 1); taken = new Set(tunnels.flatMap((t) => t.nodes)); }
     if (clock >= nextDig && tunnels.length < (phone ? 1 : W < 900 ? 2 : 3)) { const t = dig(); if (t) tunnels.push(t); nextDig = clock + 800 + rnd() * 1800; }
-    for (const g of glyphs) if (clock >= g.next) { g.step++; if (g.step < g.steps.length - 1) g.next = clock + 400 + rnd() * 200; else { g.next = Infinity; g.lit = clock; } }
+    for (const g of glyphs) tend(g, clock, rnd);
     glyphs = glyphs.filter((g) => clock < g.end + 120);
     if (clock >= nextGlyph && glyphs.length < wantGlyphs) {
       const free = homes.filter(homeFree);
@@ -284,15 +270,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
       ctx.beginPath(); ctx.arc(hx, hy, 1.6, 0, 7); ctx.fill();
     }
 
-    for (const g of glyphs) {
-      const landing = clock >= g.lit && clock < g.lit + 130, leaving = clock >= g.end, shown = g.steps[Math.min(g.step, g.steps.length - 1)];
-      const alpha = g.home.show * (leaving ? .4 : 1);
-      for (let i = 0; i < shown; i++) {
-        const [x, y, accent] = g.squares[i];
-        ctx.fillStyle = accent ? `rgba(${carrot},${(alpha * .5).toFixed(3)})` : landing ? `rgba(${ink},${(alpha * .3).toFixed(3)})` : `rgba(${strong},${(alpha * .74).toFixed(3)})`;
-        ctx.fillRect(g.home.x - 22 + x * 5, g.home.y - 22 + y * 5, 4, 4);
-      }
-    }
+    for (const g of glyphs) paintDrawing(ctx, g, clock, g.home.x, g.home.y, g.home.show, strong, ink, carrot);
 
     for (const f of fields) ctx.drawImage(f.sheet.canvas, f.x, f.y, f.cols * CW, f.rows * CH);
     ctx.font = font; ctx.textAlign = "center"; ctx.fillStyle = `rgb(${ink})`;
