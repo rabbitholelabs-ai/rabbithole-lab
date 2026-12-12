@@ -1,0 +1,56 @@
+/* The proof strip: two hairline rows under the replay. Each is a 260px lead cell, then tiles divided by hairlines. */
+.cross .proof-row { display:grid; grid-template-columns:260px repeat(5,minmax(0,1fr)); margin-inline:calc(-1*var(--gutter)); border-top:1px solid var(--hair); }
+.cross .proof-row.apps { grid-template-columns:260px repeat(4,minmax(0,1fr)); }
+.cross .proof-lead { display:flex; align-items:center; min-width:0; padding:0 20px 0 var(--gutter); font-size:16px; line-height:24px; font-weight:500; color:var(--ink); }
+.cross .proof-lead span { text-wrap:balance; } .cross .proof-lead b { font-weight:500; color:var(--carrot-ink); }
+.cross .proof-tiles { grid-column:2 / -1; display:grid; grid-template-columns:subgrid; min-width:0; }
+.cross .proof-tiles>li { display:grid; min-width:0; border-left:1px solid var(--hair); }
+
+/* One tile: a mark and a name. An index tile is not a control, so it says what it covers in plain sight and has no hover state. */
+.cross .proof-tile { position:relative; display:grid; align-content:center; justify-items:center; gap:4px; min-height:96px; padding:12px 14px; text-align:center; color:var(--ink); text-decoration:none; }
+.cross .proof-name { display:inline-flex; align-items:center; gap:10px; min-width:0; }
+.cross .proof-name b { font:500 18px/24px var(--display); letter-spacing:-.01em; white-space:nowrap; }
+.cross .proof-name .instrument { flex:none; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .proof-name .instrument .glow { stroke:var(--carrot); }
+.cross .proof-name img { flex:none; width:22px; height:22px; }
+.cross .proof-does { max-width:15em; font-size:12px; line-height:16px; color:var(--soft); text-wrap:balance; }
+
+/* The scan: while it runs only the instrument in use keeps its carrot stroke, and it taps twice. Still pages show every stroke lit. */
+.cross .proof-tiles[data-scan] .instrument .glow { stroke:currentColor; transition:stroke 400ms; }
+.cross .proof-tiles[data-scan] [data-on] .instrument .glow { stroke:var(--carrot); }
+.cross .proof-tiles[data-scan] [data-on] .instrument { transform-origin:50% 88%; animation:proof-tap 480ms ease-in-out 2 alternate; }
+@keyframes proof-tap { to { transform:rotate(-13deg) translateY(1px); } }
+
+/* Keep the setup action or availability visible on every device. Hover and focus lift the tile. */
+.cross .proof-app { scroll-margin-top:84px; }
+.cross .proof-app::before { content:""; position:absolute; inset:9px; border-radius:12px; background:var(--card); opacity:0; transform:scale(.97); transition:opacity 200ms,transform 200ms var(--ease);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 10px var(--paper),var(--lift-1),0 18px 26px -16px color-mix(in srgb,var(--ink) 22%,transparent); }
+.cross .proof-app:focus-visible::before { opacity:1; transform:none; }
+.cross .proof-app:focus-visible { outline:0; } .cross .proof-app:focus-visible::before { outline:3px solid var(--carrot); outline-offset:2px; } /* the ring belongs on the card, not under it */
+.cross .proof-tiles>li:last-child .proof-app { clip-path:inset(-24px 0 -24px -24px); } /* the last card must not erase the page rail */
+.cross .proof-app>* { position:relative; }
+.cross .proof-go { display:inline-flex; align-items:center; gap:5px; font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-ink); }
+.cross .proof-go svg { width:9px; height:9px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+/* Hover belongs to devices that hover. On touch a tap tints the tile and nothing else. */
+@media (hover:hover) { .cross .proof-app:hover::before { opacity:1; transform:none; } }
+@media (hover:none) { .cross .proof-app:active { background-color:#24170f08; } }
+
+/* Narrower desktops: a slimmer lead cell and smaller names, so every name stays on one line. */
+@media (max-width:1179px) { .cross .proof-row,.cross .proof-row.apps { grid-template-columns:216px repeat(5,minmax(0,1fr)); } .cross .proof-row.apps { grid-template-columns:216px repeat(4,minmax(0,1fr)); } .cross .proof-lead { padding-right:16px; } .cross .proof-name b { font-size:16px; } .cross .proof-tile { padding-inline:10px; } }
+
+/* Phones and small tablets: the sentence sits above a sideways scroller. A cut-off tile at the edge says there is more. */
+@media (max-width:899px) {
+  .cross .proof-row,.cross .proof-row.apps { display:block; }
+  .cross .proof-lead { padding:20px var(--gutter) 16px; }
+  .cross .proof-tiles { display:flex; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none; border-top:1px solid var(--hair); scroll-margin-top:84px; }
+  .cross .proof-tiles::-webkit-scrollbar { display:none; }
+  .cross .proof-tiles[data-left] { --fade-left:20px; }
+  .cross .proof-tiles[data-right] { --fade-right:20px; }
+  .cross .proof-tiles:not(:focus-within) {
+    --fade:linear-gradient(90deg,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent);
+    -webkit-mask-image:var(--fade); mask-image:var(--fade);
+  }
+  /* Leave the entire inset outline visible and let keyboard users scroll in small steps. */
+  .cross .proof-tiles:focus-visible { outline:3px solid var(--carrot); outline-offset:-4px; scroll-snap-type:none; }
+  .cross .proof-tiles>li { flex:0 0 176px; scroll-snap-align:start; } .cross .proof-tiles>li:first-child { border-left:0; }
+  .cross .proof-name b { font-size:18px; }
+}

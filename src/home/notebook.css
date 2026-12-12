@@ -1,0 +1,140 @@
+/* The notebook: the signature piece. A real entry on a sheet of ruled paper, signed with the visitor's name. */
+.cross .nb-layout { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); grid-template-rows:auto 1fr; gap:24px clamp(28px,4.4vw,68px); align-items:start; }
+.cross .nb-side { min-width:0; }
+.cross .nb-side .head { padding-block:clamp(12px,2.5vw,36px) 32px; }
+.cross .nb-stage { grid-column:2; grid-row:1 / 3; min-width:0; padding-top:8px; }
+.cross .nb-below { position:sticky; top:88px; min-width:0; }
+
+/* The field is the only text control. Its other label is the signature line on the page. */
+.cross .nb-name { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; max-width:440px; border:none; background:none; box-shadow:none; padding:0; }
+.cross .nb-name label { justify-self:start; }
+.cross .nb-input { display:flex; align-items:center; gap:11px; height:52px; padding:0 14px; border-radius:12px; background:var(--card); box-shadow:0 0 0 1px var(--hair-strong),var(--lift-1); transition:box-shadow var(--t-fast); }
+.cross .nb-input:focus-within { box-shadow:0 0 0 2px var(--carrot),0 0 0 6px var(--carrot-soft); }
+.cross .nb-input .icon { width:20px; height:20px; color:var(--label); }
+.cross .nb-input input { flex:1; min-width:0; height:100%; border:0; border-radius:0; outline:0; background:none; font:inherit; font-size:16px; color:var(--ink); scroll-margin-block:180px 60px; }
+.cross .nb-input input::placeholder { color:var(--label); }
+.cross .nb-count { font:400 12px/1 var(--mono); color:var(--label); font-variant-numeric:tabular-nums; }
+.cross .nb-help { font-size:14px; line-height:20px; color:var(--soft); }
+
+/* Which entry to show: a tray with one raised pill that travels. */
+.cross .nb-pick { display:grid; justify-items:start; gap:10px; min-width:0; }
+.cross .nb-tabs { position:relative; display:flex; max-width:100%; padding:4px; border-radius:12px; background:color-mix(in srgb,var(--ink) 5%,transparent); box-shadow:inset 0 1px 2px #24170f0f; }
+.cross .nb-tabs [role=tab] { position:relative; z-index:1; min-height:44px; padding:6px clamp(8px,.9vw,13px); border-radius:8px; font-size:14px; font-weight:500; color:var(--soft); white-space:nowrap; transition:color var(--t-fast); }
+.cross .nb-tabs [role=tab][aria-selected=true] { color:var(--ink); }
+.cross .nb-pill { position:absolute; top:4px; left:0; height:calc(100% - 8px); border-radius:8px; background:var(--card); box-shadow:0 0 0 1px #24170f0a,0 1px 2px #24170f1f,0 4px 8px -4px #24170f1f; transition:transform 340ms cubic-bezier(.3,1.14,.4,1),width 340ms var(--ease); pointer-events:none; }
+
+.cross .nb-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px; }
+.cross .nb-actions .btn { min-width:212px; min-height:44px; flex:none; justify-self:stretch; }
+.cross .nb-actions .icon { width:18px; height:18px; }
+.cross .nb-result { color:var(--carrot-ink); font-size:14px; line-height:20px; }
+.cross .nb-result:empty { position:absolute; }
+.cross .nb-below>.more { margin-top:8px; min-height:44px; }
+
+/* Two sheets, the top one a little askew. */
+.cross .nb-desk { --row:28px; --tilt:-.6deg; --under:rotate(1.2deg); position:relative; display:grid; align-items:start; } .cross .nb-desk[data-turned=true] { transition:height 300ms var(--ease); }
+.cross .nb-desk::before { align-self:stretch; }
+.cross .nb-desk::before { content:""; grid-area:1/1; border:1px solid var(--hair-strong); border-radius:6px; background:var(--card); box-shadow:var(--lift-1); transform:var(--under); }
+.cross .nb-sheet { grid-area:1/1; position:relative; display:flex; flex-direction:column; min-width:0; padding:var(--row) 34px var(--row) 78px; border:1px solid var(--hair-strong); border-radius:6px; transform:rotate(var(--tilt));
+  background:repeating-linear-gradient(transparent 0 calc(var(--row) - 1px),color-mix(in srgb,var(--hair) 62%,transparent) calc(var(--row) - 1px) var(--row)) 0 -3px,var(--card);
+  box-shadow:var(--lift-2),0 16px 24px -12px #24170f0d,0 56px 56px -24px #24170f12; }
+/* Only the shown sheet takes room, so the page is as tall as its entry. */
+.cross .nb-sheet[data-state=off],.cross .nb-sheet[data-state=out] { position:absolute; inset:0 0 auto; visibility:hidden; opacity:0; pointer-events:none; }
+/* Turning the page: the top sheet lifts away, and the one that was waiting underneath comes forward and straightens. */
+.cross .nb-sheet[data-state=out] { z-index:2; animation:nb-lift 240ms cubic-bezier(.5,0,.8,.4) both; }
+.cross .nb-sheet[data-state=in] { z-index:1; animation:nb-settle 300ms var(--ease) both; }
+@keyframes nb-lift { from { visibility:visible; opacity:1; transform:rotate(var(--tilt)); } 55% { opacity:.9; } to { visibility:visible; opacity:0; transform:translate(-22px,-30px) rotate(calc(var(--tilt) - 2.6deg)); } }
+@keyframes nb-settle { from { transform:var(--under); } to { transform:rotate(var(--tilt)); } }
+/* The margin line and the punch holes. */
+.cross .nb-sheet::before { content:""; position:absolute; top:0; bottom:0; left:56px; width:1px; background:color-mix(in srgb,var(--carrot) 36%,transparent); }
+.cross .nb-holes { position:absolute; top:0; bottom:0; left:21px; display:flex; flex-direction:column; justify-content:space-around; padding-block:7%; pointer-events:none; }
+.cross .nb-holes i { width:14px; height:14px; border-radius:50%; background:var(--paper); box-shadow:inset 0 1px 2px #24170f38,0 0 0 1px #24170f0d; }
+
+/* Everything on the sheet sits on the rules. */
+.cross .nb-h { display:block; font:400 12px/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); margin:0; }
+.cross .nb-intro { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:20px; align-items:center; }
+.cross .nb-meta { grid-column:1 / -1; position:relative; display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:12px; font:400 12px/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .nb-meta::after,.cross .nb-line::after { content:""; position:absolute; left:0; right:0; bottom:3px; height:1px; background:var(--hair-strong); }
+.cross .nb-meta div { display:flex; gap:8px; white-space:nowrap; } .cross .nb-meta dd { color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums; }
+.cross .nb-q { grid-row:2; align-self:start; min-height:calc(var(--row)*4); font-size:14px; line-height:var(--row); color:var(--soft); } .cross .nb-q .nb-h,.cross .nb-wrong .nb-h { display:inline; margin-right:6px; }
+.cross .nb-claim { font:500 26px/var(--row) var(--display); letter-spacing:-.022em; color:var(--ink); text-wrap:pretty; }
+.cross .nb-pair { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,8fr); column-gap:28px; margin-top:var(--row); font-size:14px; line-height:var(--row); color:var(--soft); }
+.cross .nb-prior { color:var(--ink); } .cross .nb-prior a { display:inline-block; min-height:44px; color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:4px; overflow-wrap:anywhere; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
+.cross .nb-tail { white-space:nowrap; } .cross .nb-prior .icon { width:14px; height:14px; margin-left:5px; vertical-align:-2px; }
+.cross .nb-year { display:inline-block; margin-left:8px; font:400 12px/1 var(--mono); color:var(--label); }
+.cross .nb-wrong { position:relative; margin-top:var(--row); font-size:14px; line-height:var(--row); color:var(--ink); }
+.cross .nb-wrong summary { display:flex; align-items:center; gap:8px; min-height:calc(var(--row)*2); font-size:16px; font-weight:500; list-style:none; cursor:pointer; color:var(--carrot-ink); }
+.cross .nb-wrong summary::-webkit-details-marker { display:none; }
+.cross .nb-wrong summary .icon { width:18px; height:18px; transition:transform var(--t-fast) var(--ease); }
+.cross .nb-wrong[open] summary .icon { transform:rotate(45deg); }
+.cross .nb-wrong p { margin-bottom:var(--row); }
+/* A carrot bar on the margin line marks the way to prove it wrong. */
+.cross .nb-wrong::before { content:""; position:absolute; left:-23px; top:5px; bottom:3px; width:3px; border-radius:2px; background:var(--carrot); }
+
+/* The stamp */
+.cross .nb-seal { grid-column:2; grid-row:2; margin:0 3px 0 0; display:grid; grid-template-columns:auto auto; align-items:center; column-gap:8px; padding:8px 10px; border:2px solid var(--leaf-ink); border-radius:8px; outline:1.5px solid var(--leaf-ink); outline-offset:3px;
+  background:color-mix(in srgb,var(--leaf-soft) 34%,transparent); color:var(--leaf-ink); font:400 12px/17px var(--mono); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; transform:rotate(-7deg); opacity:.92; }
+.cross .nb-seal .icon { grid-row:span 2; width:28px; height:28px; } .cross .nb-seal b { font-weight:500; font-size:13px; }
+.cross .nb-sheet[data-state=in] .nb-seal { animation:nb-press 380ms var(--ease) 240ms both; }
+.cross .nb-desk[data-seen=true] .nb-sheet[data-state=on] .nb-seal { animation:nb-thunk 460ms var(--ease) 120ms; }
+@keyframes nb-press { 0% { opacity:0; transform:rotate(-7deg) scale(1.32); } 55% { opacity:.92; transform:rotate(-7deg) scale(.96); } 100% { opacity:.92; transform:rotate(-7deg) scale(1); } }
+@keyframes nb-thunk { 0%,100% { transform:rotate(-7deg) scale(1); } 34% { transform:rotate(-7deg) scale(1.13); } 68% { transform:rotate(-7deg) scale(.97); } }
+
+/* The signature block */
+.cross .nb-sign { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:end; margin-top:auto; scroll-margin-block:84px 48px; }
+.cross .nb-by { display:grid; min-width:0; cursor:text; }
+.cross .nb-line { position:relative; display:flex; align-items:flex-end; min-height:calc(var(--row)*2); container-type:inline-size; }
+.cross .nb-ink { display:block; max-width:100%; margin-bottom:1px; padding-inline:2px 6px; font:600 clamp(21px,calc(100cqi/(var(--n)*.46)),40px)/1 var(--script); color:var(--ink); overflow-wrap:anywhere; }
+.cross .nb-ink[data-empty] { color:var(--label); }
+.cross .nb-line::after { transition:background var(--t-fast); }
+.cross .nb-layout:has(.nb-input:focus-within) .nb-line::after { background:var(--carrot); }
+.cross .nb-caret { display:inline-block; width:1.5px; height:.74em; margin-inline:2px -3.5px; vertical-align:-.06em; border-radius:1px; background:var(--carrot-ink); }
+.cross .nb-ink[data-empty] .nb-caret { margin-inline:-1px 1px; }
+.cross .nb-desk[data-live=true] .nb-caret { animation:nb-blink 1.1s steps(1) infinite; }
+@keyframes nb-blink { 50% { opacity:0; } }
+
+@media (hover:hover) {
+  .cross .nb-tabs [role=tab]:hover { color:var(--ink); }
+  .cross .nb-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); }
+  .cross .nb-by:hover .nb-line::after { background:var(--carrot); }
+  .cross .nb-wrong summary:hover { text-decoration:underline; text-underline-offset:4px; }
+}
+
+/* The maker's imprint in the bottom corner, so a picture of the page says where it came from. */
+.cross .nb-imprint { margin-bottom:3px; display:flex; align-items:center; gap:7px; height:var(--row); font:700 16px/1 var(--display); letter-spacing:-.01em; color:var(--ink); }
+.cross .nb-imprint .rabbit { width:18.5px; fill:var(--carrot); } .cross .nb-imprint .eye,.cross .nb-imprint .nose { fill:var(--card); }
+
+@media (max-width:1199px) {
+  .cross .nb-tab-rest { display:none; }
+}
+@media (max-width:1099px) {
+  .cross .nb-layout { grid-template-columns:minmax(0,4fr) minmax(0,7fr); }
+}
+@media (max-width:1023px) {
+  .cross .nb-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:28px; max-width:720px; }
+  .cross .nb-side .head { padding-block:16px 24px; }
+  .cross .nb-stage { grid-column:auto; grid-row:auto; padding-top:0; }
+  .cross .nb-below { position:static; }
+  .cross .nb-name { max-width:none; }
+}
+@media (max-width:600px) {
+  .cross .nb-desk { --tilt:0deg; --under:translate(4px,5px); --row:24px; }
+  .cross .nb-sheet { padding:var(--row) 14px var(--row) 40px; }
+  .cross .nb-sheet::before { left:27px; }
+  .cross .nb-holes { left:8px; }
+  .cross .nb-holes i { width:10px; height:10px; }
+  .cross .nb-wrong::before { left:-14px; }
+  .cross .nb-intro { grid-template-columns:minmax(0,1fr); }
+  .cross .nb-meta { grid-row:2; justify-content:flex-start; column-gap:14px; }
+  .cross .nb-q { grid-row:3; min-height:0; }
+  .cross .nb-seal { grid-column:1; grid-row:1; margin:0 3px 18px 0; justify-self:end; }
+  .cross .nb-claim { font-size:20px; letter-spacing:-.015em; }
+  .cross .nb-tabs [role=tab] { padding-inline:clamp(8px,3.2vw,16px); }
+  .cross .nb-pair { grid-template-columns:minmax(0,1fr); row-gap:var(--row); }
+  .cross .nb-sign { grid-template-columns:minmax(0,1fr); gap:0; }
+  .cross .nb-imprint { justify-self:end; margin-bottom:0; }
+  .cross .nb-ink { font-size:clamp(21px,calc(100cqi/(var(--n)*.46)),32px); }
+  .cross .nb-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cross .nb-pill,.cross .nb-sheet,.cross .nb-seal,.cross .nb-caret,.cross .nb-line::after,.cross .nb-desk,.cross .nb-wrong .icon { animation:none!important; transition:none!important; }
+}

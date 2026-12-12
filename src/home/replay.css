@@ -1,0 +1,98 @@
+/* Keep the question and state together when the window bar wraps. */
+.cross .replay { margin-top:4px; }
+.cross .replay .window-title { white-space:normal; text-overflow:clip; }
+.cross .replay .window-state { white-space:nowrap; }
+@media (max-width:740px) {
+  .cross .replay .window-bar { position:relative; padding:10px 12px; }
+  .cross .replay .lights { display:none; }
+  .cross .replay .window-state { position:absolute; right:12px; top:10px; letter-spacing:0; }
+  .cross .replay-question { display:block; margin-top:4px; font:600 16px/1.25 var(--text); color:var(--ink); text-wrap:balance; }
+}
+
+/* A strip of sky, grass, then the dig in soil. */
+.cross .ground { --sky:76px; --den:64px; position:relative; container-type:inline-size; background:linear-gradient(var(--card) 0 var(--sky),var(--s0) var(--sky),var(--s2)); color:var(--cream); padding-top:calc(var(--sky) + 14px); overflow:hidden; }
+.cross .grass { position:absolute; z-index:2; left:0; top:calc(var(--sky) - 18px); width:100%; height:34px; pointer-events:none; }
+.cross .grass path { fill:#7da944; }
+.cross .ground .strata { top:var(--sky); }
+.cross .surface-bar { position:absolute; z-index:3; left:16px; right:16px; top:0; height:calc(var(--sky) - 18px); display:flex; align-items:center; gap:12px; }
+.cross .ground[data-wide=true] .surface-bar { right:calc(7% + 60px); }
+.cross .surface-bar .mono-label { margin-right:auto; }
+.cross .surface-bar button { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0 10px; border:1px solid var(--hair-strong); border-radius:8px; background:var(--card); font:400 12px/1 var(--mono); color:var(--soft); white-space:nowrap; transition:border-color var(--t-fast),color var(--t-fast); }
+.cross .surface-bar button:hover { border-color:var(--carrot); color:var(--carrot-ink); }
+.cross .surface-bar button:active { background:var(--carrot-soft); }
+.cross .surface-bar button:focus-visible { outline-offset:1px; }
+.cross .replay-toggle { min-width:80px; }
+.cross .replay-again i { font-style:normal; }
+.cross .replay-views { display:inline-flex; gap:6px; }
+.cross .replay-views button[aria-pressed=true] { background:var(--paper); color:var(--ink); border-color:var(--soft); }
+@media (max-width:600px) {
+  .cross .surface-bar { left:12px; right:12px; gap:8px; }
+  .cross .surface-bar .mono-label { display:none; }
+  .cross .replay-views { margin-right:auto; }
+  .cross .replay .strata { letter-spacing:.1em; }
+}
+.cross .ground[data-compact=true] .surface-bar button { padding-inline:6px; }
+.cross .ground[data-compact=true] .replay-toggle { min-width:72px; }
+
+/* The plan and these styles use the same measured window width. */
+.cross .dig { position:relative; height:392px; }
+.cross .mark { position:absolute; margin-top:-.5em; font:700 22px/1 var(--display); letter-spacing:-.02em; animation:drop var(--t-reveal) var(--ease) both; }
+.cross .mark.v1 { left:2.2%; }
+.cross .mark.v2 { right:2.2%; color:var(--leaf-soft); }
+.cross .ways { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.cross .way { fill:none; stroke:var(--s4); stroke-width:17; stroke-linecap:round; stroke-dasharray:1; animation:grow .6s var(--ease) both; }
+.cross .way.win.done,.cross .way.out { stroke:var(--leaf-ink); }
+.cross .way.out { stroke-width:44; }
+.cross .knot { position:absolute; transform:translate(-50%,-50%); background:var(--s4); border-radius:12px; padding:7px 12px; font-size:14px; font-weight:600; white-space:nowrap; animation:replay-fade var(--t-reveal) var(--ease) both; }
+@keyframes replay-fade { from { opacity:0; } }
+
+.cross .digger { position:absolute; width:108px; margin-top:calc(-.5 * var(--den)); transform:translateX(-50%); display:grid; justify-items:center; text-align:center; gap:2px; font-size:13px; line-height:1.15; }
+.cross .digger>b { font-family:var(--display); font-weight:700; padding-top:4px; }
+.cross .digger small { font-size:12px; color:var(--tan); }
+.cross .den,.cross .undug { width:var(--den); height:var(--den); border-radius:50%; }
+.cross .den { position:relative; background:var(--s5); display:grid; grid-template:100% / 100%; place-items:center; animation:pop var(--t-reveal) var(--ease) both; }
+.cross .undug { position:absolute; transform:translate(-50%,-50%); border:2px dashed #ffffff26; }
+.cross .den .rabbit { height:65%; width:auto; fill:var(--cream); }
+.cross .den .dirt { fill:var(--tan); }
+.cross .den .rabbit[data-pose=digging] { height:60%; }
+.cross .digger.killed .rabbit { opacity:.7; transform:translateY(4px); }
+.cross .digger.killed .den { box-shadow:0 0 0 3px var(--struck); }
+.cross .digger.skeptic.done .den { box-shadow:0 0 0 4px var(--leaf); background:var(--leaf-ink); }
+.cross .digger.gone .rabbit { opacity:0; }
+.cross .held { position:absolute; right:-16px; bottom:-2px; width:36px; height:36px; border-radius:12px; background:var(--cream); color:var(--ink); padding:4px; transform:rotate(9deg); }
+.cross .digger.running .held { animation:replay-tap .4s ease-in-out infinite alternate; }
+@keyframes replay-tap { to { transform:rotate(-10deg) translateY(2px); } }
+.cross .ground[data-paused=true] .running :is(.rabbit,.held,.dirt circle) { animation-play-state:paused; }
+.cross .instrument { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.cross .instrument .glow { stroke:var(--carrot); }
+.cross .ticks { display:flex; gap:3px; padding-top:2px; }
+.cross .ticks i { width:18px; height:18px; border-radius:5px; display:grid; place-items:center; font:700 12px/1 system-ui; color:var(--ink); background:var(--leaf); animation:pop var(--t-reveal) var(--ease) both; }
+.cross .ticks .fail { background:var(--struck-lit); }
+.cross .ticks .unknown { background:var(--s4); color:var(--sun); border:1px solid; }
+.cross .digger.learner .den { border-radius:20px; }
+.cross .digger.learner.done .den { box-shadow:0 0 0 3px var(--sun); }
+.cross .slip { position:absolute; bottom:calc(100% + 14px); width:186px; padding:12px 15px 13px; border-radius:8px 12px 12px; background:var(--sun); color:var(--ink); text-align:left; font-size:13.5px; line-height:1.32; transform:rotate(-2deg); animation:pop var(--t-reveal) var(--ease) both; }
+.cross .slip strong { display:block; font:700 16px/1.25 var(--display); }
+.cross .leaper { position:absolute; top:-82px; width:84px; margin-left:-42px; z-index:3; animation:replay-burst var(--t-leap) var(--ease) both; }
+.cross .leaper .rabbit { display:block; width:100%; fill:var(--ink); }
+.cross .leaper .eye { fill:var(--card); }
+.cross .leaper .shade { display:none; }
+@keyframes replay-burst { 0% { transform:translateY(114px) scale(.6); opacity:0; } 15% { opacity:1; } 55% { transform:translateY(-6px) rotate(-5deg); } 80% { transform:translateY(2px); } 100% { transform:none; } }
+
+/* A narrow panel shows one version plus the shared lesson, all within the frame. */
+.cross .ground[data-wide=false] { --den:60px; }
+.cross .ground[data-wide=false] .dig { height:540px; }
+.cross .ground[data-wide=false] .digger { width:min(120px,31%); }
+.cross .dig[data-view="0"] .digger.explorer { width:min(112px,24%); }
+.cross .ground[data-wide=false] .held { width:30px; height:30px; right:-9px; bottom:0; border-radius:8px; }
+.cross .ground[data-wide=false] .mark { font-size:18px; }
+.cross .ground[data-wide=false] .slip { left:calc(100% + 8px); bottom:auto; top:-28px; width:min(256px,calc(67cqw - 18px)); padding:10px 12px; font-size:14px; line-height:1.25; transform:none; }
+.cross .ground[data-wide=false] .ticks i { width:17px; height:17px; }
+
+/* The smallest first team is two pairs, with space for the instrument and the source name. */
+.cross .ground[data-compact=true] .dig[data-view="0"] .digger.explorer { --den:44px; width:47%; }
+.cross .ground[data-compact=true] .dig[data-view="0"] .explorer .held { width:26px; height:26px; }
+.cross .ground[data-compact=true] .mark { font-size:16px; }
+.cross .ground[data-compact=true] .knot { font-size:13px; padding:6px 8px; }
+.cross .ground[data-compact=true] .slip { font-size:13px; line-height:16px; padding:8px; }
+.cross .ground[data-compact=true] .slip strong { font-size:14px; }

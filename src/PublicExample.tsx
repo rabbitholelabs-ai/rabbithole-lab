@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import type { ExampleRoute } from "./example-route";
 import { RunPage } from "./RunPage";
+import { TopBar } from "./shell/TopBar";
 import "./style.css";
 
 export function renderExample(route: ExampleRoute) {
@@ -11,7 +12,7 @@ export function renderExample(route: ExampleRoute) {
     return;
   }
   document.title = "Example unavailable | Rabbithole";
-  root.render(<main className="runpage"><section className="rp-head"><div className="rp-in">
-    <h1>This example is unavailable.</h1><a className="ghost" href="/">Back to Rabbithole</a>
-  </div></section></main>);
+  root.render(<div className="shell"><TopBar links={[{ label: "Back to homepage", href: "/" }]} action={{ label: "Start a dig", href: "/" }} /><main className="runpage"><section className="rp-head"><div className="shell-in rp-in rp-state">
+    <h1>This example is unavailable.</h1><div className="actions"><a className="sbtn" href="/">Back to Rabbithole</a></div>
+  </div></section></main></div>);
 }

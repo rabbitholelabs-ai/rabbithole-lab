@@ -1,0 +1,162 @@
+/* The dig: five steps of one real run, in one soil panel. Text on soil is cream, tan and the lit accents only. */
+/* The old global soil pebbles do not belong to this design. */
+.cross #how::before { content:none; }
+.cross .descent-crust { position:absolute; inset:0 0 auto; height:56px; overflow:hidden; pointer-events:none; -webkit-mask-image:linear-gradient(#000 35%,transparent); mask-image:linear-gradient(#000 35%,transparent); }
+.cross .descent-box { --icon-glow:var(--carrot-lit); --tab:20%; border-block:1px solid var(--rule); background:color-mix(in srgb,var(--s6) 36%,transparent); }
+
+/* The stepper. One lit cell slides to the open step, and its bottom edge fills while the step is on show. */
+.cross .descent-steps { position:relative; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-bottom:1px solid var(--rule); scroll-margin-top:64px; }
+.cross .descent-steps [role=tab] { position:relative; z-index:1; display:flex; align-items:center; gap:12px; min-width:0; min-height:60px; padding:0 16px 0 24px; font-size:16px; font-weight:500; color:var(--tan); white-space:nowrap; transition:color var(--t-fast),background var(--t-fast); }
+.cross .descent-steps [role=tab]:first-of-type { padding-left:var(--gutter); } .cross .descent-steps [role=tab]+[role=tab] { border-left:1px solid var(--rule); }
+@media (hover:hover) { .cross .descent-steps [role=tab]:hover { color:var(--cream); background:color-mix(in srgb,var(--cream) 3%,transparent); } } .cross .descent-steps [role=tab][aria-selected=true] { color:var(--cream); }
+.cross .descent-box :focus-visible { outline-color:var(--carrot-lit); } .cross .descent-steps [role=tab]:focus-visible { outline-offset:-3px; scroll-margin-top:64px; }
+.cross .descent-num { font:500 12px/1 var(--mono); letter-spacing:.06em; color:var(--label-soil); transition:color var(--t-fast); } .cross .descent-steps [aria-selected=true] .descent-num { color:var(--carrot-lit); }
+.cross .descent-lit { position:absolute; left:0; top:0; bottom:-1px; width:var(--tab); background:color-mix(in srgb,var(--cream) 7%,transparent); box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--cream) 16%,transparent); transform:translateX(calc(var(--on)*100%)); transition:transform 420ms var(--ease); pointer-events:none; }
+.cross .descent-fill { position:absolute; inset:auto 0 0; height:2px; background:var(--carrot-lit); transform-origin:left; }
+.cross .descent-box:not([data-auto=off]) .descent-fill { animation:descent-fill 8s linear both; } .cross .descent-box[data-auto=wait] .descent-fill { animation-play-state:paused; }
+
+/* The stage: what the step means, the depth ruler, and the step's real data. All five panes share one cell, so the height never changes. */
+.cross .descent-stage { display:grid; grid-template-columns:minmax(0,31fr) 96px minmax(0,69fr); }
+.cross .descent-pane { grid-column:1/-1; grid-row:1; display:grid; grid-template-columns:subgrid; opacity:0; visibility:hidden; transition:opacity 200ms var(--ease),visibility 0s 200ms; }
+.cross .descent-pane[data-on=true] { opacity:1; visibility:visible; transition:opacity 220ms var(--ease) 80ms,visibility 0s; }
+.cross .descent-say { grid-column:1; min-width:0; padding:38px 0 112px var(--gutter); }
+.cross .descent-nav { grid-column:1; grid-row:1; align-self:end; z-index:1; padding:0 0 36px var(--gutter); } .cross .descent-nav .btn { gap:10px; } .cross .descent-nav .icon { width:16px; height:16px; }
+.cross .descent-label { font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); } .cross .descent-label b { font-weight:500; color:var(--carrot-lit); } .cross .descent-label span { margin-left:10px; }
+.cross .descent-say .two-tone { margin-top:16px; text-wrap:pretty; }
+.cross .descent-note { margin-top:22px; padding-top:14px; border-top:1px solid var(--rule); font-size:14px; line-height:1.5; color:var(--tan); } .cross .descent-note span { display:block; text-wrap:pretty; }
+.cross .descent-show { grid-column:3; min-width:0; padding:32px 36px 36px; border-left:1px solid var(--rule); }
+.cross .descent-pane[data-on=true] .descent-in { animation:descent-rise 420ms var(--ease) both; animation-delay:calc(var(--n,0)*60ms + 120ms); }
+
+/* The ladder sits on the line between the two columns: four steps down, and the fifth back at the surface. */
+.cross .descent-ruler { grid-column:2; grid-row:1; position:relative; z-index:1; background:repeating-linear-gradient(#ffffff26 0 1px,transparent 1px 4%) right 0 top 9%/6px 76% no-repeat; pointer-events:none; }
+.cross .descent-ruler span { position:absolute; right:36px; transform:translateY(-50%); font:500 12px/1 var(--mono); letter-spacing:.06em; white-space:nowrap; color:var(--label-soil); transition:color var(--t-med); }
+.cross .descent-ruler span::after { content:""; position:absolute; left:calc(100% + 8px); top:50%; width:14px; height:1px; background:var(--label-soil); } .cross .descent-ruler span:last-of-type::after { width:28px; }
+.cross .descent-ruler span[data-on=true] { color:var(--carrot-lit); }
+.cross .descent-digger { position:absolute; right:-19px; top:var(--at); display:grid; place-items:center; width:38px; height:38px; margin-top:-19px; border-radius:50%; background:var(--s6); box-shadow:0 0 0 1px var(--carrot-lit); transition:top 420ms var(--ease); }
+.cross .descent-digger .rabbit { display:block; height:24px; width:auto; fill:var(--cream); animation:none; } .cross .descent-digger .dirt circle { animation:none; }
+.cross .descent-digger[data-up=true] { box-shadow:0 0 0 1px var(--leaf); } .cross .descent-digger[data-up=true] .rabbit { margin-top:-3px; animation:descent-leap var(--t-leap) var(--ease) 200ms both; } .cross .descent-digger .eye { fill:var(--s6); } .cross .descent-digger .dirt { fill:var(--tan); }
+.cross .descent-box[data-auto=run] .descent-digger[data-up=false] .rabbit { animation:descent-dig .5s ease-in-out infinite alternate; }
+
+/* Shared small parts */
+.cross .descent-cap { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); } .cross .descent-cap .icon { width:16px; height:16px; color:var(--tan); } .cross .descent-cap i { font-style:normal; }
+.cross .descent-roster { display:flex; flex-wrap:wrap; align-items:center; gap:6px; } .cross .descent-roster .descent-cap { margin-right:6px; }
+.cross .descent-tag { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:color-mix(in srgb,var(--cream) 6%,transparent); box-shadow:inset 0 0 0 1px var(--rule); font-size:14px; line-height:18px; color:var(--cream); }
+.cross .descent-tag[data-gone=true] { background:none; color:var(--label-soil); text-decoration:line-through; text-decoration-color:var(--struck-lit); }
+.cross .descent-tag[data-new] { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sun) 60%,transparent); } .cross .descent-tag small { font:500 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--sun); }
+.cross .descent-mark { flex:none; width:10px; height:10px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.cross .descent-pips { display:flex; gap:5px; } .cross .descent-pips .descent-mark { width:15px; height:15px; }
+
+/* 01 Build the lab */
+.cross .descent-build { display:grid; gap:14px; }
+.cross .descent-ask blockquote { margin-top:9px; font:500 28px/1.15 var(--display); letter-spacing:-.02em; color:var(--cream); text-wrap:balance; } .cross .descent-ask blockquote::before { content:"“"; margin-left:-.42em; color:var(--label-soil); } .cross .descent-ask blockquote::after { content:"”"; color:var(--label-soil); }
+.cross .descent-ask p { margin-top:9px; max-width:66ch; font-size:14px; line-height:1.45; color:var(--tan); text-wrap:pretty; } .cross .descent-ask p b { font-weight:600; color:var(--cream); }
+.cross .descent-build>.descent-cap { margin-top:6px; }
+.cross .descent-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; list-style:none; border:1px solid var(--rule); border-radius:12px; }
+.cross .descent-checks li { display:grid; grid-template-columns:auto minmax(0,1fr); align-content:start; gap:3px 10px; padding:12px 16px 13px; } .cross .descent-checks li:nth-child(even) { border-left:1px solid var(--rule); } .cross .descent-checks li:nth-child(n+3) { border-top:1px solid var(--rule); }
+.cross .descent-checks b { font:500 12px/20px var(--mono); letter-spacing:.04em; color:var(--carrot-lit); } .cross .descent-checks strong { font:600 16px/20px var(--display); letter-spacing:-.005em; color:var(--cream); }
+.cross .descent-checks p { grid-column:2; font-size:14px; line-height:20px; color:var(--tan); text-wrap:pretty; }
+
+/* 02 Search */
+.cross .descent-search { display:grid; grid-template-columns:150px minmax(0,1fr); gap:0 28px; align-items:start; }
+.cross .descent-totals { display:grid; gap:26px; padding-top:4px; } .cross .descent-totals dd { margin-top:8px; font:400 40px/1 var(--mono); letter-spacing:-.05em; color:var(--cream); }
+.cross .descent-tools { display:grid; padding:0; list-style:none; border-top:1px solid var(--rule); }
+.cross .descent-tools li { display:grid; grid-template-columns:36px auto minmax(0,1fr) auto; align-items:center; gap:5px 14px; padding:12px 0 13px; border-bottom:1px solid var(--rule); }
+.cross .descent-tile { grid-row:1/span 2; }
+.cross .descent-tile { width:36px; height:36px; padding:5px; border-radius:8px; background:var(--cream); color:var(--ink); }
+.cross .descent-tile .instrument { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .descent-tile .glow { stroke:var(--carrot); }
+.cross .descent-tools b { font:600 16px/18px var(--display); color:var(--cream); }
+/* One mark per search. */
+.cross .descent-each { display:flex; gap:3px; } .cross .descent-each i { width:5px; height:12px; background:var(--tan); }
+.cross .descent-pane[data-on=true] .descent-each i { animation:descent-pop 220ms var(--ease) both; animation-delay:calc(var(--n,0)*45ms + 320ms); }
+.cross .descent-query,.cross .descent-unused { grid-column:2/-1; }
+.cross .descent-query { font:400 12px/18px var(--mono); color:var(--tan); overflow-wrap:anywhere; } .cross .descent-query span { display:inline-block; animation:descent-rise 260ms var(--ease); } .cross .descent-query span::before { content:"“"; } .cross .descent-query span::after { content:"”"; }
+.cross .descent-used { font:400 12px/18px var(--mono); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; color:var(--cream); }
+.cross .descent-tools li[data-used=false] .descent-tile { padding:4px; background:none; border:1px dashed #ffffff40; color:var(--label-soil); } .cross .descent-tools li[data-used=false] .glow { stroke:currentColor; } .cross .descent-tools li[data-used=false] b { color:var(--tan); }
+.cross .descent-unused { font-size:14px; line-height:18px; color:var(--label-soil); }
+
+/* 03 Strike down */
+.cross .descent-strike { display:grid; gap:20px 28px; } .cross .descent-strike[data-shared=true] { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+.cross .descent-fallen { display:grid; margin-top:12px; padding:0; list-style:none; border-top:1px solid var(--rule); }
+.cross .descent-fallen li { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:4px 12px; padding:16px 0 17px; border-bottom:1px solid var(--rule); }
+.cross .descent-den { grid-row:1/span 2; align-self:start; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--s6); box-shadow:0 0 0 1px var(--struck); }
+.cross .descent-den .rabbit { display:block; height:21px; width:auto; fill:var(--cream); opacity:.6; } .cross .descent-den .lid { stroke:var(--s6); }
+.cross .descent-fallen li>b { font:600 18px/22px var(--display); letter-spacing:-.01em; color:var(--tan); } .cross .descent-fallen li>b span { background:linear-gradient(var(--struck-lit),var(--struck-lit)) no-repeat 0 56%/100% 1.5px; }
+.cross .descent-ticks { display:flex; gap:4px; } .cross .descent-ticks>span { display:inline-flex; align-items:center; gap:4px; padding:4px 6px; border-radius:8px; box-shadow:inset 0 0 0 1px var(--rule); font:500 12px/1 var(--mono); letter-spacing:.04em; color:var(--label-soil); }
+.cross .descent-ticks .descent-mark { color:var(--leaf); } .cross .descent-ticks>span[data-pass=false] { background:color-mix(in srgb,var(--struck) 30%,transparent); box-shadow:none; color:var(--struck-lit); } .cross .descent-ticks>span[data-pass=false] .descent-mark { color:inherit; }
+.cross .descent-fallen li>p { grid-column:2/4; font-size:14px; line-height:20px; color:var(--tan); text-wrap:pretty; }
+.cross .descent-fallen li>.descent-why { color:var(--struck-lit); } .cross .descent-why b { font-weight:500; }
+.cross .descent-shared { align-self:start; padding:16px 18px 18px; border-radius:12px; background:color-mix(in srgb,var(--struck) 11%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--struck) 60%,transparent); }
+.cross .descent-shared .descent-cap { color:var(--struck-lit); }
+.cross .descent-shared-name { margin-top:16px; font:600 21px/1.15 var(--display); letter-spacing:-.02em; color:var(--cream); text-wrap:balance; } .cross .descent-shared-name b { display:block; margin-bottom:6px; font:500 12px/1 var(--mono); letter-spacing:.06em; color:var(--struck-lit); }
+.cross .descent-shared-q { margin-top:10px; font-size:14px; line-height:1.45; color:var(--tan); text-wrap:balance; }
+.cross .descent-reason { margin-top:14px; font-size:14px; line-height:1.45; color:var(--soft); text-wrap:pretty; }
+.cross .descent-reason b { display:block; margin-bottom:4px; font-weight:600; color:var(--leaf-ink); }
+.cross .descent-shared .descent-reason { border-top:1px solid var(--rule); padding-top:12px; color:var(--tan); }
+.cross .descent-shared .descent-reason b { color:var(--cream); }
+
+/* 04 Revise */
+.cross .descent-revise { display:grid; gap:26px; }
+.cross .descent-slips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:2px 2px 0; list-style:none; }
+.cross .descent-slips li { padding:16px 18px 18px; border-radius:12px; background:var(--sun); color:var(--ink); font-size:16px; line-height:1.4; text-wrap:pretty; rotate:-.7deg; } .cross .descent-slips li:nth-child(even) { rotate:.5deg; }
+.cross .descent-slips b { display:block; margin-bottom:7px; font:500 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; }
+.cross .descent-change { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:20px 28px; padding-top:22px; border-top:1px solid var(--rule); } .cross .descent-change .descent-roster { margin-top:12px; }
+.cross .descent-shift { display:grid; gap:10px; margin-top:12px; } .cross .descent-shift>span { display:flex; align-items:center; gap:12px; font-size:14px; line-height:18px; color:var(--cream); }
+.cross .descent-shift small { display:block; font:400 12px/15px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
+.cross .descent-shift [data-side=before] .descent-pips { color:var(--struck-lit); } .cross .descent-shift [data-side=after] .descent-pips { color:var(--leaf); }
+
+/* 05 Surface: the survivor comes up on paper. */
+.cross .descent-card { padding:22px 26px 18px; border-radius:12px; background:var(--card); color:var(--ink); }
+.cross .descent-card-top { display:flex; align-items:center; gap:14px; }
+.cross .descent-leap { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:var(--leaf-soft); box-shadow:inset 0 0 0 1px var(--leaf-ink); }
+.cross .descent-leap .rabbit { display:block; height:26px; width:auto; margin-top:-3px; fill:var(--ink); } .cross .descent-leap .eye { fill:var(--leaf-soft); }
+.cross .descent-pane[data-on=true] .descent-leap .rabbit { animation:descent-leap var(--t-leap) var(--ease) 260ms both; }
+.cross .descent-card-top p { flex:1; display:grid; gap:5px; min-width:0; } .cross .descent-card-top p b { font:600 18px/1.1 var(--display); letter-spacing:-.01em; }
+.cross .descent-card-top p span { font:400 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); } .cross .descent-card-top p i { margin-inline:8px; font-style:normal; }
+.cross .descent-claim { margin-top:18px; max-width:24em; font:500 28px/1.18 var(--display); letter-spacing:-.02em; text-wrap:balance; }
+.cross .descent-passes { display:flex; flex-wrap:wrap; gap:6px; margin-top:18px; padding:0; list-style:none; }
+.cross .descent-passes li { display:inline-flex; align-items:center; gap:6px; padding:5px 10px 5px 8px; border-radius:8px; background:var(--leaf-soft); font-size:14px; font-weight:500; line-height:18px; color:var(--leaf-ink); } .cross .descent-passes b { font:500 12px/1 var(--mono); letter-spacing:.04em; }
+.cross .descent-card-end { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:6px 24px; margin-top:18px; padding-top:12px; border-top:1px solid var(--hair); }
+.cross .descent-card-end p { min-width:0; font-size:14px; line-height:21px; } .cross .descent-card-end .mono-label { display:block; margin-bottom:2px; }
+.cross .descent-card-end p a { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
+@media (hover:hover) { .cross .descent-card-end p a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } }
+.cross .descent-card-end .icon { width:14px; height:14px; margin-left:5px; vertical-align:-2px; --icon-glow:var(--carrot); } .cross .descent-card-end small { margin-left:10px; font:400 12px/1 var(--mono); color:var(--label); }
+.cross .sec.soil .descent-card .more { color:var(--carrot-ink); } .cross .descent-card :focus-visible { outline-color:var(--carrot); }
+
+@keyframes descent-fill { from { transform:scaleX(0); } }
+@keyframes descent-pop { from { transform:scaleY(.2); opacity:0; } }
+@keyframes descent-rise { from { transform:translateY(8px); opacity:0; } }
+@keyframes descent-dig { from { transform:rotate(-5deg); } to { transform:rotate(4deg) translateY(1.5px); } }
+@keyframes descent-leap { 0% { transform:translateY(10px) scale(.85); } 45% { transform:translateY(-10px) scale(1.06); } 100% { transform:none; } }
+
+@media (max-width:1180px) {
+  .cross .descent-stage { grid-template-columns:minmax(0,34fr) 84px minmax(0,66fr); } .cross .descent-show { padding-inline:28px; }
+  .cross .descent-steps [role=tab] { padding-inline:16px 10px; gap:9px; font-size:14px; }
+  .cross .descent-search { grid-template-columns:minmax(0,1fr); gap:18px; } .cross .descent-totals { grid-template-columns:repeat(2,auto); justify-content:start; gap:40px; } .cross .descent-totals dd { font-size:28px; }
+  .cross .descent-strike[data-shared=true],.cross .descent-change { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:641px) and (max-width:1180px) {
+  .cross .descent-shared { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); column-gap:18px; }
+  .cross .descent-shared .descent-reason { grid-area:1/2/4/3; border-top:0; border-left:1px solid var(--rule); margin:0; padding:0 0 0 18px; }
+}
+/* Phone and tablet: the tabs scroll sideways, the panes stack and the ruler goes. */
+@media (max-width:899px) {
+  .cross .descent-box { --tab:clamp(146px,42vw,164px); }
+  .cross .descent-steps { display:flex; overflow-x:auto; scrollbar-width:none; } .cross .descent-steps [role=tab] { flex:0 0 var(--tab); padding-left:var(--gutter); }
+  .cross .descent-stage { grid-template-columns:minmax(0,1fr); } .cross .descent-ruler { display:none; }
+  .cross .descent-pane { display:block; } .cross .descent-pane[data-on=false] { display:none; } .cross .descent-say { padding:28px var(--gutter) 4px; } .cross .descent-show { padding:20px var(--gutter) 24px; border-left:0; }
+  .cross .descent-nav { grid-row:2; padding:0 var(--gutter) 28px; } .cross .descent-nav .btn { min-height:44px; }
+  .cross .descent-card-end p a { display:inline-block; padding-block:10px; vertical-align:middle; }
+}
+@media (max-width:640px) {
+  .cross .descent-ask blockquote,.cross .descent-claim { font-size:21px; }
+  .cross .descent-checks,.cross .descent-slips { grid-template-columns:minmax(0,1fr); } .cross .descent-checks li:nth-child(even) { border-left:0; } .cross .descent-checks li+li { border-top:1px solid var(--rule); }
+  .cross .descent-each i { width:4px; }
+  .cross .descent-fallen li { grid-template-columns:36px minmax(0,1fr); } .cross .descent-ticks { grid-column:2; } .cross .descent-fallen li>p { grid-column:2; } .cross .descent-den { grid-row:1/span 3; }
+  .cross .descent-card { padding:18px 18px 14px; } .cross .descent-card .more { min-height:44px; } .cross .descent-card-top { flex-wrap:wrap; gap:10px 14px; } .cross .descent-card-top p { flex:1 1 170px; }
+  .cross .descent-card-top p span { line-height:1.4; text-wrap:balance; }
+  .cross .descent-fallen li { padding-block:13px 14px; }
+}
+@media (max-width:359px) {
+  .cross .descent-tools li { column-gap:8px; }
+  .cross .descent-each { gap:2px; }
+}

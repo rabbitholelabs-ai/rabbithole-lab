@@ -1,0 +1,78 @@
+/* Launch: the console (a soil window on paper), a caption and three cells. */
+/* The PREVIEW chip is taller than the label's line. This keeps the label row the same height as every other section's. */
+.cross #launch .depth-tag { margin-block:-5px; }
+.cross .launch-console { --icon-glow:var(--carrot-lit); border:0; border-radius:20px; background:linear-gradient(var(--s4),var(--s5) 55%,var(--s6)); color:var(--cream); font-family:var(--mono);
+  box-shadow:0 0 0 1px var(--s3),0 0 0 9px var(--paper),0 1px 2px #24170f1f,0 16px 24px -12px #24170f2e,0 32px 32px -20px #24170f2e,0 64px 64px -32px #24170f47; }
+.cross .launch-console .window-bar { border-color:var(--rule); color:var(--tan); } .cross .launch-console .lights i { border-color:#ffffff38; } .cross .launch-console .window-state { color:var(--label-soil); text-transform:uppercase; }
+.cross .launch-body { position:relative; } .cross .launch-body .strata { opacity:.035; } .cross .launch-body>:not(.strata) { position:relative; }
+
+/* Top strip: the nodes and the meter. */
+.cross .launch-strip { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 24px; padding:14px 20px; border-bottom:1px solid var(--rule); font-size:12px; line-height:16px; letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
+.cross .launch-compute,.cross .launch-hours { display:flex; align-items:center; gap:12px; } .cross .launch-busy { color:var(--tan); font-variant-numeric:tabular-nums; }
+.cross .launch-nodes { display:flex; gap:4px; }
+.cross .launch-nodes i { width:12px; height:12px; background:#ffffff0f; box-shadow:inset 0 0 0 1px #ffffff24; transition:background var(--t-med),box-shadow var(--t-med); }
+.cross .launch-nodes i[data-busy=true] { background:var(--carrot); box-shadow:inset 0 1px 0 #ffffff40; } .cross .launch-body[data-live=true] .launch-nodes i[data-busy=true] { animation:launch-hum 3.4s ease-in-out infinite alternate; } .cross .launch-nodes i:nth-child(3n) { animation-delay:-1.3s; } .cross .launch-nodes i:nth-child(3n+1) { animation-delay:-2.6s; }
+.cross .launch-nodes i[data-own=true] { outline:1px solid var(--cream); outline-offset:1.5px; }
+@keyframes launch-hum { from { opacity:1; } to { opacity:.58; } }
+.cross .launch-hours b { min-width:5ch; text-align:right; font:500 16px/16px var(--mono); letter-spacing:0; color:var(--cream); font-variant-numeric:tabular-nums; }
+
+/* Rows. The highlight is one surface that slides to the picked row. */
+.cross .launch-rows { --row:88px; position:relative; }
+.cross .launch-rows::before { content:""; position:absolute; inset:0 0 auto; height:var(--row); background:#ffffff0b; box-shadow:inset 2px 0 0 var(--carrot-lit); transform:translateY(calc(var(--sel)*var(--row))); transition:transform 320ms var(--ease); pointer-events:none; }
+.cross .launch-rows li { height:var(--row); } .cross .launch-rows li+li { border-top:1px solid var(--rule); }
+.cross .launch-row { position:relative; display:grid; grid-template-columns:36px minmax(0,220px) minmax(0,1fr) minmax(0,400px); align-items:center; gap:4px 20px; width:100%; height:100%; padding:0 20px; color:inherit; font:inherit; transition:background var(--t-fast); }
+@media (hover:hover) { .cross .launch-row:hover { background:#ffffff08; } } .cross .launch-row:focus-visible { outline:2px solid var(--carrot-lit); outline-offset:-3px; border-radius:8px; }
+.cross .launch-burrow { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--s6); border:1px dashed #ffffff47; overflow:hidden; color:var(--tan); transition:border-color var(--t-med); }
+.cross .launch-row[data-phase=running] .launch-burrow { border:1.5px solid var(--carrot); } .cross .launch-row[data-phase=done] .launch-burrow { border-style:solid; }
+.cross .launch-burrow .rabbit { height:23px; margin-top:7px; fill:var(--cream); transform-origin:50% 90%; } .cross .launch-body[data-live=true] .launch-burrow .rabbit { animation:launch-dig .62s ease-in-out infinite alternate; } .cross .launch-burrow .eye { fill:var(--s6); } .cross .launch-burrow .dirt { fill:var(--tan); }
+.cross .launch-burrow .icon { width:20px; height:20px; animation:launch-in var(--t-med) var(--ease) both; }
+@keyframes launch-dig { from { transform:translateY(0) rotate(-4deg); } to { transform:translateY(2.5px) rotate(4deg); } }
+.cross .launch-what { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; min-width:0; animation:launch-in var(--t-med) var(--ease) both; }
+.cross .launch-what b { font:600 16px/1.2 var(--text); color:var(--cream); } .cross .launch-what span { font-size:12px; line-height:1; letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
+.cross .launch-hint { font-style:normal; font-size:12px; line-height:1; letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-lit); animation:launch-in var(--t-med) var(--ease) both; }
+.cross .launch-ask { font-size:12px; line-height:18px; color:var(--tan); animation:launch-in var(--t-med) var(--ease) both; }
+@keyframes launch-in { from { opacity:0; transform:translateY(5px); } }
+.cross .launch-state { display:grid; grid-template-columns:78px minmax(0,1fr) auto; align-items:center; gap:12px; font-size:12px; line-height:16px; }
+.cross .launch-phase { letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); } .cross .launch-row[data-phase=running] .launch-phase { color:var(--carrot-lit); } .cross .launch-row[data-phase=done] .launch-phase { color:var(--cream); }
+.cross .launch-bar { height:6px; background:#ffffff14; overflow:hidden; } .cross .launch-bar i { display:block; height:100%; background:var(--carrot); transition:width 360ms linear; }
+.cross .launch-row[data-phase=queued] .launch-bar { height:0; border-top:1px dashed #ffffff47; background:none; }
+.cross .launch-day { min-width:11ch; text-align:right; color:var(--tan); font-variant-numeric:tabular-nums; }
+.cross .launch-result { grid-column:2 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-width:0; color:var(--tan); animation:launch-in var(--t-med) var(--ease) both; }
+.cross .launch-console .chip { background:#ffffff1a; color:var(--cream); box-shadow:inset 0 0 0 1px #ffffff1f; }
+
+/* The picked row's test and stop rule, whole. All sheets share one cell so the footer keeps the height of the longest. */
+.cross .launch-sheets { display:grid; border-top:1px solid var(--rule); background:#0000002e; }
+.cross .launch-row,.cross .launch-sheets { scroll-margin-block:80px 16px; }
+.cross .launch-sheets:focus-visible,.cross .launch-back:focus-visible { outline-color:var(--carrot-lit); outline-offset:-3px; }
+.cross .launch-selected,.cross .launch-back { display:none; }
+.cross .launch-sheet { grid-area:1 / 1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 40px; margin:0; padding:18px 20px 20px 76px; visibility:hidden; opacity:0; transition:opacity var(--t-med) var(--ease),visibility 0s var(--t-med); }
+.cross .launch-sheet[data-on=true] { visibility:visible; opacity:1; transition:opacity var(--t-med) var(--ease); }
+.cross .launch-sheet dt { margin-bottom:6px; font-size:12px; line-height:16px; letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-lit); }
+.cross .launch-sheet dd { margin:0; font-size:12px; line-height:20px; color:var(--cream); text-wrap:pretty; }
+
+/* The caption and the three cells below the console. */
+.cross .launch-cells { margin-top:clamp(48px,6vw,88px); } .cross .launch-cells .icon { display:block; width:28px; height:28px; margin-bottom:20px; }
+.cross .launch-caption { max-width:60ch; margin:24px auto 0; font-size:14px; line-height:1.5; color:var(--soft); text-align:center; text-wrap:balance; }
+
+@media (max-width:1099px) { .cross .launch-row { grid-template-columns:36px minmax(0,200px) minmax(0,1fr) minmax(0,300px); } }
+@media (max-width:899px) {
+  .cross .launch-rows { --row:108px; }
+  .cross .launch-row { grid-template-columns:36px minmax(0,1fr) minmax(0,290px); grid-template-rows:auto auto; align-content:center; row-gap:6px; }
+  .cross .launch-burrow,.cross .launch-state { grid-row:1 / 3; } .cross .launch-ask { grid-column:2; grid-row:2; }
+  .cross .launch-sheet { padding-left:20px; }
+}
+@media (max-width:699px) {
+  .cross .launch-strip { padding-inline:14px; } .cross .launch-busy { display:none; }
+  .cross .launch-console .lights { display:none; } .cross .launch-console .window-title { white-space:normal; }
+  .cross .launch-rows { --row:150px; }
+  .cross .launch-row { grid-template-columns:36px minmax(0,1fr); grid-template-rows:auto auto auto; padding-inline:14px; column-gap:12px; row-gap:8px; }
+  .cross .launch-burrow { grid-row:1; } .cross .launch-ask { grid-column:1 / -1; grid-row:2; }
+  .cross .launch-state { grid-column:1 / -1; grid-row:3; grid-template-columns:70px minmax(0,1fr) auto; }
+  /* On a phone the sheet takes the height of the picked experiment only: nothing reserves empty room. */
+  .cross .launch-selected { display:block; padding:18px 14px 0; font:600 18px/1.2 var(--display); color:var(--cream); }
+  .cross .launch-sheet { grid-area:auto; display:none; grid-template-columns:minmax(0,1fr); padding:16px 14px 8px; } .cross .launch-sheet[data-on=true] { display:grid; }
+  .cross .launch-back { display:block; justify-self:start; min-height:44px; margin:0 4px 8px; padding-inline:10px; font:500 14px/1.4 var(--text); color:var(--carrot-lit); }
+  /* The three cells become compact rows: icon left, words right. */
+  .cross .launch-cells .cell { display:grid; grid-template-columns:28px minmax(0,1fr); column-gap:16px; padding-block:20px 22px; } .cross .launch-cells .icon { grid-row:1 / 3; margin:0; } .cross .launch-cells .cell p { margin-top:4px; }
+}
+@media (max-width:359px) { .cross .launch-result>span:last-child { display:none; } }

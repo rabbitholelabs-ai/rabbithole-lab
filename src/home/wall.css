@@ -1,0 +1,58 @@
+/* The specimen wall: six real survivors in one hairline grid. The wall is one object, so the cards have no corners. */
+.cross .wall-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin-inline:calc(-1*var(--gutter)); border-block:1px solid var(--hair); background:var(--hair); }
+/* Each card borrows the wall's rows, so the same line of every card in a row sits at the same height.
+   A card is not a link, so it does not light up under the pointer: its link, its fold and its button do. Text starts on the heading's line. */
+.cross .wall-card { position:relative; display:grid; grid-row:span 6; grid-template-rows:subgrid; row-gap:0; align-content:start; min-width:0; padding:28px clamp(16px,1.6vw,22px) 18px var(--gutter); background:var(--paper); outline-offset:-4px; }
+
+.cross .wall-top { grid-row:1; } .cross .wall-claim { grid-row:2; } .cross .wall-fate { grid-row:3; } .cross .wall-prior { grid-row:4; } .cross .wall-wrong { grid-row:5; } .cross .wall-card>.more { grid-row:6; }
+.cross .wall-top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.cross .wall-cost { font:400 12px/1.4 var(--mono); color:var(--label); white-space:nowrap; font-variant-numeric:tabular-nums; } .cross .wall-cost i { font-style:normal; opacity:.6; }
+.cross .wall-status { display:block; margin-bottom:8px; font:400 14px/20px var(--text); letter-spacing:0; color:var(--soft); }
+.cross .wall-status b { font-weight:500; color:var(--ink); }
+.cross .wall-claim { margin-top:14px; font:500 20px/1.22 var(--display); letter-spacing:-.015em; color:var(--ink); text-wrap:pretty; }
+
+/* The rivals asleep on the ground, and the one that got away. */
+.cross .wall-fate { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; align-self:end; margin-top:22px; border-bottom:1px solid var(--hair-strong); font-size:14px; line-height:18px; color:var(--soft); text-align:right; }
+.cross .wall-fate>span:last-child { padding-bottom:6px; font-weight:500; color:var(--leaf-ink); }
+.cross .wall-rabbits { position:relative; display:inline-flex; flex:none; align-items:flex-end; gap:3px; }
+.cross .wall-rabbits .rabbit { flex:none; width:auto; fill:var(--ink); } .cross .wall-rabbits .eye { fill:var(--paper); } .cross .wall-rabbits .lid { stroke:var(--paper); } .cross .wall-rabbits .nose { fill:var(--carrot); }
+.cross .wall-rabbits [data-pose=asleep] { height:18px; opacity:.6; } .cross .wall-rabbits [data-pose=leaping] { height:27px; margin-left:4px; }
+/* The ground under the survivor is leaf. */
+.cross .wall-rabbits::after { content:""; position:absolute; right:-2px; bottom:-1px; width:40px; height:2px; border-radius:1px; background:var(--leaf); }
+/* Leap once on entry. Hovering a non-interactive part of the card should not restart the animation. */
+.cross .wall-rabbits .shade { transform-box:fill-box; transform-origin:center; }
+.cross .wall-card[data-leapt] [data-pose=leaping]>:not(.shade) { animation:wall-leap var(--t-leap) var(--ease) calc(var(--col)*160ms + 120ms) backwards; }
+.cross .wall-card[data-leapt] .shade { animation:wall-shade var(--t-leap) var(--ease) calc(var(--col)*160ms + 120ms) backwards; }
+@keyframes wall-leap { 0% { transform:translate(-10px,2px); } 42% { transform:translate(2px,-18px); } 100% { transform:none; } }
+@keyframes wall-shade { 0% { transform:translateX(-10px); } 42% { transform:scaleX(.5); opacity:.1; } }
+
+.cross .wall-prior { margin-top:16px; }
+.cross .wall-prior h4 { margin:0; font-weight:400; }
+.cross .wall-prior p { margin-top:6px; font-size:14px; line-height:20px; color:var(--ink); text-wrap:pretty; }
+.cross .wall-prior a { display:inline-block; min-height:44px; color:var(--ink); text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
+.cross .wall-tail { white-space:nowrap; } .cross .wall-prior .icon { width:13px; height:13px; margin-left:4px; vertical-align:-1.5px; }
+.cross .wall-year { display:inline-block; margin-left:8px; font:400 12px/1 var(--mono); color:var(--label); }
+
+/* A proposed experiment and what would rule out the hypothesis. */
+.cross .wall-wrong { margin-top:16px; border-block:1px solid var(--hair); }
+.cross .wall-wrong summary { display:flex; align-items:center; gap:9px; min-height:44px; font-size:14px; font-weight:500; color:var(--ink); cursor:pointer; list-style:none; transition:color var(--t-fast); } .cross .wall-wrong summary::-webkit-details-marker { display:none; }
+@media (hover:hover) { .cross .wall-wrong summary:hover { color:var(--carrot-ink); } .cross .wall-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } }
+.cross .wall-wrong summary .icon { width:16px; height:16px; transition:transform var(--t-med) var(--ease); } .cross .wall-wrong[open] summary .icon { transform:rotate(45deg); }
+.cross .wall-wrong p { margin:2px 0 16px 7px; padding-left:15px; border-left:2px solid var(--carrot); font-size:14px; line-height:21px; color:var(--soft); text-wrap:pretty; }
+.cross .wall-wrong p b { display:block; margin-bottom:4px; font-weight:600; color:var(--ink); }
+@supports (interpolate-size:allow-keywords) {
+  .cross .wall-wrong { interpolate-size:allow-keywords; }
+  .cross .wall-wrong::details-content { block-size:0; overflow:clip; transition:block-size 320ms var(--ease),content-visibility 320ms allow-discrete; }
+  .cross .wall-wrong[open]::details-content { block-size:auto; }
+  @media (prefers-reduced-motion:reduce) { .cross .wall-wrong::details-content { transition:none; } }
+}
+.cross .wall-card>.more { justify-self:start; padding-block:12px 6px; min-height:44px; }
+.cross .wall-more { display:none; justify-content:center; padding-top:22px; } .cross .wall-more .icon { width:16px; height:16px; transition:transform var(--t-med) var(--ease); } .cross .wall-more [aria-expanded=true] .icon { transform:rotate(45deg); }
+
+@media (max-width:1023px) { .cross .wall-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px) {
+  .cross .wall-grid { grid-template-columns:minmax(0,1fr); } .cross .wall-grid[data-all=false] .wall-card:nth-child(n+4) { display:none; }
+  .cross .wall-card { padding-inline:var(--gutter); }
+  .cross .wall-more { display:flex; } .cross .wall-more .btn { min-height:44px; } .cross .wall-card>.more { min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) { .cross .wall-card *,.cross .wall-more .icon { animation:none!important; transition:none!important; } }

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Rabbit } from "./Hole";
+import { Working } from "./shell/TopBar";
 import { narrow, prepare, type Turn } from "./data";
 import type { Prepared } from "./runlogic";
 
 const ROUNDS = 2;
 const GUIDE_TIMEOUT_MS = 30_000;
+// A request that never reached the guide is reported in plain words, not the browser's own.
+const NO_ANSWER = "The lab did not answer. Check your connection and try again.";
 
-export type Draft = { crumbs: string[]; writing: boolean };
+export type Draft = { crumbs: [topic: string, ...answers: Turn[]]; writing: boolean; interrupted?: boolean };
 
 // The homepage hands over a topic. Up to two narrowing questions, both optional, then the
 // answers are compiled into a request the visitor can edit before launching the lab.
@@ -22,6 +24,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
   const pending = useRef<AbortController | null>(null);
   const deadline = useRef<number | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const drafting = useRef(false); // whether the last attempt was the final "prepare" call
 
   const leaveStep = () => {
@@ -35,7 +38,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
     drafting.current = done;
     const attempt = new AbortController();
     pending.current = attempt;
-    const crumbs = [a, ...ts.map((t) => t.a)];
+    const crumbs: Draft["crumbs"] = [a, ...ts];
     setArea(a); setTurns(ts); setText(""); setNote(""); setAsk(null);
     setBusy(done ? "writing" : "thinking"); onDraft({ crumbs, writing: done });
 
@@ -43,19 +46,23 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
       if (pending.current !== attempt) return;
       leaveStep();
       setBusy(""); setNote(message);
-      onDraft({ crumbs, writing: false });
+      onDraft({ crumbs, writing: false, interrupted: true });
     };
     deadline.current = window.setTimeout(() => failed("The guide took too long to reply."), GUIDE_TIMEOUT_MS);
     try {
       if (done) {
         const prepared = await prepare(a, ts, attempt.signal);
+        if (!prepared?.request?.question?.trim()) return failed("The guide returned an incomplete draft.");
         if (pending.current === attempt) onPrepared(prepared);
       } else {
         const next = await narrow(a, ts, attempt.signal);
+        if (!next?.question?.trim() || !Array.isArray(next.options) || !next.options.every((o) => typeof o === "string")) {
+          return failed("The guide returned an incomplete question.");
+        }
         if (pending.current === attempt) { setAsk(next); setBusy(""); }
       }
     } catch (e) {
-      failed(e instanceof Error ? e.message : "The guide could not reply.");
+      failed(e instanceof TypeError ? NO_ANSWER : e instanceof Error ? e.message : "The guide could not reply.");
     } finally {
       if (pending.current === attempt) {
         window.clearTimeout(deadline.current);
@@ -68,6 +75,10 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
     const first = window.setTimeout(() => { void step(topic, []); }, 0);
     return () => { window.clearTimeout(first); leaveStep(); };
   }, [topic]);
+  // A submitted choice disappears. Resume there unless the visitor moved to another control.
+  useEffect(() => {
+    if (!busy && document.activeElement === document.body) heading.current?.focus();
+  }, [busy]);
   const restart = () => { leaveStep(); onBack(); };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,6 +87,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
     if (ask) step(area, [...turns, { q: ask.question, a: t }]);
   };
   const withInput = ask && text.trim() ? [...turns, { q: ask.question, a: text.trim() }] : turns;
+  const interrupted = !ask && !busy;
   const writeManually = () => {
     leaveStep();
     onDirect([area, ...withInput.map((t) => t.a)].join(": "));
@@ -83,27 +95,26 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
 
   return (
     <div className="ask narrowing">
-      <ol className="funnel">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i} style={{ marginInline: `${i * 18}px` }}>{c}</li>)}</ol>
-      {busy && <span className="digging running"><span className="burrow"><Rabbit /></span></span>}
+      {!interrupted && <ol className="funnel" aria-label="Your topic so far">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i}><span>{c}</span></li>)}</ol>}
       <div aria-live="polite">
-        {busy === "thinking" && <h1 className="wait">Finding the interesting edges</h1>}
-        {busy === "writing" && <><h1 className="wait">Drafting your request</h1><p className="lede">You can edit the question, scope and spending cap before launching the lab.</p></>}
-        {!ask && !busy && <h1>Continue with your topic</h1>}
-        {ask && <><p className="optional">Optional question {turns.length + 1} of {ROUNDS}</p><h1>{ask.question}</h1></>}
+        {busy === "thinking" && <Working as="h1">Finding the interesting edges</Working>}
+        {busy === "writing" && <><Working as="h1">Drafting your request</Working><p className="lede">You can edit the question, scope and spending cap before launching the lab.</p></>}
+        {interrupted && <h1 ref={heading} tabIndex={-1}>Continue with your topic</h1>}
+        {ask && <><p className="optional shell-label bracket">Optional question {turns.length + 1} of {ROUNDS}</p><h1 ref={heading} tabIndex={-1}>{ask.question}</h1></>}
       </div>
       {ask && <>
-        <div className="options">{ask.options.map((o, i) => <button key={o} style={{ animationDelay: `${i * 70}ms` }} onClick={() => step(area, [...turns, { q: ask.question, a: o }])}>{o}</button>)}</div>
+        <div className="options">{ask.options.map((o, i) => <button key={i} style={{ animationDelay: `${i * 70}ms` }} onClick={() => step(area, [...turns, { q: ask.question, a: o }])}>{o}</button>)}</div>
         <form onSubmit={submit} className="small">
-          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} aria-label="Your own answer" placeholder="Or say it your way" /><button>Go</button>
+          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} aria-label="Your own answer" placeholder="Or say it your way" /><button className="sbtn plain">Go</button>
         </form>
-        <button className="quiet skip" onClick={() => step(area, withInput, true)}>Skip the questions and draft the request</button>
       </>}
       <p className="note" role="status">{note}</p>
       <div className="retry">
-        {!ask && !busy && <button className="new" onClick={() => step(area, turns, drafting.current)}>Try again</button>}
-        <button className="quiet" onClick={writeManually}>Write the request myself</button>
+        {interrupted && <button className="sbtn" onClick={() => step(area, turns, drafting.current)}>Try again</button>}
+        {ask && <button className="shell-link" onClick={() => step(area, withInput, true)}>Skip the questions and draft the request</button>}
+        <button className="shell-link" onClick={writeManually}>Write the request myself</button>
+        <button className="shell-link back soft" onClick={restart}>Start over</button>
       </div>
-      <button className="quiet" onClick={restart}>Start over</button>
     </div>
   );
 }

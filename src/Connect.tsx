@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import claudeIcon from "./assets/clients/claude-color.svg";
 import chatgptIcon from "./assets/clients/openai.svg";
 import cursorIcon from "./assets/clients/cursor.svg";
 import mcpIcon from "./assets/clients/mcp.svg";
 import { MCP_TOOLS } from "../packages/contracts/src/index.ts";
-import { AGENT_ACCESS, api, API_BASE, type ApiKey, ApiFailure, type NewApiKey } from "./api";
+import { AGENT_ACCESS, api, API_BASE, DOCS_API_BASE, type ApiKey, ApiFailure, type NewApiKey } from "./api";
+import { Icon } from "./brand/icons";
+import { CopyButton } from "./home/primitives";
 import { supabase } from "./data";
 import { ALPHA_LIMITS, snippets } from "./runlogic";
 import { checkAgentConnection, type ConnectionResult } from "./agentConnection";
@@ -16,12 +18,6 @@ const TOOL_SAYS: Record<string, string> = {
   rabbithole_cancel_run: "Stop a run",
 };
 
-function Copy({ text, label }: { text: string; label: string }) {
-  const [done, setDone] = useState(false);
-  const copy = async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 2000); } catch { setDone(false); } };
-  return <button type="button" className="copy" onClick={copy} aria-label={label}>{done ? "Copied" : "Copy"}</button>;
-}
-
 const APPS = [
   { id: "claude", label: "Claude", icon: claudeIcon },
   { id: "cursor", label: "Cursor", icon: cursorIcon },
@@ -29,33 +25,45 @@ const APPS = [
   { id: "other", label: "Another app", icon: mcpIcon },
 ] as const;
 type Client = (typeof APPS)[number]["id"] | "developer";
+export type ConnectionView = { client: Client; opened: boolean };
+export const PICKER: ConnectionView = { client: "claude", opened: false };
+
+// Navigation only selects instructions. The key form and its one-time secret stay mounted.
+export function connectionFromHash(hash: string): ConnectionView | null {
+  if (hash === "#connect" || hash === "#agents") return PICKER;
+  const app = APPS.find(({ id }) => hash === `#connect-${id}`);
+  return app ? { client: app.id, opened: true } : null;
+}
+
 const PREVIEW_PROMPT = "Use Rabbithole to preview a question about finding new planets. Show me the scope and spending cap. Stop before launch.";
 
 function CopyBlock({ text, label }: { text: string; label: string }) {
-  return <div className="code"><pre tabIndex={0}><code>{text}</code></pre><Copy text={text} label={label} /></div>;
+  // Long addresses may break after a slash, never inside a word.
+  const parts = text.split(/(?<=\/)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
+  return <div className="ag-code"><pre tabIndex={0}><code>{parts}</code></pre><CopyButton className="ag-copy" text={text} label={label} /></div>;
 }
 
 function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
-  const s = snippets(API_BASE);
+  const s = snippets(DOCS_API_BASE);
   const [mode, setMode] = useState("default");
-  if (client === "developer") return <div className="snip">
-    <div className="setup-format"><label htmlFor="api-interface">Interface</label><select id="api-interface" value={mode} onChange={e => setMode(e.target.value)}>
+  if (client === "developer") return <div className="ag-snip">
+    <div className="ag-format"><label htmlFor="api-interface">Interface</label><select id="api-interface" value={mode} onChange={e => setMode(e.target.value)}>
       <option value="default">HTTP API</option><option value="sdk">TypeScript SDK</option>
     </select></div>
     <p>Set RABBITHOLE_API_KEY in your shell. {mode === "sdk" ? "Build the SDK from the repository, then preview a request." : "List one run from your workspace. An empty list is a successful response."}</p>
     <CopyBlock text={mode === "sdk" ? s.sdk : s.curl} label="Copy the client example" />
-    {mode === "default" && <details className="api-start"><summary>Start a research run</summary>
+    {mode === "default" && <details className="ag-start"><summary>Start a research run</summary>
       <p>This request starts a run with a spending cap. Use the same idempotency key when retrying.</p>
       <CopyBlock text={s.startRun} label="Copy the start request" /></details>}
-    <a className="connector-reference" href={`${API_BASE}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI reference</a>
+    <a className="more ag-ref" href={`${DOCS_API_BASE}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI reference<i aria-hidden="true">›</i></a>
   </div>;
-  return <div className="snip">
-    {client === "claude" && <div className="setup-format"><label htmlFor="claude-format">Use with</label><select id="claude-format" value={mode} onChange={e => setMode(e.target.value)}>
+  return <div className="ag-snip">
+    {client === "claude" && <div className="ag-format"><label htmlFor="claude-format">Use with</label><select id="claude-format" value={mode} onChange={e => setMode(e.target.value)}>
       <option value="default">Claude chat</option><option value="code">Claude Code</option>
     </select></div>}
     {client === "claude" && mode === "default" ? <>
       <p>In Claude, open Customize → Connectors and add a custom web connector. Paste this server URL.</p>
-      <CopyBlock text={`${API_BASE}/mcp`} label="Copy the Claude connector URL" />
+      <CopyBlock text={`${DOCS_API_BASE}/mcp`} label="Copy the Claude connector URL" />
       <p>Choose API key, select Authorization: Bearer, then paste your Rabbithole key. Your workspace admin may need to enable custom connectors.</p>
     </> : client === "claude" ? <>
       <p>Set RABBITHOLE_API_KEY in your shell, run this command, then open /mcp in Claude Code.</p>
@@ -64,7 +72,7 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
       <p>{client === "cursor" ? "In Cursor’s MCP settings, open your user MCP configuration and add this entry under mcpServers. Keep any other servers you already use." : "Add this server to the private configuration of an MCP app that supports HTTP and bearer keys."} Replace YOUR_API_KEY with your Rabbithole key.</p>
       <CopyBlock text={s.json} label="Copy the MCP configuration" />
     </>}
-    <p className="preview-example">Try a free preview in your app</p>
+    <p className="ag-try">Try a free preview in your app</p>
     <CopyBlock text={PREVIEW_PROMPT} label="Copy the preview prompt" />
   </div>;
 }
@@ -97,9 +105,9 @@ function ConnectionCheck({ apiKey, onDenied }: { apiKey: string; onDenied: () =>
       if (pending.current === controller) { pending.current = null; setChecking(false); }
     }
   }
-  return <div className="connection-check">
-    <button type="button" className="copy" onClick={check} disabled={checking}>Test connection</button>
-    <p className="fine" role="status">{message}</p>
+  return <div className="ag-check">
+    <button type="button" className="btn quiet" onClick={check} disabled={checking}>Test connection</button>
+    <p className="ag-fine" role="status">{message}</p>
   </div>;
 }
 
@@ -158,67 +166,64 @@ function Keys() {
     catch (err) { setNote(err instanceof ApiFailure ? err.message : "Could not revoke the key. Try again."); }
   };
   return (
-    <div className="keys">
+    <div className="ag-keys">
       <h4>Your Rabbithole key</h4>
-      <form className="key-form" onSubmit={create}>
+      <form className="ag-key-form" onSubmit={create}>
         <label htmlFor="key-name">Key name</label>
         <input ref={nameInput} id="key-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-        <button disabled={busy}>{busy ? "Creating" : "Create key"}</button>
+        <button className="btn" disabled={busy}>{busy ? "Creating" : "Create key"}</button>
       </form>
-      {recovery && <div className="connection-check">
-        <p className="fine" role="status">{recovery} Create a key and update the credential in your agent.</p>
-        <button type="button" ref={replacementButton} className="copy" onClick={() => { nameInput.current?.focus(); nameInput.current?.select(); }}>Set up a replacement</button>
+      {recovery && <div className="ag-check ag-recover">
+        <p className="ag-fine" role="status">{recovery} Create a key and update the credential in your agent.</p>
+        <button type="button" ref={replacementButton} className="btn quiet" onClick={() => { nameInput.current?.focus(); nameInput.current?.select(); }}>Set up a replacement</button>
       </div>}
       {fresh && (
-        <div className="fresh" key={fresh.id}>
-          <p className="warn"><b>Copy this key now.</b> It is shown once. After you leave this page only its prefix is visible, and nobody can recover it.</p>
-          <div className="secret"><code>{fresh.key}</code><Copy text={fresh.key} label="Copy the API key" /></div>
+        <div className="ag-fresh" key={fresh.id}>
+          <p className="ag-warn"><b>Copy this key now.</b> It is shown once. After you leave this page only its prefix is visible, and nobody can recover it.</p>
+          <div className="ag-secret"><code>{fresh.key}</code><CopyButton className="ag-copy" text={fresh.key} label="Copy the API key" /></div>
           <ConnectionCheck apiKey={fresh.key} onDenied={() => retireDisplayedKey(fresh.id, "The server rejected this key.")} />
         </div>
       )}
       {keys.length > 0 && (
-        <ul className="key-list" aria-label="Your API keys">
+        <ul className="ag-key-list" aria-label="Your API keys">
           {keys.map((k) => (
             <li key={k.id}>
               <div><b>{k.name}</b><code>{k.prefix}…</code><span>Created {new Date(k.created_at).toLocaleDateString()}{k.last_used_at ? `, last used ${new Date(k.last_used_at).toLocaleDateString()}` : ""}</span></div>
               {revoking === k.id
-                ? <span className="confirm-inline"><span>Revoke it? Agents using it stop working.</span><button type="button" className="danger-solid" onClick={() => revoke(k.id)}>Revoke</button><button type="button" className="ghost" onClick={() => setRevoking(null)}>Keep</button></span>
-                : <button type="button" className="ghost" onClick={() => setRevoking(k.id)}>Revoke</button>}
+                ? <span className="ag-confirm"><span>Revoke it? Agents using it stop working.</span><button type="button" className="btn quiet ag-sure" onClick={() => revoke(k.id)}>Revoke</button><button type="button" className="btn quiet" onClick={() => setRevoking(null)}>Keep</button></span>
+                : <button type="button" className="btn quiet" onClick={() => setRevoking(k.id)}>Revoke</button>}
             </li>
           ))}
         </ul>
       )}
-      <p className="note" role="status">{note}</p>
-      <p className="fine">Keys belong to this browser's guest account. If you clear this site's data you lose the account, so revoke keys you no longer use.</p>
+      <p className="ag-note" role="status">{note}</p>
+      <p className="ag-fine">Keys belong to this browser's guest account. If you clear this site's data you lose the account, so revoke keys you no longer use.</p>
     </div>
   );
 }
 
-export function Connect() {
-  const [client, setClient] = useState<Client>("claude");
-  const [opened, setOpened] = useState(false);
+export function Connect({ view: { client, opened }, onChange }: { view: ConnectionView; onChange: (next: ConnectionView) => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const picker = useRef<HTMLDivElement>(null);
   function selectClient(next: Client) {
-    setClient(next);
-    setOpened(true);
+    onChange({ client: next, opened: true });
   }
   useEffect(() => {
     if (opened && window.matchMedia("(max-width: 760px)").matches) heading.current?.focus();
   }, [client, opened]);
   function back() {
-    setOpened(false);
+    onChange({ client, opened: false });
     requestAnimationFrame(() => picker.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus());
   }
-  const tools = <ul className="tools-planned" aria-label={AGENT_ACCESS === "alpha" ? "MCP tools" : "Planned MCP tools"}>{MCP_TOOLS.map((t) => <li key={t.name}><code>{t.name}</code><span>{TOOL_SAYS[t.name] ?? t.title}</span></li>)}</ul>;
+  const tools = <ul className="ag-tools" aria-label={AGENT_ACCESS === "alpha" ? "MCP tools" : "Planned MCP tools"}>{MCP_TOOLS.map((t) => <li key={t.name}><code>{t.name}</code><span>{TOOL_SAYS[t.name] ?? t.title}</span></li>)}</ul>;
 
   if (AGENT_ACCESS !== "alpha") return (
-    <div className="agents">
+    <div className="ag-panel ag-soon">
       <div>
-        <p className="soon">Coming soon</p>
+        <p className="ag-soon-tag">Coming soon</p>
         <h2>Connect your agent</h2>
         <p>Your agent sends a question, its scope and a budget. Rabbithole runs the whole investigation and returns one structured report: the competing hypotheses, what passed review and what failed, the papers behind each judgement, what is still uncertain, and what to test next.</p>
-        <p className="fine">An HTTP API, a TypeScript SDK and an MCP server are in development. Every run will be private to your account, capped by your budget and cancellable. Today you can try the same research process on this page.</p>
+        <p className="ag-fine">An HTTP API, a TypeScript SDK and an MCP server are in development. Every run will be private to your account, capped by your budget and cancellable. Today you can try the same research process on this page.</p>
       </div>
       {tools}
     </div>
@@ -226,25 +231,28 @@ export function Connect() {
 
   const currentApp = APPS.find(app => app.id === client);
   return (
-    <div className="agents live client-picker" data-open={opened}>
-      <div className="agents-intro" ref={picker}>
+    <div className="ag-panel ag-picker" data-open={opened}>
+      <div className="ag-intro" ref={picker}>
         <h2>Connect your agent</h2>
         <p>Where do you want to use Rabbithole?</p>
-        <div className="app-options" role="group" aria-label="Choose your app">
-          {APPS.map(app => <button type="button" key={app.id} aria-pressed={client === app.id} onClick={() => selectClient(app.id)}>
-            <span className="app-mark"><img src={app.icon} alt="" width="26" height="26" /></span>
-            <span>{app.label}</span><span className="app-arrow" aria-hidden="true">→</span>
+        <div className="ag-apps" role="group" aria-label="Choose your app">
+          {APPS.map(app => <button type="button" key={app.id} id={`connect-${app.id}`} aria-pressed={client === app.id} aria-controls="agent-setup" onClick={() => selectClient(app.id)}>
+            <span className="ag-app-mark"><img src={app.icon} alt="" width="26" height="26" /></span>
+            <span>{app.label}</span><span className="ag-app-arrow" aria-hidden="true">→</span>
           </button>)}
         </div>
-        <button className="developer-option" type="button" aria-pressed={client === "developer"} onClick={() => selectClient("developer")}>API &amp; SDK</button>
-        <details className="tool-details"><summary>Research tools and limits</summary>{tools}
-          <ul className="alpha-limits" aria-label="Alpha limits">{ALPHA_LIMITS.map(l => <li key={l}>{l}</li>)}</ul>
+        <button className="ag-dev" type="button" aria-pressed={client === "developer"} aria-controls="agent-setup" onClick={() => selectClient("developer")}>
+          <span className="ag-app-mark" aria-hidden="true"><Icon name="key" /></span>
+          <span>API &amp; SDK</span><span className="ag-app-arrow" aria-hidden="true">→</span>
+        </button>
+        <details className="ag-details"><summary>Research tools and limits</summary>{tools}
+          <ul className="ag-limits" aria-label="Alpha limits">{ALPHA_LIMITS.map(l => <li key={l}>{l}</li>)}</ul>
         </details>
       </div>
-      <div className="agents-setup">
-        <button type="button" className="app-back" onClick={back}>← Choose another app</button>
-        <h3 ref={heading} tabIndex={-1}>{currentApp ? currentApp.label : "API & SDK"}</h3>
-        {client === "chatgpt" && <p>ChatGPT setup is coming once Rabbithole supports OAuth. You can preview the same research question in the <a href="#hero-title">web app</a> today.</p>}
+      <div className="ag-setup" id="agent-setup">
+        <button type="button" className="ag-back" onClick={back}>← Choose another app</button>
+        <h3 ref={heading} id="agent-client" tabIndex={-1}>{currentApp ? currentApp.label : "API & SDK"}</h3>
+        {client === "chatgpt" && <p className="ag-later">ChatGPT setup is coming once Rabbithole supports OAuth. You can preview the same research question in the <a href="#hero-title">web app</a> today.</p>}
         <div hidden={client === "chatgpt"}><Keys /></div>
         {client !== "chatgpt" && <SetupInstructions key={client} client={client} />}
       </div>

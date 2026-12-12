@@ -8,7 +8,7 @@ export function Spec({ lab, crumbs, writing, cycles = 3 }: { lab: Lab | null; cr
   return (
     <div className="desk">
       <article className={`spec ${writing ? "writing" : ""} ${lab ? "ready" : ""}`} aria-busy={writing}>
-        <p className="spec-tag">{lab ? "Lab spec, version 1" : writing ? "Writing your spec" : "Lab spec, draft"}</p>
+        <p className="spec-tag shell-label bracket">{lab ? "Lab spec, version 1" : writing ? "Writing your spec" : "Lab spec, draft"}</p>
         <h2>{lab?.name ?? crumbs[0]}</h2>
         {lab ? <>
           <p className="q">{lab.question}</p>

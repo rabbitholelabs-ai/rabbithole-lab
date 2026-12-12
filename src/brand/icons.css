@@ -1,0 +1,5 @@
+/* Line icons in the house style of the dig instruments: a 48-unit grid, 3-unit round strokes, and one carrot stroke per icon.
+   They take the text colour and scale with the text. On soil, set --icon-glow to the lighter carrot. On a carrot fill, add `flat`. */
+.icon { display:inline-block; flex:none; width:1.5em; height:1.5em; vertical-align:-.36em; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.icon .glow { stroke:var(--icon-glow,var(--carrot,#f05e1b)); }
+.icon.flat .glow { stroke:currentColor; }
