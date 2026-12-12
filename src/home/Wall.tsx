@@ -14,6 +14,7 @@ const FIRST = 3; // cards a phone shows before "Show all six"
 
 function Card({ s, column, landing, onDirect }: { s: Specimen; column: number; landing: boolean; onDirect: (question: string) => void }) {
   const v = s.survivor, struck = s.ideas.filter((i) => i.status === "struck").length;
+  const showCost = s.slug !== "earworms"; // The legacy sample has a fixture price, not a recorded spend.
   // The survivor leaps once, the first time its card comes into view. Nothing else arrives.
   const card = useRef<HTMLLIElement>(null), met = useInView(card, { once: true, margin: "0px 0px -18% 0px" });
   // The earlier paper's last word, its arrow and its year stay on one line.
@@ -23,12 +24,21 @@ function Card({ s, column, landing, onDirect }: { s: Specimen; column: number; l
     <li ref={card} className="wall-card" data-leapt={met || undefined} style={{ ["--col" as string]: column }} tabIndex={landing ? -1 : undefined}>
       <p className="wall-top">
         <span className="mono-label">{s.field}</span>
-        <span className="wall-cost"><span className="sr">{C.card.cost} </span>${s.costUsd}<i aria-hidden="true"> · </i><span className="sr">, {C.card.time} </span>{s.seconds} s</span>
+        <span className="wall-cost">
+          {showCost && <><span className="sr">{C.card.cost} </span>${s.costUsd}<i aria-hidden="true"> · </i></>}
+          <span className="sr">{C.card.time} </span>{s.seconds} s
+        </span>
       </p>
-      <h3 className="wall-claim">{v.claim}</h3>
+      <h3 className="wall-claim">
+        <span className="wall-status"><b>Hypothesis</b> · Test not run</span>
+        {v.claim}
+      </h3>
       <p className="wall-fate">
         <span className="wall-rabbits" aria-hidden="true">{Array.from({ length: struck }, (_, i) => <Rabbit key={i} pose="asleep" />)}<Rabbit pose="leaping" /></span>
-        <span>{struck ? C.died.replace("{n}", String(struck)) : C.diedNone}</span>
+        <span>
+          <span className="sr">{struck} struck down. </span>
+          Survived AI review
+        </span>
       </p>
       {v.closest && (
         <div className="wall-prior">
@@ -38,11 +48,12 @@ function Card({ s, column, landing, onDirect }: { s: Specimen; column: number; l
       )}
       {v.proveWrong && (
         <details className="wall-wrong">
-          <summary><Icon name="plus" />{C.card.falsify}</summary>
-          <p>{v.proveWrong}</p>
+          <summary><Icon name="plus" />{v.test ? "Proposed test" : C.card.falsify}<span className="sr"> for {v.name}</span></summary>
+          {v.test && <p>{v.test}</p>}
+          <p>{v.test && <b>{COPY.notebook.fields.falsify}</b>}{v.proveWrong}</p>
         </details>
       )}
-      <More onClick={() => onDirect(s.question)}>{LOCAL_COPY.dig}</More>
+      <More onClick={() => onDirect(s.question)}>{LOCAL_COPY.dig}<span className="sr"> in {s.field}</span></More>
     </li>
   );
 }
