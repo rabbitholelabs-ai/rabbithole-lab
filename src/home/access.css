@@ -9,7 +9,6 @@
 .cross .access-plan.featured::before { content:""; position:absolute; inset:-1px -1px auto; height:2px; background:var(--carrot); }
 .cross .access-plan .access-tag { display:flex; align-items:center; gap:12px; min-height:24px; margin:0; font:400 12px/16px var(--mono); letter-spacing:.06em; color:var(--label); }
 .cross .access-tag b { font-weight:500; color:var(--carrot-ink); } .cross .access-tag .icon { margin-left:auto; width:24px; height:24px; color:var(--ink); }
-.cross .access-tag .chip { background:transparent; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--carrot) 45%,transparent); border-radius:8px; color:var(--carrot-ink); font-size:12px; }
 .cross .access-plan .access-name { margin-top:20px; font:500 28px/32px var(--display); letter-spacing:-.02em; color:var(--ink); }
 .cross .access-plan .access-price { margin-top:8px; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); }
 .cross .access-plan .access-line { margin-top:2px; padding-bottom:24px; font-size:16px; line-height:24px; color:var(--soft); text-wrap:pretty; }
@@ -17,10 +16,24 @@
 .cross .access-points li { display:flex; align-items:flex-start; gap:10px; padding:12px 0 11px; border-top:1px solid var(--hair); font-size:14px; line-height:20px; color:var(--ink); }
 .cross .access-points .icon { width:16px; height:16px; margin-top:2px; color:var(--label); }
 .cross .access-action { display:flex; align-items:flex-end; padding-top:26px; border-top:1px solid var(--hair); }
+.cross .access-action .btn { min-height:44px; scroll-margin-top:84px; }
 .cross .access-action .btn .icon { width:16px; height:16px; transition:transform var(--t-fast); }
-/* Plain words in the shared button's box, so they sit on the buttons' own line: no fill, no shadow, no press. */
-.cross .access-plan .access-action .access-soon,.cross .access-plan .access-action .access-soon:hover,.cross .access-plan .access-action .access-soon:active { margin:0; padding-inline:0; background:none; box-shadow:none; transform:none; color:var(--soft); cursor:default; }
-@media (max-width:899px) { .cross .access-plans { grid-template-rows:none; } .cross .access-plan { padding-block:28px 32px; } .cross .access-plan.featured::before { inset:-1px 0 auto; } }
+/* Stacked plans share a line for the name, number and mark. Phones show the two main differences per plan. */
+@media (max-width:899px) {
+  .cross .access-plans { grid-template-rows:none; }
+  .cross .access-plan { grid-row:auto; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto; padding-block:24px; }
+  .cross .access-plan.featured::before { inset:-1px 0 auto; }
+  .cross .access-plan .access-tag { grid-area:1 / 2; }
+  .cross .access-plan .access-name { grid-area:1 / 1; margin-top:0; font-size:24px; line-height:28px; }
+  .cross .access-price,.cross .access-line,.cross .access-points,.cross .access-action { grid-column:1 / -1; }
+  .cross .access-plan .access-line { padding-bottom:16px; }
+  .cross .access-points { grid-row:auto; grid-template-rows:auto; }
+  .cross .access-points li { padding-block:8px; }
+  .cross .access-action { padding-top:16px; }
+}
+@media (max-width:700px) {
+  .cross .access-points li:nth-child(n+3) { display:none; }
+}
 
 /* FAQ. The title keeps the first third; the questions take the other two, under the plans' own dividing line. */
 .cross .access-faq { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); margin:clamp(56px,7vw,96px) calc(-1*var(--gutter)) 0; border-block:1px solid var(--hair); scroll-margin-top:84px; }
@@ -28,7 +41,7 @@
 .cross .access-faq-title { position:sticky; top:88px; font:500 28px/32px var(--display); letter-spacing:-.02em; color:var(--ink); text-wrap:balance; }
 .cross .access-faq-list { min-width:0; border-left:1px solid var(--hair); }
 .cross .access-q+.access-q { border-top:1px solid var(--hair); }
-.cross .access-q summary { position:relative; display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:64px; padding:20px var(--gutter); list-style:none; cursor:pointer; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); outline-offset:-4px; transition:background-color var(--t-fast); }
+.cross .access-q summary { position:relative; display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:64px; padding:20px var(--gutter); list-style:none; cursor:pointer; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); outline-offset:-4px; scroll-margin-top:84px; transition:background-color var(--t-fast); }
 .cross .access-q summary::-webkit-details-marker { display:none; }
 @media (hover:hover) { .cross .access-q summary:hover { background-color:#24170f08; } .cross .access-action a.btn:hover .icon,.cross .access-action button.btn:hover .icon { transform:translateX(2px); } } /* the house hover fill on paper: ink at 3% */
 /* An opened row draws a rule under its question. */

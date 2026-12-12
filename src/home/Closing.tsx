@@ -1,6 +1,6 @@
 // Section 8 and the footer: the closing statement, the question box again, the visitor's digs, and the bottom of the burrow.
 import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { API_BASE } from "../api";
+import { API_BASE as DOCS_API_BASE } from "../api";
 import { Icon } from "../brand/icons";
 import { EARWORM_EXAMPLE_URL } from "../example-route";
 import { Rabbit } from "../Rabbit";
@@ -16,6 +16,7 @@ import "./closing.css";
 const LOCAL_COPY = {
   agentLine: "Are you an agent?",
   agentLink: "Read the API description",
+  newTab: " (opens in a new tab)",
   corners: ["Generate", "Strike down", "Launch", "Your name"], // the three verbs, in their fixed order, then what the visitor leaves with
   restOne: "{n} idea was struck down",
   restMany: "{n} ideas were struck down",
@@ -24,12 +25,13 @@ const LOCAL_COPY = {
   bedrock: "Bedrock",
   footerNav: "Footer",
 };
-const OPENAPI = `${API_BASE}/openapi.json`;
+const OPENAPI = `${DOCS_API_BASE}/openapi.json`;
 
-// Where each footer label goes. A label with no entry is set as plain words, never as a dead link.
-const TARGETS: Record<string, { href: string; out?: boolean }> = {
+// Require a destination at compile time for every link in the shared copy.
+type FooterLink = (typeof COPY.footer.columns)[number]["links"][number];
+const TARGETS: Record<FooterLink, { href: string; out?: boolean }> = {
   "How a dig works": { href: "#how" }, "The notebook": { href: "#notebook" }, "Launch preview": { href: "#launch" }, "Access": { href: "#access" },
-  "Get an API key": { href: "#connect" }, "MCP setup": { href: "#agents" }, "TypeScript SDK": { href: "#agents" }, "API reference": { href: OPENAPI, out: true },
+  "Get an API key": { href: "#connect" }, "MCP setup": { href: "#example-mcp" }, "TypeScript SDK": { href: "#example-sdk" }, "API reference": { href: OPENAPI, out: true },
   "Earworm sample report": { href: EARWORM_EXAMPLE_URL }, "Specimens": { href: "#specimens" }, "FAQ": { href: "#faq" }, "Your digs": { href: "#digs" },
 };
 
@@ -127,7 +129,9 @@ export function Closing({ labs, onStart, onDirect }: { labs: ReactNode; onStart:
         <div className="closing-centre">
           <Head title={C.h2}><p className="closing-line">{C.line}</p></Head>
           <Ask typed={{ text: "", note: "" }} onStart={onStart} onDirect={onDirect} label={C.askLabel} />
-          <p className="closing-agent">{LOCAL_COPY.agentLine} <a className="more" href={OPENAPI} target="_blank" rel="noreferrer">{LOCAL_COPY.agentLink}<i aria-hidden="true">›</i></a></p>
+          <p className="closing-agent">{LOCAL_COPY.agentLine} <a className="more" href={OPENAPI} target="_blank" rel="noreferrer">
+            {LOCAL_COPY.agentLink}<span className="sr">{LOCAL_COPY.newTab}</span><Icon name="external" />
+          </a></p>
         </div>
         <Side at="right" labels={[L[1], L[3]]} seed={29} />
       </div>
@@ -149,6 +153,7 @@ export function Closing({ labs, onStart, onDirect }: { labs: ReactNode; onStart:
 
 // "#top" is the hero, which starts under the top bar. The surface is the very top of the page, so go there and hand focus to the mark.
 function toSurface(e: React.MouseEvent) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
   scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (location.hash) history.replaceState(null, "", location.pathname + location.search); // no stale section in the address
@@ -185,9 +190,11 @@ export function Footer() {
               <ul aria-labelledby={`${uid}-${i}`}>
                 {col.links.map((label) => {
                   const to = TARGETS[label];
-                  return <li key={label}>{to
-                    ? <a href={to.href} {...(to.out ? { target: "_blank", rel: "noreferrer" } : {})}>{label}{to.out ? <Icon name="external" /> : <i aria-hidden="true">›</i>}</a>
-                    : <span>{label}</span>}</li>;
+                  return <li key={label}>
+                    <a href={to.href} {...(to.out ? { target: "_blank", rel: "noreferrer" } : {})}>
+                      {label}{to.out ? <><span className="sr">{LOCAL_COPY.newTab}</span><Icon name="external" /></> : <i aria-hidden="true">›</i>}
+                    </a>
+                  </li>;
                 })}
               </ul>
             </div>

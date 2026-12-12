@@ -20,9 +20,12 @@
 .cross .closing .closing-centre .head { padding-block:clamp(48px,6.4vw,88px) clamp(28px,3.2vw,44px); }
 .cross .closing .closing-centre .title { font-size:clamp(40px,4.6vw,64px); line-height:1.04; letter-spacing:-.035em; }
 .cross .closing-line { margin-top:18px; max-width:30em; font-size:clamp(16px,1.35vw,18px); line-height:1.5; color:var(--soft); text-wrap:balance; }
-.cross .closing .closing-centre .asker .tries { justify-content:center; }
+.cross .closing .closing-centre .asker { max-width:640px; margin-inline:auto; }
+.cross .closing .closing-centre .asker .ask-ways { justify-content:center; }
+@media (min-width:701px) { .cross .closing .closing-centre .asker .tries { justify-content:center; } }
 .cross .closing-agent { margin-top:16px; font-size:14px; line-height:20px; color:var(--soft); }
 .cross .closing .closing-agent .more { gap:6px; margin-left:2px; padding-block:12px; font-size:14px; }
+.cross .closing-agent .icon { width:16px; height:16px; }
 
 /* Your digs: the title keeps the first third, the lists take the other two. */
 .cross .closing-runs { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); margin:clamp(48px,6vw,80px) calc(-1*var(--gutter)) 0; border-block:1px solid var(--hair); scroll-margin-top:84px; }
@@ -32,6 +35,7 @@
 .cross .closing-runs-body { display:grid; min-width:0; border-left:1px solid var(--hair); }
 .cross .closing-runs-empty { display:flex; align-items:center; gap:12px; padding:24px var(--gutter); font-size:16px; line-height:24px; color:var(--soft); }
 .cross .closing-runs-empty .rabbit { flex:none; width:20px; fill:var(--ink); } .cross .closing-runs-empty .eye { fill:var(--paper); }
+.cross .closing-runs-list { min-width:0; overflow-wrap:anywhere; }
 .cross .closing-runs-list:empty { display:none; } .cross .closing-runs-list:not(:empty)+.closing-runs-empty { display:none; }
 /* The page hands in its own lists with the old sidebar styles. Here they become mono headings over hairline rows, status on the right. */
 .cross .closing-runs .field { padding:0; border-top:0; } .cross .closing-runs .field+.field { border-top:1px solid var(--hair); }
@@ -63,15 +67,15 @@
 /* Where the struck-down ideas rest. The asleep pose keeps its one meaning. */
 .cross .footer-rest { display:flex; flex-direction:column; justify-content:flex-end; gap:16px; padding:clamp(32px,4vw,48px) var(--gutter) clamp(40px,5vw,60px); border-left:1px solid var(--rule); }
 .cross .footer-den { display:grid; place-items:end center; width:56px; height:56px; border-radius:50%; overflow:hidden; background:var(--s6); border:1px solid color-mix(in srgb,var(--struck) 60%,transparent); }
-.cross .footer-den .rabbit { width:34px; margin-bottom:-8px; opacity:.6; }
+.cross .footer-den .rabbit { width:34px; margin-bottom:-3px; opacity:.6; }
 .cross .footer-rest p { max-width:23em; font-size:14px; line-height:20px; color:var(--tan); text-wrap:pretty; } .cross .footer-rest b { font-weight:500; color:var(--cream); }
 
 /* Link columns on the page's thirds: a mono head, then 44px rows divided by hairlines. */
 .cross .footer-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-inline:calc(-1*var(--gutter)); border-bottom:1px solid var(--rule); }
 .cross .footer-col+.footer-col { border-left:1px solid var(--rule); }
 .cross .footer-col .footer-col-title { display:flex; align-items:center; min-height:52px; padding:0 var(--gutter); font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
-.cross .footer-col li { border-top:1px solid var(--rule); }
-.cross .footer-col li>* { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px var(--gutter); font-size:14px; line-height:20px; letter-spacing:.005em; color:var(--tan); text-decoration:none; outline-offset:-4px; transition:color 200ms,background-color 200ms; }
+.cross .footer-col li { display:grid; border-top:1px solid var(--rule); }
+.cross .footer-col li a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px var(--gutter); font-size:14px; line-height:20px; letter-spacing:.005em; color:var(--tan); text-decoration:none; outline-offset:-4px; transition:color 200ms,background-color 200ms; }
 .cross .footer-col li a i { font-style:normal; opacity:0; transform:translateX(-4px); transition:opacity 200ms,transform 200ms var(--ease); } .cross .footer-col li a:focus-visible i { opacity:1; transform:none; }
 .cross .footer-col li a .icon { width:16px; height:16px; opacity:.7; }
 
@@ -112,5 +116,7 @@
   .cross .footer-links { grid-template-columns:minmax(0,1fr); } .cross .footer-col+.footer-col { border-left:0; border-top:1px solid var(--rule); }
   .cross .footer-col ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .cross .footer-col li:nth-child(even) { border-left:1px solid var(--rule); }
   .cross .footer-col .footer-col-title { min-height:48px; }
+  .cross .footer-col li a { gap:6px; min-width:0; text-wrap:balance; }
+  .cross .footer-col li a i { opacity:1; transform:none; color:var(--label-soil); }
 }
 @media (prefers-reduced-motion:reduce) { .cross .footer-col li a i,.cross .footer-up i { transition:none; } }
