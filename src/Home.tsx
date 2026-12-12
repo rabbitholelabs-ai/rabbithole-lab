@@ -2,6 +2,7 @@
 // Each section lives in src/home/ and owns its own styles. Words are in src/home/copy.ts.
 import type { ReactNode } from "react";
 import type { Node } from "./data";
+import { EARWORM_EXAMPLE_URL } from "./example-route";
 import { Access } from "./home/Access";
 import { Agents } from "./home/Agents";
 import type { Typed } from "./home/Ask";
@@ -17,7 +18,7 @@ import { Replay } from "./home/Replay";
 import { Specimens } from "./home/Wall";
 import { Why } from "./home/Why";
 
-export function Home({ seen, finished, here, typed, labs, onStart, onDirect, onExplore }: { seen: Node[]; finished: boolean; here: number; typed: Typed; labs: ReactNode; onStart: (topic: string) => void; onDirect: (question: string) => void; onExplore: () => void }) {
+export function Home({ here, typed, labs, onStart, onDirect }: { seen: Node[]; finished: boolean; here: number; typed: Typed; labs: ReactNode; onStart: (topic: string) => void; onDirect: (question: string) => void; onExplore: () => void }) {
   return (
     <div className="cross">
       <main>
@@ -26,8 +27,8 @@ export function Home({ seen, finished, here, typed, labs, onStart, onDirect, onE
       <Hero typed={typed} onStart={onStart} onDirect={onDirect} />
       <section className="stage" aria-label="Replay of a real lab run">
         <div className="in">
-          <Replay seen={seen} finished={finished} title={COPY.replay.titlePrefix} states={COPY.replay.states} />
-          <p className="stage-caption">{COPY.replay.caption} <button type="button" className="more" onClick={onExplore}>Open this lab<i aria-hidden="true">›</i></button></p>
+          <Replay title={COPY.replay.titlePrefix} states={COPY.replay.states} />
+          <p className="stage-caption">{COPY.replay.caption} <a className="more" href={EARWORM_EXAMPLE_URL}>Read this run’s report<i aria-hidden="true">›</i></a></p>
         </div>
         <Proof />
       </section>
