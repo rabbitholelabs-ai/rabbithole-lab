@@ -1,13 +1,13 @@
 // For agents: start in one copy-paste, see what comes back, and see the scale. Then the working connect flow.
-import { Fragment, memo, type RefObject, useEffect, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useRef, useState } from "react";
 import { MCP_TOOLS, validateRequest } from "../../packages/contracts/src/index.ts";
 import { DEFAULT_BASE_URL } from "../../packages/sdk-typescript/src/index.ts";
-import { API_BASE } from "../api";
+import { DOCS_API_BASE } from "../api";
 import { Icon, type IconName } from "../brand/icons";
-import { Connect } from "../Connect";
+import { Connect, connectionFromHash, PICKER } from "../Connect";
 import { Rabbit } from "../Rabbit";
 import { COPY } from "./copy";
-import { Cell, Cells, CodeTabs, CopyButton, Head, Section, Strata, useInView, usePrefersReducedMotion, Window } from "./primitives";
+import { Cell, Cells, type CodeTab, CodeTabs, CopyButton, Head, Section, Strata, useInView, usePrefersReducedMotion, Window } from "./primitives";
 import { SPECIMENS } from "./specimens";
 import "./agents.css";
 
@@ -35,6 +35,7 @@ const LOCAL_COPY = {
   openapi: "OPENAPI 3.1",
   openapiCopy: "Copy the command that fetches the API description",
   connect: "Connect your agent",
+  choose: "Choose your app",
   interfaces: "MCP · HTTP API · SDK",
 };
 
@@ -49,14 +50,14 @@ const QUESTION_TS = cut > 0 ? [`const question =`, `  "${ASKED.slice(0, cut + 1)
 const PROMPT = LOCAL_COPY.prompt.replace("{question}", ASKED);
 const AUTH = `"Authorization: Bearer $RABBITHOLE_API_KEY"`;
 const EXAMPLES = {
-  mcp: [`claude mcp add --transport http rabbithole \\`, `  ${API_BASE}/mcp \\`, `  --header ${AUTH}`].join("\n"),
+  mcp: [`claude mcp add --transport http rabbithole \\`, `  ${DOCS_API_BASE}/mcp \\`, `  --header ${AUTH}`].join("\n"),
   sdk: [
     `import { Rabbithole } from "@rabbithole/sdk";`,
     ``,
     // The SDK already points at the live API. Any other deployment needs its address spelled out.
-    ...(API_BASE === DEFAULT_BASE_URL
+    ...(DOCS_API_BASE === DEFAULT_BASE_URL
       ? [`const rh = new Rabbithole({ apiKey: process.env.RABBITHOLE_API_KEY });`]
-      : [`const rh = new Rabbithole({`, `  apiKey: process.env.RABBITHOLE_API_KEY,`, `  baseUrl: "${API_BASE}",`, `});`]),
+      : [`const rh = new Rabbithole({`, `  apiKey: process.env.RABBITHOLE_API_KEY,`, `  baseUrl: "${DOCS_API_BASE}",`, `});`]),
     ...QUESTION_TS,
     `const draft = { question, budget: { max_cost_usd: "${DRAFT.budget.max_cost_usd}" } };`,
     ``,
@@ -65,7 +66,7 @@ const EXAMPLES = {
     `const { report } = await rh.runs.waitForResult(run.run_id);`,
   ].join("\n"),
   curl: [
-    `export RH=${API_BASE}`,
+    `export RH=${DOCS_API_BASE}`,
     ``,
     `curl --fail-with-body -sS "$RH/v1/runs/preview" \\`,
     `  -H ${AUTH} \\`,
@@ -107,54 +108,28 @@ const ACCEPTED = [
   `}`,
 ];
 const TAB_IDS = ["prompt", "mcp", "sdk", "curl"] as const;
-const RESULTS: Record<(typeof TAB_IDS)[number], string[]> = { prompt: PREVIEW, mcp: TOOLS, sdk: ACCEPTED, curl: PREVIEW };
+type TabId = (typeof TAB_IDS)[number];
+const RESULTS: Record<TabId, string[]> = { prompt: PREVIEW, mcp: TOOLS, sdk: ACCEPTED, curl: PREVIEW };
 
 // Values take the accent, keys stay ink.
 const jsonLine = (line: string) => line.split(/("(?:[^"\\]|\\.)*")/).map((part, i, all) => i % 2 && !/^\s*:/.test(all[i + 1]) ? <span key={i} className="tok-str">{part}</span> : part);
 
-// CodeTabs keeps its own state, so the result pane reads which tab is selected from the page.
-function useSelectedTab(box: RefObject<HTMLElement | null>) {
-  const [at, setAt] = useState(0);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const read = () => setAt(Math.max(0, [...el.querySelectorAll('[role="tab"]')].findIndex((t) => t.getAttribute("aria-selected") === "true")));
-    const watch = new MutationObserver(read);
-    watch.observe(el, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
-    read();
-    return () => watch.disconnect();
-  }, [box]);
-  return at;
-}
-
 // Long addresses may break after a slash, never inside a word.
 const breakable = (text: string) => text.split(/(?<=\/)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
 
-function Examples() {
-  const box = useRef<HTMLDivElement>(null), id = TAB_IDS[useSelectedTab(box)] ?? "prompt";
+function Examples({ id, onSelect }: { id: TabId; onSelect: (next: TabId) => void }) {
   const says = LOCAL_COPY.results[id];
-  const tabs = [
+  const tabs: CodeTab<TabId>[] = [
     { id: "prompt", label: C.tabs.prompt, code: PROMPT, note: LOCAL_COPY.promptNote },
     { id: "mcp", label: C.tabs.mcp, code: EXAMPLES.mcp, note: LOCAL_COPY.mcpNote },
     { id: "sdk", label: C.tabs.sdk, code: EXAMPLES.sdk, note: LOCAL_COPY.sdkNote },
     { id: "curl", label: C.tabs.curl, code: EXAMPLES.curl, note: LOCAL_COPY.curlNote },
   ];
-  // On phones the code pane has one height and scrolls inside. This marks it while more is hidden below, for the fade.
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const mark = () => { const pane = el.querySelector<HTMLElement>('[role="tabpanel"]'); if (pane) pane.dataset.more = String(pane.scrollTop + pane.clientHeight < pane.scrollHeight - 2); };
-    const size = new ResizeObserver(mark);
-    size.observe(el);
-    el.addEventListener("scroll", mark, true);
-    mark();
-    return () => { size.disconnect(); el.removeEventListener("scroll", mark, true); };
-  }, [id]);
   return (
-    <div className="ag-examples"><div className="ag-pair" ref={box} data-tab={id}>
+    <div className="ag-examples"><div className="ag-pair" data-tab={id}>
       {/* Every example is laid out unseen in the same cell as the open one, so the pane keeps the height of the longest. */}
       <div className="ag-stack">
-        <CodeTabs label={LOCAL_COPY.tabsLabel} tabs={tabs} />
+        <CodeTabs idPrefix="example" label={LOCAL_COPY.tabsLabel} tabs={tabs} selected={id} onSelect={onSelect} />
         {tabs.map((t) => <div key={t.id} className="ag-sizer" data-tab={t.id} aria-hidden="true"><p className="code-note">{t.note}</p><pre><code>{t.code}</code></pre></div>)}
       </div>
       <Window className="ag-result" title={says.title} state={says.state.replace("{n}", String(MCP_TOOLS.length))}>
@@ -232,29 +207,63 @@ function Holes() {
 /* ---------- The section ---------- */
 
 const CELL_ICONS: IconName[] = ["privacy", "coin", "repeat"];
-const OPENAPI = `${API_BASE}/openapi.json`, FETCH_SPEC = `curl -sS ${OPENAPI}`;
+const OPENAPI = `${DOCS_API_BASE}/openapi.json`, FETCH_SPEC = `curl -sS ${OPENAPI}`;
 const PREVIEW_TOOL = MCP_TOOLS[0].name;
 
 export function Agents() {
-  const panel = useRef<HTMLDivElement>(null);
-  // CI needs the hero's "Connect your agent" link to point at #agents and to bring the connect heading into view.
-  // So links to #agents outside a nav land on the panel at the end of this section. Nav links land at its top.
+  const [tab, setTab] = useState<TabId>("prompt");
+  const [connection, setConnection] = useState(PICKER);
+  const [landing, setLanding] = useState<{ id: string; panel: boolean } | null>(null);
+  // A shared URL, history navigation and a second click on the same fragment all
+  // select the same view. Only the hero shortcut treats #agents as #connect.
   useEffect(() => {
-    const land = (e: MouseEvent) => {
-      const link = e.target instanceof Element ? e.target.closest('a[href="#agents"]') : null;
-      if (!link || link.closest("nav")) return;
-      requestAnimationFrame(() => { panel.current?.scrollIntoView({ block: "start" }); panel.current?.focus({ preventScroll: true }); });
+    function navigate(hash: string) {
+      const next = TAB_IDS.find((id) => hash === `#example-${id}`);
+      if (next) {
+        setTab(next);
+        setLanding({ id: `example-${next}`, panel: false });
+        return;
+      }
+      const view = connectionFromHash(hash);
+      if (!view) return;
+      setConnection(view);
+      setLanding({ id: view.opened ? "agent-client" : "connect", panel: true });
+    }
+    const followHash = () => navigate(location.hash);
+    function followLink(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+      if (!link || link.target === "_blank") return;
+      if (link.hash === "#agents" && !link.closest("nav")) navigate("#connect");
+      else if (link.hash === location.hash) followHash(); // same fragment fires no hashchange
+    }
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    document.addEventListener("click", followLink);
+    return () => {
+      window.removeEventListener("hashchange", followHash);
+      document.removeEventListener("click", followLink);
     };
-    document.addEventListener("click", land);
-    return () => document.removeEventListener("click", land);
   }, []);
+  // Wait until the selected view is committed and the browser's native jump has finished.
+  useEffect(() => {
+    if (!landing) return;
+    const frame = requestAnimationFrame(() => {
+      const section = document.getElementById(landing.panel ? "connect" : landing.id);
+      section?.scrollIntoView({ block: "start" });
+      (document.getElementById(landing.id) ?? section)?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [landing]);
   const [before, after] = C.agentBlock.body.split(PREVIEW_TOOL);
 
   return (
     <Section id="agents" depth={5} label={C.label}>
-      <Head title={C.h2} lede={C.sub} align="split" />
+      <Head title={C.h2} lede={C.sub} align="split">
+        <a className="more ag-jump" href="#connect">{LOCAL_COPY.choose}<i aria-hidden="true">↓</i></a>
+      </Head>
       <div className="ag-split bleed">
-        <Examples />
+        <Examples id={tab} onSelect={setTab} />
         <Holes />
       </div>
       <div className="ag-ask">
@@ -271,8 +280,8 @@ export function Agents() {
       <Cells className="ag-cells">
         {C.cells.map((c, i) => <Cell key={c.title}><Icon name={CELL_ICONS[i]} /><h3>{c.title}</h3><p>{c.body}</p></Cell>)}
       </Cells>
-      <div id="connect" className="ag-connect" ref={panel} tabIndex={-1} role="region" aria-label={LOCAL_COPY.connect}>
-        <Window className="ag-terminal" title={LOCAL_COPY.interfaces} state={COPY.nav.stage}><Strata rows={90} from={.35} to={.8} /><Connect /></Window>
+      <div id="connect" className="ag-connect" tabIndex={-1} role="region" aria-label={LOCAL_COPY.connect}>
+        <Window className="ag-terminal" title={LOCAL_COPY.interfaces} state={COPY.nav.stage}><Strata rows={90} from={.35} to={.8} /><Connect view={connection} onChange={setConnection} /></Window>
       </div>
     </Section>
   );

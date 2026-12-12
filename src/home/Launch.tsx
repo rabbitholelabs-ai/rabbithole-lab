@@ -11,7 +11,7 @@ import "./launch.css";
 const C = COPY.launch;
 // Lines the copy file does not have yet. Listed in the engineer's report.
 const LOCAL_COPY = {
-  windowTitle: "Launch console",
+  windowTitle: "Launch preview",
   illustration: "ILLUSTRATION",
   compute: "Compute",
   nodesBusy: "{n} of {m} nodes busy",
@@ -20,7 +20,8 @@ const LOCAL_COPY = {
   test: "Test",
   hint: "Test and stop rule",
   rows: "Experiments. Pick one to read its test and its stop rule.",
-  about: "Launch console, an illustration: tests for surviving ideas, queued and running on Rabbithole's compute.",
+  about: "Launch preview. An illustration of tests for surviving ideas on Rabbithole's compute.",
+  back: "Back to experiments",
 };
 
 // The pace is slow on purpose: a row's day lasts 36 seconds, so with two or three rows running a day turns over
@@ -88,24 +89,37 @@ function step(b: Board, dt: number, pinned: number | null): Board {
 
 function Console() {
   const box = useRef<HTMLDivElement>(null), seen = useInView(box), reduced = usePrefersReducedMotion();
+  const [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false);
+  const live = seen && !reduced && !hovered && !focused;
   const [board, setBoard] = useState(START);
   const [sel, setSel] = useState(0), [touched, setTouched] = useState(false);
   const pinned = useRef<number | null>(0), sheets = useRef<HTMLDivElement>(null); // the picked row keeps its experiment, so its sheet never changes on its own
   useEffect(() => {
-    if (!seen || reduced) return;
+    if (!live) return;
     const timer = setInterval(() => { if (!document.hidden) setBoard((b) => step(b, TICK, pinned.current)); }, TICK * DAY_MS);
     return () => clearInterval(timer);
-  }, [seen, reduced]);
+  }, [live]);
 
   const owner = Array.from({ length: NODES }, (_, n) => board.slots.findIndex((s) => s.nodes.includes(n)));
   const busy = owner.filter((o) => o >= 0).length;
   const shown = board.slots[sel].exp;
-  // On a phone the sheet can sit below the fold, so picking a row brings it into view.
-  const pick = (i: number) => { setSel(i); setTouched(true); pinned.current = i; requestAnimationFrame(() => sheets.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" })); };
+  const back = () => box.current?.querySelector<HTMLButtonElement>('.launch-row[aria-pressed="true"]')?.focus();
+  function pick(i: number) {
+    const phone = matchMedia("(max-width:699px)").matches;
+    setSel(i);
+    setTouched(!phone); // on phones focus moves to the named details instead of announcing twice
+    pinned.current = i;
+    requestAnimationFrame(() => {
+      if (phone) sheets.current?.focus({ preventScroll: true });
+      sheets.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    });
+  }
 
   return (
     <Window className="launch-console" title={LOCAL_COPY.windowTitle} state={LOCAL_COPY.illustration}>
-      <div ref={box} className="launch-body" data-live={seen && !reduced} role="group" aria-label={LOCAL_COPY.about}>
+      <div ref={box} className="launch-body" data-live={live} role="group" aria-label={LOCAL_COPY.about}
+        onPointerEnter={(e) => setHovered(e.pointerType === "mouse")} onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
         <Strata rows={40} from={.3} to={.75} />
         <div className="launch-strip">
           <span className="launch-compute">
@@ -121,7 +135,7 @@ function Console() {
             const day = Math.min(e.days, Math.floor(gone) + 1), done = s.phase === "done";
             return (
               <li key={i}>
-                <button type="button" className="launch-row" data-phase={s.phase} aria-pressed={sel === i} onClick={() => pick(i)}>
+                <button type="button" className="launch-row" data-phase={s.phase} aria-pressed={sel === i} aria-controls="launch-details" onClick={() => pick(i)}>
                   <span className="launch-burrow" aria-hidden="true">{s.phase === "running" ? <Rabbit pose="digging" /> : done ? <Icon name="check" /> : null}</span>
                   <span key={s.exp} className="launch-what"><b>{e.name}</b><span>{e.field}</span>{sel === i && <i className="launch-hint" aria-hidden="true">{LOCAL_COPY.hint} ↓</i>}</span>
                   <span key={`a${s.exp}`} className="launch-ask">{e.ask}</span>
@@ -138,13 +152,16 @@ function Console() {
           })}
         </ul>
         {/* Every experiment's sheet shares one cell, so the footer is as tall as the longest and never jumps. */}
-        <div className="launch-sheets" ref={sheets}>
+        <div className="launch-sheets" ref={sheets} id="launch-details" role="region" tabIndex={-1}
+          aria-label={`${EXPS[shown].name}. ${LOCAL_COPY.hint}`} onKeyDown={(e) => { if (e.key === "Escape") back(); }}>
+          <h3 className="launch-selected">{EXPS[shown].name}</h3>
           {EXPS.map((e, i) => (
             <dl key={e.name} className="launch-sheet" data-on={i === shown} aria-hidden={i !== shown}>
               <div><dt>{LOCAL_COPY.test}</dt><dd>{e.test}</dd></div>
               <div><dt>{C.console.stopRule}</dt><dd>{e.rule}</dd></div>
             </dl>
           ))}
+          <button className="launch-back" type="button" onClick={back}><span aria-hidden="true">↑</span> {LOCAL_COPY.back}</button>
         </div>
         <p className="sr" aria-live="polite">{touched ? `${EXPS[shown].name}. ${LOCAL_COPY.test}: ${EXPS[shown].test} ${C.console.stopRule}: ${EXPS[shown].rule}` : ""}</p>
       </div>

@@ -1,7 +1,7 @@
 // The website's client for the research API: @rabbithole/sdk, authenticated as the visitor's
 // anonymous guest account. The website is just another client of the same /v1 routes.
 import type { Report, UsageSnapshot } from "../packages/contracts/src/index.ts";
-import { type ApiKeyInfo, type CreatedKey, Rabbithole, RabbitholeError } from "../packages/sdk-typescript/src/index.ts";
+import { type ApiKeyInfo, type CreatedKey, DEFAULT_BASE_URL, Rabbithole, RabbitholeError } from "../packages/sdk-typescript/src/index.ts";
 import { ensureUser, supabase } from "./data";
 import { type AgentAccess, apiBaseFrom } from "./runlogic";
 
@@ -9,6 +9,10 @@ import { type AgentAccess, apiBaseFrom } from "./runlogic";
 export const AGENT_ACCESS: AgentAccess = "alpha";
 
 export const API_BASE = apiBaseFrom({ VITE_RH_API_URL: import.meta.env.VITE_RH_API_URL, VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL });
+
+// Only documentation in the offline build should show the SDK's published endpoint.
+// Requests, including key management and MCP discovery, always use the configured API_BASE.
+export const DOCS_API_BASE = API_BASE === "https://placeholder.supabase.co/functions/v1/research-api" ? DEFAULT_BASE_URL : API_BASE;
 
 export { RabbitholeError as ApiFailure };
 export type ApiKey = ApiKeyInfo;
