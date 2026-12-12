@@ -1,5 +1,4 @@
 import { createClient, type Session } from "@supabase/supabase-js";
-import saved from "./featured.json";
 import type { Prepared } from "./runlogic";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
@@ -44,8 +43,6 @@ export async function loadMine() {
     return ((data ?? []) as unknown as { runs: Run | null }[]).flatMap((m) => m.runs ?? []);
   } catch { return []; }
 }
-// A real finished run, saved with the page so the homepage replay starts at once instead of waiting on the database.
-export const featured = saved as unknown as { run: Run; nodes: Node[] };
 // A silent account, made only when a run is started or a key is created: one room shares an address, and sign-ups are limited.
 let joining: Promise<Session | null> | null = null;
 async function join() {
@@ -71,4 +68,5 @@ export const nudge = () => call({ action: "nudge" }).catch(() => {});
 export const openLab = (run_id: string) => call({ action: "open", run_id });
 
 // Different searches find the same paper, so count each one once.
-export const countPapers = (nodes: Node[]) => new Set(nodes.flatMap((n) => (n.role === "tool" && n.title !== "DataCite" ? n.output?.papers ?? [] : []).map((p) => p.url))).size;
+type Search = Pick<Node, "role" | "title"> & { output: { papers?: Pick<PaperRef, "url">[] } | null };
+export const countPapers = (nodes: Search[]) => new Set(nodes.flatMap((n) => (n.role === "tool" && n.title !== "DataCite" ? n.output?.papers ?? [] : []).map((p) => p.url))).size;

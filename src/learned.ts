@@ -3,7 +3,8 @@ import type { Node } from "./data";
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) ?? []);
 
 // What changed between the first cycle and the last: the check that improved most, and the rule closest to it.
-export function learned(nodes: Node[]) {
+type Review = Pick<Node, "role" | "round"> & { output: Pick<NonNullable<Node["output"]>, "checks" | "lessons"> | null };
+export function learned(nodes: Review[]) {
   const reviewed = nodes.filter((n) => n.role === "skeptic" && n.output?.checks?.length);
   const rounds = reviewed.map((n) => n.round), first = Math.min(...rounds), last = Math.max(...rounds);
   if (!reviewed.length || first === last) return null;

@@ -1,13 +1,13 @@
 // The featured run replayed as a cross-section of the ground, inside a window.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { countPapers, type Node } from "../data";
+import { countPapers } from "../data";
 import { Rabbit } from "../Rabbit";
 import { Instrument, toolId } from "./Instrument";
 import { useLive } from "./motion/Drift";
 import { LiveStrata } from "./motion/LiveStrata";
 import { Window } from "./primitives";
 import { SPECIMENS } from "./specimens";
-import { last, losers, nodes, of, run, teacher, toolsOf } from "./story";
+import { last, losers, nodes, of, run, teacher, toolsOf, type ReplayNode as Node } from "./story";
 import "./replay.css";
 
 type Spot = { n: Node; x: number; y: number };
@@ -119,7 +119,7 @@ function Dig({ seen, finished, width, view }: { seen: Node[]; finished: boolean;
         {ways.map((l, i) => live.has(l.id) && <path key={l.id + i} className={`way ${l.kind} ${live.get(l.id)!.status}`} pathLength={1} d={l.d} />)}
       </svg>
       {knots.map(({ n, y }) => seen.some((s) => s.round === n.round && s.role === "explorer") && <p key={n.id} className={`mark v${n.round === 1 ? 1 : 2}`} style={{ top: y }}><b>Version {n.round}</b></p>)}
-      {knots.filter((k) => live.has(k.n.id)).map((k) => { const n = live.get(k.n.id)!; return <span key={k.n.id} className={`knot ${n.status}`} style={{ left: k.x, top: k.y }}>{n.output?.candidates ? `${n.output.candidates.length} rival ideas` : "Connecting clues"}</span>; })}
+      {knots.filter((k) => live.has(k.n.id)).map((k) => { const n = live.get(k.n.id)!; return <span key={k.n.id} className={`knot ${n.status}`} style={{ left: k.x, top: k.y }}>{n.output?.candidateCount != null ? `${n.output.candidateCount} rival ideas` : "Connecting clues"}</span>; })}
       {spots.filter((p) => !live.has(p.n.id)).map((p) => <i key={p.n.id} className="undug" style={{ left: p.x, top: p.y }} />)}
       {spots.filter((p) => live.has(p.n.id)).map((p) => {
         const n = live.get(p.n.id)!, tools = toolsOf(n.id, seen), used = tools[0], won = n.role === "skeptic" && n.status === "done";
