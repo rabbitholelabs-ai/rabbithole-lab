@@ -90,7 +90,10 @@ function useRun(id: string, sample: boolean) {
       .catch(() => { if (!off) setD((x) => ({ ...x, missing: true })); });
     return () => { off = true; clearTimeout(timer); };
   }, [id, sample]);
-  return { ...d, source: src, kick: useCallback(() => kick.current(), []) };
+  return { ...d, source: src, kick: useCallback(() => {
+    setD((x) => x.run ? x : { ...x, trouble: "" });
+    kick.current();
+  }, []) };
 }
 
 /* ---------- Small parts ---------- */
@@ -286,7 +289,13 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   if (!run) return (
     <div className="shell">{header}
       <main className="runpage">
-        <section className="rp-head"><div className="shell-in rp-in rp-state"><Working>Opening the run</Working>{trouble && <><p className="trouble" role="alert">{trouble}</p><div className="actions"><button type="button" className="sbtn on-soil" onClick={kick}>Try again</button></div></>}</div></section>
+        <section className="rp-head"><div className="shell-in rp-in rp-state">
+          {trouble ? <>
+            <h1>Waiting to reconnect</h1>
+            <p className="trouble" role="alert">{trouble}</p>
+            <div className="actions"><button type="button" className="sbtn on-soil" onClick={kick}>Try again</button></div>
+          </> : <Working>Opening the run</Working>}
+        </div></section>
       </main>
     </div>
   );
@@ -356,7 +365,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             </ul>
             <p className="fine">It runs in the background. You can close this tab; the run stays under Your runs.</p>
           </> : <>
-            <p className="stamp none">{run.report_completeness === "none" || noReport ? "No report" : "Loading the report"}</p>
+            <p className="stamp none">{run.report_completeness === "none" || noReport ? "No report" : trouble ? "Waiting to reconnect" : "Loading the report"}</p>
             <h2 id="rp-assess" className="sr">Assessment</h2>
             <p className="summary">{run.summary ?? stopReasonText(run.stop_reason, run.status)}</p>
             {run.stop_reason === "needs_clarification" && run.clarification && onNewRequest && <div className="clarify"><h3>The lab needs to know</h3><ul>{run.clarification.questions.map((q) => <li key={q}>{q}</li>)}</ul><button className="sbtn" onClick={() => onNewRequest(run.question)}>Write a clearer request</button></div>}

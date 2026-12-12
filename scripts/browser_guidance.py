@@ -22,10 +22,12 @@ def check_guidance(browser, origin, make_page, width):
             return route.fallback()
         calls.append(body)
         if calls == [narrow]:
+            return route.abort("connectionreset")
+        if calls == [narrow, narrow]:
             return route.fulfill(json={"question": prompt, "options": ["Timing", "Brightness"]})
-        if calls == [narrow, prepare]:
+        if calls == [narrow, narrow, prepare]:
             return route.fulfill(status=503, json={"error": "Guide unavailable in fixture"})
-        if calls == [narrow, prepare, prepare]:
+        if calls == [narrow, narrow, prepare, prepare]:
             held.append(route)
             return
         return route.fallback()
@@ -36,16 +38,33 @@ def check_guidance(browser, origin, make_page, width):
         field = page.get_by_label("What are you curious about?")
         field.fill(topic)
         field.press("Enter")
+        retry = page.get_by_role("button", name="Try again", exact=True)
+        manual = page.get_by_role("button", name="Write the request myself", exact=True)
+        notes = page.get_by_role("article", name=topic, exact=True)
+        expect(page.get_by_text("The lab did not answer.", exact=False)).to_be_visible()
+        expect(notes).to_be_visible()
+        expect(page.locator(".compose .blank, .compose [aria-busy=true]")).to_have_count(0)
+        expect(manual).to_have_count(1)
+        expect(page.get_by_role("heading", name="Continue with your topic")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(retry).to_be_focused()
+        retry.press("Enter")
         expect(page.get_by_role("heading", name=prompt)).to_be_visible()
         page.get_by_label("Your own answer").fill(answer)
         page.get_by_role("button", name="Skip the questions and draft the request").click()
         expect(page.get_by_text("Guide unavailable in fixture", exact=True)).to_be_visible()
+        expect(notes.get_by_text(prompt, exact=True)).to_be_visible()
+        expect(notes.get_by_text(answer, exact=True)).to_be_visible()
+        expect(page.locator(".compose .blank, .compose [aria-busy=true]")).to_have_count(0)
+        expect(manual).to_have_count(1)
         with page.expect_request(endpoint):
-            page.get_by_role("button", name="Try again").click()
+            retry.click()
         expect(page.get_by_role("heading", name="Drafting your request")).to_be_visible()
+        expect(notes).to_have_count(0)
+        expect(page.locator(".compose [aria-busy=true]")).to_be_visible()
         assert len(held) == 1
         with page.expect_event("requestfailed", predicate=lambda request: request == held[0].request) as aborted:
-            page.get_by_role("button", name="Write the request myself").click()
+            manual.click()
         assert aborted.value.failure == "net::ERR_ABORTED"
         editor = page.get_by_role("textbox", name="Question", exact=True)
         expect(editor).to_have_value(f"{topic}: {answer}")
@@ -57,7 +76,7 @@ def check_guidance(browser, origin, make_page, width):
         page.wait_for_load_state("networkidle")
         expect(editor).to_have_value(edited)
         expect(page.get_by_role("heading", name="Late guide")).to_have_count(0)
-        assert calls == [narrow, prepare, prepare], "Retry must preserve the topic and typed answer"
+        assert calls == [narrow, narrow, prepare, prepare], "Retry must preserve the topic and typed answer"
     finally:
         context.close()
         if failures:

@@ -46,6 +46,7 @@ form button { color:#2a1204; }
 .how { display:grid; margin:28px 0 16px; border-top:1px solid var(--hair); counter-reset:how; font-size:16px; line-height:1.5; color:var(--soft); }
 .how li { position:relative; padding:14px 0 14px 44px; border-bottom:1px solid var(--hair); counter-increment:how; text-wrap:pretty; }
 .how li::before { content:"0" counter(how); content:"0" counter(how) / ""; position:absolute; left:0; top:18px; font:500 12px/16px var(--mono); letter-spacing:.06em; color:var(--carrot-ink); }
+.request-help .how-toggle { display:none; }
 .ask .shell-error { margin-top:12px; }
 .ask-acts { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-top:24px; }
 
@@ -55,6 +56,14 @@ form button { color:#2a1204; }
 .funnel span { min-width:0; overflow-wrap:anywhere; background:#ece6d6; border-radius:var(--r-1); padding:6px 10px; font:400 12px/16px var(--mono); letter-spacing:.02em; color:var(--ink); }
 .shell .narrowing h1 { font-size:clamp(21px,2.2vw,28px); line-height:1.15; letter-spacing:-.02em; } .narrowing .optional { margin-bottom:10px; }
 .narrowing .lede { margin-top:12px; font-size:16px; }
+.compose .narrowing,.compose .spec { overflow-wrap:anywhere; }
+.compose .narrowing h1,.compose button,.compose input,.compose textarea { scroll-margin-top:96px; }
+.compose .guide-notes dl { gap:16px; }
+.compose .guide-notes dl>div { padding-top:16px; border-top:1px solid var(--hair); }
+.compose .guide-notes dt { font-weight:400; color:var(--soft); }
+.compose .guide-notes dd { margin-top:4px; font:500 21px/1.3 var(--display); letter-spacing:-.01em; color:var(--ink); }
+.guide-handoff { display:flex; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--hair); color:var(--soft); text-wrap:pretty; }
+.guide-handoff .icon { flex:none; color:var(--ink); }
 .options { display:grid; gap:8px; margin-top:20px; }
 .options button { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:52px; padding:12px 16px; background:var(--card); border:1px solid var(--hair-strong); border-radius:var(--r-2); font-weight:500; font-size:16px; line-height:1.35; animation:drop var(--t-reveal) var(--ease) both; transition:border-color var(--t-fast),color var(--t-fast); }
 .options button::after { content:"›"; content:"›" / ""; flex:none; font-size:18px; line-height:1; color:var(--label); transition:transform var(--t-fast),color var(--t-fast); } .shell .options button:focus-visible { border-radius:var(--r-2); }
@@ -154,7 +163,13 @@ form button { color:#2a1204; }
 @media (min-width:1700px) and (min-height:900px) { .shell main.inside { zoom:1.25; } }
 @media (max-width:860px) {
   .compose-in { grid-template-columns:minmax(0,1fr); gap:32px; padding-block:28px 56px; } .compose-intro { position:static; } .compose-intro .shell-depth { margin-bottom:24px; }
-  .how { margin-top:24px; }
+  .compose-in:has(.request-help) { padding-top:20px; gap:16px; }
+  .compose-intro:has(.request-help) .shell-depth { margin-bottom:16px; }
+  .compose-intro:has(.request-help) .lede { margin-top:12px; font-size:16px; }
+  .request-help { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:8px; }
+  .request-help .how-toggle { display:inline-flex; }
+  .request-help .how-toggle[aria-expanded=false]+.how { display:none; }
+  .request-help .how { order:1; flex-basis:100%; margin:0; }
   .spec { margin-inline:calc(-1*var(--gutter) + 8px); padding:24px 20px 28px; } .two { grid-template-columns:1fr; gap:0; }
   .lab-shell { display:block; height:auto; } .lab-shell .shell-bar { position:sticky; } .lab-shell .shell-bar .shell-in { padding-inline:var(--gutter); }
   .shell main.inside { display:flex; flex-direction:column; } .surface { padding:20px var(--gutter) 28px; overflow:visible; }

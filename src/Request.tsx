@@ -1,13 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { LIMITS, type NormalizedRequest, SOURCES } from "../packages/contracts/src/index.ts";
 import { api, ApiFailure } from "./api";
+import { Icon } from "./brand/icons";
 import { addPhrase, CAPS, type Card, checkCard, CYCLES, money, SOURCE_LABEL, willWont } from "./runlogic";
+import type { Draft } from "./Start";
 import "./shell/shell.css";
 import "./run.css";
 
 // A request that never reached the lab is reported in plain words, not the browser's own.
 const NO_ANSWER = "The lab did not answer. Check your connection and try again.";
 const said = (e: unknown, fallback: string) => e instanceof TypeError ? NO_ANSWER : e instanceof Error ? e.message : fallback;
+
+// On phones, keep the question in reach and let the visitor open the explanation.
+export function RequestHelp({ onBack }: { onBack: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="request-help">
+      <button className="shell-link how-toggle" aria-controls="request-how" aria-expanded={open} data-open={open} onClick={() => setOpen(!open)}>How the lab works</button>
+      <ul className="how" id="request-how">
+        <li>The lab proposes competing hypotheses and tries to knock each one down against fixed review criteria.</li>
+        <li>If none survive, it can revise its strategy and run another cycle within your cap.</li>
+        <li>Your private report shows the review results, sources and any proposed tests.</li>
+      </ul>
+      <button className="shell-link back soft" onClick={onBack}>Start over</button>
+    </div>
+  );
+}
 
 // A list of scope phrases: each removable, new ones added with Enter or the Add button.
 function Phrases({ id, label, hint, items, other, onChange }: { id: string; label: string; hint: string; items: string[]; other: string[]; onChange: (xs: string[]) => void }) {
@@ -19,7 +37,7 @@ function Phrases({ id, label, hint, items, other, onChange }: { id: string; labe
       <p className="hint" id={`${id}-hint`}>{hint}</p>
       {items.length > 0 && <ul className="chips">{items.map((x) => <li key={x}><span>{x}</span><button type="button" aria-label={`Remove "${x}"`} onClick={() => onChange(items.filter((y) => y !== x))}>×</button></li>)}</ul>}
       <div className="adder">
-        <input id={id} value={text} maxLength={160} aria-describedby={`${id}-hint`} placeholder="Add a phrase" onChange={(e) => { setText(e.target.value); setErr(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+        <input id={id} aria-label={label} value={text} maxLength={160} aria-describedby={`${id}-hint`} placeholder="Add a phrase" onChange={(e) => { setText(e.target.value); setErr(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
         <button type="button" className="sbtn plain" onClick={add} disabled={!text.trim()}>Add</button>
       </div>
       {err && <p className="field-error" role="alert">{err}</p>}
@@ -141,10 +159,10 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
           <p className="pill on static" aria-describedby="rq-depth">Abstracts</p>
           <p className="hint">Titles and abstracts only. Full text is not available yet.</p>
         </div>
-        <fieldset className="toggles">
+        <fieldset className="toggles" aria-describedby="rq-cap-hint">
           <legend>Spending cap</legend>
           <div className="pills">{CAPS.map((c) => <label key={c} className="pill"><input type="radio" name="rq-cap" checked={card.max_cost_usd === c} onChange={() => set("max_cost_usd", c)} /><span>{money(c)}</span></label>)}</div>
-          <p className="hint">An estimate. The run stops before it would pass this. The alpha allows up to {money(LIMITS.max_cost_usd.max)}.</p>
+          <p className="hint" id="rq-cap-hint">The run stops before its estimated cost exceeds your cap. Web presets go up to {money(CAPS[CAPS.length - 1])}. The alpha API accepts caps up to {money(LIMITS.max_cost_usd.max)}.</p>
         </fieldset>
         <fieldset className="toggles">
           <legend>Cycles</legend>
@@ -182,13 +200,21 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
   );
 }
 
-// While the narrowing questions run, the request fills in as a draft.
-export function RequestDraft({ crumbs, writing }: { crumbs: string[]; writing?: boolean }) {
+// A failed guide leaves the visitor's own notes, with no unfinished loading indicators.
+export function RequestDraft({ crumbs: [topic, ...answers], writing, interrupted }: Draft) {
+  if (interrupted) return (
+    <article className="spec guide-notes" aria-labelledby="guide-topic">
+      <p className="spec-tag shell-label bracket">Your topic</p>
+      <h2 id="guide-topic">{topic}</h2>
+      {answers.length > 0 && <dl>{answers.map(({ q, a }, i) => <div key={i}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>}
+      <p className="guide-handoff"><Icon name="pen" /><span>No run has started. If you write the request yourself, the question field will include your topic{answers.length > 0 && " and answers"}.</span></p>
+    </article>
+  );
   return (
     <article className={`spec ${writing ? "writing" : ""}`} aria-busy={writing}>
       <p className="spec-tag shell-label bracket">Research request, draft</p>
-      <h2>{crumbs[0]}</h2>
-      {crumbs.slice(1).map((c) => <p className="q" key={c}>{c}</p>)}
+      <h2>{topic}</h2>
+      {answers.map(({ a }, i) => <p className="q" key={i}>{a}</p>)}
       {["Question", "Scope", "Sources and evidence depth", "Spending cap and cycles"].map((h, i) => <section key={h} className="blank"><h3>{h}</h3><i style={{ width: `${88 - i * 9}%` }} /><i style={{ width: `${64 + i * 6}%` }} /></section>)}
     </article>
   );
