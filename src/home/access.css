@@ -1,42 +1,44 @@
 /* Section 7: Access. Three plans on shared rows, then the FAQ on the same thirds. */
 
-/* Plans. Every cell borrows the grid's rows, so name, price, line, each point and the action line up across the three.
-   The four point rows share one height, whichever point runs longest. */
-.cross .access { --access-pad:clamp(20px,2.6vw,36px); }
-.cross .access-plans { grid-template-rows:auto auto auto repeat(4,1fr) auto; }
-.cross .access-plan { display:grid; grid-template-rows:subgrid; grid-row:span 8; padding:30px var(--access-pad) 36px; }
-.cross .access-plan.featured { background:var(--card); }
+/* Plans. Every cell borrows the grid's rows, so tag, name, price, line, each point and the action line up across the three.
+   The four point rows share one height, whichever point runs longest. Side padding is the shared cell's own. */
+.cross .access-plans { grid-template-rows:auto auto auto auto repeat(4,1fr) auto; }
+.cross .access-plan { display:grid; grid-template-rows:subgrid; grid-row:span 9; padding-block:28px 36px; background-color:transparent; }
+.cross .access-plan::after { content:none; } /* a plan cell is not a link: no hover fill, no corner arrow */
+.cross .access-plan.featured { background-color:var(--card); }
 .cross .access-plan.featured::before { content:""; position:absolute; inset:-1px -1px auto; height:2px; background:var(--carrot); }
-.cross .access-plan .access-name { display:flex; align-items:center; gap:10px; font:400 12px/24px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .access-name b { font-weight:500; color:var(--carrot-ink); } .cross .access-name .icon { margin-left:auto; width:24px; height:24px; color:var(--ink); }
-.cross .access-plan .access-price { margin-top:22px; font:500 34px/38px var(--display); letter-spacing:-.025em; color:var(--ink); }
-.cross .access-plan .access-line { margin-top:10px; padding-bottom:24px; font-size:15.5px; line-height:22px; color:var(--soft); text-wrap:pretty; }
+.cross .access-plan .access-tag { display:flex; align-items:center; gap:12px; min-height:24px; margin:0; font:400 12px/16px var(--mono); letter-spacing:.06em; color:var(--label); }
+.cross .access-tag b { font-weight:500; color:var(--carrot-ink); } .cross .access-tag .icon { margin-left:auto; width:24px; height:24px; color:var(--ink); }
+.cross .access-tag .chip { background:transparent; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--carrot) 45%,transparent); border-radius:8px; color:var(--carrot-ink); font-size:12px; }
+.cross .access-plan .access-name { margin-top:20px; font:500 28px/32px var(--display); letter-spacing:-.02em; color:var(--ink); }
+.cross .access-plan .access-price { margin-top:8px; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); }
+.cross .access-plan .access-line { margin-top:2px; padding-bottom:24px; font-size:16px; line-height:24px; color:var(--soft); text-wrap:pretty; }
 .cross .access-points { grid-row:span 4; display:grid; grid-template-rows:subgrid; }
-.cross .access-points li { display:flex; align-items:flex-start; gap:11px; padding:12px 0 11px; border-top:1px solid var(--hair); font-size:15px; line-height:22px; color:var(--ink); }
-.cross .access-points .icon { width:17px; height:17px; margin-top:2.5px; color:var(--label); }
+.cross .access-points li { display:flex; align-items:flex-start; gap:10px; padding:12px 0 11px; border-top:1px solid var(--hair); font-size:14px; line-height:20px; color:var(--ink); }
+.cross .access-points .icon { width:16px; height:16px; margin-top:2px; color:var(--label); }
 .cross .access-action { display:flex; align-items:flex-end; padding-top:26px; border-top:1px solid var(--hair); }
-.cross .access-action .btn { gap:10px; padding-inline:16px 14px; } .cross .access-action .btn .icon { width:17px; height:17px; transition:transform var(--t-fast); } .cross .access-action .btn:hover .icon { transform:translateX(2px); }
-.cross .access-plan .access-soon { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px 12px; min-height:40px; margin:0; font-size:15px; font-weight:600; color:var(--soft); }
-.cross .access-soon .chip { background:transparent; box-shadow:inset 0 0 0 1px var(--hair-strong); color:var(--label); font-size:12px; }
+.cross .access-action .btn .icon { width:16px; height:16px; transition:transform var(--t-fast); }
+/* Plain words in the shared button's box, so they sit on the buttons' own line: no fill, no shadow, no press. */
+.cross .access-plan .access-action .access-soon,.cross .access-plan .access-action .access-soon:hover,.cross .access-plan .access-action .access-soon:active { margin:0; padding-inline:0; background:none; box-shadow:none; transform:none; color:var(--soft); cursor:default; }
 @media (max-width:899px) { .cross .access-plans { grid-template-rows:none; } .cross .access-plan { padding-block:28px 32px; } .cross .access-plan.featured::before { inset:-1px 0 auto; } }
 
 /* FAQ. The title keeps the first third; the questions take the other two, under the plans' own dividing line. */
 .cross .access-faq { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); margin:clamp(56px,7vw,96px) calc(-1*var(--gutter)) 0; border-block:1px solid var(--hair); scroll-margin-top:84px; }
-.cross .access-faq-head { padding:18px var(--access-pad) 28px; }
-.cross .access-faq-title { position:sticky; top:88px; font:500 34px/40px var(--display); letter-spacing:-.025em; color:var(--ink); text-wrap:balance; }
+.cross .access-faq-head { padding:16px var(--gutter) 28px; }
+.cross .access-faq-title { position:sticky; top:88px; font:500 28px/32px var(--display); letter-spacing:-.02em; color:var(--ink); text-wrap:balance; }
 .cross .access-faq-list { min-width:0; border-left:1px solid var(--hair); }
 .cross .access-q+.access-q { border-top:1px solid var(--hair); }
-.cross .access-q summary { position:relative; display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:64px; padding:20px var(--access-pad); list-style:none; cursor:pointer; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); outline-offset:-4px; transition:background-color var(--t-fast); }
+.cross .access-q summary { position:relative; display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:64px; padding:20px var(--gutter); list-style:none; cursor:pointer; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); outline-offset:-4px; transition:background-color var(--t-fast); }
 .cross .access-q summary::-webkit-details-marker { display:none; }
-.cross .access-q summary:hover { background-color:color-mix(in srgb,var(--ink) 3%,transparent); }
+@media (hover:hover) { .cross .access-q summary:hover { background-color:#24170f08; } .cross .access-action a.btn:hover .icon,.cross .access-action button.btn:hover .icon { transform:translateX(2px); } } /* the house hover fill on paper: ink at 3% */
 /* An opened row draws a rule under its question. */
-.cross .access-q summary::after { content:""; position:absolute; inset:auto var(--access-pad) 0; height:1px; background:var(--hair); transform:scaleX(0); transform-origin:left; transition:transform 300ms var(--ease); }
+.cross .access-q summary::after { content:""; position:absolute; inset:auto var(--gutter) 0; height:1px; background:var(--hair); transform:scaleX(0); transform-origin:left; transition:transform 300ms var(--ease); }
 .cross .access-q[open] summary::after { transform:none; }
 /* The plus loses its upright stroke and becomes a minus. */
 .cross .access-q summary i { position:relative; flex:none; width:11px; height:11px; }
 .cross .access-q summary i::before,.cross .access-q summary i::after { content:""; position:absolute; inset:5px 0 auto; height:1px; background:var(--ink); transition:transform 200ms var(--ease); }
 .cross .access-q summary i::after { transform:rotate(90deg); } .cross .access-q[open] summary i::after { transform:none; }
-.cross .access-a { padding:18px var(--access-pad) 30px; } .cross .access-a p { max-width:36em; font-size:16px; line-height:24px; color:var(--soft); text-wrap:pretty; }
+.cross .access-a { padding:18px var(--gutter) 30px; } .cross .access-a p { max-width:36em; font-size:16px; line-height:24px; color:var(--soft); text-wrap:pretty; }
 /* Height eases where the browser can animate to an automatic size. Elsewhere the row simply opens. */
 @supports (interpolate-size:allow-keywords) {
   .cross .access-q { interpolate-size:allow-keywords; }
@@ -45,9 +47,9 @@
 }
 @media (max-width:899px) {
   .cross .access-faq { grid-template-columns:minmax(0,1fr); }
-  .cross .access-faq-head { padding:28px var(--access-pad) 22px; } .cross .access-faq-title { position:static; font-size:28px; line-height:32px; }
+  .cross .access-faq-head { padding:28px var(--gutter) 22px; } .cross .access-faq-title { position:static; }
   .cross .access-faq-list { border-left:0; border-top:1px solid var(--hair); }
-  .cross .access-q summary { gap:16px; padding-block:18px; } .cross .access-a { padding:14px var(--access-pad) 26px; }
+  .cross .access-q summary { gap:16px; padding-block:18px; } .cross .access-a { padding:14px var(--gutter) 26px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .cross .access-q::details-content,.cross .access-q summary::after,.cross .access-q summary i::before,.cross .access-q summary i::after,.cross .access-action .btn .icon { transition:none; }
