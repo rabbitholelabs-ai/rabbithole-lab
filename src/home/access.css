@@ -17,7 +17,7 @@
 .cross .access-points li { display:flex; align-items:flex-start; gap:10px; padding:12px 0 11px; border-top:1px solid var(--hair); font-size:14px; line-height:20px; color:var(--ink); }
 .cross .access-points .icon { width:16px; height:16px; margin-top:2px; color:var(--label); }
 .cross .access-action { display:flex; align-items:flex-end; padding-top:26px; border-top:1px solid var(--hair); }
-.cross .access-action .btn .icon { width:16px; height:16px; transition:transform var(--t-fast); } .cross .access-action .btn:hover .icon { transform:translateX(2px); }
+.cross .access-action .btn .icon { width:16px; height:16px; transition:transform var(--t-fast); }
 /* Plain words in the shared button's box, so they sit on the buttons' own line: no fill, no shadow, no press. */
 .cross .access-plan .access-action .access-soon,.cross .access-plan .access-action .access-soon:hover,.cross .access-plan .access-action .access-soon:active { margin:0; padding-inline:0; background:none; box-shadow:none; transform:none; color:var(--soft); cursor:default; }
 @media (max-width:899px) { .cross .access-plans { grid-template-rows:none; } .cross .access-plan { padding-block:28px 32px; } .cross .access-plan.featured::before { inset:-1px 0 auto; } }
@@ -30,7 +30,7 @@
 .cross .access-q+.access-q { border-top:1px solid var(--hair); }
 .cross .access-q summary { position:relative; display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:64px; padding:20px var(--gutter); list-style:none; cursor:pointer; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); outline-offset:-4px; transition:background-color var(--t-fast); }
 .cross .access-q summary::-webkit-details-marker { display:none; }
-.cross .access-q summary:hover { background-color:#24170f08; } /* the house hover fill on paper: ink at 3% */
+@media (hover:hover) { .cross .access-q summary:hover { background-color:#24170f08; } .cross .access-action a.btn:hover .icon,.cross .access-action button.btn:hover .icon { transform:translateX(2px); } } /* the house hover fill on paper: ink at 3% */
 /* An opened row draws a rule under its question. */
 .cross .access-q summary::after { content:""; position:absolute; inset:auto var(--gutter) 0; height:1px; background:var(--hair); transform:scaleX(0); transform-origin:left; transition:transform 300ms var(--ease); }
 .cross .access-q[open] summary::after { transform:none; }

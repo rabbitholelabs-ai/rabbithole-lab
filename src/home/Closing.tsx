@@ -16,7 +16,7 @@ import "./closing.css";
 const LOCAL_COPY = {
   agentLine: "Are you an agent?",
   agentLink: "Read the API description",
-  corners: ["Generate", "Strike down", "Launch", "Your turn"], // the three verbs, in their fixed order, then the visitor
+  corners: ["Generate", "Strike down", "Launch", "Your name"], // the three verbs, in their fixed order, then what the visitor leaves with
   restOne: "{n} idea was struck down",
   restMany: "{n} ideas were struck down",
   restSoft: "in the digs on this page. They rest down here.",
@@ -29,7 +29,7 @@ const OPENAPI = `${API_BASE}/openapi.json`;
 // Where each footer label goes. A label with no entry is set as plain words, never as a dead link.
 const TARGETS: Record<string, { href: string; out?: boolean }> = {
   "How a dig works": { href: "#how" }, "The notebook": { href: "#notebook" }, "Launch preview": { href: "#launch" }, "Access": { href: "#access" },
-  "Get an API key": { href: "#agents" }, "MCP setup": { href: "#agents" }, "TypeScript SDK": { href: "#agents" }, "API reference": { href: OPENAPI, out: true },
+  "Get an API key": { href: "#connect" }, "MCP setup": { href: "#agents" }, "TypeScript SDK": { href: "#agents" }, "API reference": { href: OPENAPI, out: true },
   "Earworm sample report": { href: EARWORM_EXAMPLE_URL }, "Specimens": { href: "#specimens" }, "FAQ": { href: "#faq" }, "Your digs": { href: "#digs" },
 };
 
@@ -60,7 +60,7 @@ function Specks({ seed }: { seed: number }) {
           const k = r - risen, fade = (1 - r / reach) ** 1.7; // r counts up from the floor: a speck thins as it climbs, then is gone
           if (noise(c, k, seed + 1) > .72 * fade) continue;
           const x = c * CW + 2, y = h - r * CH - 4;
-          if (keep.some((b) => x + CW > b.left && x < b.right && y > b.top && y - CH < b.bottom)) continue; // leave the corner labels clear
+          if (keep.some((b) => x + CW > b.left && x < b.right && y > b.top && y - CH < b.bottom)) continue; // no speck touches a corner label
           const hot = noise(c, k, seed + 3) < .12;
           ctx.globalAlpha = hot ? .72 : .42;
           ctx.fillStyle = hot ? lit : dust;
@@ -74,12 +74,12 @@ function Specks({ seed }: { seed: number }) {
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Where the labels sit, in the canvas's own coordinates, with a little air around them.
-      keep = [...(cv.parentElement?.querySelectorAll(".closing-corner") ?? [])].map((el) => { const b = el.getBoundingClientRect(); return new DOMRect(b.left - box.left - 6, b.top - box.top - 4, b.width + 12, b.height + 8); });
+      keep = [...(cv.parentElement?.querySelectorAll(".closing-corner") ?? [])].map((el) => { const b = el.getBoundingClientRect(); return new DOMRect(b.left - box.left - 14, b.top - box.top - 12, b.width + 28, b.height + 24); });
       draw();
     };
     const ro = new ResizeObserver(size);
     ro.observe(cv);
-    document.fonts?.ready.then(draw); // the first frame may have been drawn before the mono face arrived
+    document.fonts?.ready.then(size); // the labels change width when the mono face arrives, so measure them again
     const timer = seen && !reduced ? window.setInterval(() => { if (!document.hidden) { tick.current++; draw(); } }, 83) : 0;
     return () => { ro.disconnect(); clearInterval(timer); };
   }, [seen, reduced, seed]);
@@ -127,7 +127,7 @@ export function Closing({ labs, onStart, onDirect }: { labs: ReactNode; onStart:
         <div className="closing-centre">
           <Head title={C.h2}><p className="closing-line">{C.line}</p></Head>
           <Ask typed={{ text: "", note: "" }} onStart={onStart} onDirect={onDirect} label={C.askLabel} />
-          <p className="closing-agent">{LOCAL_COPY.agentLine} <a href={OPENAPI} target="_blank" rel="noreferrer">{LOCAL_COPY.agentLink}<i aria-hidden="true">›</i></a></p>
+          <p className="closing-agent">{LOCAL_COPY.agentLine} <a className="more" href={OPENAPI} target="_blank" rel="noreferrer">{LOCAL_COPY.agentLink}<i aria-hidden="true">›</i></a></p>
         </div>
         <Side at="right" labels={[L[1], L[3]]} seed={29} />
       </div>
@@ -147,6 +147,14 @@ export function Closing({ labs, onStart, onDirect }: { labs: ReactNode; onStart:
   );
 }
 
+// "#top" is the hero, which starts under the top bar. The surface is the very top of the page, so go there and hand focus to the mark.
+function toSurface(e: React.MouseEvent) {
+  e.preventDefault();
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search); // no stale section in the address
+  document.querySelector<HTMLElement>(".cross .bar .brand")?.focus({ preventScroll: true });
+}
+
 export function Footer() {
   const F = COPY.footer, uid = useId();
   // Every struck-down idea in the real runs this page shows. They are what lies at the bottom of the burrow.
@@ -156,6 +164,7 @@ export function Footer() {
     <footer className="sec soil footer" data-depth={9} role="group" aria-label={LOCAL_COPY.bedrock}>
       <LiveStrata rows={120} from={.3} to={1} />
       <div className="in">
+        <DepthLabel depth={9}>{LOCAL_COPY.bedrock}</DepthLabel>
         <div className="footer-top">
           <div className="footer-brand">
             <p className="footer-mark"><Rabbit />{COPY.nav.brand}</p>
@@ -187,12 +196,9 @@ export function Footer() {
 
         <div className="footer-legal">
           <p>{F.smallPrint}</p>
-          <a className="footer-up" href="#top">{F.backToTop}<i aria-hidden="true">↑</i></a>
+          <a className="footer-up" href="#top" onClick={toSurface}>{F.backToTop}<i aria-hidden="true">↑</i></a>
         </div>
-        <div className="footer-end">
-          <p className="footer-status"><i aria-hidden="true" />{LOCAL_COPY.status}</p>
-          <DepthLabel depth={9}>{LOCAL_COPY.bedrock}</DepthLabel>
-        </div>
+        <p className="footer-status"><i aria-hidden="true" />{LOCAL_COPY.status}</p>
         <p className="footer-giant" aria-hidden="true"><span>{COPY.nav.brand}</span></p>
       </div>
     </footer>

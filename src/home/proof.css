@@ -25,20 +25,19 @@
 .cross .proof-app { height:96px; padding-block:0; }
 .cross .proof-app::before { content:""; position:absolute; inset:9px; border-radius:12px; background:var(--card); opacity:0; transform:scale(.97); transition:opacity 200ms,transform 200ms var(--ease);
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 10px var(--paper),var(--lift-1),0 18px 26px -16px color-mix(in srgb,var(--ink) 22%,transparent); }
-.cross .proof-app:hover::before,.cross .proof-app:focus-visible::before { opacity:1; transform:none; }
+.cross .proof-app:focus-visible::before { opacity:1; transform:none; }
 .cross .proof-app:focus-visible { outline:0; } .cross .proof-app:focus-visible::before { outline:3px solid var(--carrot); outline-offset:2px; } /* the ring belongs on the card, not under it */
 .cross .proof-tiles>li:last-child .proof-app { clip-path:inset(-24px 0 -24px -24px); } /* the last card must not erase the page rail */
 .cross .proof-app .proof-name { position:relative; }
 .cross .proof-go { position:absolute; right:21px; bottom:18px; display:inline-flex; align-items:center; gap:5px; font:400 12px/12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-ink); opacity:0; transform:translateY(2px); transition:opacity 200ms,transform 200ms var(--ease); }
 .cross .proof-go svg { width:9px; height:9px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
-.cross .proof-app:hover .proof-go,.cross .proof-app:focus-visible .proof-go { opacity:1; transform:none; }
-.cross .proof-app:hover .proof-name,.cross .proof-app:focus-visible .proof-name { transform:translateY(-9px); }
+.cross .proof-app:focus-visible .proof-go { opacity:1; transform:none; } .cross .proof-app:focus-visible .proof-name { transform:translateY(-9px); }
+/* Hover belongs to devices that hover. On touch a tap tints the tile and nothing else. */
+@media (hover:hover) { .cross .proof-app:hover::before,.cross .proof-app:hover .proof-go { opacity:1; transform:none; } .cross .proof-app:hover .proof-name { transform:translateY(-9px); } }
+@media (hover:none) { .cross .proof-app:active { background-color:#24170f08; } }
 
 /* Narrower desktops: a slimmer lead cell and smaller names, so every name stays on one line. */
 @media (max-width:1179px) { .cross .proof-row,.cross .proof-row.apps { grid-template-columns:216px repeat(5,minmax(0,1fr)); } .cross .proof-row.apps { grid-template-columns:216px repeat(4,minmax(0,1fr)); } .cross .proof-lead { padding-right:16px; } .cross .proof-name b { font-size:16px; } .cross .proof-tile { padding-inline:10px; } }
-
-/* No hover (touch): a tap tints the tile and nothing else. */
-@media (hover:none) { .cross .proof-go,.cross .proof-app::before { display:none; } .cross .proof-app:hover .proof-name { transform:none; } .cross .proof-app:active { background-color:#24170f08; } }
 
 /* Phones and small tablets: the sentence sits above a sideways scroller. A cut-off tile at the edge says there is more. */
 @media (max-width:899px) {
@@ -46,6 +45,9 @@
   .cross .proof-lead { padding:20px var(--gutter) 16px; }
   .cross .proof-tiles { display:flex; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none; border-top:1px solid var(--hair); }
   .cross .proof-tiles::-webkit-scrollbar { display:none; }
+  /* The row fades out over its last 24px, and a spacer lets the last tile scroll clear of the fade. */
+  .cross .proof-tiles { -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent); }
+  .cross .proof-tiles::after { content:""; flex:0 0 24px; }
   .cross .proof-tiles>li { flex:0 0 176px; scroll-snap-align:start; } .cross .proof-row.apps .proof-tiles>li { flex-basis:148px; } .cross .proof-tiles>li:first-child { border-left:0; }
   .cross .proof-name b { font-size:18px; }
 }

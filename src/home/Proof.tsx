@@ -33,10 +33,11 @@ function Lead({ text }: { text: string }) {
 }
 
 // The lab works through its indexes one at a time: every few seconds the next instrument lights and taps.
-// Quiet on purpose. It rests off screen, in a hidden tab and under reduced motion, and stops for good once the pointer reaches the row.
+// Quiet on purpose. It rests off screen, in a hidden tab, on touch screens and under reduced motion, and stops for good once the pointer reaches the row.
 function useScan(count: number) {
   const ref = useRef<HTMLUListElement>(null), seen = useInView(ref), reduced = usePrefersReducedMotion();
-  const [on, setOn] = useState(0), [stopped, setStopped] = useState(false);
+  // Nothing advances by itself on a touch screen, so the scan never starts there.
+  const [on, setOn] = useState(0), [stopped, setStopped] = useState(() => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches);
   const live = seen && !reduced && !stopped;
   useEffect(() => {
     if (!live) return;

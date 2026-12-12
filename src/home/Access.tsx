@@ -5,10 +5,11 @@ import { COPY } from "./copy";
 import { Cell, Cells, Chip, Head, Section } from "./primitives";
 import "./access.css";
 
-// Lines the shared copy file does not have yet. `prices` and `lines` stand in for the plans' own, by position:
-// two plans shared one price line, and the second plan's line repeated its price.
+// Lines the shared copy file does not have yet. `titles`, `prices` and `lines` stand in for the plans' own, by position:
+// each tier is titled by what it is, two plans shared one price line, and the second plan's line repeated its price.
 const LOCAL_COPY = {
   soon: "Opening soon",
+  titles: ["Dig by hand", "Dig by agent", "Launch"],
   prices: ["Free while in alpha", "Free in alpha, pay per dig later", null] as (string | null)[],
   lines: [null, "HTTP API, TypeScript SDK and MCP.", null] as (string | null)[],
 };
@@ -30,7 +31,7 @@ export function Access() {
               {i === UNOPENED && <Chip kind="plain">[ {LOCAL_COPY.soon} ]</Chip>}
               <Icon name={MARKS[i]} />
             </p>
-            <h3 className="access-name">{p.name}</h3>
+            <h3 className="access-name">{LOCAL_COPY.titles[i] ?? p.name}</h3>
             <p className="access-price">{LOCAL_COPY.prices[i] ?? p.price}</p>
             <p className="access-line">{LOCAL_COPY.lines[i] ?? p.line}</p>
             <ul className="access-points">{p.points.map((x) => <li key={x}><Icon name="check" /><span>{x}</span></li>)}</ul>
