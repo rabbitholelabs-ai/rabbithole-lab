@@ -26,10 +26,11 @@ const LOCAL_COPY = {
 } as const;
 const L = LOCAL_COPY;
 
-const RUNS = SPECIMENS.slice(0, 4);
+// Four real runs. The cryptography run opens the section; the earworm run, told elsewhere on the page, comes last.
+const RUNS = ["ckks", "perovskite", "cats", "earworms"].flatMap((slug) => SPECIMENS.filter((s) => s.slug === slug));
 // The runs the notebook section can show. For any other run the link says "a" entry, not "its".
 const IN_NOTEBOOK = new Set(["earworms", "ckks", "perovskite"]);
-const clock = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} m ${s % 60} s`);
+const clock = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`);
 
 // The replay as a list of timed beats. A cycle's ideas are proposed together, then reviewed one at a time.
 type Beat = { at: number; kind: "propose" | "review" | "check" | "settle" | "revise" | "done"; idea?: number; cycle?: number };
@@ -118,19 +119,6 @@ function useSlide(list: RefObject<HTMLElement | null>, on: number) {
   return box;
 }
 
-// Keeps the block's height in step with its content, so switching runs eases instead of jumping.
-function useEasedHeight(outer: RefObject<HTMLElement | null>, inner: RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    const o = outer.current, i = inner.current;
-    if (!o || !i || typeof ResizeObserver !== "function") return;
-    const fit = () => { o.style.height = `${i.offsetHeight + o.offsetHeight - o.clientHeight}px`; };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(i);
-    return () => { ro.disconnect(); o.style.height = ""; };
-  }, [outer, inner]);
-}
-
 const GLYPHS = "#*?=+-:";
 /** A value that arrives: scrambled glyphs that settle left to right. Screen readers get the real text only. */
 function Decode({ text, on }: { text: string; on: boolean }) {
@@ -170,27 +158,33 @@ function Check({ id, name, result }: { id: string; name: string; result: Verdict
   );
 }
 
-function IdeaRow({ idea, run, stage, checks, dense }: { idea: Idea; run: Specimen; stage: Stage; checks: number; dense: boolean }) {
+// One part of a row that opens and closes by height, so rows grow and shrink smoothly inside the fixed panel.
+// The bare inner box is what collapses: padding and margins on the content would otherwise hold the row open.
+const Fold = ({ open, children }: { open: boolean; children: ReactNode }) => <div className="why-fold" data-open={open}><div>{children}</div></div>;
+
+function IdeaRow({ idea, run, stage, checks, dense, n }: { idea: Idea; run: Specimen; stage: Stage; checks: number; dense: boolean; n: number }) {
   const [open, setOpen] = useState(false), uid = useId();
-  const settled = stage === "settled", won = idea.status === "survived";
+  const dug = stage !== "undug", settled = stage === "settled", won = idea.status === "survived";
   const pose: RabbitPose = settled ? (won ? "leaping" : "asleep") : stage === "reviewing" ? "digging" : "idle";
   const stop = idea.why && idea.checks.find((c) => c.name === idea.why!.check);
   const known = stop?.id === "K1" && idea.why?.result === "fail"; // a failed search check means the idea is already out there
   const unreviewed = idea.status === "unreviewed"; // the run stopped before this idea was reviewed
   const verdict = won ? C.verdicts.survived : unreviewed ? C.verdicts.unknown : known ? C.verdicts.known : C.verdicts.struck;
   const proof = won && idea.id === run.survivor.id ? run.survivor.proveWrong : null;
-  const toggles = settled && dense && Boolean(idea.why || proof); // a long list folds each row to two lines
+  // A long list folds a settled row: a struck idea keeps the name of the check that stopped it, the survivor keeps its claim.
+  const folded = dense && settled && !open, toggles = dense && settled && Boolean(idea.why || proof);
   return (
     <li className="why-idea" data-stage={stage} data-end={settled ? idea.status : undefined} data-open={open}>
       {won && <i className="why-lift" aria-hidden="true" />}
-      <span className="why-den" aria-hidden="true">{stage !== "undug" && <Rabbit key={pose} pose={pose} />}</span>
+      <span className="why-den" aria-hidden="true">{dug && <Rabbit key={pose} pose={pose} />}</span>
       <p className="why-name"><small>{idea.id}</small><b><span>{idea.name}</span></b></p>
       <span className="why-checks">{idea.checks.map((c, k) => <Check key={c.id} id={c.id} name={c.name} result={k < checks ? c.result : "pending"} />)}</span>
       <span className="why-verdict">{settled && <Chip kind={won ? "pass" : unreviewed ? "unknown" : "fail"}>{verdict}</Chip>}</span>
       <div className="why-text" id={`${uid}-text`}>
-        <p className="why-hyp">{idea.hypothesis}</p>
-        {idea.why && <p className="why-after why-fell"><b>{stop?.id ?? ""} · {known ? C.verdicts.known : idea.why.check}{idea.why.result === "unknown" && ` · ${C.verdicts.unknown}`}</b> {idea.why.note}</p>}
-        {proof && <p className="why-after why-proof"><b>{COPY.notebook.fields.falsify}</b> {proof}</p>}
+        <Fold open={!dug}><i className="why-ghost" aria-hidden="true" style={{ width: `${46 + ((n * 19) % 34)}%` }} /></Fold>
+        <Fold open={dug && !(folded && idea.why)}><p className="why-hyp">{idea.hypothesis}</p></Fold>
+        {idea.why && <Fold open={settled}><p className="why-after why-fell"><b>{stop?.id ?? ""} · {known ? C.verdicts.known : idea.why.check}{idea.why.result === "unknown" && ` · ${C.verdicts.unknown}`}</b>{!folded && <> {idea.why.note}</>}</p></Fold>}
+        {proof && <Fold open={settled && !folded}><p className="why-after why-proof"><b>{COPY.notebook.fields.falsify}</b> {proof}</p></Fold>}
       </div>
       {toggles && <button type="button" className="why-more" aria-expanded={open} aria-controls={`${uid}-text`} onClick={() => setOpen(!open)}>{open ? L.less : L.more}<span className="sr"> {L.about.replace("{name}", idea.name)}</span><i aria-hidden="true">›</i></button>}
     </li>
@@ -205,10 +199,10 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
   const uid = useId(), reduced = usePrefersReducedMotion(), awake = useAwake(), narrow = useNarrow();
   const [on, setOn] = useState(0), [step, setStep] = useState(0), [round, setRound] = useState(0), [picked, setPicked] = useState(false);
   const run = RUNS[on], beats = useMemo(() => script(run), [run]);
-  const block = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null), rows = useRef<HTMLOListElement>(null), follow = useRef(true);
+  const [scrolls, setScrolls] = useState(false);
   const arrived = useInView(panel, { once: true, margin: "0px 0px -25% 0px" }), near = useInView(panel);
   const bar = useSlide(list, on);
-  useEasedHeight(block, grid);
 
   // The first run plays when the panel scrolls into view, a picked run plays at once, and nothing advances off screen.
   const playing = !reduced && (arrived || picked) && near && awake;
@@ -218,6 +212,27 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
     return () => clearTimeout(timer);
   }, [playing, step, beats]);
   const f = useMemo(() => frameAt(run, beats, reduced ? beats.length : step), [run, beats, reduced, step]);
+
+  // The list scrolls inside the panel, never the page. It keeps the row in play in view until the visitor scrolls it.
+  useEffect(() => { follow.current = true; rows.current?.scrollTo({ top: 0 }); }, [on, round]);
+  useEffect(() => {
+    const box = rows.current;
+    if (!box || typeof ResizeObserver !== "function") return;
+    const fit = () => setScrolls(box.scrollHeight > box.clientHeight + 1);
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    [...box.children].forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  }, [on, round]);
+  useEffect(() => {
+    const box = rows.current;
+    if (!box || !follow.current || box.scrollHeight <= box.clientHeight + 1) return;
+    const row = box.querySelector<HTMLElement>(f.done ? "[data-end=survived]" : "[data-stage=reviewing]") ?? [...box.querySelectorAll<HTMLElement>(".why-idea:not([data-stage=undug])")].pop();
+    if (!row) return;
+    const top = row.offsetTop - 12, bottom = row.offsetTop + row.offsetHeight + 28, behavior = reduced ? "auto" : "smooth";
+    if (bottom > box.scrollTop + box.clientHeight) box.scrollTo({ top: bottom - box.clientHeight, behavior });
+    else if (top < box.scrollTop) box.scrollTo({ top, behavior });
+  }, [step, f.done, reduced, on, round]);
 
   const play = (i: number) => { setOn(i); setStep(0); setRound((r) => r + 1); setPicked(true); };
   const move = (e: KeyboardEvent) => {
@@ -242,8 +257,8 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
   return (
     <Section id="why" depth={1} label={C.label}>
       <Head align="left" title={C.h2} lede={C.sub} />
-      <div className="why-demo bleed" ref={block}>
-        <div className="why-grid" ref={grid}>
+      <div className="why-demo bleed">
+        <div className="why-grid">
           <div className="why-pick">
             <p className="mono-label why-pick-head" id={`${uid}-pick`}>{C.listHeading}</p>
             <div className="why-tabs" role="tablist" aria-labelledby={`${uid}-pick`} aria-orientation={narrow ? "horizontal" : "vertical"} onKeyDown={move} ref={list}>
@@ -271,9 +286,11 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
                 })}
               </dl>
             </div>
+            <p className="why-real">{C.realRuns}</p>
           </div>
 
           <div className="why-panel" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${on}`} data-playing={playing && !f.done} ref={panel}>
+            <div className="why-panel-in">
             <div className="why-head">
               <span className="why-den" data-live={!f.done} aria-hidden="true"><Rabbit key={String(f.done)} pose={f.done ? "idle" : "digging"} /></span>
               <div className="why-head-text">
@@ -287,19 +304,28 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
                   <i aria-hidden="true" />{L.status[f.status]}{!f.done && <span className="why-dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></span>}
                   {f.done && <span className="sr"> {L.summary.replace("{proposed}", String(f.proposed)).replace("{struck}", String(f.struck)).replace("{survived}", String(f.survived))}</span>}
                 </p>
-                {!reduced && <button type="button" className="why-replay" onClick={() => play(on)}><Icon name="repeat" />{L.replay}</button>}
+                {!reduced && <button type="button" className="btn quiet why-replay" onClick={() => play(on)}><Icon name="repeat" />{L.replay}</button>}
               </div>
             </div>
+            <dl className="why-count">
+              {COUNTERS.map(({ id, icon }) => (
+                <div key={id} data-id={id}>
+                  <dt className="mono-label"><Icon name={icon} />{C.counters[id]}</dt>
+                  <dd>{values[id]}</dd>
+                </div>
+              ))}
+            </dl>
 
-            <ol className="why-ideas" aria-label={L.ideas} data-dense={dense}>
+            <ol className="why-ideas" aria-label={L.ideas} data-dense={dense} ref={rows} tabIndex={scrolls ? 0 : undefined}
+              onWheel={() => { follow.current = false; }} onTouchMove={() => { follow.current = false; }} onKeyDown={() => { follow.current = false; }}>
               {run.ideas.map((idea, i) => (
                 <Fragment key={`${run.slug}-${round}-${idea.id}`}>
                   {i > 0 && run.ideas[i - 1].cycle !== idea.cycle && (
-                    <li className="why-revised" data-on={f.revised.has(idea.cycle)}>
-                      <b>{L.revised}</b>{run.lessons[0] && <span title={run.lessons[0]}>{run.lessons[0]}</span>}
+                    <li className="why-fold" data-open={f.revised.has(idea.cycle)}>
+                      <div><p className="why-revised"><b>{L.revised}</b>{run.lessons[0] && <span>{run.lessons[0]}</span>}</p></div>
                     </li>
                   )}
-                  <IdeaRow idea={idea} run={run} stage={f.ideas[i].stage} checks={f.ideas[i].checks} dense={dense} />
+                  <IdeaRow idea={idea} run={run} stage={f.ideas[i].stage} checks={f.ideas[i].checks} dense={dense} n={i} />
                 </Fragment>
               ))}
             </ol>
@@ -312,22 +338,17 @@ export function Why({ onDirect }: { onDirect: (question: string) => void }) {
                   {closest.year && <span className="why-year">{closest.year}</span>}
                 </p>
               )}
+              <dl className="why-late">
+                <div><dt className="mono-label">{C.counters.cost}</dt><dd>${run.costUsd}</dd></div>
+                <div><dt className="mono-label">{C.counters.time}</dt><dd>{clock(run.seconds)}</dd></div>
+              </dl>
               <p className="why-links">
                 <a className="more" href="#notebook" onClick={() => dispatchEvent(new CustomEvent("rabbithole:entry", { detail: { slug: run.slug } }))}>{IN_NOTEBOOK.has(run.slug) ? L.notebook : L.notebookAny}<i aria-hidden="true">›</i></a>
                 <button type="button" className="more" onClick={() => onDirect(run.question)}>{L.dig}<i aria-hidden="true">›</i></button>
               </p>
             </div>
+            </div>
           </div>
-
-          <p className="why-real">{C.realRuns}</p>
-          <dl className="why-count">
-            {COUNTERS.map(({ id, icon }) => (
-              <div key={id} data-id={id}>
-                <dt className="mono-label"><Icon name={icon} />{C.counters[id]}</dt>
-                <dd>{values[id]}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </Section>
