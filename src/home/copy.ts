@@ -18,6 +18,7 @@ export const COPY = {
       { id: "why", label: "Why now" },
       { id: "how", label: "The dig" },
       { id: "notebook", label: "Notebook" },
+      { id: "launch", label: "Launch" },
       { id: "agents", label: "Agents" },
       { id: "access", label: "Access" },
     ],
@@ -34,6 +35,7 @@ export const COPY = {
     ask: {
       label: "What are you curious about?", // fixed
       placeholder: "A topic, a hunch or a half-formed question",
+      placeholderShort: "A topic or a hunch",
       modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
       submit: "Dig in",
       tooShort: "Enter at least three characters to start.",
@@ -123,7 +125,7 @@ export const COPY = {
 
   notebook: {
     label: "THE NOTEBOOK",
-    h2: { before: "Leave with ", accent: "an entry in the record", after: "." },
+    h2: { before: "Leave with an entry in ", accent: "the record", after: "." },
     sub: {
       bold: "The survivor gets a dated page.",
       soft: "Its claim, the closest earlier work, a way to prove it wrong, and a line for your name.",
@@ -142,7 +144,7 @@ export const COPY = {
     nameHelper: "Type your name to see how your own entry will look.",
     stamp: { title: "Survived review", checks: "{passed} of {total} checks" },
     citation: "{name} ({year}). Proposed with Rabbithole. Survived AI review, not yet tested.",
-    actions: { start: "Start your own entry", download: "Download this entry" },
+    actions: { start: "Start a dig", download: "Download this entry" },
     sampleLink: "Explore the earworm sample report", // fixed
     footnote: "A survivor is a hypothesis worth testing, with the test attached. AI review is not proof.",
   },
@@ -231,7 +233,7 @@ export const COPY = {
           "A spending cap you approve first",
           "Daily limits while in alpha",
         ],
-        action: "Start digging",
+        action: "Start a dig",
       },
       {
         name: "Agents",
@@ -321,11 +323,11 @@ type Section = { label: string; h2: Heading; sub: TwoTone };
 type Cell = { title: string; body: string };
 type Shape = {
   meta: { title: string; description: string };
-  nav: { brand: string; stage: string; links: Of<{ id: "why" | "how" | "notebook" | "agents" | "access"; label: string }, 5>; presence: string; cta: string };
+  nav: { brand: string; stage: string; links: Of<{ id: "why" | "how" | "notebook" | "launch" | "agents" | "access"; label: string }, 6>; presence: string; cta: string };
   hero: {
     pill: string; h1: Heading; lead: string; primary: string; secondary: string;
     ask: {
-      label: string; placeholder: string; modes: { guided: string; direct: string }; submit: string; tooShort: string;
+      label: string; placeholder: string; placeholderShort: string; modes: { guided: string; direct: string }; submit: string; tooShort: string;
       tryLabel: string; examples: Of<string, 4>; fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
     };
   };

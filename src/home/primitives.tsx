@@ -43,7 +43,7 @@ export function Title({ text, as: As = "h2", id, className = "" }: { text: Headi
 export const Lede = ({ text, className = "" }: { text: TwoTone; className?: string }) => <p className={`two-tone ${className}`}><b>{text.bold}</b> {text.soft}</p>;
 
 /** Heading block for a section: kicker, title and two-tone line, centred or left. */
-export function Head({ kicker, title, lede, id, align = "center", children }: { kicker?: ReactNode; title: Heading; lede?: TwoTone; id?: string; align?: "center" | "left"; children?: ReactNode }) {
+export function Head({ kicker, title, lede, id, align = "center", children }: { kicker?: ReactNode; title: Heading; lede?: TwoTone; id?: string; align?: "center" | "left" | "split"; children?: ReactNode }) {
   return (
     <div className={`head ${align}`}>
       <Drift />

@@ -464,6 +464,11 @@ Confident, plain, never hype. We say what happened and let the visitor feel the 
 - No exclamation marks, and none of the words in the avoid list.
 - Never say a specific idea is proven or is a discovery.
 
+## Exceptions
+
+- The status pill above the headline is fully round. It is the only round control; everything else uses 8, 12 or 20.
+- The hero headline and the closing headline may be set at 64px. Every other heading stays on the 52 / 40 / 28 / 21 scale.
+
 ## Additions
 
 The brief fixes the paper, soil and accent tokens. Everything below is added by this kit. Copy it into `:root` in `src/style.css`.
