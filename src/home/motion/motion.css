@@ -3,9 +3,9 @@
 
 /* Nothing moves as the page loads. Until Instrument Sans arrives, text is set in Arial scaled to the same width, weight by
    weight, so no line re-wraps and no row of chips jumps when the web font swaps in. (System UI fonts run 6 to 10% narrower.) */
-@font-face { font-family:"Rabbithole Text Fallback"; font-weight:400; src:local("Arial"); size-adjust:101.2%; ascent-override:96%; descent-override:25%; line-gap-override:0%; }
-@font-face { font-family:"Rabbithole Text Fallback"; font-weight:500; src:local("Arial"); size-adjust:102.6%; ascent-override:95%; descent-override:24%; line-gap-override:0%; }
-@font-face { font-family:"Rabbithole Text Fallback"; font-weight:600 700; src:local("Arial Bold"),local("Arial-BoldMT"); size-adjust:96.6%; ascent-override:100%; descent-override:26%; line-gap-override:0%; }
+@font-face { font-family:"Rabbithole Text Fallback"; font-weight:400; src:local("Arial"); size-adjust:103%; ascent-override:94.2%; descent-override:24.3%; line-gap-override:0%; }
+@font-face { font-family:"Rabbithole Text Fallback"; font-weight:500; src:local("Arial"); size-adjust:101.4%; ascent-override:95.7%; descent-override:24.7%; line-gap-override:0%; }
+@font-face { font-family:"Rabbithole Text Fallback"; font-weight:600 700; src:local("Arial Bold"),local("Arial-BoldMT"); size-adjust:99%; ascent-override:98%; descent-override:25.3%; line-gap-override:0%; }
 .cross { font-family:"Instrument Sans","Rabbithole Text Fallback",system-ui,sans-serif; }
 
 /* The hero's living background: one canvas (Burrow.tsx draws the grid, glyphs, tunnels, dust and soil), plus two markers. */
