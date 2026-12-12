@@ -32,7 +32,7 @@
 .cross .topic-label { display:block; text-align:center; margin-bottom:12px; font:400 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
 .cross .asker .ask-card { display:flex; align-items:center; gap:10px; padding:10px 10px 10px 20px; background:var(--card); border:0; border-radius:20px; max-width:none;
   box-shadow:0 0 0 1px #24170f14,0 0 0 10px var(--paper),0 0 44px #24170f08,0 16px 24px -12px #24170f0d,0 32px 32px -20px #24170f0d,0 56px 56px -20px #24170f0a,0 88px 56px -20px #24170f0a; transition:box-shadow var(--t-fast); }
-.cross .asker .ask-card:focus-within { box-shadow:0 0 0 1.5px color-mix(in srgb,var(--carrot) 70%,transparent),0 0 0 10px var(--paper),0 0 44px #24170f08,0 16px 24px -12px #24170f0d,0 32px 32px -20px #24170f0d,0 56px 56px -20px #24170f0a,0 88px 56px -20px #24170f0a; }
+.cross .asker .ask-card:focus-within { box-shadow:0 0 0 2px var(--carrot),0 0 0 10px var(--paper),0 0 44px #24170f08,0 16px 24px -12px #24170f0d,0 32px 32px -20px #24170f0d,0 56px 56px -20px #24170f0a,0 88px 56px -20px #24170f0a; }
 .cross .ask-card .rabbit { width:20px; flex:none; fill:#c1b39c; } .cross .ask-card .eye,.cross .ask-card .nose { fill:var(--card); }
 .cross .asker input { flex:1; min-width:0; font:inherit; font-size:18px; border:0; outline:0; background:none; color:var(--ink); padding:14px 0; } .cross .asker input::placeholder { color:var(--label); }
 /* The submit button is an arrow until there is something to dig; then it says so. */
@@ -42,13 +42,13 @@
 .cross .go-dig span { display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width 220ms var(--ease),opacity 160ms,margin 220ms var(--ease); } .cross .go-dig[data-ready=true] span { max-width:5em; opacity:1; margin-right:8px; }
 .cross .asker .note { min-height:0; padding-top:10px; text-align:center; font-size:14px; } .cross .asker .note:empty { padding-top:0; }
 .cross .tries { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 8px; padding-top:18px; } .cross .asker:not(.big) .tries { justify-content:flex-start; }
-.cross .tries span { font:400 12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); margin-right:4px; }
+.cross .tries span { font:400 12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--soft); margin-right:4px; }
 .cross .tries button { border:1px solid var(--hair); border-radius:8px; background:var(--card); padding:5px 10px; color:var(--ink); font-size:14px; transition:border-color var(--t-fast),color var(--t-fast); } .cross .tries button:hover { border-color:var(--carrot); color:var(--carrot-ink); }
 /* Two quiet ways in under the box: a precise question, or an agent. */
 .cross .ask-ways { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 22px; padding-top:16px; font-size:14px; } .cross .asker:not(.big) .ask-ways { justify-content:flex-start; }
 .cross .ask-ways .more { font-size:14px; color:var(--soft); padding:4px 0; } .cross .ask-ways .more:hover { color:var(--carrot-ink); }
 .cross .stack { display:inline-flex; margin-right:2px; } .cross .stack img { width:22px; height:22px; padding:4px; border-radius:50%; background:var(--card); border:1px solid var(--hair); margin-left:-7px; } .cross .stack img:first-child { margin-left:0; }
-.cross .launch-note { margin-top:14px; color:var(--label); font-size:14px; }
+.cross .launch-note { margin-top:14px; color:var(--soft); font-size:14px; }
 
 /* The replay's band under the hero */
 .cross .stage { position:relative; } .cross .stage>.in:first-child { padding-bottom:clamp(28px,4vw,48px); }
@@ -75,3 +75,8 @@
   .cross .ask-ways { flex-direction:column; gap:0; } .cross .asker .go-dig { height:44px; }
 }
 @media (max-width:419px) { .cross .bar-cta { display:none; } }
+/* Touch targets: every stand-alone control is at least 40px tall on phones. */
+@media (max-width:700px) {
+  .cross .bar a.brand,.cross .pill,.cross .more,.cross .copy-btn { min-height:40px; display:inline-flex; align-items:center; }
+  .cross .bar-cta { height:40px; }
+}

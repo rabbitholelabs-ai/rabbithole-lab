@@ -49,7 +49,7 @@ export function Bar({ here }: { here: number }) {
   return (
     <div className="bar" data-scrolled={scrolled} data-open={open}>
       <header className="in">
-        <a className="brand" href="#top" aria-label={`${N.brand}, back to the top`}><Rabbit />{N.brand}<small>{N.stage}</small></a>
+        <a className="brand" href="#top" aria-label={`${N.brand} ${N.stage}, back to the top`}><Rabbit />{N.brand}<small>{N.stage}</small></a>
         <nav aria-label="Sections">{links}</nav>
         <span className="bar-end">
           {here > 1 && <span className="here">{N.presence.replace("{n}", String(here))}</span>}

@@ -101,9 +101,11 @@ export function CodeTabs({ tabs, label, initial }: { tabs: CodeTab[]; label: str
   const [on, setOn] = useState(initial ?? tabs[0].id), uid = useId();
   const tab = tabs.find((t) => t.id === on) ?? tabs[0];
   const move = (e: React.KeyboardEvent) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+    const at = tabs.indexOf(tab);
+    const to = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
     setOn(next.id);
     document.getElementById(`${uid}-${next.id}`)?.focus();
   };

@@ -42,3 +42,5 @@
   .cross .replay-again,.cross .replay-views button { height:36px; }
 }
 @media (max-width:600px) { .cross .surface-bar .mono-label { display:none; } .cross .replay-views { margin-right:auto; } }
+/* On the smallest phones the first row of diggers has no room for its second line. */
+@media (max-width:359px) { .cross .digger { width:76px; margin-left:-38px; font-size:12px; } .cross .digger small { display:none; } }
