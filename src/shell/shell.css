@@ -1,0 +1,90 @@
+/* The shell: every screen past the homepage (the request, the guided start, runs, reports, the lab view).
+   The same frame, bar, type, buttons and states as the homepage (src/home/primitives.css and hero.css),
+   under names of its own, because the homepage's rules are scoped to `.cross`. */
+.shell { --gutter:clamp(20px,3.6vw,52px); min-height:100dvh; background:var(--paper); font-size:16px; line-height:1.5; }
+/* Screens that scroll as a page. The lab view (main.inside) keeps its two panes: see "The lab view" in src/style.css. */
+.shell main:not(.inside) { display:block; height:auto; zoom:1; }
+.shell-in { position:relative; width:min(1240px,100%); margin-inline:auto; padding-inline:var(--gutter); border-inline:1px solid var(--hair); }
+@media (max-width:1279px) { .shell-in { border-inline:0; } }
+.shell :focus-visible { border-radius:var(--r-1); }
+.shell .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Type: Bricolage at 500, from the scale 52 / 40 / 28 / 21 */
+.shell h1,.shell h2,.shell h3,.shell h4 { font-family:var(--display); font-weight:500; letter-spacing:-.03em; text-wrap:balance; }
+.shell h1 { font-size:clamp(28px,3.4vw,40px); line-height:1.08; }
+.shell h3 { letter-spacing:-.02em; } .shell h4 { letter-spacing:-.01em; }
+.shell .lede { margin:16px 0 0; color:var(--soft); font-size:18px; line-height:1.5; text-wrap:pretty; }
+
+/* Top bar */
+.shell-bar { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--hair); }
+.shell-bar header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; height:76px; transition:height 200ms var(--ease); } .shell-bar[data-scrolled=true] header { height:60px; }
+.shell-brand { justify-self:start; display:flex; align-items:center; gap:9px; font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:-.01em; color:var(--ink); text-decoration:none; white-space:nowrap; }
+.shell-brand .rabbit { width:22px; fill:var(--carrot); } .shell-brand .eye,.shell-brand .nose { fill:var(--paper); }
+.shell-brand small { font:500 11px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--carrot-ink); border:1px solid color-mix(in srgb,var(--carrot) 33%,transparent); border-radius:6px; padding:3px 6px; margin-left:2px; }
+.shell-bar header nav { display:flex; gap:clamp(2px,.8vw,8px); font-size:16px; }
+.shell-bar header nav a { position:relative; color:var(--ink); text-decoration:none; padding:6px 12px; border-radius:var(--r-1); white-space:nowrap; }
+/* The hover pill sits behind the label and grows into place, as on the homepage. */
+.shell-bar header nav a::before { content:""; position:absolute; inset:0; border-radius:var(--r-1); background:#24170f0d; opacity:0; transform:scale(.95); transition:opacity var(--t-fast),transform var(--t-fast); }
+.shell-bar header nav a:focus-visible::before { opacity:1; transform:none; } .shell-bar header nav a:active { transform:scale(.98); }
+.shell-bar-end { display:flex; justify-content:flex-end; align-items:center; gap:14px; } .shell-here { font:400 12px var(--mono); color:var(--soft); white-space:nowrap; }
+.shell-bar-cta { display:inline-flex; align-items:center; min-height:40px; background:#ece6d6; color:var(--ink); text-decoration:none; font-size:15px; padding:8px 14px; border-radius:var(--r-2); white-space:nowrap; transition:background var(--t-fast); } .shell-bar-cta:active { transform:scale(.99); }
+.shell-bar-menu { display:none; width:44px; height:44px; border-radius:var(--r-2); background:#ece6d6; place-content:center; gap:5px; } .shell-bar-menu i { display:block; width:16px; height:1.5px; background:var(--ink); border-radius:2px; transition:transform var(--t-fast); }
+.shell-bar[data-open=true] .shell-bar-menu i:first-child { transform:translateY(3.25px) rotate(45deg); } .shell-bar[data-open=true] .shell-bar-menu i:last-child { transform:translateY(-3.25px) rotate(-45deg); }
+.shell-bar-sheet { position:absolute; left:0; right:0; top:100%; display:grid; padding:6px var(--gutter) 14px; border-block:1px solid var(--hair); background:var(--paper); box-shadow:0 24px 40px -28px #24170f66; } .shell-bar-sheet[hidden] { display:none; }
+.shell-bar-sheet a { display:flex; justify-content:space-between; align-items:center; min-height:48px; padding:12px 2px; font-size:18px; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--hair); } .shell-bar-sheet a::after { content:"›"; content:"›" / ""; color:var(--label); } .shell-bar-sheet a:last-child { border-bottom:0; }
+@media (hover:hover) { .shell-bar header nav a:hover::before { opacity:1; transform:none; } .shell-bar-cta:hover { background:#e2dac6; } }
+@media (min-width:861px) { .shell-bar-sheet { display:none; } }
+/* Phone: the brand, the first link and the menu. */
+@media (max-width:860px) {
+  .shell-bar header { grid-template-columns:1fr auto auto; height:68px; } .shell-bar[data-scrolled=true] header { height:60px; }
+  .shell-bar header nav a:not(:first-child),.shell-bar-cta,.shell-here { display:none; } .shell-bar-menu { display:grid; }
+  .shell-bar header nav a { display:inline-flex; align-items:center; min-height:44px; padding:6px 10px; font-size:16px; }
+  .shell-bar-end:empty { display:none; }
+}
+@media (max-width:480px) { .shell-brand small { display:none; } .shell-bar header nav a { padding-inline:6px; } }
+@media (max-width:339px) { .shell-brand { font-size:0; gap:0; } .shell-brand .rabbit { width:26px; } }
+
+/* Labels: monospace, in square brackets */
+.shell-label { font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.shell-label.bracket::before { content:"[ "; content:"[ " / ""; } .shell-label.bracket::after { content:" ]"; content:" ]" / ""; }
+/* The depth label, with its carrot tick on the rail. */
+.shell-depth { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.shell-depth::before { content:""; position:absolute; left:calc(-1*var(--gutter) - 1px); top:0; width:2px; height:16px; background:var(--carrot); }
+.shell-depth b { font-weight:500; color:var(--carrot-ink); } .shell-depth i { font-style:normal; opacity:.6; }
+
+/* Buttons: 40 tall, radius 12, dark text on carrot, depth and a press state */
+.sbtn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:40px; padding:8px 16px; border-radius:var(--r-2); font:600 15px/1.25 var(--text); text-align:center; text-decoration:none; white-space:nowrap; background:var(--carrot); color:var(--on-carrot);
+  box-shadow:inset 0 1px 0 #ffffff59,inset 0 -6px 12px #a93a0533,0 .5px .5px #a93a0540,0 1px 1px #a93a0530,0 2px 4px #a93a0526,0 8px 16px -8px color-mix(in srgb,var(--carrot) 60%,transparent);
+  transition:background var(--t-fast),transform 60ms,box-shadow var(--t-fast),opacity var(--t-fast); }
+.sbtn:active { transform:scale(.985); } .sbtn:disabled { opacity:.6; cursor:wait; } .shell .sbtn:focus-visible { border-radius:var(--r-2); }
+.sbtn.plain { background:#ece6d6; color:var(--ink); box-shadow:none; } .sbtn.plain:active { transform:scale(.99); } .sbtn.plain:disabled { cursor:default; }
+.sbtn.on-soil { background:#ffffff14; color:var(--cream); box-shadow:inset 0 0 0 1px var(--rule); }
+.sbtn.on-soil.danger { color:var(--struck-lit); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--struck-lit) 55%,transparent); }
+.sbtn.danger-solid { background:var(--struck-lit); color:#2b0d04; box-shadow:inset 0 1px 0 #ffffff59,inset 0 -6px 12px #a5341a33; }
+@media (hover:hover) {
+  .sbtn:hover:not(:disabled) { background:var(--carrot-hover); box-shadow:inset 0 1px 0 #ffffff66,inset 0 -6px 12px #a93a0529,0 .5px .5px #a93a0540,0 1px 1px #a93a0530,0 4px 8px #a93a0533,0 12px 22px -10px color-mix(in srgb,var(--carrot) 70%,transparent); }
+  .sbtn.plain:hover:not(:disabled) { background:#e2dac6; box-shadow:none; }
+  .sbtn.on-soil:hover:not(:disabled) { background:#ffffff22; box-shadow:inset 0 0 0 1px #ffffff3d; }
+  .sbtn.on-soil.danger:hover:not(:disabled) { background:#ff9c8224; box-shadow:inset 0 0 0 1px var(--struck-lit); }
+  .sbtn.danger-solid:hover:not(:disabled) { background:#ffb09a; box-shadow:inset 0 1px 0 #ffffff66,inset 0 -6px 12px #a5341a29; }
+}
+@media (max-width:860px) { .sbtn { min-height:44px; white-space:normal; } }
+
+/* Links that go somewhere: a chevron, no underline */
+.shell-link { display:inline-flex; align-items:center; gap:8px; min-height:32px; padding:4px 0; font:500 16px/1.4 var(--text); color:var(--carrot-ink); text-decoration:none; text-align:left; }
+.shell-link::after { content:"›"; content:"›" / ""; transition:transform var(--t-fast); } .shell-link.back::after { content:none; } .shell-link.back::before { content:"‹"; content:"‹" / ""; transition:transform var(--t-fast); }
+.shell-link.soft { color:var(--soft); }
+@media (hover:hover) { .shell-link:hover::after { transform:translateX(3px); } .shell-link.back:hover::before { transform:translateX(-3px); } .shell-link.soft:hover { color:var(--ink); } }
+@media (max-width:860px) { .shell-link { min-height:44px; } }
+
+/* States: one working line with the digging rabbit, and a plain sentence when a request fails */
+.shell-working { display:flex; align-items:center; gap:14px; font:500 21px/1.24 var(--display); letter-spacing:-.01em; color:var(--ink); }
+.shell h1.shell-working { font-size:clamp(21px,2.2vw,28px); letter-spacing:-.02em; }
+.shell-working .rabbit { flex:none; height:30px; width:auto; fill:var(--ink); overflow:visible; transform-origin:60% 90%; animation:shell-dig .6s ease-in-out infinite alternate; }
+.shell-working .eye { fill:var(--paper); } .shell-working .nose { fill:var(--carrot); } .shell-working .dirt { fill:var(--carrot); animation:shell-dirt .6s ease-out infinite; }
+@keyframes shell-dig { from { transform:rotate(-2deg); } to { transform:translateY(1.5px) rotate(3deg); } }
+@keyframes shell-dirt { from { transform:translate(3px,2px); opacity:.2; } to { transform:translate(-2px,-3px); opacity:1; } }
+.shell-error { font-size:16px; line-height:1.5; color:var(--carrot-ink); text-wrap:pretty; }
+/* A link that opens something in place turns its chevron down. */
+.shell-link[data-open]::after { transform:rotate(90deg); } .shell-link[data-open=true]::after { transform:rotate(-90deg); }
+@media (hover:hover) { .shell-link[data-open]:hover::after { transform:rotate(90deg); } .shell-link[data-open=true]:hover::after { transform:rotate(-90deg); } }

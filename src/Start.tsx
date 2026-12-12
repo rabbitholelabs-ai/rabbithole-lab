@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Rabbit } from "./Hole";
+import { Working } from "./shell/TopBar";
 import { narrow, prepare, type Turn } from "./data";
 import type { Prepared } from "./runlogic";
 
 const ROUNDS = 2;
 const GUIDE_TIMEOUT_MS = 30_000;
+// A request that never reached the guide is reported in plain words, not the browser's own.
+const NO_ANSWER = "The lab did not answer. Check your connection and try again.";
 
 export type Draft = { crumbs: string[]; writing: boolean };
 
@@ -55,7 +57,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
         if (pending.current === attempt) { setAsk(next); setBusy(""); }
       }
     } catch (e) {
-      failed(e instanceof Error ? e.message : "The guide could not reply.");
+      failed(e instanceof TypeError ? NO_ANSWER : e instanceof Error ? e.message : "The guide could not reply.");
     } finally {
       if (pending.current === attempt) {
         window.clearTimeout(deadline.current);
@@ -83,27 +85,26 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
 
   return (
     <div className="ask narrowing">
-      <ol className="funnel">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i} style={{ marginInline: `${i * 18}px` }}>{c}</li>)}</ol>
-      {busy && <span className="digging running"><span className="burrow"><Rabbit /></span></span>}
+      <ol className="funnel" aria-label="Your topic so far">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i}><span>{c}</span></li>)}</ol>
       <div aria-live="polite">
-        {busy === "thinking" && <h1 className="wait">Finding the interesting edges</h1>}
-        {busy === "writing" && <><h1 className="wait">Drafting your request</h1><p className="lede">You can edit the question, scope and spending cap before launching the lab.</p></>}
+        {busy === "thinking" && <Working as="h1">Finding the interesting edges</Working>}
+        {busy === "writing" && <><Working as="h1">Drafting your request</Working><p className="lede">You can edit the question, scope and spending cap before launching the lab.</p></>}
         {!ask && !busy && <h1>Continue with your topic</h1>}
-        {ask && <><p className="optional">Optional question {turns.length + 1} of {ROUNDS}</p><h1>{ask.question}</h1></>}
+        {ask && <><p className="optional shell-label bracket">Optional question {turns.length + 1} of {ROUNDS}</p><h1>{ask.question}</h1></>}
       </div>
       {ask && <>
         <div className="options">{ask.options.map((o, i) => <button key={o} style={{ animationDelay: `${i * 70}ms` }} onClick={() => step(area, [...turns, { q: ask.question, a: o }])}>{o}</button>)}</div>
         <form onSubmit={submit} className="small">
-          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} aria-label="Your own answer" placeholder="Or say it your way" /><button>Go</button>
+          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} aria-label="Your own answer" placeholder="Or say it your way" /><button className="sbtn plain">Go</button>
         </form>
-        <button className="quiet skip" onClick={() => step(area, withInput, true)}>Skip the questions and draft the request</button>
       </>}
       <p className="note" role="status">{note}</p>
       <div className="retry">
-        {!ask && !busy && <button className="new" onClick={() => step(area, turns, drafting.current)}>Try again</button>}
-        <button className="quiet" onClick={writeManually}>Write the request myself</button>
+        {!ask && !busy && <button className="sbtn" onClick={() => step(area, turns, drafting.current)}>Try again</button>}
+        {ask && <button className="shell-link" onClick={() => step(area, withInput, true)}>Skip the questions and draft the request</button>}
+        <button className="shell-link" onClick={writeManually}>Write the request myself</button>
+        <button className="shell-link back soft" onClick={restart}>Start over</button>
       </div>
-      <button className="quiet" onClick={restart}>Start over</button>
     </div>
   );
 }

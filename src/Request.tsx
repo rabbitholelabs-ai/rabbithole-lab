@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { LIMITS, type NormalizedRequest, SOURCES } from "../packages/contracts/src/index.ts";
 import { api, ApiFailure } from "./api";
 import { addPhrase, CAPS, type Card, checkCard, CYCLES, money, SOURCE_LABEL, willWont } from "./runlogic";
+import "./shell/shell.css";
+import "./run.css";
+
+// A request that never reached the lab is reported in plain words, not the browser's own.
+const NO_ANSWER = "The lab did not answer. Check your connection and try again.";
+const said = (e: unknown, fallback: string) => e instanceof TypeError ? NO_ANSWER : e instanceof Error ? e.message : fallback;
 
 // A list of scope phrases: each removable, new ones added with Enter or the Add button.
 function Phrases({ id, label, hint, items, other, onChange }: { id: string; label: string; hint: string; items: string[]; other: string[]; onChange: (xs: string[]) => void }) {
@@ -14,7 +20,7 @@ function Phrases({ id, label, hint, items, other, onChange }: { id: string; labe
       {items.length > 0 && <ul className="chips">{items.map((x) => <li key={x}><span>{x}</span><button type="button" aria-label={`Remove "${x}"`} onClick={() => onChange(items.filter((y) => y !== x))}>×</button></li>)}</ul>}
       <div className="adder">
         <input id={id} value={text} maxLength={160} aria-describedby={`${id}-hint`} placeholder="Add a phrase" onChange={(e) => { setText(e.target.value); setErr(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-        <button type="button" onClick={add} disabled={!text.trim()}>Add</button>
+        <button type="button" className="sbtn plain" onClick={add} disabled={!text.trim()}>Add</button>
       </div>
       {err && <p className="field-error" role="alert">{err}</p>}
     </fieldset>
@@ -80,7 +86,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       if (attempt.signal.aborted) return;
       const details = error instanceof ApiFailure ? error.details.problems : undefined;
       const messages = Array.isArray(details) ? details.filter((item): item is string => typeof item === "string") : [];
-      setPreview({ status: "error", messages: messages.length ? messages : [error instanceof Error ? error.message : "Could not check this request. Try again."] });
+      setPreview({ status: "error", messages: messages.length ? messages : [said(error, "Could not check this request. Try again.")] });
     }
   };
 
@@ -91,7 +97,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
     setBusy(true); setFailure(null); setProblems([]);
     try { const a = await api.createRun(v.request, key); onStarted(a.run_id); }
     catch (e) {
-      const f = e instanceof ApiFailure ? e : new ApiFailure({ code: "internal_error", message: (e as Error).message });
+      const f = e instanceof ApiFailure ? e : new ApiFailure({ code: "internal_error", message: said(e, NO_ANSWER) });
       if (f.code === "invalid_request" || f.code === "unsupported_constraint") setProblems(((f.details.problems as string[]) ?? [f.message]));
       else setFailure(f);
     } finally { setBusy(false); }
@@ -101,7 +107,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
 
   return (
     <article className="spec request" aria-labelledby="request-title">
-      <p className="spec-tag">{labName ? `Research request, drafted from your answers` : "Research request"}</p>
+      <p className="spec-tag shell-label bracket">{labName ? `Research request, drafted from your answers` : "Research request"}</p>
       <h2 id="request-title">{labName ?? "Your question"}</h2>
 
       <label className="block" htmlFor="rq-question">Question</label>
@@ -151,7 +157,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       <div className="willwont"><p><b>What it will do.</b> {will}</p><p><b>What it won't.</b> {wont}</p></div>
 
       <section className="request-preview" aria-label="Request preview">
-        <button type="button" className="preview-action" onClick={checkPreview} disabled={busy || preview.status === "pending"}>
+        <button type="button" className="sbtn plain" onClick={checkPreview} disabled={busy || preview.status === "pending"}>
           {preview.status === "error" ? "Retry preview" : "Preview request"}
         </button>
         <p className="hint" role="status">
@@ -164,12 +170,12 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       {problems.length > 0 && <ul className="problems" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
       {failure && <div className="problems" role="alert">
         <p>{failure.message}</p>
-        {failure.code === "idempotency_conflict" && <p>This card already started a run with different settings. <button type="button" className="quiet" onClick={() => { setKey(crypto.randomUUID()); setFailure(null); }}>Start it as a new run</button></p>}
+        {failure.code === "idempotency_conflict" && <p>This card already started a run with different settings. <button type="button" className="inline" onClick={() => { setKey(crypto.randomUUID()); setFailure(null); }}>Start it as a new run</button></p>}
         {failure.code === "quota_exceeded" && <p>The alpha allowance for today is used up. Try again tomorrow.</p>}
       </div>}
 
       <div className="go">
-        <button type="button" className="open" onClick={start} disabled={busy}>{busy ? "Starting" : failure?.retryable ? "Try again" : "Start research run"}</button>
+        <button type="button" className="sbtn" onClick={start} disabled={busy}>{busy ? "Starting" : failure?.retryable ? "Try again" : "Start research run"}</button>
         <p className="fine">Private to this browser's guest account. It runs in the background, so you can close the tab once it starts.</p>
       </div>
     </article>
@@ -180,7 +186,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
 export function RequestDraft({ crumbs, writing }: { crumbs: string[]; writing?: boolean }) {
   return (
     <article className={`spec ${writing ? "writing" : ""}`} aria-busy={writing}>
-      <p className="spec-tag">{writing ? "Drafting your request" : "Research request, draft"}</p>
+      <p className="spec-tag shell-label bracket">Research request, draft</p>
       <h2>{crumbs[0]}</h2>
       {crumbs.slice(1).map((c) => <p className="q" key={c}>{c}</p>)}
       {["Question", "Scope", "Sources and evidence depth", "Spending cap and cycles"].map((h, i) => <section key={h} className="blank"><h3>{h}</h3><i style={{ width: `${88 - i * 9}%` }} /><i style={{ width: `${64 + i * 6}%` }} /></section>)}

@@ -113,8 +113,8 @@ function FindingCard({ run, nodes, f, onShow }: { run: Run; nodes: Node[]; f: Fi
         <div className="after"><h4>Version {l.last}</h4><b>{l.after.pass} of {l.after.of}</b><span>ideas passed {checkName(l.name)}</span></div>
       </section>}
       <p>{f.why}</p>
-      <div className="acts"><button className="share" onClick={() => { onShow(); setCopied(true); }}>{copied ? "Link copied" : "Copy link to this lab"}</button></div>
-      {!!f.checks?.length && <div className={why ? "" : "short"}><Checks list={f.checks} /><button className="quiet" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? "Hide the reviewer's notes" : "Show the reviewer's notes"}</button></div>}
+      <div className="acts"><button className="sbtn plain" onClick={() => { onShow(); setCopied(true); }}>{copied ? "Link copied" : "Copy link to this lab"}</button></div>
+      {!!f.checks?.length && <div className={why ? "" : "short"}><Checks list={f.checks} /><button className="shell-link soft" data-open={why} aria-expanded={why} onClick={() => setWhy(!why)}>{why ? "Hide the reviewer's notes" : "Show the reviewer's notes"}</button></div>}
       <div className="cols">
         <section><h4>Related papers</h4><ul>{f.evidence.map((e) => <li key={e.url}><Paper p={e} /><span>{e.adds}</span></li>)}</ul></section>
         <section>
