@@ -24,7 +24,7 @@
 /* The status pill is the one fully round control on the page (recorded in the brand kit). */
 .cross .pill { display:inline-flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--hair); border-radius:999px; padding:5px 6px 5px 13px; font-size:14px; font-weight:500; color:var(--ink); text-decoration:none; transition:border-color var(--t-fast); } .cross .pill i { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--ink); color:var(--paper); font-style:normal; font-size:12px; } .cross .pill:hover { border-color:var(--hair-strong); }
 .cross .hero .title { font-size:clamp(40px,5.2vw,64px); line-height:1.04; letter-spacing:-.035em; font-weight:500; margin:20px auto 0; max-width:none; text-wrap:balance; }
-.cross .hero .lead { font-size:clamp(16px,1.3vw,18px); line-height:1.5; color:var(--soft); margin:16px auto 0; max-width:54ch; text-wrap:pretty; }
+.cross .hero .lead { font-size:clamp(16px,1.3vw,18px); line-height:1.5; color:var(--soft); margin:16px auto 0; max-width:640px; text-wrap:pretty; }
 .cross .launch { margin-top:clamp(28px,3vw,40px); }
 
 /* The question box */

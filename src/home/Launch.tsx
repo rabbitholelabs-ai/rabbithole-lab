@@ -157,7 +157,7 @@ export function Launch() {
   const [, lead, things, stop] = C.closing.match(/^(.*?\btouch )(.*?)([.!?]?)$/) ?? [];
   return (
     <Section id="launch" depth={4} label={C.label} tag={C.tag}>
-      <Head title={C.h2} lede={C.sub} align="left" />
+      <Head title={C.h2} lede={C.sub} align="center" />
       {EXPS.length > 0 && <Console />}
       <Cells className="launch-cells">
         {C.cells.map((c, i) => <Cell key={c.title}><Icon name={CELL_ICONS[i]} /><h3>{c.title}</h3><p>{c.body}</p></Cell>)}

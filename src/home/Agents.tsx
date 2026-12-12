@@ -252,7 +252,7 @@ export function Agents() {
 
   return (
     <Section id="agents" depth={5} label={C.label}>
-      <Head title={C.h2} lede={C.sub} align="left" />
+      <Head title={C.h2} lede={C.sub} align="split" />
       <div className="ag-split bleed">
         <Examples />
         <Holes />
