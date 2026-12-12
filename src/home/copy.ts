@@ -30,7 +30,7 @@ export const COPY = {
   hero: {
     pill: "Digs are live. Experiment launch is in preview.",
     h1: { before: "Put your name on ", accent: "something new", after: "." },
-    lead: "Ask a question. RabbitHole autonomously investigates, designs and runs computational experiments, and analyzes the results.",
+    lead: "Ask a question. RabbitHole autonomously reviews the evidence, designs and runs computational experiments, then analyzes the results.",
     primary: "Watch a real dig",
     secondary: "Connect your agent", // fixed, and the only link on the page with this name
     ask: {
@@ -40,6 +40,12 @@ export const COPY = {
       modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
       submit: "Dig in",
       tooShort: "Enter at least 3 characters.",
+      examples: [
+        "Why dreams feel real",
+        "Computing on encrypted data",
+        "Solar cells that recover overnight",
+        "Why cats knock things off tables",
+      ],
       fieldsLabel: "Or start from a field",
       fields: ["Biology", "Astronomy", "Neuroscience", "Cryptography", "Number theory", "Machine learning"],
       reassurance: "You review the question and spending cap before the dig starts.",
@@ -280,7 +286,7 @@ export const COPY = {
       },
       {
         q: "Does it run the experiment?",
-        a: "No. The lab can propose a test and explain what evidence would count against a hypothesis. The launch console is a preview of how an experiment could run.",
+        a: "Yes. You choose what to test and what to compare it against. RabbitHole runs the experiment on its own hardware, analyzes the results, and records them in your lab notebook. The launch preview shows a simulated run.",
       },
     ],
   },
@@ -320,7 +326,7 @@ type Shape = {
     pill: string; h1: Heading; lead: string; primary: string; secondary: string;
     ask: {
       label: string; placeholder: string; placeholderShort: string; modes: { guided: string; direct: string }; submit: string; tooShort: string;
-      fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
+      examples: Of<string, 4>; fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
     };
   };
   proof: { indexes: string; apps: string };
