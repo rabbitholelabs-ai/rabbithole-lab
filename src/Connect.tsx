@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import claudeIcon from "./assets/clients/claude-color.svg";
 import chatgptIcon from "./assets/clients/openai.svg";
 import cursorIcon from "./assets/clients/cursor.svg";
 import mcpIcon from "./assets/clients/mcp.svg";
 import { MCP_TOOLS } from "../packages/contracts/src/index.ts";
 import { AGENT_ACCESS, api, API_BASE, type ApiKey, ApiFailure, type NewApiKey } from "./api";
+import { Icon } from "./brand/icons";
 import { supabase } from "./data";
 import { ALPHA_LIMITS, snippets } from "./runlogic";
 import { checkAgentConnection, type ConnectionResult } from "./agentConnection";
@@ -32,7 +33,9 @@ type Client = (typeof APPS)[number]["id"] | "developer";
 const PREVIEW_PROMPT = "Use Rabbithole to preview a question about finding new planets. Show me the scope and spending cap. Stop before launch.";
 
 function CopyBlock({ text, label }: { text: string; label: string }) {
-  return <div className="ag-code"><pre tabIndex={0}><code>{text}</code></pre><Copy text={text} label={label} /></div>;
+  // Long addresses may break after a slash, never inside a word.
+  const parts = text.split(/(?<=\/)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
+  return <div className="ag-code"><pre tabIndex={0}><code>{parts}</code></pre><Copy text={text} label={label} /></div>;
 }
 
 function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
@@ -47,7 +50,7 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
     {mode === "default" && <details className="ag-start"><summary>Start a research run</summary>
       <p>This request starts a run with a spending cap. Use the same idempotency key when retrying.</p>
       <CopyBlock text={s.startRun} label="Copy the start request" /></details>}
-    <a className="ag-ref" href={`${API_BASE}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI reference</a>
+    <a className="more ag-ref" href={`${API_BASE}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI reference<i aria-hidden="true">›</i></a>
   </div>;
   return <div className="ag-snip">
     {client === "claude" && <div className="ag-format"><label htmlFor="claude-format">Use with</label><select id="claude-format" value={mode} onChange={e => setMode(e.target.value)}>
@@ -98,7 +101,7 @@ function ConnectionCheck({ apiKey, onDenied }: { apiKey: string; onDenied: () =>
     }
   }
   return <div className="ag-check">
-    <button type="button" className="ag-act" onClick={check} disabled={checking}>Test connection</button>
+    <button type="button" className="btn quiet" onClick={check} disabled={checking}>Test connection</button>
     <p className="ag-fine" role="status">{message}</p>
   </div>;
 }
@@ -167,7 +170,7 @@ function Keys() {
       </form>
       {recovery && <div className="ag-check ag-recover">
         <p className="ag-fine" role="status">{recovery} Create a key and update the credential in your agent.</p>
-        <button type="button" ref={replacementButton} className="ag-act" onClick={() => { nameInput.current?.focus(); nameInput.current?.select(); }}>Set up a replacement</button>
+        <button type="button" ref={replacementButton} className="btn quiet" onClick={() => { nameInput.current?.focus(); nameInput.current?.select(); }}>Set up a replacement</button>
       </div>}
       {fresh && (
         <div className="ag-fresh" key={fresh.id}>
@@ -182,8 +185,8 @@ function Keys() {
             <li key={k.id}>
               <div><b>{k.name}</b><code>{k.prefix}…</code><span>Created {new Date(k.created_at).toLocaleDateString()}{k.last_used_at ? `, last used ${new Date(k.last_used_at).toLocaleDateString()}` : ""}</span></div>
               {revoking === k.id
-                ? <span className="ag-confirm"><span>Revoke it? Agents using it stop working.</span><button type="button" className="ag-act ag-sure" onClick={() => revoke(k.id)}>Revoke</button><button type="button" className="ag-act" onClick={() => setRevoking(null)}>Keep</button></span>
-                : <button type="button" className="ag-act" onClick={() => setRevoking(k.id)}>Revoke</button>}
+                ? <span className="ag-confirm"><span>Revoke it? Agents using it stop working.</span><button type="button" className="btn quiet ag-sure" onClick={() => revoke(k.id)}>Revoke</button><button type="button" className="btn quiet" onClick={() => setRevoking(null)}>Keep</button></span>
+                : <button type="button" className="btn quiet" onClick={() => setRevoking(k.id)}>Revoke</button>}
             </li>
           ))}
         </ul>
@@ -236,7 +239,10 @@ export function Connect() {
             <span>{app.label}</span><span className="ag-app-arrow" aria-hidden="true">→</span>
           </button>)}
         </div>
-        <button className="ag-dev" type="button" aria-pressed={client === "developer"} onClick={() => selectClient("developer")}>API &amp; SDK</button>
+        <button className="ag-dev" type="button" aria-pressed={client === "developer"} onClick={() => selectClient("developer")}>
+          <span className="ag-app-mark" aria-hidden="true"><Icon name="key" /></span>
+          <span>API &amp; SDK</span><span className="ag-app-arrow" aria-hidden="true">→</span>
+        </button>
         <details className="ag-details"><summary>Research tools and limits</summary>{tools}
           <ul className="ag-limits" aria-label="Alpha limits">{ALPHA_LIMITS.map(l => <li key={l}>{l}</li>)}</ul>
         </details>
@@ -244,7 +250,7 @@ export function Connect() {
       <div className="ag-setup">
         <button type="button" className="ag-back" onClick={back}>← Choose another app</button>
         <h3 ref={heading} tabIndex={-1}>{currentApp ? currentApp.label : "API & SDK"}</h3>
-        {client === "chatgpt" && <p>ChatGPT setup is coming once Rabbithole supports OAuth. You can preview the same research question in the <a href="#hero-title">web app</a> today.</p>}
+        {client === "chatgpt" && <p className="ag-later">ChatGPT setup is coming once Rabbithole supports OAuth. You can preview the same research question in the <a href="#hero-title">web app</a> today.</p>}
         <div hidden={client === "chatgpt"}><Keys /></div>
         {client !== "chatgpt" && <SetupInstructions key={client} client={client} />}
       </div>
