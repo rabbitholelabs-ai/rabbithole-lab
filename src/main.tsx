@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { checkName, countPapers, featured, loadMine, loadNodes, loadRecent, loadRun, type Node, nudge, openLab, type Run, supabase } from "./data";
 import { Hole } from "./Hole";
 import { Home } from "./Home";
-import { RequestCard, RequestDraft } from "./Request";
+import { RequestCard, RequestDraft, RequestHelp } from "./Request";
 import { YourRuns } from "./Runs";
 import { RunPage } from "./RunPage";
 import { type Card, cardFromPrepared, newCard } from "./runlogic";
@@ -205,13 +205,8 @@ function App() {
           <section className="ask compose-intro">
             <p className="shell-depth"><b>[ 00 M ]</b><i>·</i>{WORDS.request}</p>
             <h1>{card.labName ? "Check your request" : "Ask it precisely"}</h1>
-            <p className="lede">{card.labName ? "This is everything the run will be held to. Edit the question, scope, sources and limits; nothing is spent until you start it." : "Write the question as you would hand it to a research assistant. Add scope to rule topics in or out, then set the spending cap."}</p>
-            <ul className="how">
-              <li>The lab proposes competing hypotheses and tries to knock each one down against review criteria it fixes before reviewing.</li>
-              <li>If none survive, it revises its strategy and runs another cycle, within your cap.</li>
-              <li>You get a private report: what passed, what failed, the sources, and a proposed next test.</li>
-            </ul>
-            <button className="shell-link back soft" onClick={home}>Start over</button>
+            <p className="lede">{card.labName ? "Edit the question, scope, sources and limits before you start the run." : "Write your question, choose what to include or leave out, then set your spending cap."}</p>
+            <RequestHelp onBack={home} />
           </section>
           <section className="compose-card"><RequestCard key={card.key} initial={card.card} labName={card.labName} onStarted={goRun} /></section>
         </div>
@@ -231,7 +226,7 @@ function App() {
             <p className="shell-depth"><b>[ 00 M ]</b><i>·</i>{WORDS.guided}</p>
             <Start key={fresh} topic={draft!.crumbs[0]} onDraft={setDraft} onPrepared={(p) => compose(cardFromPrepared(p), p.lab_name || draft!.crumbs[0])} onDirect={direct} onBack={(text = "", note = "") => { if (location.search) history.pushState(null, "", location.pathname); setTyped({ text, note }); setDraft(null); setFresh((f) => f + 1); }} />
           </section>
-          <section className="compose-card"><RequestDraft crumbs={draft!.crumbs} writing={draft!.writing} /></section>
+          <section className="compose-card"><RequestDraft {...draft!} /></section>
         </div>
       </main>
     </div>
