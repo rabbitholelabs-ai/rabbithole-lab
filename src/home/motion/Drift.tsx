@@ -141,7 +141,7 @@ export function sketch(clock: number, rnd: () => number, others: Drawing[], done
   const squares = art.flatMap((row, y) => [...row].map((ch, x) => [x, y, ch === "c" ? 1 : 0, order(x, y) + rnd() * 1.5, ch === "." ? 0 : 1])).filter((q) => q[4]).sort((p, q) => p[3] - q[3]);
   const count = 4 + Math.floor(rnd() * 5), steps = Array.from({ length: count }, (_, i) => Math.ceil(squares.length * (i + 1) / count));
   const life = Math.max(2500, Math.min(9500, (count - 1) * 500 + 600 + rnd() * 6400));
-  return { art, squares, steps, step: done ? count - 1 : 0, next: done ? Infinity : clock + 400 + rnd() * 200, lit: done ? 0 : Infinity, end: clock + life };
+  return { art, squares, steps, step: done ? count - 1 : 0, next: done ? Infinity : clock + 400 + rnd() * 200, lit: done ? -1e4 : Infinity, end: clock + life }; // a finished drawing landed long ago: no flash
 }
 /** Moves a drawing on by one step when its time has come. */
 export function tend(d: Drawing, clock: number, rnd: () => number) {
