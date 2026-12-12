@@ -37,7 +37,7 @@ function useOneColumn() {
   return hit;
 }
 
-/** The shown entry as Markdown: the same fields as the sheet, in the same order. */
+/** The shown entry as Markdown: the sheet's fields in the sheet's order, plus what the earlier work shows, which the sheet has no room for. */
 function markdown(e: Specimen, name: string) {
   const s = e.survivor, prior = s.closest;
   const block = (title: string, body: string | null | undefined) => body ? [`## ${title}`, body] : [];
@@ -95,13 +95,8 @@ function Signature({ name, on, turns, typing }: { name: string; on: boolean; tur
 /** The earlier paper: its title, linked when there is a link, and its year. The last word, the arrow and the year never part. */
 function Prior({ work }: { work: NonNullable<Specimen["survivor"]["closest"]> }) {
   const cut = work.title.lastIndexOf(" ") + 1;
-  const title = <>{work.title.slice(0, cut)}<span className="nb-tail">{work.title.slice(cut)}{work.url && <Icon name="external" />}</span></>;
-  return (
-    <>
-      {work.url ? <a href={work.url} target="_blank" rel="noreferrer">{title}</a> : title}
-      {work.year && <>{"\u2060"}<span className="nb-year">{work.year}</span></>}
-    </>
-  );
+  const title = <>{work.title.slice(0, cut)}<span className="nb-tail">{work.title.slice(cut)}{work.url && <Icon name="external" />}{work.year && <span className="nb-year">{work.year}</span>}</span></>;
+  return work.url ? <a href={work.url} target="_blank" rel="noreferrer">{title}</a> : title;
 }
 
 type SheetState = "on" | "in" | "out" | "off";
@@ -112,24 +107,18 @@ function Sheet({ entry, state, name, turns, typing, onSign }: { entry: Specimen;
       <span className="nb-holes" aria-hidden="true"><i /><i /><i /></span>
       <dl className="nb-meta">
         <div><dt>{F.entry} Nº</dt><dd>{entryNo(entry.slug)}</dd></div>
-        <div><dt>{F.date}</dt><dd><time dateTime={entry.ranOn}>{entry.ranOn}</time></dd></div>
+        <div><dt>{F.date}</dt><dd><time dateTime={entry.ranOn}>{longDate(entry.ranOn)}</time></dd></div>
         <div><dt>{COPY.specimens.card.field}</dt><dd>{entry.field}</dd></div>
       </dl>
       <p className="nb-seal"><Icon name="survive" flat /><b>{C.stamp.title}</b><span>{stampLine(entry)}</span></p>
-      <p className="nb-q"><span className="nb-h">{F.question}</span>{entry.question}</p>
+      <p className="nb-q"><span className="nb-h">{F.question}</span> {entry.question}</p>
       <h3 className="nb-claim">{s.claim}</h3>
       <div className="nb-ruled">
         <div className="nb-pair">
-          {s.closest && (
-            <div>
-              <h4 className="nb-h">{F.closest}</h4>
-              <p className="nb-prior"><Prior work={s.closest} /></p>
-              {s.shows && <p>{s.shows}</p>}
-            </div>
-          )}
+          {s.closest && <div><h4 className="nb-h">{F.closest}</h4><p className="nb-prior"><Prior work={s.closest} /></p></div>}
           {s.adds && <div><h4 className="nb-h">{F.adds}</h4><p>{s.adds}</p></div>}
         </div>
-        {s.proveWrong && <div className="nb-wrong"><h4 className="nb-h">{F.falsify}</h4><p>{s.proveWrong}</p></div>}
+        {s.proveWrong && <p className="nb-wrong"><span className="nb-h">{F.falsify}</span> {s.proveWrong}</p>}
         <div className="nb-sign">
           {/* A click on the line goes to the name field: a shortcut for the mouse. The field itself is the control. */}
           <p className="nb-by" onClick={onSign}><span className="nb-h">{F.proposedBy}</span><Signature name={name} on={shown} turns={turns} typing={typing} /></p>
@@ -141,7 +130,7 @@ function Sheet({ entry, state, name, turns, typing, onSign }: { entry: Specimen;
   );
 }
 
-/** Three small tabs. The raised pill travels to the chosen one. */
+/** Three small tabs. The raised pill travels to the chosen one. Where room is short a tab shows the first word of its field. */
 function EntryTabs({ uid, on, pick }: { uid: string; on: string; pick: (slug: string) => void }) {
   const list = useRef<HTMLDivElement>(null), [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   useLayoutEffect(() => {
@@ -168,7 +157,7 @@ function EntryTabs({ uid, on, pick }: { uid: string; on: string; pick: (slug: st
       <span className="mono-label" id={`${uid}-pick`}>{F.entry}</span>
       <div ref={list} className="nb-tabs" role="tablist" aria-labelledby={`${uid}-pick`} onKeyDown={move}>
         {pill && <span className="nb-pill" aria-hidden="true" style={{ width: pill.w, transform: `translateX(${pill.x}px)` }} />}
-        {ENTRIES.map((e) => <button key={e.slug} id={`${uid}-tab-${e.slug}`} role="tab" type="button" aria-selected={e.slug === on} aria-controls={`${uid}-panel`} tabIndex={e.slug === on ? 0 : -1} onClick={() => pick(e.slug)}>{e.field}</button>)}
+        {ENTRIES.map((e) => <button key={e.slug} id={`${uid}-tab-${e.slug}`} role="tab" type="button" aria-selected={e.slug === on} aria-controls={`${uid}-panel`} tabIndex={e.slug === on ? 0 : -1} onClick={() => pick(e.slug)} aria-label={e.field}>{e.field.split(" ")[0]}<span className="nb-tab-rest">{e.field.slice(e.field.split(" ")[0].length)}</span></button>)}
       </div>
     </div>
   );
@@ -181,6 +170,16 @@ export function Notebook() {
   const [saved, setSaved] = useState(false);
   const desk = useRef<HTMLDivElement>(null), seen = useInView(desk, { once: true, margin: "0px 0px -35% 0px" }), live = useInView(desk);
   const entry = ENTRIES.find((e) => e.slug === slug) ?? ENTRIES[0], signed = name.trim();
+  // The desk is as tall as the shown sheet. Holding that height as a number lets it glide when the page is turned.
+  const [tall, setTall] = useState<number>();
+  useLayoutEffect(() => {
+    const sheet = desk.current?.querySelector<HTMLElement>(".nb-sheet:not([inert])");
+    if (!sheet || typeof ResizeObserver !== "function") return;
+    const fit = () => setTall(sheet.offsetHeight);
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(sheet);
+    return () => ro.disconnect();
+  }, [slug]);
 
   const pick = (next: string) => { if (next === slug) return; setGone(slug); setSlug(next); setTurns((n) => n + 1); };
   // Other sections can ask for a particular entry before they scroll here ("See its notebook entry").
@@ -192,19 +191,28 @@ export function Notebook() {
   // The page that was turned stays for a moment while it lifts away.
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 260); return () => clearTimeout(t); }, [gone, turns]);
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 2000); return () => clearTimeout(t); }, [saved]);
-  const write = (next: string) => { const v = next.slice(0, MAX); setName(v); remember(v.trim()); };
+  // The first letter typed after the field takes focus brings the signature line into view, if it is not there already.
+  const nudged = useRef(false);
+  const showSignature = () => {
+    if (nudged.current) return;
+    nudged.current = true;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => desk.current?.querySelector(".nb-sheet:not([inert]) .nb-sign")?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }));
+  };
+  const write = (next: string) => { const v = next.slice(0, MAX); setName(v); remember(v.trim()); showSignature(); };
   const download = () => { save(`rabbithole-entry-${entry.slug}.md`, markdown(entry, signed)); setSaved(true); };
   const citation = cite(entry, signed), [citeHead, citeTail = ""] = cite(entry, "\u0000").split("\u0000");
 
   const nameField = (
     <div className="nb-name">
-      <label className="mono-label" htmlFor={`${uid}-name`}>{F.proposedBy}</label>
+      {/* Under the sheet the field sits right below the page's own "Proposed by", so there it is labelled with what to type. */}
+      <label className="mono-label" htmlFor={`${uid}-name`}>{oneColumn ? C.namePlaceholder : F.proposedBy}</label>
       <div className="nb-input">
         <Icon name="pen" />
         <input
           id={`${uid}-name`} name="notebook-name" type="text" autoComplete="name" autoCapitalize="words" spellCheck={false} maxLength={MAX}
-          placeholder={C.namePlaceholder} aria-describedby={`${uid}-help`} value={name}
-          onChange={(e) => write(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
+          placeholder={oneColumn ? undefined : C.namePlaceholder} aria-describedby={`${uid}-help`} value={name}
+          onChange={(e) => write(e.target.value)} onFocus={() => { setTyping(true); nudged.current = false; }} onBlur={() => setTyping(false)}
         />
         {name.length >= MAX - 12 && <span className="nb-count" aria-hidden="true">{name.length}/{MAX}</span>}
       </div>
@@ -232,7 +240,7 @@ export function Notebook() {
         </div>
 
         <div className="nb-stage" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${slug}`}>
-          <div ref={desk} className="nb-desk" data-seen={seen} data-live={live}>
+          <div ref={desk} className="nb-desk" data-seen={seen} data-live={live} data-turned={turns > 0} style={{ height: tall }}>
             {ENTRIES.map((e) => <Sheet key={e.slug} entry={e} name={signed} turns={turns} typing={typing} onSign={() => document.getElementById(`${uid}-name`)?.focus()} state={e.slug === slug ? (turns ? "in" : "on") : e.slug === gone ? "out" : "off"} />)}
           </div>
         </div>

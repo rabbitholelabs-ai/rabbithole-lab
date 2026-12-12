@@ -1,23 +1,26 @@
 // The specimen wall: six real surviving ideas, each with the rivals that fell, its closest earlier work and a way to prove it wrong.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "../brand/icons";
 import { Rabbit } from "../Rabbit";
 import { COPY } from "./copy";
-import { Head, More, Section, useInView, usePrefersReducedMotion } from "./primitives";
+import { Head, More, Section, useInView } from "./primitives";
 import { SPECIMENS, type Specimen } from "./specimens";
 import "./wall.css";
 
 const C = COPY.specimens;
 // Lines this section needs that copy.ts does not hold yet.
-const LOCAL_COPY = { dig: "Dig this question yourself", showAll: "Show all six" };
+const LOCAL_COPY = { dig: "Dig this question yourself", showAll: "Show all six", showFewer: "Show fewer" };
 const FIRST = 3; // cards a phone shows before "Show all six"
 
-function Card({ s, hop, landing, onDirect }: { s: Specimen; hop: boolean; landing: boolean; onDirect: (question: string) => void }) {
+function Card({ s, column, landing, onDirect }: { s: Specimen; column: number; landing: boolean; onDirect: (question: string) => void }) {
   const v = s.survivor, struck = s.ideas.filter((i) => i.status === "struck").length;
+  // The survivor leaps once, the first time its card comes into view. Nothing else arrives.
+  const card = useRef<HTMLLIElement>(null), met = useInView(card, { once: true, margin: "0px 0px -18% 0px" });
+  // The earlier paper's last word, its arrow and its year stay on one line.
   const cut = v.closest ? v.closest.title.lastIndexOf(" ") + 1 : 0;
+  const prior = v.closest && <>{v.closest.title.slice(0, cut)}<span className="wall-tail">{v.closest.title.slice(cut)}{v.closest.url && <Icon name="external" />}{v.closest.year && <span className="wall-year">{v.closest.year}</span>}</span></>;
   return (
-    <li className="wall-card" data-hop={hop || undefined} tabIndex={landing ? -1 : undefined}>
-      <Icon name="arrow" flat className="wall-arrow" />
+    <li ref={card} className="wall-card" data-leapt={met || undefined} style={{ ["--col" as string]: column }} tabIndex={landing ? -1 : undefined}>
       <p className="wall-top">
         <span className="mono-label">{s.field}</span>
         <span className="wall-cost"><span className="sr">{C.card.cost} </span>${s.costUsd}<i aria-hidden="true"> · </i><span className="sr">, {C.card.time} </span>{s.seconds} s</span>
@@ -30,12 +33,7 @@ function Card({ s, hop, landing, onDirect }: { s: Specimen; hop: boolean; landin
       {v.closest && (
         <div className="wall-prior">
           <h4 className="mono-label">{C.card.closest}</h4>
-          <p title={v.closest.title}>
-            {v.closest.url
-              ? <a href={v.closest.url} target="_blank" rel="noreferrer">{v.closest.title.slice(0, cut)}<span className="wall-tail">{v.closest.title.slice(cut)}<Icon name="external" /></span></a>
-              : v.closest.title}
-            {v.closest.year && <>{"⁠"}<span className="wall-year">{v.closest.year}</span></>}
-          </p>
+          <p>{v.closest.url ? <a href={v.closest.url} target="_blank" rel="noreferrer">{prior}</a> : prior}</p>
         </div>
       )}
       {v.proveWrong && (
@@ -50,30 +48,21 @@ function Card({ s, hop, landing, onDirect }: { s: Specimen; hop: boolean; landin
 }
 
 export function Specimens({ onDirect }: { onDirect: (question: string) => void }) {
-  const grid = useRef<HTMLUListElement>(null), live = useInView(grid), reduced = usePrefersReducedMotion();
-  const [all, setAll] = useState(false), [hop, setHop] = useState(-1), [met, setMet] = useState(false);
-
-  // Now and then one survivor leaps, a card at a time. It stops for good once the visitor reaches for the wall.
-  useEffect(() => {
-    if (!live || reduced || met) return;
-    const cards = grid.current?.children;
-    const t = setInterval(() => {
-      if (document.hidden || !cards) return;
-      setHop((i) => { for (let k = 1; k <= cards.length; k++) { const n = (i + k) % cards.length; if ((cards[n] as HTMLElement).offsetParent) return n; } return i; });
-    }, 4800);
-    return () => clearInterval(t);
-  }, [live, reduced, met]);
-
-  // On a phone the rest arrive in place, and the keyboard lands on the first new card.
-  const showAll = () => { setAll(true); requestAnimationFrame(() => (grid.current?.children[FIRST] as HTMLElement | undefined)?.focus()); };
+  const grid = useRef<HTMLUListElement>(null), toggle = useRef<HTMLButtonElement>(null);
+  const [all, setAll] = useState(false);
+  // On a phone the rest arrive in place and the keyboard lands on the first new card. Folding them away keeps the button in view.
+  const flip = () => {
+    setAll(!all);
+    requestAnimationFrame(() => all ? toggle.current?.scrollIntoView({ block: "center" }) : (grid.current?.children[FIRST] as HTMLElement | undefined)?.focus());
+  };
 
   return (
     <Section id="specimens" depth={6} label={C.label}>
       <Head title={C.h2} lede={C.sub} />
-      <ul ref={grid} className="wall-grid" data-all={all} onPointerEnter={() => setMet(true)} onFocus={() => setMet(true)}>
-        {SPECIMENS.map((s, i) => <Card key={s.slug} s={s} hop={i === hop && !met} landing={i === FIRST} onDirect={onDirect} />)}
+      <ul ref={grid} className="wall-grid" data-all={all}>
+        {SPECIMENS.map((s, i) => <Card key={s.slug} s={s} column={i % 3} landing={i === FIRST} onDirect={onDirect} />)}
       </ul>
-      {!all && SPECIMENS.length > FIRST && <p className="wall-more"><button type="button" className="btn quiet" onClick={showAll}>{LOCAL_COPY.showAll}<Icon name="plus" flat /></button></p>}
+      {SPECIMENS.length > FIRST && <p className="wall-more"><button ref={toggle} type="button" className="btn quiet" aria-expanded={all} onClick={flip}>{all ? LOCAL_COPY.showFewer : LOCAL_COPY.showAll}<Icon name="plus" flat /></button></p>}
     </Section>
   );
 }
