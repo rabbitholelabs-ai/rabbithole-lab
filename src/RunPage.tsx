@@ -3,7 +3,7 @@ import { type Candidate, type EventPage, isTerminal, type ProposedTest, renderRe
 import { RabbitholeError as ApiFailure } from "../packages/sdk-typescript/src/errors.ts";
 import type { Result } from "./api";
 import { EARWORM_EXAMPLE_URL, fixturesEnabled } from "./example-route";
-import { Rabbit } from "./Rabbit";
+import { type BarLink, inPage, TopBar, Working } from "./shell/TopBar";
 import {
   CANDIDATE_STATUS, candidateGroups, candidateNote, elapsed, failedSearches, focusCandidate, isActive, lastWorkingPhase, MARK, mergeEvents, money,
   OUTCOME_TEXT, priorComparison, progress, SOURCE_LABEL, soFar, STATUS_LABEL, statusDetail, stopReasonText, tally, uncertainty,
@@ -109,13 +109,13 @@ function Mark({ result }: { result: "pass" | "fail" | "unknown" }) {
   return <span className={`verdict ${result}`}><i aria-hidden="true">{m.symbol}</i>{m.word}</span>;
 }
 
-function Download({ name, type, body, children }: { name: string; type: string; body: () => string; children: string }) {
+function Download({ name, type, body, children, tone = "plain" }: { name: string; type: string; body: () => string; children: string; tone?: "plain" | "on-soil" }) {
   const save = () => {
     const url = URL.createObjectURL(new Blob([body()], { type }));
     const a = Object.assign(document.createElement("a"), { href: url, download: name });
     a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <button type="button" className="ghost" onClick={save}>{children}</button>;
+  return <button type="button" className={`sbtn ${tone}`} onClick={save}>{children}</button>;
 }
 
 function IdeaActions({ candidate, report }: { candidate: Candidate; report: Report }) {
@@ -136,7 +136,7 @@ function IdeaActions({ candidate, report }: { candidate: Candidate; report: Repo
   }
   return (
     <div className="idea-actions" role="group" aria-label={`Save ${candidate.name}`}>
-      <button type="button" className="ghost" onClick={copy}>Copy idea</button>
+      <button type="button" className="sbtn plain" onClick={copy}>Copy idea</button>
       <Download name={`rabbithole-${report.run_id}-${candidate.id}.txt`} type="text/plain;charset=utf-8" body={note}>Download idea</Download>
       <span role="status">{message}</span>
     </div>
@@ -161,7 +161,7 @@ function Cancel({ run, source, onDone }: { run: RunView; source: Source; onDone:
   const yes = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (asking) yes.current?.focus(); }, [asking]);
   if (run.status === "cancelling") return <p className="cancel-note">Cancelling. No new paid work will start.</p>;
-  if (!asking) return <button type="button" className="ghost danger" onClick={() => setAsking(true)}>Cancel run</button>;
+  if (!asking) return <button type="button" className="sbtn on-soil danger" onClick={() => setAsking(true)}>Cancel run</button>;
   const go = async () => {
     setBusy(true); setErr("");
     try { onDone(await source.cancel()); setAsking(false); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
@@ -169,7 +169,7 @@ function Cancel({ run, source, onDone }: { run: RunView; source: Source; onDone:
   return (
     <div className="confirm" role="group" aria-label="Confirm cancellation">
       <p>Stop this run? No new paid work starts after this; calls already in flight may still be charged. A partial report is kept if there is useful evidence.</p>
-      <div><button ref={yes} type="button" className="danger-solid" onClick={go} disabled={busy}>{busy ? "Cancelling" : "Yes, cancel the run"}</button><button type="button" className="ghost" onClick={() => setAsking(false)}>Keep it running</button></div>
+      <div><button ref={yes} type="button" className="sbtn danger-solid" onClick={go} disabled={busy}>{busy ? "Cancelling" : "Yes, cancel the run"}</button><button type="button" className="sbtn on-soil" onClick={() => setAsking(false)}>Keep it running</button></div>
       {err && <p className="field-error" role="alert">{err}</p>}
     </div>
   );
@@ -270,22 +270,25 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   const run = override ?? polled;
   const fixture = !!source?.fixture;
 
-  const header = (
-    <header className="rp-top">
-      <button className="brand" onClick={onHome}><Rabbit />Rabbithole</button>
-      <nav>{sample ? <a href="/#get-title">Back to homepage</a> : <a href="/#runs" onClick={(e) => { e.preventDefault(); onHome(); setTimeout(() => document.getElementById("runs")?.scrollIntoView(), 50); }}>Your runs</a>}<a href="/#agents">Connect your agent</a></nav>
-    </header>
-  );
+  // The same bar as the homepage. A sample report links back to where it was opened from; a private run to the account's runs.
+  const toRuns = inPage(() => { onHome(); setTimeout(() => document.getElementById("runs")?.scrollIntoView(), 50); });
+  const toAsk = inPage(() => { onHome(); setTimeout(() => document.getElementById("topic")?.focus(), 80); });
+  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your runs", href: "/#runs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
+  const header = <TopBar onHome={onHome} links={links} action={{ label: "Start a dig", href: "/", onClick: sample ? undefined : toAsk }} />;
 
   if (missing) return (
-    <main className="runpage">{header}
-      <section className="rp-head"><div className="rp-in"><h1>This run is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Runs are never public.</p><button className="open" onClick={onHome}>Back to Rabbithole</button></div></section>
-    </main>
+    <div className="shell">{header}
+      <main className="runpage">
+        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This run is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Runs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to Rabbithole</button></div></div></section>
+      </main>
+    </div>
   );
   if (!run) return (
-    <main className="runpage">{header}
-      <section className="rp-head"><div className="rp-in"><p className="waking" role="status"><span className="digging running"><span className="burrow"><Rabbit /></span></span>Opening the run</p>{trouble && <p className="trouble">{trouble}</p>}</div></section>
-    </main>
+    <div className="shell">{header}
+      <main className="runpage">
+        <section className="rp-head"><div className="shell-in rp-in rp-state"><Working>Opening the run</Working>{trouble && <><p className="trouble" role="alert">{trouble}</p><div className="actions"><button type="button" className="sbtn on-soil" onClick={kick}>Try again</button></div></>}</div></section>
+      </main>
+    </div>
   );
 
   const active = isActive(run.status);
@@ -299,15 +302,16 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   const start = run.started_at ?? run.created_at;
 
   return (
+    <div className="shell">{header}
     <main className="runpage">
-      {header}
       {sample && <p className="fixture-banner">Sample report adapted from the public earworm lab. Usage and costs are illustrative.</p>}
       {fixture && !sample && <p className="fixture-banner">Fixture data: a report derived from a legacy public demo lab, rendered without any network calls. Development only.</p>}
 
       {/* 1. Status and meaningful phase */}
       <section className={`rp-head ${run.status}`} aria-labelledby="rp-q">
-        <div className="rp-in">
-          <p className="kicker">{sample ? "Public lab example" : `Private research run, started ${CLIENT[run.client] ?? `from ${run.client}`} on ${when(run.created_at)}`}</p>
+        <div className="shell-in rp-in">
+          {/* The words are unchanged; the first three are set as a bracketed label. */}
+          <p className="kicker">{sample ? <b>Public lab example</b> : <><b>Private research run</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
           <h1 id="rp-q">{run.question}</h1>
           <p className="status-line" role="status" aria-live="polite"><span className={`pill-status ${run.status}`}>{STATUS_LABEL[run.status]}</span>{statusDetail(run)}</p>
           <Steps run={run} events={events} />
@@ -318,16 +322,16 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
           </p>
           <div className="actions">
             {active && source && <Cancel run={run} source={source} onDone={(r) => { setOverride(r); kick(); }} />}
-            {report && <Download name={`rabbithole-${run.run_id}.json`} type="application/json" body={() => JSON.stringify(report, null, 2)}>Download JSON</Download>}
-            {report && <Download name={`rabbithole-${run.run_id}.md`} type="text/markdown" body={() => renderReportMarkdown(report)}>Download Markdown</Download>}
-            <button type="button" className="ghost" onClick={copy}>Copy link</button>
+            {report && <Download tone="on-soil" name={`rabbithole-${run.run_id}.json`} type="application/json" body={() => JSON.stringify(report, null, 2)}>Download JSON</Download>}
+            {report && <Download tone="on-soil" name={`rabbithole-${run.run_id}.md`} type="text/markdown" body={() => renderReportMarkdown(report)}>Download Markdown</Download>}
+            <button type="button" className="sbtn on-soil" onClick={copy}>Copy link</button>
             <span className="copied" role="status">{copied}</span>
           </div>
           {trouble && <p className="trouble" role="status">{trouble}</p>}
         </div>
       </section>
 
-      <div className="rp-body">
+      <div className="shell-in rp-body">
         {/* 2. Assessment or best partial result */}
         <section className="assess" aria-labelledby="rp-assess">
           {report ? <>
@@ -355,7 +359,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             <p className="stamp none">{run.report_completeness === "none" || noReport ? "No report" : "Loading the report"}</p>
             <h2 id="rp-assess" className="sr">Assessment</h2>
             <p className="summary">{run.summary ?? stopReasonText(run.stop_reason, run.status)}</p>
-            {run.stop_reason === "needs_clarification" && run.clarification && onNewRequest && <div className="clarify"><h3>The lab needs to know</h3><ul>{run.clarification.questions.map((q) => <li key={q}>{q}</li>)}</ul><button className="open" onClick={() => onNewRequest(run.question)}>Write a clearer request</button></div>}
+            {run.stop_reason === "needs_clarification" && run.clarification && onNewRequest && <div className="clarify"><h3>The lab needs to know</h3><ul>{run.clarification.questions.map((q) => <li key={q}>{q}</li>)}</ul><button className="sbtn" onClick={() => onNewRequest(run.question)}>Write a clearer request</button></div>}
           </>}
         </section>
 
@@ -437,5 +441,6 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
         {report && <footer className="prov-foot">Run {report.run_id}, report revision {report.revision}, {when(report.generated_at)}. {report.provenance.engine}, prompts {report.provenance.prompt_version}, review contract {report.provenance.contract_hash.slice(0, 12)}.</footer>}
       </div>
     </main>
+    </div>
   );
 }
