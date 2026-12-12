@@ -1,46 +1,98 @@
-/* The replay: a strip of sky, grass, then the dig in soil. */
+/* Keep the question and state together when the window bar wraps. */
 .cross .replay { margin-top:4px; }
-.cross .ground { --sky:84px; position:relative; background:linear-gradient(var(--card) 0 var(--sky),var(--s0) var(--sky),var(--s2)); color:var(--cream); padding-top:calc(var(--sky) + 14px); overflow:hidden; }
-.cross .grass { position:absolute; z-index:2; left:0; top:calc(var(--sky) - 18px); width:100%; height:34px; } .cross .grass path { fill:#7da944; }
+.cross .replay .window-title { white-space:normal; text-overflow:clip; }
+.cross .replay .window-state { white-space:nowrap; }
+@media (max-width:740px) {
+  .cross .replay .window-bar { position:relative; padding:10px 12px; }
+  .cross .replay .lights { display:none; }
+  .cross .replay .window-state { position:absolute; right:12px; top:10px; letter-spacing:0; }
+  .cross .replay-question { display:block; margin-top:4px; font:600 16px/1.25 var(--text); color:var(--ink); text-wrap:balance; }
+}
+
+/* A strip of sky, grass, then the dig in soil. */
+.cross .ground { --sky:76px; --den:64px; position:relative; container-type:inline-size; background:linear-gradient(var(--card) 0 var(--sky),var(--s0) var(--sky),var(--s2)); color:var(--cream); padding-top:calc(var(--sky) + 14px); overflow:hidden; }
+.cross .grass { position:absolute; z-index:2; left:0; top:calc(var(--sky) - 18px); width:100%; height:34px; pointer-events:none; }
+.cross .grass path { fill:#7da944; }
 .cross .ground .strata { top:var(--sky); }
-.cross .mark { position:absolute; top:158px; font-family:"Bricolage Grotesque",sans-serif; font-size:26px; line-height:1; letter-spacing:-.02em; animation:drop .4s both; } .cross .mark.v1 { left:2.2%; } .cross .mark.v2 { right:2.2%; color:#cdeea0; }
-.cross .dig { position:relative; height:392px; max-width:1400px; margin-inline:auto; }
-.cross .ways { position:absolute; inset:0; width:100%; height:100%; overflow:visible; } .cross .way { fill:none; stroke:#2a1810; stroke-width:17; stroke-linecap:round; stroke-dasharray:1; animation:grow .6s ease-out both; }
-.cross .way.learn { stroke:#2a1810; } .cross .way.win.done { stroke:#3b5a1d; } .cross .way.out { stroke:#3b5a1d; stroke-width:44; }
-.cross .digger { position:absolute; width:140px; margin:-32px 0 0 -70px; display:grid; justify-items:center; text-align:center; gap:2px; font-size:14px; line-height:1.15; } .cross .digger>b { font-family:"Bricolage Grotesque",sans-serif; font-weight:700; padding-top:3px; } .cross .digger small { font-size:13px; color:var(--tan); }
-.cross .den { position:relative; width:64px; height:64px; border-radius:50%; background:#1d110b; display:grid; place-items:end center; overflow:hidden; animation:pop .4s cubic-bezier(.2,.8,.2,1) both; } .cross .den .rabbit { width:38px; margin-bottom:5px; transition:transform .6s cubic-bezier(.5,0,.9,.5),opacity .6s; }
-.cross .undug { position:absolute; width:64px; height:64px; margin:-32px; border-radius:50%; border:2px dashed #ffffff26; }
-.cross .explorer .den { overflow:visible; } .cross .digger.running .rabbit { animation:dig .4s ease-in-out infinite alternate; }
-.cross .held { position:absolute; right:-17px; bottom:-3px; width:36px; height:36px; border-radius:11px; background:var(--cream); color:var(--ink); padding:4px; transform:rotate(9deg); } .cross .digger.running .held { animation:tap .4s ease-in-out infinite alternate; } @keyframes tap { to { transform:rotate(-16deg) translateY(3px); } }
-.cross .instrument { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .instrument .glow { stroke:var(--carrot); }
-.cross .digger.skeptic .rabbit { fill:#ffcfb3; } .cross .digger.killed .rabbit { transform:translateY(24px); opacity:.75; } .cross .digger.killed .den { box-shadow:0 0 0 3px #e2573a; } .cross .digger.skeptic.done .den { box-shadow:0 0 0 5px var(--leaf); background:#2f4a17; }
-.cross .digger.gone .rabbit { opacity:0; } .cross .ticks { display:flex; gap:3px; padding-top:2px; } .cross .ticks i { width:17px; height:17px; border-radius:5px; display:grid; place-items:center; font:700 11px/1 system-ui; color:#1f140e; background:var(--leaf); animation:pop .3s both; } .cross .ticks .no { background:#ff8f73; }
-.cross .digger.learner .den { border-radius:20px; } .cross .digger.learner .rabbit { fill:var(--sun); } .cross .digger.learner.done .den { box-shadow:0 0 0 3px var(--sun); }
-.cross .slip { position:absolute; bottom:calc(100% + 14px); width:232px; padding:12px 15px 13px; border-radius:4px 14px 14px; background:var(--sun); color:#2b1b05; text-align:left; font-size:15px; line-height:1.32; transform:rotate(-2deg); animation:pop .5s cubic-bezier(.2,.8,.2,1) both; } .cross .slip strong { display:block; font-family:"Bricolage Grotesque",sans-serif; font-size:17px; }
-.cross .knot { position:absolute; transform:translate(-50%,-50%); background:#2a1810; border-radius:12px; padding:7px 13px; font-size:14px; font-weight:600; white-space:nowrap; animation:drop2 .35s both; } @keyframes drop2 { from { opacity:0; } }
-.cross .leaper { position:absolute; top:-4px; width:86px; margin-left:-43px; z-index:3; animation:burst 1.1s cubic-bezier(.2,.75,.3,1) both; } .cross .leaper .rabbit { display:block; width:86px; margin-top:-88px; fill:var(--cream); stroke:var(--ink); stroke-width:1.6; } .cross .leaper .eye { fill:var(--ink); stroke:none; } .cross .leaper .nose { stroke:none; }
-@keyframes burst { 0% { transform:translateY(120px) scale(.6); opacity:0; } 15% { opacity:1; } 50% { transform:translateY(-62px) scale(1.05,1.18) rotate(-7deg); } 78% { transform:translateY(4px) scale(1.1,.86); } 100% { transform:none; } }
-@media (min-width:1100px) { .cross .digger { width:108px; margin-left:-54px; font-size:13px; } .cross .digger small { font-size:12px; } .cross .slip { width:186px; font-size:13.5px; } .cross .mark { font-size:22px; } }
-@media (max-width:1099px) {
-  .cross .ground { --sky:34px; } .cross .dig { height:900px; }
-  .cross .digger { width:88px; margin-left:-44px; font-size:12.5px; } .cross .digger small { font-size:12px; } .cross .held { width:31px; height:31px; right:-13px; } .cross .ticks i { width:16px; height:16px; } .cross .digger.learner .slip { left:100px; bottom:auto; top:-12px; width:min(224px,60vw); transform:rotate(1deg); }
-  .cross .mark { font-size:19px; } .cross .mark.v1 { top:186px; left:14px; } .cross .mark.v2 { top:684px; right:14px; }
-}
-@media (max-width:600px) { .cross .replay { border-radius:14px; margin-inline:-8px; } .cross .replay .window-state { display:none; } .cross .replay .strata { letter-spacing:.1em; } }
-/* The strip of sky carries the surface label, the phone's version switch and the replay button. */
 .cross .surface-bar { position:absolute; z-index:3; left:16px; right:16px; top:0; height:calc(var(--sky) - 18px); display:flex; align-items:center; gap:12px; }
+.cross .ground[data-wide=true] .surface-bar { right:calc(7% + 60px); }
 .cross .surface-bar .mono-label { margin-right:auto; }
-.cross .replay-again,.cross .replay-views button { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--hair); border-radius:8px; background:var(--card); font:400 12px/1 var(--mono); color:var(--soft); transition:border-color var(--t-fast),color var(--t-fast); }
-.cross .replay-again:hover,.cross .replay-views button:hover { border-color:var(--carrot); color:var(--carrot-ink); } .cross .replay-again i { font-style:normal; }
-.cross .replay-views { display:none; gap:4px; } .cross .replay-views button[aria-pressed=true] { background:#ece6d6; color:var(--ink); border-color:var(--hair-strong); }
-.cross .ground { --sky:72px; }
-@media (min-width:1100px) { .cross .surface-bar { right:120px; } }
-@media (max-width:1099px) {
-  .cross .ground { --sky:52px; } .cross .replay-views { display:inline-flex; }
-  /* A phone cannot show the whole dig at once, so a window of it follows the story down. */
-  .cross .dig-cam { height:540px; overflow:hidden; } .cross .dig { transition:transform 800ms var(--ease); } .cross .dig[data-view="1"] { transform:translateY(-360px); }
-  .cross .replay-again,.cross .replay-views button { height:36px; }
+.cross .surface-bar button { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0 10px; border:1px solid var(--hair-strong); border-radius:8px; background:var(--card); font:400 12px/1 var(--mono); color:var(--soft); white-space:nowrap; transition:border-color var(--t-fast),color var(--t-fast); }
+.cross .surface-bar button:hover { border-color:var(--carrot); color:var(--carrot-ink); }
+.cross .surface-bar button:active { background:var(--carrot-soft); }
+.cross .surface-bar button:focus-visible { outline-offset:1px; }
+.cross .replay-toggle { min-width:80px; }
+.cross .replay-again i { font-style:normal; }
+.cross .replay-views { display:inline-flex; gap:6px; }
+.cross .replay-views button[aria-pressed=true] { background:var(--paper); color:var(--ink); border-color:var(--soft); }
+@media (max-width:600px) {
+  .cross .surface-bar { left:12px; right:12px; gap:8px; }
+  .cross .surface-bar .mono-label { display:none; }
+  .cross .replay-views { margin-right:auto; }
+  .cross .replay .strata { letter-spacing:.1em; }
 }
-@media (max-width:600px) { .cross .surface-bar .mono-label { display:none; } .cross .replay-views { margin-right:auto; } }
-/* On the smallest phones the first row of diggers has no room for its second line. */
-@media (max-width:359px) { .cross .digger { width:76px; margin-left:-38px; font-size:12px; } .cross .digger small { display:none; } }
+.cross .ground[data-compact=true] .surface-bar button { padding-inline:6px; }
+.cross .ground[data-compact=true] .replay-toggle { min-width:72px; }
+
+/* The plan and these styles use the same measured window width. */
+.cross .dig { position:relative; height:392px; }
+.cross .mark { position:absolute; margin-top:-.5em; font:700 22px/1 var(--display); letter-spacing:-.02em; animation:drop var(--t-reveal) var(--ease) both; }
+.cross .mark.v1 { left:2.2%; }
+.cross .mark.v2 { right:2.2%; color:var(--leaf-soft); }
+.cross .ways { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.cross .way { fill:none; stroke:var(--s4); stroke-width:17; stroke-linecap:round; stroke-dasharray:1; animation:grow .6s var(--ease) both; }
+.cross .way.win.done,.cross .way.out { stroke:var(--leaf-ink); }
+.cross .way.out { stroke-width:44; }
+.cross .knot { position:absolute; transform:translate(-50%,-50%); background:var(--s4); border-radius:12px; padding:7px 12px; font-size:14px; font-weight:600; white-space:nowrap; animation:replay-fade var(--t-reveal) var(--ease) both; }
+@keyframes replay-fade { from { opacity:0; } }
+
+.cross .digger { position:absolute; width:108px; margin-top:calc(-.5 * var(--den)); transform:translateX(-50%); display:grid; justify-items:center; text-align:center; gap:2px; font-size:13px; line-height:1.15; }
+.cross .digger>b { font-family:var(--display); font-weight:700; padding-top:4px; }
+.cross .digger small { font-size:12px; color:var(--tan); }
+.cross .den,.cross .undug { width:var(--den); height:var(--den); border-radius:50%; }
+.cross .den { position:relative; background:var(--s5); display:grid; grid-template:100% / 100%; place-items:center; animation:pop var(--t-reveal) var(--ease) both; }
+.cross .undug { position:absolute; transform:translate(-50%,-50%); border:2px dashed #ffffff26; }
+.cross .den .rabbit { height:65%; width:auto; fill:var(--cream); }
+.cross .den .dirt { fill:var(--tan); }
+.cross .den .rabbit[data-pose=digging] { height:60%; }
+.cross .digger.killed .rabbit { opacity:.7; transform:translateY(4px); }
+.cross .digger.killed .den { box-shadow:0 0 0 3px var(--struck); }
+.cross .digger.skeptic.done .den { box-shadow:0 0 0 4px var(--leaf); background:var(--leaf-ink); }
+.cross .digger.gone .rabbit { opacity:0; }
+.cross .held { position:absolute; right:-16px; bottom:-2px; width:36px; height:36px; border-radius:12px; background:var(--cream); color:var(--ink); padding:4px; transform:rotate(9deg); }
+.cross .digger.running .held { animation:replay-tap .4s ease-in-out infinite alternate; }
+@keyframes replay-tap { to { transform:rotate(-10deg) translateY(2px); } }
+.cross .ground[data-paused=true] .running :is(.rabbit,.held,.dirt circle) { animation-play-state:paused; }
+.cross .instrument { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.cross .instrument .glow { stroke:var(--carrot); }
+.cross .ticks { display:flex; gap:3px; padding-top:2px; }
+.cross .ticks i { width:18px; height:18px; border-radius:5px; display:grid; place-items:center; font:700 12px/1 system-ui; color:var(--ink); background:var(--leaf); animation:pop var(--t-reveal) var(--ease) both; }
+.cross .ticks .fail { background:var(--struck-lit); }
+.cross .ticks .unknown { background:var(--s4); color:var(--sun); border:1px solid; }
+.cross .digger.learner .den { border-radius:20px; }
+.cross .digger.learner.done .den { box-shadow:0 0 0 3px var(--sun); }
+.cross .slip { position:absolute; bottom:calc(100% + 14px); width:186px; padding:12px 15px 13px; border-radius:8px 12px 12px; background:var(--sun); color:var(--ink); text-align:left; font-size:13.5px; line-height:1.32; transform:rotate(-2deg); animation:pop var(--t-reveal) var(--ease) both; }
+.cross .slip strong { display:block; font:700 16px/1.25 var(--display); }
+.cross .leaper { position:absolute; top:-82px; width:84px; margin-left:-42px; z-index:3; animation:replay-burst var(--t-leap) var(--ease) both; }
+.cross .leaper .rabbit { display:block; width:100%; fill:var(--ink); }
+.cross .leaper .eye { fill:var(--card); }
+.cross .leaper .shade { display:none; }
+@keyframes replay-burst { 0% { transform:translateY(114px) scale(.6); opacity:0; } 15% { opacity:1; } 55% { transform:translateY(-6px) rotate(-5deg); } 80% { transform:translateY(2px); } 100% { transform:none; } }
+
+/* A narrow panel shows one version plus the shared lesson, all within the frame. */
+.cross .ground[data-wide=false] { --den:60px; }
+.cross .ground[data-wide=false] .dig { height:540px; }
+.cross .ground[data-wide=false] .digger { width:min(120px,31%); }
+.cross .dig[data-view="0"] .digger.explorer { width:min(112px,24%); }
+.cross .ground[data-wide=false] .held { width:30px; height:30px; right:-9px; bottom:0; border-radius:8px; }
+.cross .ground[data-wide=false] .mark { font-size:18px; }
+.cross .ground[data-wide=false] .slip { left:calc(100% + 8px); bottom:auto; top:-28px; width:min(256px,calc(67cqw - 18px)); padding:10px 12px; font-size:14px; line-height:1.25; transform:none; }
+.cross .ground[data-wide=false] .ticks i { width:17px; height:17px; }
+
+/* The smallest first team is two pairs, with space for the instrument and the source name. */
+.cross .ground[data-compact=true] .dig[data-view="0"] .digger.explorer { --den:44px; width:47%; }
+.cross .ground[data-compact=true] .dig[data-view="0"] .explorer .held { width:26px; height:26px; }
+.cross .ground[data-compact=true] .mark { font-size:16px; }
+.cross .ground[data-compact=true] .knot { font-size:13px; padding:6px 8px; }
+.cross .ground[data-compact=true] .slip { font-size:13px; line-height:16px; padding:8px; }
+.cross .ground[data-compact=true] .slip strong { font-size:14px; }
