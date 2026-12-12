@@ -29,17 +29,17 @@ export function DepthGauge() {
   useEffect(() => {
     const el = box.current, page = el?.closest(".cross");
     if (!el || !page || !stops.length) return;
-    const wide = matchMedia("(min-width:1280px)"), bands = [...page.querySelectorAll<HTMLElement>(":scope > section, :scope > footer")];
+    const wide = matchMedia("(min-width:1280px)"), soils = [...page.querySelectorAll<HTMLElement>(".sec.soil")]; // the bands that run dark to the screen edge
     let frame = 0;
     const read = () => {
       frame = 0;
-      const me = el.getBoundingClientRect(), line = innerHeight * .4, sides = bands.map((b) => b.getBoundingClientRect());
+      const me = el.getBoundingClientRect(), line = innerHeight * .4, dark = soils.map((b) => b.getBoundingClientRect());
       // The section in view is the last one whose top has passed two fifths of the way down the screen.
       let now = 0;
       stops.forEach((s, i) => { if (s.el.getBoundingClientRect().top <= line) now = i; });
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) now = stops.length - 1;
       let bits = 0;
-      stops.forEach((_, i) => { const y = me.top + (i + .5) * PITCH, under = sides.findIndex((r) => r.top <= y && y < r.bottom); if (under >= 0 && bands[under].classList.contains("soil")) bits |= 1 << i; });
+      stops.forEach((_, i) => { const y = me.top + (i + .5) * PITCH; if (dark.some((r) => r.top <= y && y < r.bottom)) bits |= 1 << i; });
       setAt(now); setSoil(bits); setTight(me.left < 0);
     };
     const ask = () => { if (!frame && wide.matches) frame = requestAnimationFrame(read); };
