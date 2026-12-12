@@ -23,8 +23,8 @@ const LOCAL_COPY = {
   curlNote: "A free preview. It starts nothing and spends nothing.",
   // One result per tab, each the real shape that tab produces.
   results: {
-    prompt: { title: "What your agent gets back", state: "TOOL RESULT" },
-    mcp: { title: "What your agent can call now", state: "{n} TOOLS" },
+    prompt: { title: "Your agent gets back", state: "TOOL RESULT" },
+    mcp: { title: "Your agent can now call", state: "{n} TOOLS" },
     sdk: { title: "What create returns", state: "202 ACCEPTED" },
     curl: { title: "What comes back", state: "200 OK" },
   },

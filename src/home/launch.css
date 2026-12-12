@@ -60,6 +60,7 @@
 }
 @media (max-width:699px) {
   .cross .launch-strip { padding-inline:14px; } .cross .launch-busy { display:none; }
+  .cross .launch-console .lights { display:none; } .cross .launch-console .window-title { white-space:normal; }
   .cross .launch-rows { --row:150px; }
   .cross .launch-row { grid-template-columns:36px minmax(0,1fr); grid-template-rows:auto auto auto; padding-inline:14px; column-gap:12px; row-gap:8px; }
   .cross .launch-burrow { grid-row:1; } .cross .launch-ask { grid-column:1 / -1; grid-row:2; }

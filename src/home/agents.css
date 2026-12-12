@@ -17,7 +17,7 @@
 .cross .ag-pair .code-bar [role=tab] { position:relative; width:var(--tab); padding:6px 0; text-align:center; } .cross .ag-pair .code-bar [role=tab][aria-selected=true] { background:none; }
 @supports not selector(:has(a)) { .cross .ag-pair .code-bar [role=tablist]::before { display:none; } .cross .ag-pair .code-bar [role=tab][aria-selected=true] { background:var(--card); box-shadow:0 1px 2px #24170f1f; } }
 .cross .ag-pair .ag-result { border:0; border-top:1px solid var(--hair); border-radius:0; box-shadow:none; background:var(--paper); }
-.cross .ag-result .window-bar { padding:10px 14px 10px 16px; } .cross .ag-result .window-state { color:var(--label); }
+.cross .ag-result .window-bar { padding:10px 14px 10px 16px; } .cross .ag-result .window-title { white-space:normal; } .cross .ag-result .window-state { color:var(--label); }
 .cross .ag-results { display:grid; grid-template-columns:minmax(0,1fr); }
 .cross .ag-results pre { grid-area:1 / 1; padding:12px 18px 16px 0; counter-reset:ag-line; visibility:hidden; opacity:0; transition:opacity var(--t-med) var(--ease),visibility 0s var(--t-med); } .cross .ag-results pre[data-on=true] { visibility:visible; opacity:1; transition:opacity var(--t-med) var(--ease); }
 .cross .ag-line { position:relative; display:block; min-height:20px; padding-left:60px; } .cross .ag-line::before { counter-increment:ag-line; content:counter(ag-line); position:absolute; left:0; width:44px; text-align:right; color:#b9ab95; }
@@ -59,8 +59,9 @@
   .cross .ag-holes { padding:56px var(--gutter) 36px; } .cross .ag-scale { max-width:560px; } .cross .ag-ask { grid-template-columns:minmax(0,1fr); padding-block:40px; }
 }
 @media (max-width:600px) {
-  .cross .ag-pair .code-bar [role=tablist] { --tab:58px; } .cross .ag-pair .code-bar [role=tab] { padding-block:10px; } .cross .ag-pair .copy-btn,.cross .ag-ask-code .copy-btn { min-height:44px; } .cross .ag-ask-say .more { min-height:44px; }
+  .cross .ag-pair .code-bar [role=tablist] { --tab:min(58px,15vw); } .cross .ag-pair .code-bar [role=tab] { padding-block:10px; } .cross .ag-pair .copy-btn,.cross .ag-ask-code .copy-btn { min-height:44px; } .cross .ag-ask-say .more { min-height:44px; }
   /* On a phone the code pane has one height and scrolls inside, so the example and its result share a screen. */
+  .cross .ag-result .lights,.cross .ag-terminal .window-bar .lights { display:none; } .cross .ag-terminal .window-title { white-space:normal; }
   .cross .ag-sizer { display:none; } .cross .ag-stack [role=tabpanel] { height:236px; overflow-y:auto; overscroll-behavior:contain; }
   .cross .ag-stack [role=tabpanel][data-more=true] { -webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent); mask-image:linear-gradient(#000 calc(100% - 32px),transparent); }
   .cross .ag-line { padding-left:44px; } .cross .ag-line::before { width:30px; } .cross .ag-scale div { padding-left:12px; }
