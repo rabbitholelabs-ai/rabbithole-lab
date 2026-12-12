@@ -92,7 +92,7 @@ function App() {
   const [missing, setMissing] = useState(false);
   const [here, setHere] = useState(0);
   const [fresh, setFresh] = useState(0);
-  const [down, setDown] = useState(false); // the lab has not answered twice in a row
+  const [down, setDown] = useState(false); // the lab has not answered for a while
   const [retry, setRetry] = useState(0);
 
   // Load a lab, then follow it live.
@@ -107,11 +107,12 @@ function App() {
       return r;
     };
     if (!id) { setRun(featured.run); setNodes(featured.nodes); return; }
-    let timer = 0, fails = 0;
+    let timer = 0, silentSince = 0;
     const tick = async () => {
       let again = true;
-      try { const r = await pull(id); again = r?.status === "running" || r?.status === "draft"; fails = 0; if (!off) setDown(false); }
-      catch { if (!off && ++fails >= 2) setDown(true); /* keep trying: a blip mends itself, a longer silence is said out loud */ }
+      const asked = Date.now();
+      try { const r = await pull(id); again = r?.status === "running" || r?.status === "draft"; silentSince = 0; if (!off) setDown(false); }
+      catch { silentSince ||= asked; if (!off && Date.now() - silentSince >= 6000) setDown(true); /* keep trying: a blip mends itself, six seconds of silence is said out loud */ }
       if (!off && again) timer = window.setTimeout(tick, 4000);
     };
     tick();

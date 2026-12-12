@@ -39,13 +39,14 @@ form button { color:#2a1204; }
 @keyframes leap { 0% { transform:translateY(22px) scale(.8); } 45% { transform:translateY(-46px) scale(1.12,1.2); } 75% { transform:translateY(-9px) scale(1.08,.92); } 100% { transform:translateY(-15px); } }
 
 /* ---------- The request screen and the guided start: paper inside the frame, words on the left, the request on the right ---------- */
-.compose-in { display:grid; grid-template-columns:minmax(0,400px) minmax(0,1fr); gap:clamp(32px,5vw,72px); align-items:start; min-height:calc(100dvh - 77px); padding-block:36px clamp(56px,7vw,96px); }
+.compose-in { display:grid; grid-template-columns:minmax(0,clamp(320px,31vw,400px)) minmax(0,1fr); gap:clamp(32px,5vw,72px); align-items:start; min-height:calc(100dvh - 77px); padding-block:36px clamp(56px,7vw,96px); }
 .compose-intro { position:sticky; top:96px; min-width:0; } .compose-intro .shell-depth { margin-bottom:32px; }
 .compose-card { min-width:0; }
 .shell .note { min-height:0; padding:12px 0 0; font-size:16px; line-height:1.5; color:var(--carrot-ink); text-wrap:pretty; } .shell .note:empty { padding:0; }
 .how { display:grid; margin:28px 0 16px; border-top:1px solid var(--hair); counter-reset:how; font-size:16px; line-height:1.5; color:var(--soft); }
 .how li { position:relative; padding:14px 0 14px 44px; border-bottom:1px solid var(--hair); counter-increment:how; text-wrap:pretty; }
 .how li::before { content:"0" counter(how); content:"0" counter(how) / ""; position:absolute; left:0; top:18px; font:500 12px/16px var(--mono); letter-spacing:.06em; color:var(--carrot-ink); }
+.ask .shell-error { margin-top:12px; }
 .ask-acts { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-top:24px; }
 
 /* Guided start */
