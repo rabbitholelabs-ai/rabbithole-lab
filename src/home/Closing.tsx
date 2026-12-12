@@ -161,7 +161,7 @@ export function Footer() {
   const struck = SPECIMENS.reduce((n, s) => n + s.ideas.filter((i) => i.status === "struck").length, 0);
   return (
     // Named and numbered like a section, so the depth gauge can count it as the last stop.
-    <footer className="sec soil footer" data-depth={9} role="group" aria-label={LOCAL_COPY.bedrock}>
+    <footer className="sec soil footer" data-depth={9} aria-label={LOCAL_COPY.bedrock}>
       <LiveStrata rows={120} from={.3} to={1} />
       <div className="in">
         <DepthLabel depth={9}>{LOCAL_COPY.bedrock}</DepthLabel>
