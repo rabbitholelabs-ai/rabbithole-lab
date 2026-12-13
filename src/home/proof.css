@@ -14,11 +14,40 @@
 .cross .proof-name img { flex:none; width:22px; height:22px; }
 .cross .proof-does { max-width:15em; font-size:12px; line-height:16px; color:var(--soft); text-wrap:balance; }
 
-/* The scan: while it runs only the instrument in use keeps its carrot stroke, and it taps twice. Still pages show every stroke lit. */
-.cross .proof-tiles[data-scan] .instrument .glow { stroke:currentColor; transition:stroke 400ms; }
-.cross .proof-tiles[data-scan] [data-on] .instrument .glow { stroke:var(--carrot); }
-.cross .proof-tiles[data-scan] [data-on] .instrument { transform-origin:50% 88%; animation:proof-tap 480ms ease-in-out 2 alternate; }
-@keyframes proof-tap { to { transform:rotate(-13deg) translateY(1px); } }
+/* The source rail fits whole cells at each breakpoint. Its lead and controls never move. */
+.cross .proof-intro { display:grid; justify-items:start; align-content:center; gap:4px; padding:8px 12px 8px var(--gutter); }
+.cross .proof-sources .proof-lead { padding:0; line-height:20px; }
+.cross .proof-controls { display:flex; align-items:center; gap:4px; }
+.cross .proof-controls button { display:grid; place-items:center; width:40px; height:36px; border:1px solid var(--hair-strong); border-radius:var(--r-1); background:var(--card); color:var(--ink); scroll-margin-top:84px; touch-action:manipulation; transition:color var(--t-fast),border-color var(--t-fast); }
+.cross .proof-controls button:focus-visible { outline-offset:1px; }
+.cross .proof-controls button[aria-disabled=true] { background:transparent; border-color:var(--hair); color:var(--label); cursor:default; }
+.cross .proof-controls svg { width:20px; height:20px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.cross .proof-controls svg.icon { width:24px; height:24px; stroke-width:3; }
+.cross .proof-back { transform:rotate(180deg); }
+@media (hover:hover) { .cross .proof-controls button:not([aria-disabled=true]):hover { border-color:var(--carrot); color:var(--carrot-ink); } }
+.cross .proof-controls button:not([aria-disabled=true]):active { background:var(--carrot-soft); }
+
+.cross .proof-sources .proof-tiles { --shown:5; display:flex; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; scroll-margin-top:84px; }
+.cross .proof-sources .proof-tiles::-webkit-scrollbar { display:none; }
+.cross .proof-sources .proof-tiles:focus-visible { outline:3px solid var(--carrot); outline-offset:-4px; }
+.cross .proof-sources .proof-tiles>li { flex:0 0 calc(100% / var(--shown)); scroll-snap-align:start; }
+@media (max-width:1179px) { .cross .proof-sources .proof-tiles { --shown:4; } }
+@media (max-width:899px) {
+  .cross .proof-intro { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px var(--gutter); }
+  .cross .proof-sources .proof-tiles:not(:focus-within) { mask-image:none; }
+  .cross .proof-sources .proof-tile { padding:8px 16px; }
+}
+@media (max-width:899px), (pointer:coarse) { .cross .proof-controls button { width:44px; height:44px; } }
+@media (max-width:695px) { .cross .proof-sources .proof-tiles { --shown:3; } }
+@media (max-width:519px) { .cross .proof-sources .proof-tiles { --shown:2; } }
+@media (max-width:359px) {
+  .cross .proof-sources .proof-name { gap:6px; }
+  .cross .proof-sources .proof-name b { font-size:16px; }
+}
+@media (max-width:319px) {
+  .cross .proof-intro { flex-wrap:wrap; }
+  .cross .proof-sources .proof-tiles { --shown:1; }
+}
 
 /* Keep the setup action or availability visible on every device. Hover and focus lift the tile. */
 .cross .proof-app { scroll-margin-top:84px; }

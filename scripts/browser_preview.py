@@ -64,7 +64,8 @@ def check_preview(browser, origin, make_page):
         expect(caps).to_contain_text("The alpha API accepts caps up to $2.00.")
         page.get_by_role("button", name="Use PubMed only for papers + DataCite for datasets").click()
         expect(page.get_by_role("checkbox", name="PubMed", exact=True)).to_be_checked()
-        expect(page.get_by_role("checkbox", name="Find datasets for proposed tests on DataCite")).to_be_checked()
+        expect(page.get_by_role("checkbox", name="Find datasets for proposed tests")).to_be_checked()
+        expect(page.get_by_role("checkbox", name="DataCite")).to_be_checked()
         card = page.get_by_role("region", name="Request preview")
         card.get_by_role("button", name="Preview request").click()
         expect(card.get_by_role("alert")).to_have_text("Fixture could not validate this draft.")
@@ -77,9 +78,29 @@ def check_preview(browser, origin, make_page):
         expect(card.get_by_text("PubMed · DataCite dataset search enabled", exact=True)).to_be_visible()
         assert attempts[1]["constraints"]["allowed_sources"] == ["pubmed"]
         assert attempts[1]["constraints"]["include_datasets"] is True
+        assert "allowed_dataset_sources" not in attempts[1]["constraints"]
         assert attempts[1]["question"] == question
+
+        page.set_viewport_size({"width": 320, "height": 640})
+        page.get_by_role("checkbox", name="Europe PMC").check()
+        page.get_by_role("checkbox", name="PubMed", exact=True).uncheck()
+        page.get_by_role("checkbox", name="DataCite").uncheck()
+        card.get_by_role("button", name="Preview request").click()
+        expect(card.get_by_role("alert")).to_contain_text("Choose a dataset source")
+        assert len(attempts) == 2
+        page.get_by_role("checkbox", name="Dryad").check()
+        page.get_by_role("checkbox", name="Zenodo").check()
+        card.get_by_role("button", name="Preview request").click()
+        expect(card.get_by_text("Europe PMC · Zenodo, Dryad dataset search enabled", exact=True)).to_be_visible()
+        assert attempts[2]["constraints"]["allowed_sources"] == ["europepmc"]
+        assert attempts[2]["constraints"]["allowed_dataset_sources"] == ["zenodo", "dryad"]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_role("button", name="Use PubMed only for papers + DataCite for datasets").click()
+        expect(page.get_by_role("checkbox", name="DataCite")).to_be_checked()
+        for label in ("Europe PMC", "Dryad", "Zenodo"):
+            expect(page.get_by_role("checkbox", name=label)).not_to_be_checked()
     finally:
         context.close()
         if failures:
             raise AssertionError("\n".join(failures))
-    print("PASS manual request: draft preserved after 422, two previews, one simulated guest")
+    print("PASS manual request: draft preserved after 422, paper and dataset choices, one simulated guest")

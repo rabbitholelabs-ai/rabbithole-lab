@@ -1,7 +1,8 @@
 // Pure logic behind the request card, the run page and "Connect your agent". No React, no network,
 // so the rules that decide what a visitor reads are unit-tested in tests/web/.
 import {
-  type Candidate, DEFAULT_SOURCES, type ExecutionStatus, isTerminal, LIMITS, type Phase, type Report, type ResearchOutcome, type ResearchRequest,
+  type Candidate, DATASET_SOURCES, type DatasetSourceId, DEFAULT_DATASET_SOURCES, DEFAULT_SOURCES,
+  type ExecutionStatus, isTerminal, LIMITS, type Phase, type Report, type ResearchOutcome, type ResearchRequest,
   type RunEvent, type RunView, SERVICE_DEFAULTS, SOURCE_LABEL, SOURCES, type SourceId, type StopReason, toMicros, validateRequest,
 } from "../packages/contracts/src/index.ts";
 
@@ -19,6 +20,7 @@ export type Card = {
   in_scope: string[];
   out_of_scope: string[];
   sources: SourceId[];
+  dataset_sources?: DatasetSourceId[];
   max_cost_usd: string;
   max_cycles: number;
   include_datasets: boolean;
@@ -55,6 +57,12 @@ export function addPhrase(list: string[], text: string, other: string[] = []): {
   return { list: [...list, t] };
 }
 
+/** A draft in browser history may predate dataset choices. An empty choice stays empty. */
+export function selectedDatasets(card: Card) {
+  const selected: readonly DatasetSourceId[] = card.dataset_sources ?? DEFAULT_DATASET_SOURCES;
+  return DATASET_SOURCES.filter(id => selected.includes(id));
+}
+
 /** The card, mapped into exactly the request POST /v1/runs takes. */
 export function cardToRequest(c: Card): ResearchRequest {
   const req: ResearchRequest = {
@@ -69,6 +77,11 @@ export function cardToRequest(c: Card): ResearchRequest {
     budget: { max_cost_usd: c.max_cost_usd, max_cycles: c.max_cycles },
     metadata: { origin: c.origin },
   };
+  // Keep the original request (and idempotency hash) for DataCite-only searches.
+  if (c.include_datasets) {
+    const datasets = selectedDatasets(c);
+    if (datasets.join() !== DEFAULT_DATASET_SOURCES.join()) req.constraints!.allowed_dataset_sources = datasets;
+  }
   if (c.context.trim()) req.context = c.context.trim();
   return req;
 }
@@ -76,6 +89,7 @@ export function cardToRequest(c: Card): ResearchRequest {
 const FRIENDLY: [RegExp, string][] = [
   [/^question must be/, "Write a question of 10 to 400 characters."],
   [/^constraints\.allowed_sources/, "Pick at least one source to search."],
+  [/^constraints\.allowed_dataset_sources/, "Choose a dataset source or turn off dataset search."],
   [/both in and out of scope: (.*)/, "These phrases are both in and out of scope: $1."],
   [/^context must be at most/, "Keep the context under 4000 characters."],
 ];
@@ -100,9 +114,10 @@ export const money = (usd: string | number) => `$${Number(usd).toFixed(2)}`;
 /** One plain statement of what the run will and will not do, read from the card. */
 export function willWont(c: Card): { will: string; wont: string } {
   const sources = list(SOURCES.filter((s) => c.sources.includes(s)).map((s) => SOURCE_LABEL[s])) || "no sources";
+  const datasets = c.include_datasets && list(selectedDatasets(c).map(s => SOURCE_LABEL[s]));
   const cycles = c.max_cycles === 1 ? "one cycle" : `up to ${c.max_cycles} cycles`;
   return {
-    will: `It will search ${sources} for titles and abstracts, propose competing hypotheses, try to knock each one down against fixed review criteria, and propose a test, over ${cycles}${c.include_datasets ? ", and look for datasets on DataCite for proposed tests" : ""}. It stops at an estimated ${money(c.max_cost_usd)}.`,
+    will: `It can search ${sources} for titles and abstracts. Over ${cycles}, it will propose competing hypotheses, try to knock each one down against fixed review criteria and propose a test.${datasets ? ` It can look for datasets on ${datasets} for proposed tests.` : ""} It stops at an estimated ${money(c.max_cost_usd)}.`,
     wont: "It won't read full texts, run experiments or show the run to anyone else. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
   };
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { LIMITS, type NormalizedRequest, SOURCES } from "../packages/contracts/src/index.ts";
+import { DATASET_SOURCES, DEFAULT_DATASET_SOURCES, LIMITS, type NormalizedRequest, SOURCES } from "../packages/contracts/src/index.ts";
 import { api, ApiFailure } from "./api";
 import { Icon } from "./brand/icons";
-import { addPhrase, CAPS, type Card, checkCard, CYCLES, money, SOURCE_LABEL, willWont } from "./runlogic";
+import { addPhrase, CAPS, type Card, checkCard, CYCLES, money, selectedDatasets, SOURCE_LABEL, willWont } from "./runlogic";
 import type { Draft } from "./Start";
 import "./shell/shell.css";
 import "./run.css";
@@ -52,6 +52,7 @@ type Preview =
 
 function ConfirmedScope({ request }: { request: NormalizedRequest }) {
   const { constraints, budget } = request;
+  const datasets = constraints.allowed_dataset_sources ?? DEFAULT_DATASET_SOURCES;
   const duration = budget.max_duration_seconds % 60 === 0
     ? `${budget.max_duration_seconds / 60} min` : `${budget.max_duration_seconds} s`;
   return (
@@ -59,7 +60,7 @@ function ConfirmedScope({ request }: { request: NormalizedRequest }) {
       <div><dt>Question</dt><dd>{request.question}</dd></div>
       <div><dt>In scope</dt><dd>{constraints.in_scope.join(" · ") || "As described in the question"}</dd></div>
       <div><dt>Out of scope</dt><dd>{constraints.out_of_scope.join(" · ") || "No exclusions specified"}</dd></div>
-      <div><dt>Sources</dt><dd>{constraints.allowed_sources.map((s) => SOURCE_LABEL[s]).join(", ")}{constraints.include_datasets && " · DataCite dataset search enabled"}</dd></div>
+      <div><dt>Sources</dt><dd>{constraints.allowed_sources.map((s) => SOURCE_LABEL[s]).join(", ")}{constraints.include_datasets && ` · ${datasets.map(s => SOURCE_LABEL[s]).join(", ")} dataset search enabled`}</dd></div>
       <div><dt>Limits</dt><dd>{money(budget.max_cost_usd)} maximum · Up to {budget.max_cycles} {budget.max_cycles === 1 ? "cycle" : "cycles"}, {budget.max_searches} searches and {duration}</dd></div>
     </dl>
   );
@@ -121,6 +122,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
     } finally { setBusy(false); }
   };
   const { will, wont } = willWont(card);
+  const datasets = selectedDatasets(card);
   const len = card.question.trim().length;
 
   return (
@@ -143,14 +145,22 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       <fieldset className="toggles">
         <legend>Paper indexes</legend>
         <div className="pills">{SOURCES.map((s) => <label key={s} className="pill"><input type="checkbox" checked={card.sources.includes(s)} onChange={(e) => set("sources", e.target.checked ? [...card.sources, s] : card.sources.filter((x) => x !== s))} /><span>{SOURCE_LABEL[s]}</span></label>)}</div>
-        <p className="hint">Agents choose among the checked indexes. PubMed covers medicine and the life sciences.</p>
+        <p className="hint">Agents choose among the checked indexes. PubMed and Europe PMC cover medicine and the life sciences.</p>
       </fieldset>
 
-      <label className="switch"><input type="checkbox" checked={card.include_datasets} onChange={(e) => set("include_datasets", e.target.checked)} /><span>Find datasets for proposed tests on DataCite</span></label>
+      <label className="switch"><input type="checkbox" checked={card.include_datasets} onChange={(e) => set("include_datasets", e.target.checked)} /><span>Find datasets for proposed tests</span></label>
+      {card.include_datasets && <fieldset className="toggles" aria-describedby="rq-datasets-hint">
+        <legend>Dataset sources</legend>
+        <div className="pills">{DATASET_SOURCES.map(s => <label key={s} className="pill">
+          <input type="checkbox" checked={datasets.includes(s)} onChange={e => set("dataset_sources", e.target.checked ? [...datasets, s] : datasets.filter(id => id !== s))} />
+          <span>{SOURCE_LABEL[s]}</span>
+        </label>)}</div>
+        <p className="hint" id="rq-datasets-hint">Each source counts as one search per dataset query.</p>
+      </fieldset>}
       <button type="button" className="source-preset" onClick={() => {
         clearPreview();
         setProblems([]);
-        setCard(current => ({ ...current, sources: ["pubmed"], include_datasets: true }));
+        setCard(current => ({ ...current, sources: ["pubmed"], include_datasets: true, dataset_sources: [...DEFAULT_DATASET_SOURCES] }));
       }}>Use PubMed only for papers + DataCite for datasets</button>
 
       <div className="limits">

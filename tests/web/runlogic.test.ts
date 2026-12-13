@@ -26,6 +26,33 @@ test("an empty context is left out, and the defaults validate", () => {
   const r = cardToRequest(newCard({ question: q }));
   assert.equal("context" in r, false);
   assert.ok(validateRequest(r).ok);
+  assert.deepEqual(r.constraints?.allowed_sources, ["arxiv", "openalex", "crossref", "pubmed"]);
+  assert.equal(r.constraints?.include_datasets, false);
+  assert.ok(!Object.hasOwn(r.constraints!, "allowed_dataset_sources"));
+});
+
+test("extra indexes are explicit, kept separate by kind and named in the request summary", () => {
+  const card = newCard({ question: q, sources: ["europepmc"], include_datasets: true, dataset_sources: ["dryad", "zenodo"] });
+  const checked = checkCard(card);
+  assert.ok(checked.ok);
+  assert.deepEqual(checked.request.constraints?.allowed_sources, ["europepmc"]);
+  assert.deepEqual(checked.request.constraints?.allowed_dataset_sources, ["zenodo", "dryad"]);
+  const { will } = willWont(card);
+  assert.match(will, /search Europe PMC/);
+  assert.match(will, /datasets on Zenodo and Dryad/);
+  assert.doesNotMatch(will, /DataCite|PubMed/);
+
+  const disabled = { ...card, include_datasets: false };
+  assert.ok(!Object.hasOwn(cardToRequest(disabled).constraints!, "allowed_dataset_sources"));
+  assert.doesNotMatch(willWont(disabled).will, /datasets|Zenodo|Dryad/);
+});
+
+test("empty dataset choices are rejected while DataCite-only keeps the legacy request", () => {
+  const card = newCard({ question: q, sources: ["pubmed"], include_datasets: true });
+  const empty = checkCard({ ...card, dataset_sources: [] });
+  assert.ok(!empty.ok && empty.problems.some(x => x.includes("Choose a dataset source")));
+  assert.deepEqual(cardToRequest({ ...card, dataset_sources: ["datacite"] }), cardToRequest(card));
+  assert.ok(!Object.hasOwn(cardToRequest(card).constraints!, "allowed_dataset_sources"));
 });
 
 test("the card's choices stay within the alpha limits", () => {
