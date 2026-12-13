@@ -4,7 +4,7 @@ import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useI
 import { Icon } from "../brand/icons";
 import { checkName } from "../data";
 import { Rabbit } from "../Rabbit";
-import { TOOLS } from "../tools";
+import { REPLAY_TOOLS } from "../tools";
 import { COPY } from "./copy";
 import { Instrument } from "./Instrument";
 import { LiveStrata } from "./motion/LiveStrata";
@@ -83,7 +83,7 @@ function Build() {
 }
 
 // 02. Which paper indexes the specialists searched, how often, and with what words.
-const USED = TOOLS.map((t) => ({ ...t, queries: searches.filter((s) => s.title === t.name).flatMap((s) => (s.brief ? [s.brief] : [])) }));
+const USED = REPLAY_TOOLS.map((t) => ({ ...t, queries: searches.filter((s) => s.title === t.name).flatMap((s) => (s.brief ? [s.brief] : [])) }));
 function Search({ on, live }: { on: boolean; live: boolean }) {
   // While the step is open, each index shows its real queries one after another.
   const [turn, setTurn] = useState(0);

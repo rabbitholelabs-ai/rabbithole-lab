@@ -1,11 +1,10 @@
-// The tools agents really have. The homepage shows this list, so nothing goes here until the engine uses it.
-export const TOOLS = [
-  { id: "openalex", name: "OpenAlex", does: "Searches research papers across every field" },
-  { id: "arxiv", name: "arXiv", does: "Finds new work in physics, maths and computing" },
-  { id: "crossref", name: "Crossref", does: "Looks up journal articles and their records" },
-  { id: "pubmed", name: "PubMed", does: "Searches biology and medicine" },
-  { id: "datacite", name: "DataCite", does: "Finds open datasets an idea could be tested on" },
-] as const;
+import { SOURCE_CATALOG, type ProviderId } from "../packages/contracts/src/sources.ts";
+
+// The recorded dig predates the extra providers. Keep its original choices and order.
+const original: ProviderId[] = ["openalex", "arxiv", "crossref", "pubmed", "datacite"];
+export const REPLAY_TOOLS = original.map(id => SOURCE_CATALOG.find(t => t.id === id)!);
+export const TOOLS = [...REPLAY_TOOLS, ...SOURCE_CATALOG.filter(t => !original.includes(t.id))];
+
 // What the environment does with what they find.
 export const ABILITIES = [
   { id: "team", name: "Builds the lab", does: "Picks the specialists, sources and checks your question needs" },

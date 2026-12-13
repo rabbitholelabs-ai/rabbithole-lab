@@ -19,7 +19,7 @@ export function explore(job: ClaimedJob, deps: Deps): Promise<void> {
     const [found] = await searchAll(job, deps, [paperSearch(deps, job, specialist.query, specialist.source)]);
     if (found.fenced) return;
     const { retrieval } = found;
-    const papers = found.sources.filter((s) => s.access !== "metadata").slice(0, 8);
+    const papers = found.sources.filter((s) => s.kind === "paper" && s.access !== "metadata").slice(0, 8);
     const searchEvent = retrieval.ok
       ? { type: "search.done" as const, message: `${specialist.title}: ${retrieval.count} result${retrieval.count === 1 ? "" : "s"} from ${retrieval.provider}.`, data: { provider: retrieval.provider, query: retrieval.query, count: retrieval.count } }
       : { type: "search.failed" as const, message: `${specialist.title}: search was unavailable.`, data: { provider: retrieval.provider, query: retrieval.query, error: retrieval.error } };

@@ -7,6 +7,7 @@ import {
   type ApiError,
   apiError,
   type Candidate,
+  DEFAULT_DATASET_SOURCES,
   type Phase,
   renderReportMarkdown,
   type Report,
@@ -47,7 +48,7 @@ export function parseStartArgs(args: unknown): Parsed<{ request: ResearchRequest
   if (args.context !== undefined) request.context = args.context;
   if (args.metadata !== undefined) request.metadata = args.metadata;
   const constraints: Record<string, unknown> = {};
-  for (const k of ["in_scope", "out_of_scope", "allowed_sources", "evidence_access", "include_datasets"]) if (args[k] !== undefined) constraints[k] = args[k];
+  for (const k of ["in_scope", "out_of_scope", "allowed_sources", "evidence_access", "include_datasets", "allowed_dataset_sources"]) if (args[k] !== undefined) constraints[k] = args[k];
   if (Object.keys(constraints).length) request.constraints = constraints;
   const budget: Record<string, unknown> = {};
   for (const k of ["max_cost_usd", "max_cycles", "max_duration_seconds", "max_searches"]) if (args[k] !== undefined) budget[k] = args[k];
@@ -96,6 +97,7 @@ export function previewResult(preview: ResearchPreview): ToolResult {
   const text = [
     `Valid draft: ${request.question}`,
     `Sources: ${request.constraints.allowed_sources.join(", ")}. Evidence depth: ${request.constraints.evidence_access}.`,
+    ...(request.constraints.include_datasets ? [`Dataset indexes: ${(request.constraints.allowed_dataset_sources ?? DEFAULT_DATASET_SOURCES).join(", ")}.`] : []),
     `Limits: $${max_cost_usd}, ${max_duration_seconds} seconds, ${max_cycles} cycles, ${max_searches} searches.`,
     "Preview only. No run started or budget reserved. Quota and capacity are checked at launch.",
   ].join("\n");

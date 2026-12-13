@@ -1,15 +1,28 @@
 // review (cycle N, one per candidate): hunt for prior work, then judge the candidate against every
 // frozen criterion: pass, fail or unknown. It passes only if every criterion passes; unknown never does.
-import type { CriterionResult, SourceId } from "../../../../../packages/contracts/src/index.ts";
-import type { ClaimedJob, Retrieval } from "../../execution/port.ts";
+import { DEFAULT_DATASET_SOURCES, SOURCE_LABEL, type CriterionResult, type SourceId } from "../../../../../packages/contracts/src/index.ts";
+import type { ClaimedJob, Retrieval, StoredSource } from "../../execution/port.ts";
 import { Citations, labelSources, prose } from "../citations.ts";
 import { reviewPrompt, type ReviewOutput } from "../prompts.ts";
 import type { CandidateData, Deps } from "../types.ts";
-import { ask, clip, contractOf, fenceOf, guarded, paperSearch, searchAll } from "./common.ts";
+import { ask, clip, contractOf, fenceOf, guarded, paperSearch, searchAll, type Searched } from "./common.ts";
 
 // The legacy reviewer's indexes for its three prior-work searches, bounded by allowed_sources.
 const PREFERRED: SourceId[] = ["openalex", "crossref", "openalex"];
 const RESULTS = new Set(["pass", "fail", "unknown"]);
+
+// Interleave by rank so one repository cannot fill the whole prompt. A DOI seen in multiple
+// repositories keeps its stored ID. The same ID cannot stand in for both a paper and a dataset.
+function datasetMatches(runs: Searched[]): StoredSource[] {
+  const found = new Map<string, StoredSource>();
+  for (let i = 0; i < 6; i++) {
+    for (const run of runs) {
+      const s = run.sources[i];
+      if (s?.kind === "dataset") found.set(s.id, s);
+    }
+  }
+  return [...found.values()].slice(0, 6);
+}
 
 export function review(job: ClaimedJob, deps: Deps): Promise<void> {
   return guarded(job, deps, async () => {
@@ -28,22 +41,28 @@ export function review(job: ClaimedJob, deps: Deps): Promise<void> {
 
     const queries = data.prior_queries.length ? data.prior_queries.slice(0, 3) : [clip(data.hypothesis, 80)];
     const asks = queries.map((q, i) => paperSearch(deps, job, q, allowed.includes(PREFERRED[i]) ? PREFERRED[i] : allowed[i % allowed.length]));
-    const wantData = req.constraints.include_datasets && !!data.data_query;
-    if (wantData) {
-      asks.push({
-        label: "search:datacite",
-        run: () => deps.search.datasets(data.data_query),
-        fallback: { provider: "datacite", requested_provider: "datacite", query: data.data_query, ok: false, count: 0, error: null } as Retrieval,
-      });
+    if (req.constraints.include_datasets && data.data_query) {
+      for (const provider of req.constraints.allowed_dataset_sources ?? DEFAULT_DATASET_SOURCES) {
+        asks.push({
+          label: `search:${provider}`,
+          run: () => deps.search.datasets(data.data_query, provider),
+          fallback: { provider, requested_provider: provider, query: data.data_query, ok: false, count: 0, error: null } as Retrieval,
+        });
+      }
     }
     const searched = await searchAll(job, deps, asks);
     if (searched.some((s) => s.fenced)) return;
-    const paperRuns = searched.slice(0, queries.length), dataRun = wantData ? searched[queries.length] : null;
-    const papers = [...new Map(paperRuns.flatMap((s) => s.sources).filter((s) => s.access !== "metadata").map((s) => [s.id, s])).values()].slice(0, 24);
-    const sets = dataRun ? dataRun.sources.slice(0, 6) : [];
-    const searchEvents = searched.map((s) => s.retrieval.ok
-      ? { type: "search.done" as const, message: `Prior-work search: ${s.retrieval.count} result${s.retrieval.count === 1 ? "" : "s"} from ${s.retrieval.provider}.`, data: { provider: s.retrieval.provider, query: s.retrieval.query, count: s.retrieval.count, candidate: row.id } }
-      : { type: "search.failed" as const, message: `Prior-work search on ${s.retrieval.provider} was unavailable.`, data: { provider: s.retrieval.provider, query: s.retrieval.query, error: s.retrieval.error, candidate: row.id } });
+    const paperRuns = searched.slice(0, queries.length);
+    const papers = [...new Map(paperRuns.flatMap((s) => s.sources).filter((s) => s.kind === "paper" && s.access !== "metadata").map((s) => [s.id, s])).values()].slice(0, 24);
+    const sets = datasetMatches(searched.slice(queries.length));
+    const searchEvents = searched.map(({ retrieval: r }, i) => {
+      const which = i < queries.length ? "Prior-work search" : "Dataset search";
+      const name = SOURCE_LABEL[r.provider];
+      const details = { provider: r.provider, query: r.query, candidate: row.id };
+      return r.ok
+        ? { type: "search.done" as const, message: `${which}: ${r.count} result${r.count === 1 ? "" : "s"} from ${name}.`, data: { ...details, count: r.count } }
+        : { type: "search.failed" as const, message: `${which} on ${name} was unavailable.`, data: { ...details, error: r.error } };
+    });
 
     if (!papers.length) {
       // Nothing to check it against, so it cannot count as passing. Say whether search failed or found nothing.
@@ -76,7 +95,9 @@ export function review(job: ClaimedJob, deps: Deps): Promise<void> {
       };
     });
     const closest = out.closest?.label ? cites.resolve(out.closest.label, labelled.byLabel) : null;
-    const datasets = (out.datasets ?? []).map((l) => dlabelled ? cites.resolve(l, dlabelled.byLabel) : (cites.dropped++, null)).filter((s) => !!s).slice(0, 2).map((s) => s!.id);
+    const datasetLabels = dlabelled?.byLabel ?? new Map<string, StoredSource>();
+    const datasetIds = (out.datasets ?? []).map((l) => cites.resolve(l, datasetLabels)).filter((s) => !!s).map((s) => s.id);
+    const datasets = [...new Set(datasetIds)].slice(0, 2);
     const passed = results.every((r) => r.result === "pass");
     const reviewed: CandidateData = {
       ...data,

@@ -10,7 +10,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { SOURCES, type SourceId } from "../packages/contracts/src/request.ts";
+import { DEFAULT_SOURCES, type SourceId } from "../packages/contracts/src/request.ts";
 import { REPORT_SCHEMA_VERSION, STANDARD_LIMITATIONS } from "../packages/contracts/src/report.ts";
 import type { Candidate, CriterionResult, EvidenceLink, Report, Source } from "../packages/contracts/src/report.ts";
 import type { RunView, UsageSnapshot } from "../packages/contracts/src/run.ts";
@@ -83,6 +83,7 @@ export async function searchProvider(p: SourceId, q: string): Promise<Found[]> {
     return (d.message?.items ?? []).map((w: any) => ({ title: strip(w.title?.[0] ?? ""), year: w.issued?.["date-parts"]?.[0]?.[0] ?? null, url: w.URL ?? `https://doi.org/${w.DOI}`, doi: w.DOI ?? null, provider: "crossref", abstract: w.abstract ? strip(w.abstract) : null })).filter((f: Found) => f.title);
   }
   if (p === "arxiv") return parseArxiv(await getText(`https://export.arxiv.org/api/query?search_query=all:${e}&max_results=${PER_PROVIDER}`));
+  if (p !== "pubmed") throw new Error(`The independent baseline does not support ${p}`);
   const ids = JSON.parse(await getText(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=${PER_PROVIDER}&term=${e}`)).esearchresult?.idlist ?? [];
   if (!ids.length) return [];
   return parsePubmed(await getText(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=${ids.join(",")}`));
@@ -175,7 +176,7 @@ async function baselineOne(entry: QuestionEntry, env: Env, suiteVersion: string)
     raw_version: "eval-raw.v1", id: entry.id, suite_version: suiteVersion, system: `baseline:${env.model}`, entry, idempotency_key: null,
     request: toRequest(entry, suiteVersion), accepted: null, run: null, result_raw: null, report: null, timings: { submitted_at: t0.toISOString(), terminal_at: null }, error: null,
   };
-  const providers = (entry.constraints?.allowed_sources ?? [...SOURCES]) as SourceId[];
+  const providers = (entry.constraints?.allowed_sources ?? [...DEFAULT_SOURCES]) as SourceId[];
   const queries: Report["coverage"]["queries"] = [];
   const found: Found[] = [];
   for (const p of providers) {

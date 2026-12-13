@@ -98,9 +98,16 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
-      - name: Deploy the Edge Functions
+      # The worker must understand newly accepted source constraints before the API can admit them.
+      - name: Deploy the research worker
         if: steps.secrets.outputs.ready == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-        run: supabase functions deploy dig research-api research-worker --remote="$SUPABASE_PROJECT_REF" --use-api --yes
+        run: supabase functions deploy research-worker --remote="$SUPABASE_PROJECT_REF" --use-api --yes
+      - name: Deploy the research API and legacy guide
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: supabase functions deploy dig research-api --remote="$SUPABASE_PROJECT_REF" --use-api --yes

@@ -49,6 +49,33 @@ A successful response is HTTP 200. The budget is an upper bound for a future lau
 
 For the TypeScript SDK call `await rh.runs.preview(draft)`. In an MCP host ask it to call **only** `rabbithole_preview_research`, giving it the question and flat options such as `max_cost_usd` and `max_cycles`. Both transports return the same preview object. Malformed drafts return `invalid_request` and unsupported limits return `unsupported_constraint`. Preview as often as needed. To launch intentionally, submit the original input draft through the regular create path with an idempotency key. The normalized response includes output-only defaults such as a nullable context.
 
+### Choosing paper and dataset indexes
+
+| Constraint | Supported IDs | When omitted |
+| --- | --- | --- |
+| `allowed_sources` | `arxiv`, `openalex`, `crossref`, `pubmed`, `europepmc` | The original four paper indexes, excluding Europe PMC |
+| `include_datasets` | `true`, `false` | `false` |
+| `allowed_dataset_sources` | `datacite`, `zenodo`, `dryad` | DataCite only when discovery is enabled |
+
+Pass non-empty arrays of IDs. Keep paper and dataset selections separate. Set `include_datasets` to `true` before sending `allowed_dataset_sources`. Preview and start reject unsupported IDs. The server sorts and deduplicates the selected IDs in catalogue order. Requests that omit the dataset index list retain their original normalized form and idempotency hash.
+
+For example, to look for life science abstracts in Europe PMC and dataset records in Zenodo and Dryad, send the following draft to the HTTP or SDK preview. MCP takes these same constraint fields as flat tool arguments.
+
+```json
+{
+  "question": "How does evening light exposure relate to sleep onset?",
+  "constraints": {
+    "allowed_sources": ["europepmc"],
+    "include_datasets": true,
+    "allowed_dataset_sources": ["zenodo", "dryad"]
+  }
+}
+```
+
+Each paper query uses one search slot and may fall back within the selected paper indexes. When a candidate supplies a dataset query, each selected dataset index uses one additional search slot. A review with three paper queries and two dataset indexes needs five slots. If the review batch does not fit, its reservations are released before any searches start and the run stops at the budget limit. Failures count as searches and appear separately from successful searches with no results.
+
+Reviewers see up to six distinct dataset records across the selected indexes. A dataset can suggest a test. It cannot replace prior-work evidence. The worker reads metadata and descriptions without downloading data or verifying its suitability. Europe PMC, Zenodo and Dryad use public search endpoints and need no additional keys.
+
 ### PubMed papers and DataCite datasets
 
 In the request editor, choose **Use PubMed only for papers + DataCite for datasets**. You can still add other paper indexes or turn dataset discovery off. For the HTTP, SDK or MCP preview, send this request body:

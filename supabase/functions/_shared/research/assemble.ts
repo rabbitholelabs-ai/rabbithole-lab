@@ -4,12 +4,11 @@
 // docs/product-direction.md section 10.
 import {
   type Candidate, type CandidateStatus, ENGINE_VERSION, type ExecutionStatus, fromMicros, PRICE_VERSION, type Report, REPORT_SCHEMA_VERSION,
-  reportProblems, type ReportCompleteness, type ResearchOutcome, type Source, STANDARD_LIMITATIONS, type StopReason, type UsageSnapshot,
+  reportProblems, type ReportCompleteness, type ResearchOutcome, type Source, SOURCE_LABEL, STANDARD_LIMITATIONS, type StopReason, type UsageSnapshot,
 } from "../../../../packages/contracts/src/index.ts";
 import type { CandidateRow, RunState } from "../execution/port.ts";
 import type { ModelSize } from "./model.ts";
 import { PROMPT_VERSION } from "./prompts.ts";
-import { toolName } from "./sources.ts";
 import { type CandidateData, type ContractDoc, K1, type Strategy } from "./types.ts";
 
 export interface AssembleInput {
@@ -33,7 +32,6 @@ export interface Terminal {
   clarification: { questions: string[] } | null;
 }
 
-const PROVIDER_NAME: Record<string, string> = { ...toolName, datacite: "DataCite" };
 const NOT_FROZEN = "not-frozen";
 
 /** Execution status and completeness for a stop reason (product-direction section 10). */
@@ -196,7 +194,7 @@ export function buildReport(input: AssembleInput): { report: Report; terminal: T
 
   // Limitations: the standard four, then what went wrong in this run.
   const limitations = [...STANDARD_LIMITATIONS];
-  for (const p of providers.values()) if (p.failed) limitations.push(`${PROVIDER_NAME[p.provider] ?? p.provider} did not answer ${p.failed} of ${p.searches} searches; anything only it holds is missing from this report.`);
+  for (const p of providers.values()) if (p.failed) limitations.push(`${SOURCE_LABEL[p.provider] ?? p.provider} did not answer ${p.failed} of ${p.searches} searches; anything only it holds is missing from this report.`);
   if (exec.status === "cancelled") limitations.push("The run was cancelled before it finished; later stages did not run.");
   else if (stop === "budget_limit") limitations.push("The run stopped at its cost or search cap before finishing; later stages did not run.");
   else if (stop === "deadline") limitations.push("The run reached its deadline before finishing; later stages did not run.");

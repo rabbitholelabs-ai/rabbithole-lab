@@ -3,12 +3,16 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { reportProblems, type Source } from "../../packages/contracts/src/index.ts";
-import { buildReport, costMicros, openalexAbstract, parseArxiv, parsePubmed, readEnv } from "../../evals/baseline.ts";
+import { buildReport, costMicros, openalexAbstract, parseArxiv, parsePubmed, readEnv, searchProvider } from "../../evals/baseline.ts";
 import { scoreQuestion } from "../../evals/score.ts";
 import { entry } from "./fixtures.ts";
 
 const BASELINE = fileURLToPath(new URL("../../evals/baseline.ts", import.meta.url));
 const noEnv = { PATH: process.env.PATH ?? "" };
+
+test("the independent baseline never attributes a PubMed response to a new index", async () => {
+  await assert.rejects(searchProvider("europepmc", "sleep"), /does not support europepmc/);
+});
 
 test("baseline --dry-run needs no keys and sends nothing", () => {
   const out = execFileSync(process.execPath, [BASELINE, "--dry-run", "--ids", "kpw-cs-residual,snp-cs-scale"], { env: noEnv, encoding: "utf8" });

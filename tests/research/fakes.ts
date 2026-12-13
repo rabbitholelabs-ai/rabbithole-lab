@@ -1,6 +1,6 @@
 // In-memory fakes for the research core: a RunStore that honours fences, gates, stops and budgets
 // closely enough to drive the stages end to end, a scripted ModelClient and a SearchClient.
-import { LIMITS, toMicros, type NormalizedRequest, type Report, type StopReason } from "../../packages/contracts/src/index.ts";
+import { LIMITS, toMicros, type DatasetSourceId, type NormalizedRequest, type Report, type StopReason } from "../../packages/contracts/src/index.ts";
 import type {
   CandidateRow, ClaimedJob, Fence, JobSpec, Json, NewEvent, Reservation, Retrieval, RunRow, RunState, RunStore, SourceRecord, StoredSource,
 } from "../../supabase/functions/_shared/execution/port.ts";
@@ -288,9 +288,10 @@ export class FakeSearch implements SearchClient {
     }));
     return { records, retrieval: { provider, requested_provider: first, query, ok: true, count: 3, error: null, at } };
   }
-  async datasets(query: string): Promise<SearchResult> {
+  async datasets(query: string, provider: DatasetSourceId = "datacite"): Promise<SearchResult> {
     const at = "2026-12-10T12:01:00Z";
-    const records: SourceRecord[] = [{ key: `doi:10.5/${query.replace(/\W+/g, "-")}`, title: `${query} dataset`, year: 2022, url: "https://doi.org/10.5/x", doi: "10.5/x", provider: "datacite", kind: "dataset", access: "abstract", abstract: "A dataset." }];
-    return { records, retrieval: { provider: "datacite", requested_provider: "datacite", query, ok: true, count: 1, error: null, at } };
+    const doi = `10.5/${provider}-${query.replace(/\W+/g, "-")}`;
+    const records: SourceRecord[] = [{ key: `doi:${doi}`, title: `${query} dataset`, year: 2022, url: `https://doi.org/${doi}`, doi, provider, kind: "dataset", access: "abstract", abstract: "A dataset." }];
+    return { records, retrieval: { provider, requested_provider: provider, query, ok: true, count: 1, error: null, at } };
   }
 }

@@ -1,19 +1,20 @@
 // The proof strip under the replay. We have no customer logos and invent none: it shows what the lab digs through
 // and the apps it works in. Two hairline rows that share one set of columns.
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import claudeIcon from "../assets/clients/claude-color.svg";
 import cursorIcon from "../assets/clients/cursor.svg";
 import mcpIcon from "../assets/clients/mcp.svg";
 import chatgptIcon from "../assets/clients/openai.svg";
+import { Icon } from "../brand/icons";
 import { TOOLS } from "../tools";
 import { COPY } from "./copy";
 import { Instrument } from "./Instrument";
-import { useInView, usePrefersReducedMotion } from "./primitives";
+import { useLive } from "./motion/Drift";
+import { sourceStep, type Direction } from "./source-step";
 import "./proof.css";
 
 // Lines the shared copy file does not have yet.
 const LOCAL_COPY = {
-  indexesLabel: "Paper indexes the lab searches",
   appsLabel: "Agent connections",
   go: "Set up",
   soon: "OAuth coming soon",
@@ -32,7 +33,7 @@ function Lead({ text }: { text: string }) {
   return <p className="proof-lead"><span>{m ? <>{text.slice(0, m.index)}<b>{m[0]}</b>{text.slice(m.index + m[0].length)}</> : text}</span></p>;
 }
 
-// Only fade an edge while there are more tiles in that direction. A resize can turn either rail back into a grid.
+// Only fade an edge while there are more tiles in that direction. The app rail becomes a grid on desktop.
 function useRail(focusable = false) {
   const ref = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -42,7 +43,7 @@ function useRail(focusable = false) {
     const measure = () => {
       const end = rail.scrollWidth - rail.clientWidth, position = Math.round(rail.scrollLeft);
       const scrollable = end > 0 && getComputedStyle(rail).overflowX === "auto";
-      const left = scrollable && position > 0, right = scrollable && position < end;
+      const left = scrollable && position > 1, right = scrollable && position < end - 1;
       setEdges(prev => prev.left === left && prev.right === right ? prev : { left, right });
     };
     const observer = new ResizeObserver(measure);
@@ -57,39 +58,83 @@ function useRail(focusable = false) {
   };
 }
 
-// The lab works through its indexes one at a time: every few seconds the next instrument lights and taps.
-// Quiet on purpose. It rests off screen, in a hidden tab, on touch screens and under reduced motion, and stops for good once the pointer reaches the row.
-function useScan(ref: RefObject<HTMLUListElement | null>, count: number) {
-  const seen = useInView(ref), reduced = usePrefersReducedMotion();
-  // Nothing advances by itself on a touch screen, so the scan never starts there.
-  const [on, setOn] = useState(0), [stopped, setStopped] = useState(() => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches);
-  const live = seen && !reduced && !stopped;
+// Scroll only this list. Reading its current position at each step also handles resizing and native swipes.
+function move(rail: HTMLUListElement, direction: Direction, reduced: boolean, auto = false) {
+  const width = rail.firstElementChild!.getBoundingClientRect().width;
+  const step = sourceStep(rail.scrollLeft, rail.scrollWidth - rail.clientWidth, width, direction, auto);
+  rail.scrollTo({ left: step.left, behavior: reduced ? "instant" : "smooth" });
+  return step.direction;
+}
+
+function SourceCarousel() {
+  const C = COPY.proof, id = useId(), rail = useRail(true), { ref } = rail;
+  const { live, reduced } = useLive(ref);
+  const [paused, setPaused] = useState(false), [hovering, setHovering] = useState(false), [touching, setTouching] = useState(false);
+  const direction = useRef<Direction>(1);
+  const scrollable = rail.tabIndex === 0;
+  const playing = scrollable && live && !paused && !hovering && !touching;
   useEffect(() => {
-    if (!live) return;
-    const timer = window.setInterval(() => { if (!document.hidden) setOn((i) => (i + 1) % count); }, 2600);
+    const list = ref.current;
+    if (!playing || !list) return;
+    const timer = window.setInterval(() => {
+      direction.current = move(list, direction.current, false, true);
+    }, 3500);
     return () => clearInterval(timer);
-  }, [live, count]);
-  return { on: live ? on : -1, stop: () => setStopped(true) };
+  }, [playing, ref]);
+
+  const step = (by: Direction) => {
+    setPaused(true);
+    if (ref.current) direction.current = move(ref.current, by, reduced);
+  };
+  const navigate = (e: KeyboardEvent<HTMLUListElement>) => {
+    if (e.metaKey || e.altKey || e.ctrlKey) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      step(e.key === "ArrowLeft" ? -1 : 1);
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      setPaused(true);
+      e.currentTarget.scrollLeft = e.key === "Home" ? 0 : e.currentTarget.scrollWidth;
+    }
+  };
+  const toggle = paused ? C.resume : C.pause;
+  return (
+    <div className="proof-row proof-sources" role="group" aria-roledescription="carousel" aria-label={C.sources}
+      onPointerEnter={e => { if (e.pointerType === "mouse") setHovering(true); }}
+      onPointerLeave={() => setHovering(false)}
+      onFocus={e => { if (e.target.matches(":focus-visible")) setPaused(true); }}>
+      <div className="proof-intro">
+        <Lead text={C.indexes} />
+        {scrollable && <div className="proof-controls">
+          {!reduced && <button type="button" aria-label={toggle} title={toggle} aria-controls={id} onClick={() => setPaused(p => !p)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paused ? "M7 5l11 7-11 7z" : "M8 6v12M16 6v12"} /></svg>
+          </button>}
+          <button type="button" aria-label={C.previous} title={C.previous} aria-controls={id} aria-disabled={!rail["data-left"]}
+            onClick={() => rail["data-left"] && step(-1)}><Icon name="arrow" className="proof-back" flat /></button>
+          <button type="button" aria-label={C.next} title={C.next} aria-controls={id} aria-disabled={!rail["data-right"]}
+            onClick={() => rail["data-right"] && step(1)}><Icon name="arrow" flat /></button>
+        </div>}
+      </div>
+      <ul {...rail} id={id} className="proof-tiles" role="list" aria-label={C.sources}
+        onFocus={() => setPaused(true)} onKeyDown={navigate} onWheel={e => { if (e.deltaX) setPaused(true); }}
+        onTouchStart={() => setTouching(true)} onTouchEnd={() => setTouching(false)} onTouchCancel={() => setTouching(false)}
+        onScroll={() => { if (touching) setPaused(true); }}>
+        {TOOLS.map(t => (
+          <li key={t.id} className="proof-tile">
+            <span className="proof-name"><Instrument id={t.id} /><b>{t.name}</b></span>
+            <small className="proof-does">{t.does}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function Proof() {
-  // The app links are already keyboard stops. The index rail needs one of its own when it scrolls.
-  const C = COPY.proof, indexes = useRail(true), apps = useRail(), scan = useScan(indexes.ref, TOOLS.length);
+  const C = COPY.proof, apps = useRail();
   return (
     <div className="in proof">
-      <div className="proof-row">
-        <Lead text={C.indexes} />
-        <ul {...indexes} className="proof-tiles" aria-label={LOCAL_COPY.indexesLabel}
-          data-scan={scan.on >= 0 || undefined} onPointerEnter={scan.stop} onFocus={scan.stop}>
-          {TOOLS.map((t, i) => (
-            // Not a control: what each index covers is always on show, so nothing here needs hover or focus.
-            <li key={t.id} className="proof-tile" data-on={scan.on === i || undefined}>
-              <span className="proof-name"><Instrument id={t.id} /><b>{t.name}</b></span>
-              <small className="proof-does">{t.does}</small>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <SourceCarousel />
       <div className="proof-row apps">
         <Lead text={C.apps} />
         <ul {...apps} className="proof-tiles" aria-label={LOCAL_COPY.appsLabel}>

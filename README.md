@@ -25,7 +25,7 @@ Create an API key on the website under **Connect your agent**. Try `rabbithole_p
 ## How a run works
 
 1. **Plan.** The question is turned into an interpreted question, explicit assumptions, scope, a team of three search specialists, and a review contract: the prior-work check `K1` plus three criteria a demanding reviewer in that field would insist on. The contract is frozen and hashed before any idea exists.
-2. **Explore.** Each specialist searches one allowed index (arXiv, OpenAlex, Crossref, PubMed), reads the abstracts and reports what is known and what is open.
+2. **Explore.** Each specialist searches one allowed index, reads the abstracts and reports what is known and what is open. The defaults remain arXiv, OpenAlex, Crossref and PubMed; Europe PMC is also selectable. Optional dataset discovery defaults to DataCite, with Zenodo and Dryad available by explicit selection.
 3. **Synthesize.** Up to three rival candidates, each with a mechanism, the papers behind it and a proposed test. Never padded.
 4. **Review.** Each candidate gets its own prior-work searches and a pass, fail or unknown on every criterion. Unknown never passes.
 5. **Decide and adapt.** If a candidate passed, the run assembles its report. If not, and cycles remain, it writes a new strategy version that says what failed and changes the team. It can never change its criteria.

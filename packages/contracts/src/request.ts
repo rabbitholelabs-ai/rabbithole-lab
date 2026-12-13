@@ -1,9 +1,8 @@
 // The research request: what a person or an agent asks for. Immutable once a run accepts it.
 import { type ApiError, apiError } from "./errors.ts";
 import { LIMITS, toMicros } from "./limits.ts";
-
-export const SOURCES = ["arxiv", "openalex", "crossref", "pubmed"] as const;
-export type SourceId = (typeof SOURCES)[number];
+import { DATASET_SOURCES, DEFAULT_SOURCES, SOURCES, type DatasetSourceId, type SourceId } from "./sources.ts";
+export * from "./sources.ts";
 
 export const CLIENTS = ["web", "api", "sdk", "mcp"] as const;
 export type ClientKind = (typeof CLIENTS)[number];
@@ -18,8 +17,10 @@ export interface ResearchRequest {
     allowed_sources?: SourceId[];
     /** Only "abstracts" is supported in v1. "full_text" is rejected, never silently downgraded. */
     evidence_access?: "abstracts" | "full_text";
-    /** Look for open datasets (DataCite) an idea could be tested on. Discovery only, never an experiment. */
+    /** Look for datasets for proposed tests. Discovery only, never an experiment. */
     include_datasets?: boolean;
+    /** Requires include_datasets. Omit for DataCite only. Each index counts as one search per dataset query. */
+    allowed_dataset_sources?: DatasetSourceId[];
   };
   budget?: {
     max_cost_usd?: string | number;
@@ -48,6 +49,8 @@ export interface NormalizedRequest {
     allowed_sources: SourceId[];
     evidence_access: "abstracts";
     include_datasets: boolean;
+    /** Omitted in legacy requests. When discovery is enabled, omission means DataCite only. */
+    allowed_dataset_sources?: DatasetSourceId[];
   };
   budget: EffectiveLimits;
   metadata: Record<string, string>;
@@ -88,6 +91,16 @@ function whole(v: unknown, field: keyof typeof LIMITS, problems: string[], unsup
   return v;
 }
 
+function sourceList<T extends string>(v: unknown, field: string, supported: readonly T[], problems: string[], unsupported: string[]): T[] {
+  if (!Array.isArray(v) || !v.length || v.some((id) => typeof id !== "string")) {
+    problems.push(`constraints.${field} must be a non-empty array of index IDs`);
+    return [];
+  }
+  const bad = v.filter((s) => !supported.includes(s));
+  if (bad.length) unsupported.push(`unsupported sources in ${field}: ${bad.join(", ")} (supported: ${supported.join(", ")})`);
+  return supported.filter((s) => v.includes(s));
+}
+
 /** Validate and normalize a request. Unknown or conflicting constraints are rejected, never dropped. */
 export function validateRequest(input: unknown): Result {
   const problems: string[] = [], unsupported: string[] = [];
@@ -108,21 +121,17 @@ export function validateRequest(input: unknown): Result {
   const c = input.constraints ?? {};
   if (!isObj(c)) problems.push("constraints must be an object");
   const cc = isObj(c) ? c : {};
-  for (const k of Object.keys(cc)) if (!["in_scope", "out_of_scope", "allowed_sources", "evidence_access", "include_datasets"].includes(k)) problems.push(`unknown field "constraints.${k}"`);
+  for (const k of Object.keys(cc)) if (!["in_scope", "out_of_scope", "allowed_sources", "evidence_access", "include_datasets", "allowed_dataset_sources"].includes(k)) problems.push(`unknown field "constraints.${k}"`);
   const in_scope = phrases(cc.in_scope, "constraints.in_scope", problems);
   const out_of_scope = phrases(cc.out_of_scope, "constraints.out_of_scope", problems);
   const overlap = in_scope.filter((x) => out_of_scope.some((y) => y.toLowerCase() === x.toLowerCase()));
   if (overlap.length) problems.push(`these phrases are both in and out of scope: ${overlap.join(", ")}`);
 
-  let allowed_sources: SourceId[] = [...SOURCES];
-  if (cc.allowed_sources !== undefined) {
-    if (!Array.isArray(cc.allowed_sources) || !cc.allowed_sources.length) problems.push("constraints.allowed_sources must be a non-empty array");
-    else {
-      const bad = cc.allowed_sources.filter((s) => !(SOURCES as readonly unknown[]).includes(s));
-      if (bad.length) unsupported.push(`unsupported sources: ${bad.join(", ")} (supported: ${SOURCES.join(", ")})`);
-      allowed_sources = SOURCES.filter((s) => (cc.allowed_sources as unknown[]).includes(s));
-    }
-  }
+  const allowed_sources = cc.allowed_sources === undefined
+    ? [...DEFAULT_SOURCES] : sourceList(cc.allowed_sources, "allowed_sources", SOURCES, problems, unsupported);
+  const allowed_dataset_sources = cc.allowed_dataset_sources === undefined
+    ? undefined : sourceList(cc.allowed_dataset_sources, "allowed_dataset_sources", DATASET_SOURCES, problems, unsupported);
+  if (allowed_dataset_sources && cc.include_datasets !== true) problems.push("constraints.allowed_dataset_sources requires include_datasets to be true");
   if (cc.evidence_access !== undefined && cc.evidence_access !== "abstracts") {
     if (cc.evidence_access === "full_text") unsupported.push("evidence_access \"full_text\" is not available yet; v1 reads abstracts");
     else problems.push("constraints.evidence_access must be \"abstracts\"");
@@ -172,7 +181,10 @@ export function validateRequest(input: unknown): Result {
     request: {
       question,
       context,
-      constraints: { in_scope, out_of_scope, allowed_sources, evidence_access: "abstracts", include_datasets: cc.include_datasets === true },
+      constraints: {
+        in_scope, out_of_scope, allowed_sources, evidence_access: "abstracts", include_datasets: cc.include_datasets === true,
+        ...(allowed_dataset_sources && { allowed_dataset_sources }),
+      },
       budget,
       metadata,
     },

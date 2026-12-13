@@ -1,3 +1,8 @@
+import { TOOLS } from "../tools.ts";
+
+const sourceList = (kind: "paper" | "dataset") =>
+  new Intl.ListFormat("en-GB").format(TOOLS.filter(s => s.kind === kind).map(s => s.name));
+
 // Heading: one heading split around its carrot phrase. Render `before`, then `accent` in carrot, then `after`.
 // TwoTone: the house sub-heading. `bold` is the ink claim and `soft` continues it in the same paragraph.
 export type Heading = { before: string; accent: string; after: string };
@@ -54,6 +59,11 @@ export const COPY = {
 
   proof: {
     indexes: "Searches for papers and datasets across",
+    sources: "Paper and dataset sources",
+    previous: "Previous source",
+    next: "Next source",
+    pause: "Pause source rotation",
+    resume: "Resume source rotation",
     apps: "Connect your research tools",
   },
 
@@ -266,7 +276,7 @@ export const COPY = {
       },
       {
         q: "What does it read?",
-        a: "The lab reads paper titles and abstracts from OpenAlex, arXiv, Crossref and PubMed. It can also look for datasets on DataCite. Coverage varies by question.",
+        a: `The lab can read paper titles and abstracts from ${sourceList("paper")}. It can also look for datasets on ${sourceList("dataset")}. Coverage varies by question and the sources you choose.`,
       },
       {
         q: "What can I keep?",
@@ -282,7 +292,7 @@ export const COPY = {
       },
       {
         q: "What happens to my questions?",
-        a: "They stay private to your account, and no other account can open your digs or reports. To do the work, the lab sends your question to its AI models and to the paper indexes it searches. Digs are kept for now, and there is no delete button yet.",
+        a: "They stay private to your account, and no other account can open your digs or reports. To do the work, the lab sends your question to its AI models and search terms to the paper and dataset indexes it searches. Digs are kept for now, and there is no delete button yet.",
       },
       {
         q: "Does it run the experiment?",
@@ -329,7 +339,7 @@ type Shape = {
       examples: Of<string, 4>; fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
     };
   };
-  proof: { indexes: string; apps: string };
+  proof: Record<"indexes" | "sources" | "previous" | "next" | "pause" | "resume" | "apps", string>;
   replay: { titlePrefix: string; states: { digging: string; surfaced: string }; caption: string };
   why: Section & {
     listHeading: string;

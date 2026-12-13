@@ -400,9 +400,9 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
               <h2>Coverage</h2>
               <p>Evidence depth: <b>Abstracts</b>. {report.coverage.sources_inspected} sources inspected.</p>
               <table className="prov"><thead><tr><th scope="col">Source</th><th scope="col">Searches</th><th scope="col">Failed</th><th scope="col">Results</th></tr></thead>
-                <tbody>{report.coverage.providers.map((p) => <tr key={p.provider}><th scope="row">{p.provider === "datacite" ? "DataCite" : SOURCE_LABEL[p.provider]}</th><td>{p.searches}</td><td className={p.failed ? "bad" : ""}>{p.failed}</td><td>{p.results}</td></tr>)}</tbody></table>
-              {failed.length ? <><h3>Failed searches</h3><ul className="failed">{failed.map((q) => <li key={q.at + q.query}>{q.provider}: “{q.query}”</li>)}</ul><p className="fine">A failed search is different from a search that found nothing. Coverage is narrower than planned.</p></> : <p className="fine">No searches failed.</p>}
-              <details><summary>All {report.coverage.queries.length} queries</summary><ul className="queries">{report.coverage.queries.map((q) => <li key={q.at + q.query + q.provider}><em>{q.provider}</em> {q.query} <span>{q.ok ? `${q.results} results` : "failed"}</span></li>)}</ul></details>
+                <tbody>{report.coverage.providers.map((p) => <tr key={p.provider}><th scope="row">{SOURCE_LABEL[p.provider]}</th><td>{p.searches}</td><td className={p.failed ? "bad" : ""}>{p.failed}</td><td>{p.results}</td></tr>)}</tbody></table>
+              {failed.length ? <><h3>Failed searches</h3><ul className="failed">{failed.map((q, i) => <li key={i}>{SOURCE_LABEL[q.provider]}: “{q.query}”</li>)}</ul><p className="fine">A failed search is different from a search that found nothing. Coverage is narrower than planned.</p></> : <p className="fine">No searches failed.</p>}
+              <details><summary>All {report.coverage.queries.length} queries</summary><ul className="queries">{report.coverage.queries.map((q, i) => <li key={i}><em>{SOURCE_LABEL[q.provider]}</em> {q.query} <span>{q.ok ? `${q.results} results` : "failed"}</span></li>)}</ul></details>
             </div>
             <div className="fact">
               <h2>{sample ? "Illustrative usage" : "Usage"}</h2>
@@ -423,7 +423,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
 
           <section className="sources" aria-labelledby="rp-src">
             <h2 id="rp-src">Sources cited</h2>
-            <ol>{report.sources.map((s) => <li key={s.id} id={`src-${s.id}`}><span className="kid">{s.id}</span><span><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>{s.year && ` (${s.year})`}</span> <em>{s.provider === "datacite" ? "DataCite" : SOURCE_LABEL[s.provider]}, {s.kind}, {s.access === "full_text" ? "full text" : s.access} inspected</em></li>)}</ol>
+            <ol>{report.sources.map((s) => <li key={s.id} id={`src-${s.id}`}><span className="kid">{s.id}</span><span><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>{s.year && ` (${s.year})`}</span> <em>{SOURCE_LABEL[s.provider]}, {s.kind}, {s.access === "full_text" ? "full text" : s.access} inspected</em></li>)}</ol>
           </section>
 
           {/* 6. Strategy history */}
