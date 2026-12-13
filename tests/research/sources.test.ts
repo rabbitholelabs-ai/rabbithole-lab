@@ -82,7 +82,7 @@ test("every advertised provider has an adapter of the right kind", () => {
   assert.deepEqual(Object.keys(sources.datasetTools).sort(), [...DATASET_SOURCES].sort());
 });
 
-test("Europe PMC reads only abstracts, preserves inequalities and deduplicates DOI and PubMed identities", async () => {
+test("Europe PMC reads a bounded abstract page, preserves inequalities and shares DOI and PubMed identities", async () => {
   const hit = { id: "42", source: "MED", pmid: "42", doi: "10.1016/Study.X", title: "Sleep &lt;i&gt;quality&lt;/i&gt;", pubYear: "2024",
     abstractText: "<h4>Results</h4> p &lt; 0.05 and n &gt; 20." };
   const { search, called } = client({
@@ -94,24 +94,30 @@ test("Europe PMC reads only abstracts, preserves inequalities and deduplicates D
       assert.equal(params.get("query"), "sleep light AND HAS_ABSTRACT:y");
       assert.equal(params.get("format"), "json");
       assert.equal(params.get("resultType"), "core");
-      assert.equal(params.get("pageSize"), "4");
+      assert.equal(params.get("pageSize"), "2");
       return Response.json({ resultList: { result: [
-        hit, { ...hit, doi: "10.1016/study.x" },
-        { ...hit, pmid: "43", id: "43", doi: null },
-        { ...hit, pmid: null, id: "PPR456", source: "PPR", doi: null, pubYear: "n.d." },
+        hit, { ...hit, pmid: "43", id: "43", doi: null },
         { ...hit, id: "45", doi: "10.1016/another" }, // Over-sized upstream page
       ] } });
     },
   });
   const r = await search.papers("Europe PMC: sleep & light", "arxiv", ["arxiv", "europepmc"]);
   assert.deepEqual(called, [ARXIV, EUROPEPMC]);
-  assert.deepEqual(r.retrieval, { provider: "europepmc", requested_provider: "arxiv", query: "sleep & light", ok: true, count: 3, error: null, at: AT.toISOString() });
-  assert.deepEqual(r.records.map((s) => s.key), ["doi:10.1016/study.x", "pmid:43", "europepmc:PPR:PPR456"]);
+  assert.deepEqual(r.retrieval, { provider: "europepmc", requested_provider: "arxiv", query: "sleep & light", ok: true, count: 2, error: null, at: AT.toISOString() });
+  assert.deepEqual(r.records.map((s) => s.key), ["doi:10.1016/study.x", "pmid:43"]);
   assert.deepEqual(r.records[0], {
     key: "doi:10.1016/study.x", title: "Sleep quality", year: 2024, url: "https://europepmc.org/article/MED/42", doi: "10.1016/study.x",
     provider: "europepmc", kind: "paper", access: "abstract", abstract: "Results p < 0.05 and n > 20.",
   });
-  assert.equal(r.records[2].year, null);
+});
+
+test("Europe PMC deduplicates records before counting and keeps stable preprint identifiers", async () => {
+  const hit = { title: "Sleep", id: "PPR456", source: "PPR", pubYear: "n.d.", abstractText: "An abstract." };
+  const { search } = client({ [EUROPEPMC]: () => Response.json({ resultList: { result: [hit, hit] } }) });
+  const r = await search.papers("sleep", "europepmc", ["europepmc"]);
+  assert.equal(r.retrieval.count, 1);
+  assert.equal(r.records[0].key, "europepmc:PPR:PPR456");
+  assert.equal(r.records[0].year, null);
 });
 
 test("Europe PMC drops missing abstracts and invalid identifiers without inventing an outage", async () => {

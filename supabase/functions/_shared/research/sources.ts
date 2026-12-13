@@ -129,12 +129,13 @@ export function createSources(ctx: SourcesContext) {
     const terms = keywords(q);
     if (!terms) return [];
     // Core records include extensive metadata. Keep the response small enough for a bounded search.
-    const params = new URLSearchParams({ query: `${terms} AND HAS_ABSTRACT:y`, format: "json", resultType: "core", pageSize: "4" });
+    const pageSize = 2;
+    const params = new URLSearchParams({ query: `${terms} AND HAS_ABSTRACT:y`, format: "json", resultType: "core", pageSize: String(pageSize) });
     const body = await lookup("europepmc", `https://www.ebi.ac.uk/europepmc/webservices/rest/search?${params}`, deadline);
     const hits = body?.resultList?.result;
     if (!Array.isArray(hits)) throw new Error("Invalid Europe PMC response");
     const papers: Paper[] = [];
-    for (const hit of hits.slice(0, 4)) {
+    for (const hit of hits.slice(0, pageSize)) {
       const title = text(hit?.title), abstract = text(hit?.abstractText);
       const id = String(hit?.id ?? ""), source = String(hit?.source ?? "");
       if (!title || !abstract || !/^[A-Z]+$/.test(source) || !/^[A-Za-z0-9][\w.-]*$/.test(id)) continue;
