@@ -54,6 +54,7 @@ export const COPY = {
 
   proof: {
     indexes: "Searches for papers and datasets across",
+    sources: "Paper and dataset sources",
     apps: "Connect your research tools",
   },
 
@@ -329,7 +330,7 @@ type Shape = {
       examples: Of<string, 4>; fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
     };
   };
-  proof: { indexes: string; apps: string };
+  proof: { indexes: string; sources: string; apps: string };
   replay: { titlePrefix: string; states: { digging: string; surfaced: string }; caption: string };
   why: Section & {
     listHeading: string;
