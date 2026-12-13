@@ -1,6 +1,7 @@
 // Stopping, cancellation, publication, recovery, and the storage rules that keep a run honest.
 import { test, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { SOURCE_CATALOG } from "../../packages/contracts/src/index.ts";
 import { freshDb, closeClones, closeAll, withRun, claimKey, planned, jobStatus, report, count, shiftRun, COMPLETED } from "./db.ts";
 
 afterEach(closeClones);
@@ -289,4 +290,28 @@ test("candidates: a retry may replace a proposal, never a reviewed candidate", a
   await db.store.saveCandidates(f, [{ id: "C1.1", cycle: 1, data: { v: 2 }, status: "proposed" }, { id: "C1.2", cycle: 1, data: { v: 2 }, status: "proposed" }]);
   const cs = (await db.store.readState(run_id)).candidates;
   assert.deepEqual(cs.map((c) => [c.id, c.status, c.data.v]), [["C1.1", "rejected", 1], ["C1.2", "proposed", 2]]);
+});
+
+test("the private retrieval RPC accepts every catalogue provider and rejects unknown provenance", async () => {
+  const db = await freshDb();
+  const { run_id } = await withRun(db);
+  const [fence] = await planned(db, run_id, 1);
+  const result = { query: "sleep study", ok: true, count: 1, error: null };
+  const record = { title: "Sleep study", year: 2025, url: "https://example.org", doi: null, access: "abstract" as const, abstract: "A study." };
+  for (const { id, kind } of SOURCE_CATALOG) {
+    const rows = await db.store.recordRetrieval(fence, { ...result, provider: id, requested_provider: id },
+      [{ ...record, key: id, provider: id, kind }]);
+    assert.deepEqual(rows.map((s) => [s.provider, s.kind]), [[id, kind]]);
+  }
+  const state = await db.store.readState(run_id);
+  assert.deepEqual(state.sources.map((s) => s.provider), SOURCE_CATALOG.map((s) => s.id));
+  assert.deepEqual(state.retrievals.map((r) => [r.provider, r.requested_provider]), SOURCE_CATALOG.map((s) => [s.id, s.id]));
+  const retrieval = { ...result, provider: "europepmc" as const, requested_provider: "pubmed" as const };
+  const invalid = "unknown" as never;
+  await assert.rejects(db.store.recordRetrieval(fence, { ...retrieval, provider: invalid }, []), /retrievals_provider_check/);
+  await assert.rejects(db.store.recordRetrieval(fence, { ...retrieval, requested_provider: invalid }, []), /retrievals_requested_provider_check/);
+  await assert.rejects(db.store.recordRetrieval(fence, retrieval, [
+    { ...record, key: "unknown", provider: invalid, kind: "paper" },
+  ]), /sources_provider_check/);
+  assert.equal((await db.store.readState(run_id)).retrievals.length, SOURCE_CATALOG.length, "bad source rolls back the whole retrieval");
 });

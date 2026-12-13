@@ -1,11 +1,12 @@
 // End to end, with nothing faked but the model and the search providers:
 // the HTTP API (pure router) -> the real rh_* SQL on PGlite (through rpc_store) -> the real stages.
 // This is the seam where the separate fakes of each team could disagree, so it gets its own test.
-import { after, test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { closeAll, freshDb } from "../execution/db.ts";
+import { closeAll, closeClones, freshDb } from "../execution/db.ts";
 import { handle, type Deps as ApiDeps } from "../../supabase/functions/research-api/router.ts";
 import { sha256Hex } from "../../supabase/functions/_shared/http/auth.ts";
+import { createSearchClient, createSources } from "../../supabase/functions/_shared/research/sources.ts";
 import { executeJob } from "../../supabase/functions/_shared/research/run_job.ts";
 import type { Deps } from "../../supabase/functions/_shared/research/types.ts";
 import type { RunStore } from "../../supabase/functions/_shared/execution/port.ts";
@@ -13,6 +14,7 @@ import { reportProblems } from "../../packages/contracts/src/index.ts";
 import { FakeModel, FakeSearch } from "../research/fakes.ts";
 import { ADAPT, EXPLORE, PLAN, idea, judged, verdict } from "../research/scenario.ts";
 
+afterEach(closeClones);
 after(closeAll);
 
 const KEY = "rh_live_" + "e".repeat(64);
@@ -222,4 +224,65 @@ test("telemetry can see a later event window while a cancelled run publishes its
   assert.equal(settled.body.current_usage.input_tokens, published.body.current_usage.input_tokens + 8);
   assert.equal(settled.body.current_usage.output_tokens, published.body.current_usage.output_tokens + 3);
   assert.deepEqual(settled.body.published_report, published.body.published_report);
+});
+
+// Exercise the actual provider adapters and reservations, substituting only the HTTP transport.
+async function sourceRun(max_searches: number) {
+  const w = await world(() => verdict(["pass", "pass", "pass", "pass"], { datasets: ["D1"] }));
+  const answer = w.model.script;
+  w.model.script = (c, n) => {
+    if (c.label === "plan") return { ...PLAN, team: [{ ...PLAN.team[0], source: "europepmc" }] };
+    if (c.label === "synthesize") return { ideas: [idea(1, 1, { prior_queries: ["music memory", "auditory recall"], data_query: "music recall" })] };
+    return answer(c, n);
+  };
+  const calls: string[] = [];
+  w.deps.search = createSearchClient(createSources({
+    env: () => undefined, warn() {},
+    fetch: async (url) => {
+      const host = new URL(url).host;
+      calls.push(host);
+      if (host === "www.ebi.ac.uk") return Response.json({ resultList: { result: [
+        { source: "MED", id: "42", title: "Auditory memory", abstractText: "Some observations." },
+      ] } });
+      if (host === "datadryad.org") return Response.json({ _embedded: { "stash:datasets": [
+        { identifier: "doi:10.5061/dryad.abc", title: "Recall diary" },
+      ] } });
+      return new Response("Provider busy", { status: 429 });
+    },
+  }));
+  const created = await w.call("POST", "/v1/runs", {
+    question: QUESTION,
+    constraints: { allowed_sources: ["europepmc"], include_datasets: true, allowed_dataset_sources: ["dryad", "zenodo"] },
+    budget: { max_cycles: 1, max_searches },
+  });
+  assert.equal(created.status, 202);
+  await w.drain();
+  const id = created.body.run_id;
+  const result = await w.call("GET", `/v1/runs/${id}/result`);
+  assert.equal(result.status, 200);
+  assert.deepEqual(reportProblems(result.body.report), []);
+  assert.equal((await w.call("GET", `/v1/runs/${id}/result`, undefined, OTHER)).status, 404);
+  const ledger = await w.db.sql("select label, state from research.usage where run_id = $1 and kind = 'search' order by id", [id]);
+  return { calls, ledger, report: result.body.report };
+}
+
+test("new providers keep distinct reservations, coverage, failure status and citations through HTTP and SQL", async () => {
+  const { calls, ledger, report } = await sourceRun(5);
+  assert.deepEqual(calls, ["www.ebi.ac.uk", "www.ebi.ac.uk", "www.ebi.ac.uk", "zenodo.org", "datadryad.org"]);
+  assert.deepEqual(ledger, ["europepmc", "europepmc", "europepmc", "zenodo", "dryad"].map((p) => ({ label: `search:${p}`, state: "settled" })));
+  assert.equal(report.execution.usage_at_publication.searches, 5);
+  assert.deepEqual(report.coverage.providers.map((p: any) => [p.provider, p.searches, p.failed]), [["europepmc", 3, 0], ["zenodo", 1, 1], ["dryad", 1, 0]]);
+  assert.deepEqual(report.sources.map((s: any) => [s.id, s.kind, s.provider]), [["S1", "paper", "europepmc"], ["S2", "dataset", "dryad"]]);
+  assert.deepEqual(report.candidates[0].proposed_test.datasets, ["S2"]);
+  assert.ok(report.limitations.some((text: string) => text.includes("Zenodo did not answer")));
+});
+
+test("a denied final dataset reservation releases the batch before any review search starts", async () => {
+  const { calls, ledger, report } = await sourceRun(4);
+  assert.deepEqual(calls, ["www.ebi.ac.uk"]);
+  assert.deepEqual(ledger.map((row) => row.state), ["settled", "released", "released", "released"]);
+  assert.equal(report.execution.stop_reason, "budget_limit");
+  assert.equal(report.execution.usage_at_publication.searches, 1);
+  assert.equal(report.coverage.queries.length, 1);
+  assert.equal(report.candidates[0].status, "unassessed");
 });

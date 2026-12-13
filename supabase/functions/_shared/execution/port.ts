@@ -12,7 +12,7 @@ import type {
   ResearchOutcome,
   RunEvent,
   EventType,
-  SourceId,
+  ProviderId,
   StopReason,
 } from "../../../../packages/contracts/src/index.ts";
 
@@ -89,7 +89,7 @@ export interface SourceRecord {
   year: number | null;
   url: string;
   doi: string | null;
-  provider: SourceId | "datacite";
+  provider: ProviderId;
   kind: "paper" | "dataset";
   access: "metadata" | "abstract" | "full_text";
   abstract: string; // empty when access is metadata
@@ -100,8 +100,8 @@ export interface StoredSource extends SourceRecord {
 }
 
 export interface Retrieval {
-  provider: SourceId | "datacite"; // the provider that actually answered (or the last one tried)
-  requested_provider: SourceId | "datacite";
+  provider: ProviderId; // the provider that actually answered (or the last one tried)
+  requested_provider: ProviderId;
   query: string;
   ok: boolean; // false = provider unavailable; true with count 0 = searched, nothing matched
   count: number;

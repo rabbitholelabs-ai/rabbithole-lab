@@ -11,6 +11,7 @@ const migration = (name: string) => readFileSync(new URL(`../../supabase/migrati
 export const SCHEMA_SQL = migration("20261211000000_research_schema.sql");
 export const FUNCTIONS_SQL = migration("20261211000100_research_functions.sql");
 export const CRON_SQL = migration("20261211000200_research_cron.sql");
+export const PROVIDERS_SQL = migration("20261213000000_research_source_providers.sql");
 
 export interface TestDb {
   pg: PGlite;
@@ -37,6 +38,7 @@ async function migrated(): Promise<PGlite> {
   await pg.exec("create role anon nologin; create role authenticated nologin; create role service_role nologin;");
   await pg.exec(SCHEMA_SQL);
   await pg.exec(FUNCTIONS_SQL);
+  await pg.exec(PROVIDERS_SQL);
   return pg;
 }
 
