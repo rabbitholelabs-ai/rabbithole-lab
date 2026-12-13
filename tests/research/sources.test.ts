@@ -199,3 +199,19 @@ test("empty provider responses are distinct from outages or malformed data, with
     }
   }
 });
+
+test("OpenAlex dataset descriptions cannot enter the paper evidence list", async () => {
+  const { search } = client({ [OPENALEX]: (url) => {
+    const fields = new URL(url).searchParams.get("select")?.split(",");
+    assert.ok(fields?.includes("type"));
+    const work = { title: "Music recall", abstract_inverted_index: { Findings: [0] } };
+    return Response.json({ results: [
+      { ...work, id: "https://openalex.org/W1", type: "dataset" },
+      { ...work, id: "https://openalex.org/W2", type: "article" },
+      { ...work, id: "https://openalex.org/W3" },
+    ] });
+  } });
+  const r = await search.papers("music recall", "openalex", ["openalex"]);
+  assert.equal(r.retrieval.count, 2);
+  assert.deepEqual(r.records.map((s) => s.key), ["https://openalex.org/W2", "https://openalex.org/W3"]);
+});

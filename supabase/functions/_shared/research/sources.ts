@@ -83,10 +83,10 @@ export function createSources(ctx: SourcesContext) {
 
   async function openalex(q: string, deadline?: AbortSignal): Promise<Paper[]> {
     const key = ctx.env("OPENALEX_API_KEY");
-    const r = await get(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=8&select=id,doi,title,publication_year,abstract_inverted_index${key ? `&api_key=${key}` : ""}`, deadline);
+    const r = await get(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=8&select=id,doi,title,type,publication_year,abstract_inverted_index${key ? `&api_key=${key}` : ""}`, deadline);
     if (!r.ok) throw new Error(`OpenAlex ${r.status}`);
     // deno-lint-ignore no-explicit-any
-    return ((await r.json()).results as any[]).filter((w) => w.title).map((w) => {
+    return ((await r.json()).results as any[]).filter((w) => w.title && w.type !== "dataset").map((w) => {
       const words: string[] = [];
       for (const [word, at] of Object.entries(w.abstract_inverted_index ?? {})) for (const i of at as number[]) words[i] = word;
       return { key: w.doi ? `doi:${w.doi.replace("https://doi.org/", "").toLowerCase()}` : w.id, title: clean(w.title), year: w.publication_year ?? null, url: w.doi ?? w.id, source: SOURCE_LABEL.openalex, abstract: clean(words.join(" ")) };
