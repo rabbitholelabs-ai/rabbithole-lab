@@ -259,7 +259,7 @@ export const COPY = {
         action: "See launch preview",
       },
     ],
-    faqTitle: "Fair questions",
+    faqTitle: "FAQ",
     faq: [
       {
         q: "Is the idea really new?",
