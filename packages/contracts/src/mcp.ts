@@ -1,6 +1,6 @@
 // MCP tool definitions, shared by the hosted MCP endpoint and the stdio server, so every host
 // sees the same names, descriptions and schemas. Handlers live with each adapter.
-import { SOURCES } from "./request.ts";
+import { DATASET_SOURCES, DEFAULT_SOURCES, SOURCES } from "./sources.ts";
 import { LIMITS } from "./limits.ts";
 
 export const MCP_SERVER_INFO = { name: "rabbithole", title: "Rabbithole research lab", version: "0.1.0" };
@@ -14,9 +14,13 @@ export const RESEARCH_TOOL_INPUT = {
     context: { type: "string", maxLength: 4000, description: "What the user already knows, wants or cannot change." },
     in_scope: { type: "array", items: { type: "string" }, maxItems: 8 },
     out_of_scope: { type: "array", items: { type: "string" }, maxItems: 8 },
-    allowed_sources: { type: "array", items: { type: "string", enum: [...SOURCES] } },
+    allowed_sources: { type: "array", minItems: 1, items: { type: "string", enum: [...SOURCES] }, description: `Paper indexes. Defaults to ${DEFAULT_SOURCES.join(", ")}.` },
     evidence_access: { type: "string", enum: ["abstracts"], description: "Evidence depth supported by the lab." },
-    include_datasets: { type: "boolean", description: "Also look for open datasets an idea could be tested on." },
+    include_datasets: { type: "boolean", description: "Also look for datasets an idea could be tested on." },
+    allowed_dataset_sources: {
+      type: "array", minItems: 1, items: { type: "string", enum: [...DATASET_SOURCES] },
+      description: "Requires include_datasets to be true. Defaults to DataCite. Each index uses one search per dataset query.",
+    },
     max_cost_usd: { type: "string", description: `Spending cap in USD, in whole cents, ${LIMITS.max_cost_usd.min} to ${LIMITS.max_cost_usd.max}.` },
     max_cycles: { type: "integer", minimum: LIMITS.max_cycles.min, maximum: LIMITS.max_cycles.max },
     max_duration_seconds: { type: "integer", minimum: LIMITS.max_duration_seconds.min, maximum: LIMITS.max_duration_seconds.max },

@@ -6,7 +6,7 @@
 //   inspected during this run". It is not true, not globally novel, not experimentally verified.
 // - "unknown" means a check could not be assessed. It never counts as a pass.
 // - A proposed test is a proposal. Nothing in v1 runs experiments.
-import type { SourceId } from "./request.ts";
+import type { ProviderId, SourceId } from "./sources.ts";
 import type { ExecutionStatus, ReportCompleteness, ResearchOutcome, StopReason, UsageSnapshot } from "./run.ts";
 
 export const REPORT_SCHEMA_VERSION = "report.v1";
@@ -19,7 +19,7 @@ export interface Source {
   year: number | null;
   url: string;
   doi: string | null;
-  provider: SourceId | "datacite";
+  provider: ProviderId;
   kind: "paper" | "dataset";
   /** How much of it was actually inspected. Metadata-only records are never presented as read. */
   access: Access;
@@ -106,8 +106,8 @@ export interface Report {
   strategy_history: StrategyVersion[];
   coverage: {
     evidence_access: "abstracts";
-    providers: { provider: SourceId | "datacite"; searches: number; succeeded: number; failed: number; results: number }[];
-    queries: { provider: SourceId | "datacite"; query: string; ok: boolean; results: number; at: string }[];
+    providers: { provider: ProviderId; searches: number; succeeded: number; failed: number; results: number }[];
+    queries: { provider: ProviderId; query: string; ok: boolean; results: number; at: string }[];
     sources_inspected: number;
   };
   sources: Source[];

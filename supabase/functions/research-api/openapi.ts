@@ -6,6 +6,8 @@
 import {
   CLIENTS,
   COMPLETENESS,
+  DATASET_SOURCES,
+  DEFAULT_SOURCES,
   ERROR_CODES,
   EVENT_TYPES,
   EXECUTION_STATUSES,
@@ -29,6 +31,10 @@ const obj = (properties: Record<string, unknown>, required: string[] = Object.ke
   required,
   ...extra,
 });
+const datasetSources = {
+  type: "array", items: en(DATASET_SOURCES), minItems: 1,
+  description: "Requires include_datasets to be true. Defaults to DataCite. Each index uses one search per dataset query.",
+};
 const jsonBody = (schema: unknown) => ({ "application/json": { schema } });
 const errorResp = (description: string) => ({ description, content: jsonBody(ref("ErrorBody")) });
 const runIdParam = { name: "run_id", in: "path", required: true, schema: { type: "string", format: "uuid" } };
@@ -249,12 +255,16 @@ export const OPENAPI = {
             {
               in_scope: { type: "array", items: { type: "string", maxLength: 160 }, maxItems: 8 },
               out_of_scope: { type: "array", items: { type: "string", maxLength: 160 }, maxItems: 8 },
-              allowed_sources: { type: "array", items: en(SOURCES), minItems: 1 },
+              allowed_sources: { type: "array", items: en(SOURCES), minItems: 1, default: DEFAULT_SOURCES },
               evidence_access: { type: "string", enum: ["abstracts"], description: "\"full_text\" is rejected with unsupported_constraint in v1" },
-              include_datasets: { type: "boolean" },
+              include_datasets: { type: "boolean", default: false },
+              allowed_dataset_sources: datasetSources,
             },
             [],
-            { additionalProperties: false },
+            {
+              additionalProperties: false,
+              dependentSchemas: { allowed_dataset_sources: { required: ["include_datasets"], properties: { include_datasets: { const: true } } } },
+            },
           ),
           budget: obj(
             {
@@ -282,7 +292,8 @@ export const OPENAPI = {
             allowed_sources: { type: "array", items: en(SOURCES) },
             evidence_access: { const: "abstracts" },
             include_datasets: { type: "boolean" },
-          }),
+            allowed_dataset_sources: datasetSources,
+          }, ["in_scope", "out_of_scope", "allowed_sources", "evidence_access", "include_datasets"]),
           budget: limits,
           metadata: { type: "object", additionalProperties: str },
         }),

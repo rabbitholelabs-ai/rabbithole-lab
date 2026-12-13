@@ -1029,10 +1029,17 @@
                     "arxiv",
                     "openalex",
                     "crossref",
-                    "pubmed"
+                    "pubmed",
+                    "europepmc"
                   ]
                 },
-                "minItems": 1
+                "minItems": 1,
+                "default": [
+                  "arxiv",
+                  "openalex",
+                  "crossref",
+                  "pubmed"
+                ]
               },
               "evidence_access": {
                 "type": "string",
@@ -1042,11 +1049,37 @@
                 "description": "\"full_text\" is rejected with unsupported_constraint in v1"
               },
               "include_datasets": {
-                "type": "boolean"
+                "type": "boolean",
+                "default": false
+              },
+              "allowed_dataset_sources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "datacite",
+                    "zenodo",
+                    "dryad"
+                  ]
+                },
+                "minItems": 1,
+                "description": "Requires include_datasets to be true. Defaults to DataCite. Each index uses one search per dataset query."
               }
             },
             "required": [],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "dependentSchemas": {
+              "allowed_dataset_sources": {
+                "required": [
+                  "include_datasets"
+                ],
+                "properties": {
+                  "include_datasets": {
+                    "const": true
+                  }
+                }
+              }
+            }
           },
           "budget": {
             "type": "object",
@@ -1139,7 +1172,8 @@
                         "arxiv",
                         "openalex",
                         "crossref",
-                        "pubmed"
+                        "pubmed",
+                        "europepmc"
                       ]
                     }
                   },
@@ -1148,6 +1182,19 @@
                   },
                   "include_datasets": {
                     "type": "boolean"
+                  },
+                  "allowed_dataset_sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "datacite",
+                        "zenodo",
+                        "dryad"
+                      ]
+                    },
+                    "minItems": 1,
+                    "description": "Requires include_datasets to be true. Defaults to DataCite. Each index uses one search per dataset query."
                   }
                 },
                 "required": [

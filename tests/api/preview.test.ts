@@ -7,7 +7,7 @@ import { QUESTION } from "./fixtures.ts";
 const path = "/api/v1/runs/preview";
 const draft = {
   question: QUESTION,
-  constraints: { in_scope: [" timing  "], allowed_sources: ["pubmed"], evidence_access: "abstracts", include_datasets: true },
+  constraints: { in_scope: [" timing  "], allowed_sources: ["europepmc", "pubmed"], evidence_access: "abstracts", include_datasets: true, allowed_dataset_sources: ["dryad", "zenodo"] },
   budget: { max_cost_usd: "0.10", max_duration_seconds: 120, max_cycles: 1, max_searches: 5 },
   metadata: { source: "preview test" },
 };

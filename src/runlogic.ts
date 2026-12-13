@@ -1,13 +1,13 @@
 // Pure logic behind the request card, the run page and "Connect your agent". No React, no network,
 // so the rules that decide what a visitor reads are unit-tested in tests/web/.
 import {
-  type Candidate, type ExecutionStatus, isTerminal, LIMITS, type Phase, type Report, type ResearchOutcome, type ResearchRequest,
-  type RunEvent, type RunView, SERVICE_DEFAULTS, SOURCES, type SourceId, type StopReason, toMicros, validateRequest,
+  type Candidate, DEFAULT_SOURCES, type ExecutionStatus, isTerminal, LIMITS, type Phase, type Report, type ResearchOutcome, type ResearchRequest,
+  type RunEvent, type RunView, SERVICE_DEFAULTS, SOURCE_LABEL, SOURCES, type SourceId, type StopReason, toMicros, validateRequest,
 } from "../packages/contracts/src/index.ts";
 
 /* ---------- Request card ---------- */
 
-export const SOURCE_LABEL: Record<SourceId, string> = { arxiv: "arXiv", openalex: "OpenAlex", crossref: "Crossref", pubmed: "PubMed" };
+export { SOURCE_LABEL };
 const within = (usd: string) => toMicros(usd) >= toMicros(LIMITS.max_cost_usd.min) && toMicros(usd) <= toMicros(LIMITS.max_cost_usd.max);
 export const CAPS = ["0.25", "0.50", "1.00"].filter(within);
 export const CYCLES = Array.from({ length: LIMITS.max_cycles.max - LIMITS.max_cycles.min + 1 }, (_, i) => LIMITS.max_cycles.min + i);
@@ -29,7 +29,7 @@ export type Card = {
 export type Prepared = { request: { question: string; context?: string | null; constraints?: { in_scope?: string[]; out_of_scope?: string[] } }; lab_name?: string };
 
 export const newCard = (init: Partial<Card> = {}): Card => ({
-  question: "", context: "", in_scope: [], out_of_scope: [], sources: [...SOURCES],
+  question: "", context: "", in_scope: [], out_of_scope: [], sources: [...DEFAULT_SOURCES],
   max_cost_usd: CAPS.includes(LIMITS.max_cost_usd.default) ? LIMITS.max_cost_usd.default : CAPS[0],
   max_cycles: LIMITS.max_cycles.default, include_datasets: false, origin: "direct", ...init,
 });

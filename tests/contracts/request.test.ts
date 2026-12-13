@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MCP_TOOLS, requestHash, validateRequest, LIMITS, toMicros, fromMicros } from "../../packages/contracts/src/index.ts";
+import { DATASET_SOURCES, SOURCE_CATALOG, SOURCE_LABEL, SOURCES, RESEARCH_TOOL_INPUT, MCP_TOOLS, requestHash, validateRequest, LIMITS, toMicros, fromMicros } from "../../packages/contracts/src/index.ts";
 
 const ok = (x: unknown) => { const r = validateRequest(x); assert.equal(r.ok, true, JSON.stringify(r)); return (r as { request: any }).request; };
 const bad = (x: unknown, code: string) => { const r = validateRequest(x); assert.equal(r.ok, false); assert.equal((r as any).error.code, code); return (r as any).error; };
@@ -68,4 +68,41 @@ test("preview and start advertise identical draft constraints", () => {
   assert.equal(preview.inputSchema, start.inputSchema);
   assert.equal(preview.annotations.readOnlyHint, true);
   for (const limit of Object.keys(LIMITS)) assert.ok(limit in preview.inputSchema.properties);
+});
+
+test("the catalogue keeps paper and dataset selections separate across requests and MCP", async () => {
+  const question = "Which retrieval strategies reduce unsupported claims?";
+  assert.deepEqual(SOURCES, ["arxiv", "openalex", "crossref", "pubmed", "europepmc"]);
+  assert.deepEqual(DATASET_SOURCES, ["datacite", "zenodo", "dryad"]);
+  assert.deepEqual(SOURCE_CATALOG.map((s) => SOURCE_LABEL[s.id]), SOURCE_CATALOG.map((s) => s.name));
+  assert.deepEqual(RESEARCH_TOOL_INPUT.properties.allowed_sources.items.enum, SOURCES);
+  assert.deepEqual(RESEARCH_TOOL_INPUT.properties.allowed_dataset_sources.items.enum, DATASET_SOURCES);
+
+  const selected = (ids: string[]) => ok({ question, constraints: {
+    allowed_sources: ["europepmc", "arxiv"], include_datasets: true, allowed_dataset_sources: ids,
+  } });
+  const r = selected(["dryad", "zenodo", "dryad"]);
+  assert.deepEqual(r.constraints.allowed_sources, ["arxiv", "europepmc"]);
+  assert.deepEqual(r.constraints.allowed_dataset_sources, ["zenodo", "dryad"]);
+  assert.equal(await requestHash(r), await requestHash(selected(["zenodo", "dryad"])));
+  assert.notEqual(await requestHash(r), await requestHash(selected(["dryad"])));
+
+  bad({ question, constraints: { allowed_sources: ["zenodo"] } }, "unsupported_constraint");
+  for (const ids of [["pubmed"], ["dryad", "unknown"]]) {
+    bad({ question, constraints: { include_datasets: true, allowed_dataset_sources: ids } }, "unsupported_constraint");
+  }
+  for (const ids of [[], null, "dryad", [42]]) {
+    bad({ question, constraints: { include_datasets: true, allowed_dataset_sources: ids } }, "invalid_request");
+  }
+  for (const include_datasets of [false, undefined]) {
+    bad({ question, constraints: { include_datasets, allowed_dataset_sources: ["dryad"] } }, "invalid_request");
+  }
+});
+
+test("previously accepted requests retain their v1 idempotency hashes", async () => {
+  const question = "Which retrieval strategies reduce unsupported claims?";
+  const legacy = ok({ question, constraints: { include_datasets: true } });
+  assert.equal("allowed_dataset_sources" in legacy.constraints, false);
+  assert.equal(await requestHash(ok({ question })), "38bf8bf4a9c86c87287e98c4ccc3b605ac6b6d26df26af16e3117ba272b9f27d");
+  assert.equal(await requestHash(legacy), "df81ed89369ae6528f986f4cc1d8a3c70d4b95bbc5648e2a60eb30235937e695");
 });
