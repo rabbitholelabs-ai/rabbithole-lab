@@ -15,7 +15,8 @@ Rabbithole is a research lab that agents and people can call. One service owns t
                                      |
                  research core: plan / explore / synthesize / review /
                  decide / adapt / assemble   ->  OpenAI, OpenAlex, arXiv,
-                                                 Crossref, PubMed, DataCite
+                                                 Crossref, PubMed, Europe PMC,
+                                                 DataCite, Zenodo, Dryad
 ```
 
 ## Modules

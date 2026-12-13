@@ -12,6 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from browser_connector import check_connector
 from browser_guidance import check_guidance
 from browser_preview import check_preview
+from browser_sources import check_sources
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
 QUESTION = "Why do some songs get stuck in your head?"
@@ -136,6 +137,7 @@ def main():
                         check_connector(browser, origin, make_page, width)
                         check_guidance(browser, origin, make_page, width)
                     check_preview(browser, origin, make_page)
+                    check_sources(browser, origin, make_page)
                 finally:
                     browser.close()
         finally:
