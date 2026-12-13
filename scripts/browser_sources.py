@@ -4,7 +4,8 @@ from playwright.sync_api import expect
 
 
 SOURCES = ["OpenAlex", "arXiv", "Crossref", "PubMed", "DataCite"]
-APPS = [("Claude", "#connect-claude"), ("Cursor", "#connect-cursor"), ("ChatGPT", "#connect-chatgpt"), ("Any MCP app", "#connect-other")]
+APPS = [("Claude", "#connect-claude"), ("Cursor", "#connect-cursor"), ("GitHub Copilot", "#connect-copilot"),
+        ("Gemini CLI", "#connect-gemini"), ("ChatGPT", "#connect-chatgpt"), ("Any MCP app", "#connect-other")]
 RAILS = {"sources": ".proof-sources .proof-rail", "apps": ".proof-row.apps .proof-rail"}
 SHIFTS = "() => [...document.querySelectorAll('.proof-track')].map(t => new DOMMatrix(getComputedStyle(t).transform).m41)"
 

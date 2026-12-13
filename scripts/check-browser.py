@@ -74,9 +74,9 @@ def check_journey(browser, origin, width):
         expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
         picker = page.get_by_role("group", name="Choose your app")
         marks = picker.locator("img")
-        expect(marks).to_have_count(4)
+        expect(marks).to_have_count(6)
         assert marks.evaluate_all("(imgs) => imgs.every(img => img.complete && img.naturalWidth > 0)")
-        for app in ("ChatGPT", "Cursor", "Another app", "Claude", "API & SDK"):
+        for app in ("ChatGPT", "Cursor", "GitHub Copilot", "Gemini CLI", "Another app", "Claude", "API & SDK"):
             choice = page.get_by_role("button", name=app, exact=True)
             choice.focus()
             choice.press("Enter")
@@ -89,6 +89,12 @@ def check_journey(browser, origin, width):
                 expect(page.get_by_role("button", name="Copy the Claude connector URL")).to_be_visible()
                 page.get_by_label("Use with").select_option("code")
                 expect(page.get_by_role("button", name="Copy the Claude Code command")).to_be_visible()
+            elif app == "GitHub Copilot":
+                expect(page.get_by_role("button", name="Copy the Copilot configuration")).to_be_visible()
+                expect(page.locator(".ag-snip")).to_contain_text("~/.copilot/mcp-config.json")
+            elif app == "Gemini CLI":
+                expect(page.get_by_role("button", name="Copy the Gemini CLI command")).to_be_visible()
+                expect(page.locator(".ag-snip")).to_contain_text("gemini mcp add --scope user --transport http")
             elif app == "API & SDK":
                 page.get_by_label("Interface", exact=True).select_option("sdk")
                 expect(page.get_by_text("await client.runs.preview", exact=False)).to_be_visible()

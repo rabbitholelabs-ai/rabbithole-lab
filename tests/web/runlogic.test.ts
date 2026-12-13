@@ -160,6 +160,9 @@ test("setup snippets use local credentials and the default HTTP example is read-
   const s = snippets("https://api.example.com");
   assert.match(s.claude, /https:\/\/api.example.com\/mcp --header "Authorization: Bearer \$RABBITHOLE_API_KEY"/);
   assert.deepEqual(JSON.parse(s.json), { mcpServers: { rabbithole: { type: "http", url: "https://api.example.com/mcp", headers: { Authorization: "Bearer YOUR_API_KEY" } } } });
+  assert.equal(s.gemini, 'gemini mcp add --scope user --transport http --header "Authorization: Bearer $RABBITHOLE_API_KEY" rabbithole https://api.example.com/mcp');
+  // Copilot's own file format: the key is read from the environment, never written into the file.
+  assert.deepEqual(JSON.parse(s.copilot), { mcpServers: { rabbithole: { type: "http", url: "https://api.example.com/mcp", headers: { Authorization: "Bearer ${RABBITHOLE_API_KEY}" }, tools: ["*"] } } });
   assert.match(s.curl, /v1\/runs\?limit=1/);
   assert.doesNotMatch(s.curl, /POST|Idempotency-Key/);
   assert.match(s.startRun, /Idempotency-Key: \$RH_REQUEST_ID/);

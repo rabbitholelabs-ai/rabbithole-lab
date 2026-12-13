@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import claudeIcon from "./assets/clients/claude-color.svg";
 import chatgptIcon from "./assets/clients/openai.svg";
 import cursorIcon from "./assets/clients/cursor.svg";
+import geminiIcon from "./assets/clients/gemini-color.svg";
+import copilotIcon from "./assets/clients/githubcopilot.svg";
 import mcpIcon from "./assets/clients/mcp.svg";
 import { MCP_TOOLS } from "../packages/contracts/src/index.ts";
 import { AGENT_ACCESS, api, API_BASE, DOCS_API_BASE, type ApiKey, ApiFailure, type NewApiKey } from "./api";
@@ -21,6 +23,8 @@ const TOOL_SAYS: Record<string, string> = {
 const APPS = [
   { id: "claude", label: "Claude", icon: claudeIcon },
   { id: "cursor", label: "Cursor", icon: cursorIcon },
+  { id: "copilot", label: "GitHub Copilot", icon: copilotIcon },
+  { id: "gemini", label: "Gemini CLI", icon: geminiIcon },
   { id: "chatgpt", label: "ChatGPT", icon: chatgptIcon },
   { id: "other", label: "Another app", icon: mcpIcon },
 ] as const;
@@ -68,6 +72,12 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
     </> : client === "claude" ? <>
       <p>Set RABBITHOLE_API_KEY in your shell, run this command, then open /mcp in Claude Code.</p>
       <CopyBlock text={s.claude} label="Copy the Claude Code command" />
+    </> : client === "gemini" ? <>
+      <p>Set RABBITHOLE_API_KEY in your shell, run this command, then open /mcp in Gemini CLI.</p>
+      <CopyBlock text={s.gemini} label="Copy the Gemini CLI command" />
+    </> : client === "copilot" ? <>
+      <p>Set RABBITHOLE_API_KEY in the environment Copilot runs in. Then add this entry under mcpServers in ~/.copilot/mcp-config.json, the file Copilot in VS Code and Copilot CLI both read. Keep any other servers you already use.</p>
+      <CopyBlock text={s.copilot} label="Copy the Copilot configuration" />
     </> : <>
       <p>{client === "cursor" ? "In Cursor’s MCP settings, open your user MCP configuration and add this entry under mcpServers. Keep any other servers you already use." : "Add this server to the private configuration of an MCP app that supports HTTP and bearer keys."} Replace YOUR_API_KEY with your Rabbithole key.</p>
       <CopyBlock text={s.json} label="Copy the MCP configuration" />

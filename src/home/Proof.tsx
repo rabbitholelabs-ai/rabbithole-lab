@@ -3,6 +3,8 @@
 import { type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import claudeIcon from "../assets/clients/claude-color.svg";
 import cursorIcon from "../assets/clients/cursor.svg";
+import geminiIcon from "../assets/clients/gemini-color.svg";
+import copilotIcon from "../assets/clients/githubcopilot.svg";
 import mcpIcon from "../assets/clients/mcp.svg";
 import chatgptIcon from "../assets/clients/openai.svg";
 import { TOOLS } from "../tools";
@@ -23,6 +25,8 @@ const LOCAL_COPY = {
 const APPS = [
   { name: "Claude", href: "#connect-claude", icon: claudeIcon },
   { name: "Cursor", href: "#connect-cursor", icon: cursorIcon },
+  { name: "GitHub Copilot", href: "#connect-copilot", icon: copilotIcon },
+  { name: "Gemini CLI", href: "#connect-gemini", icon: geminiIcon },
   { name: "ChatGPT", href: "#connect-chatgpt", icon: chatgptIcon, soon: true },
   { name: "Any MCP app", href: "#connect-other", icon: mcpIcon },
 ];

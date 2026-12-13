@@ -334,6 +334,10 @@ export function snippets(apiBase: string) {
   const auth = 'Authorization: Bearer $RABBITHOLE_API_KEY';
   return {
     claude: `claude mcp add --transport http rabbithole ${apiBase}/mcp --header "${auth}"`,
+    // Gemini CLI: the user scope, so the server is there in every project (the default scope is the project).
+    gemini: `gemini mcp add --scope user --transport http --header "${auth}" rabbithole ${apiBase}/mcp`,
+    // GitHub Copilot reads header values from the environment, so the key itself never goes in the file.
+    copilot: JSON.stringify({ mcpServers: { rabbithole: { type: "http", url: `${apiBase}/mcp`, headers: { Authorization: "Bearer ${RABBITHOLE_API_KEY}" }, tools: ["*"] } } }, null, 2),
     json: JSON.stringify({ mcpServers: { rabbithole: { type: "http", url: `${apiBase}/mcp`, headers: { Authorization: "Bearer YOUR_API_KEY" } } } }, null, 2),
     curl: `curl -fsS "${apiBase}/v1/runs?limit=1" \\\n  -H "${auth}"`,
     startRun: [

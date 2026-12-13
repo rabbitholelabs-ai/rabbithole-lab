@@ -22,6 +22,7 @@ test("every app in the row opens a setup recipe that exists", () => {
   const recipes = [...connect.slice(connect.indexOf("const APPS"), connect.indexOf("] as const")).matchAll(/id: "([a-z]+)"/g)].map(m => m[1]);
   assert.deepEqual([...tiles].sort(), [...recipes].sort());
   assert.equal(new Set(tiles).size, tiles.length);
+  assert.ok(tiles.includes("copilot") && tiles.includes("gemini"));
 });
 
 test("a short list still rolls cleanly: panes widen until one list outruns the rail by a pane", () => {
