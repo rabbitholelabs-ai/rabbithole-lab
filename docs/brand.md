@@ -468,6 +468,7 @@ Confident, plain, never hype. We say what happened and let the visitor feel the 
 
 - The status pill above the headline is fully round. It is the only round control; everything else uses 8, 12 or 20.
 - The hero headline and the closing headline may be set at 64px. Every other heading stays on the 52 / 40 / 28 / 21 scale.
+- The proof strip under the replay rolls continuously: its two rows, the sources and the apps, are tickers with no buttons, and a pointer on them does not stop them. The owner asked for this on 13 December 2026. The rows still rest off screen, in a hidden tab, under reduced motion and while keyboard focus is on them. Section 7 holds everywhere else: nothing else loops to get attention, and other self-advancing demos keep their buttons.
 
 ## Additions
 
