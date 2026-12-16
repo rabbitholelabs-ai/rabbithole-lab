@@ -189,5 +189,5 @@
   .launch { padding:var(--sp-5); }
 }
 @media (max-width:760px) { .prior-comparison { grid-template-columns:minmax(0,1fr); } .launch-form .sbtn { flex:1 1 100%; } }
-@media (max-width:480px) { .launch { padding:var(--sp-4); } .launch-fields { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:480px) { .launch { padding:var(--sp-4); } .launch-fields { grid-template-columns:minmax(0,1fr); } .request .q-input { field-sizing:content; } }
 @media (pointer:coarse) { .launch-input input { height:var(--tap); } }
