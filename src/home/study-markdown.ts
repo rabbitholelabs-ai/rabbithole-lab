@@ -40,7 +40,7 @@ export const DOC = {
   careful: "A survivor is a hypothesis that cleared AI review. That is not proof. The review reads titles and abstracts, not full texts, and “no match in our search” does not certify that an idea is new.",
   asksOf: "What each review check asks",
   question: "The question",
-  labWords: "The same question, in the lab’s words",
+  labWords: "The goal, in the lab’s words",
   experiment: "The experiment",
   named: "Rabbithole proposes an experiment called {name}.",
   across: "It runs {name} across {sample}.",
@@ -113,6 +113,7 @@ export function studyMarkdown(study: Study, origin = ORIGIN): string {
     fill(DOC.asks, { who: study.who }),
     `> ${study.goal}`,
     DOC.calls,
+    ...(review ? [labWords(review)] : []),
 
     `## ${DOC.review}`,
     study.searches === null ? fill(DOC.reviewsSources, { sources: study.sources }) : fill(DOC.reviews, { sources: study.sources, searches: study.searches }),
@@ -133,7 +134,6 @@ export function studyMarkdown(study: Study, origin = ORIGIN): string {
   if (study.question) {
     parts.push(`## ${DOC.question}`, study.question);
     if (study.example.length) parts.push(`${P.exampleLabel}:`, study.example.map((row) => `- ${row.label}: ${row.sum}`).join("\n"));
-    if (review) parts.push(labWords(review));
   }
 
   parts.push(`## ${DOC.experiment}`);

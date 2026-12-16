@@ -37,7 +37,7 @@ export const studyTitle = (study: Study) => `${study.name} · ${DOC.kind} | ${DO
 
 type Part = { id: string; title: string; body: ReactNode };
 
-function Goal({ study }: { study: Study }) {
+function Goal({ study, review }: { study: Study; review: Specimen | undefined }) {
   return (
     <>
       <p className="study-p">{fill(DOC.asks, { who: study.who })}</p>
@@ -45,6 +45,7 @@ function Goal({ study }: { study: Study }) {
         <Say who="you" name={W.person}><p>{study.goal}</p></Say>
         <Say who="agent" name={W.theirAgent}><p>{DOC.calls}</p><Call carries={P.sends.goal} agent={W.theirAgent} /></Say>
       </div>
+      {review && <p className="study-p">{labWords(review)}</p>}
     </>
   );
 }
@@ -102,12 +103,11 @@ function Review({ study, review }: { study: Study; review: Specimen | undefined 
   );
 }
 
-function Question({ study, review }: { study: Study; review: Specimen | undefined }) {
+function Question({ study }: { study: Study }) {
   return (
     <>
       <p className="study-quote">{study.question}</p>
       {study.example.length > 0 && <div className="study-eg"><Example study={study} /></div>}
-      {review && <p className="study-p">{labWords(review)}</p>}
     </>
   );
 }
@@ -177,9 +177,9 @@ function Received({ study }: { study: Study }) {
 function partsOf(study: Study): Part[] {
   const review = reviewOf(study), ran = study.runs.length > 0;
   const parts: (Part | false | null | "")[] = [
-    { id: "goal", title: DOC.goal, body: <Goal study={study} /> },
+    { id: "goal", title: DOC.goal, body: <Goal study={study} review={review} /> },
     { id: "review", title: DOC.review, body: <Review study={study} review={review} /> },
-    study.question && { id: "question", title: DOC.question, body: <Question study={study} review={review} /> },
+    study.question && { id: "question", title: DOC.question, body: <Question study={study} /> },
     { id: "experiment", title: DOC.experiment, body: <Experiment study={study} review={review} /> },
     ran && { id: "runs", title: DOC.runs, body: <Runs study={study} /> },
     { id: "result", title: DOC.result, body: <Result study={study} /> },

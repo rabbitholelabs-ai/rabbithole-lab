@@ -133,7 +133,7 @@ export const COPY = {
     },
     from: "The goal, in the person’s words",
     to: "The question Rabbithole derived",
-    lab: "The same question, in the lab’s words",
+    lab: "The goal, in the lab’s words",
     listHeading: "Recorded digs",
     ideasLabel: "Ideas in this dig",
     meta: { ran: "Ran {date}", searches: "{n} searches", sources: "{n} sources", round: "1 round", rounds: "{n} rounds" },
