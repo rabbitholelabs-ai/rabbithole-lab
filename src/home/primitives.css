@@ -107,6 +107,8 @@
 .cross .code-bar [role=tablist] { display:flex; gap:var(--sp-0); min-width:0; overflow-x:auto; scrollbar-width:none; }
 /* The tab list scrolls sideways, which clips anything drawn outside it, so these rings are drawn inside. */
 .cross .code-bar [role=tab]:focus-visible,.cross .copy-btn:focus-visible { outline-offset:-3px; }
+/* Inside the chosen tab the ring sits on --quiet, where carrot is 2.7:1. Carrot-ink is 5.1:1; on soil the soil ring stands. */
+.cross .code-bar [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-ink); } .cross .sec.soil .code-bar [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-lit); }
 .cross .code-bar [role=tab] { min-height:var(--sp-6); padding:var(--sp-1) var(--sp-3); border-radius:var(--r-1); font-size:var(--fs-2); color:var(--soft); white-space:nowrap; transition:background var(--t-fast),color var(--t-fast); }
 .cross .code-bar [role=tab]:hover { color:var(--ink); background:var(--tint); } .cross .code-bar [role=tab]:active { background:var(--tint-strong); }
 .cross .code-bar [role=tab][aria-selected=true] { background:var(--quiet); color:var(--ink); font-weight:500; }
