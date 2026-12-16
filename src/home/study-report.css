@@ -25,7 +25,7 @@
 .cross .study-toc ol { display:grid; border-left:1px solid var(--hair); }
 .cross .study-toc a { display:flex; align-items:baseline; gap:var(--sp-3); margin-left:-1px; padding:var(--sp-1) var(--sp-3); border-left:2px solid transparent; font-size:var(--fs-2); line-height:1.5; color:var(--soft); text-decoration:none; transition:color var(--t-fast),border-color var(--t-fast); }
 .cross .study-toc a i { flex:none; font:400 var(--fs-2)/1.5 var(--mono); white-space:nowrap; color:var(--label); transition:color var(--t-fast); }
-.cross .study-toc a:hover { color:var(--ink); } .cross .study-toc a:active { color:var(--carrot-ink); }
+@media (hover:hover) { .cross .study-toc a:hover { color:var(--ink); } } .cross .study-toc a:active { color:var(--carrot-ink); }
 .cross .study-toc a[aria-current] { border-left-color:var(--carrot); color:var(--ink); } .cross .study-toc a[aria-current] i { color:var(--carrot-ink); }
 .cross .study-parts { display:grid; min-width:0; }
 .cross .study-part { display:grid; gap:var(--sp-4); min-width:0; padding-block:var(--sp-f2); border-top:1px solid var(--hair); scroll-margin-top:calc(var(--bar-h) + var(--sp-3)); }
@@ -55,7 +55,7 @@
 .cross .study-verdicts li { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-2) 0; border-bottom:1px solid var(--hair); font-size:var(--fs-2); line-height:1.4; color:var(--soft); }
 .cross .study-note { max-width:46em; font-size:var(--fs-2); line-height:1.55; color:var(--soft); text-wrap:pretty; } .cross .study-note b { font-weight:500; color:var(--ink); }
 .cross .study-note a { color:var(--carrot-ink); text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:text-decoration-color var(--t-fast); }
-.cross .study-note a:hover { text-decoration-color:var(--carrot); } .cross .study-note a:active { color:var(--ink); }
+@media (hover:hover) { .cross .study-note a:hover { text-decoration-color:var(--carrot); } } .cross .study-note a:active { color:var(--ink); }
 /* On a tint a label takes the secondary text colour: the label colour does not reach 4.5 there. */
 .cross .study-lessons { --p-label:var(--soft); display:grid; gap:var(--sp-2); padding:var(--sp-4) var(--sp-5); border-radius:var(--r-2); background:var(--tint); }
 .cross .study-lessons ul { display:grid; gap:var(--sp-2); }
@@ -97,7 +97,7 @@
 .cross .study-got dt { font:500 var(--fs-1)/1.6 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
 .cross .study-got dd { color:var(--ink); text-wrap:pretty; overflow-wrap:anywhere; }
 .cross .study-got a { color:var(--carrot-ink); text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:text-decoration-color var(--t-fast); }
-.cross .study-got a:hover { text-decoration-color:var(--carrot); } .cross .study-got a:active { color:var(--ink); }
+@media (hover:hover) { .cross .study-got a:hover { text-decoration-color:var(--carrot); } } .cross .study-got a:active { color:var(--ink); }
 
 /* The other reports, and the small print. */
 .cross .sec.study-more>.in { display:grid; gap:var(--sp-4); padding-block:var(--sp-f2); }
@@ -106,7 +106,7 @@
 .cross .study-link b { font:500 var(--fs-5)/1.2 var(--display); letter-spacing:-.01em; text-wrap:balance; }
 .cross .study-link-foot { display:flex; align-items:center; gap:var(--sp-3); align-self:end; padding-top:var(--sp-2); font-size:var(--fs-2); line-height:1.4; color:var(--soft); text-wrap:pretty; }
 .cross .study-link-foot i { margin-left:auto; font-style:normal; font-size:var(--fs-4); line-height:1; color:var(--carrot-ink); transition:transform var(--t-fast); }
-.cross .study-link:hover { border-color:var(--carrot); box-shadow:var(--lift-2); } .cross .study-link:hover i { transform:translateX(3px); } .cross .study-link:active { transform:scale(.995); }
+@media (hover:hover) { .cross .study-link:hover { border-color:var(--carrot); box-shadow:var(--lift-2); } .cross .study-link:hover i { transform:translateX(3px); } } .cross .study-link:active { transform:scale(.995); }
 .cross .sec.study-foot>.in { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-6); padding-block:var(--sp-4); }
 .cross .study-foot p { flex:1 1 20em; max-width:46em; font-size:var(--fs-2); line-height:1.45; color:var(--soft); text-wrap:pretty; }
 

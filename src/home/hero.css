@@ -10,15 +10,15 @@
 .cross .bar header nav a { position:relative; padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); color:var(--ink); text-decoration:none; white-space:nowrap; transition:transform var(--t-press); }
 /* The pill behind a nav label grows into place on hover and stays on the section in view. */
 .cross .bar header nav a::before { content:""; position:absolute; inset:0; border-radius:var(--r-1); background:var(--tint); opacity:0; transform:scale(.95); transition:opacity var(--t-fast),transform var(--t-fast); }
-.cross .bar header nav a:hover::before,.cross .bar header nav a:focus-visible::before,.cross .bar header nav a[aria-current]::before { opacity:1; transform:none; }
+.cross .bar header nav a:focus-visible::before,.cross .bar header nav a[aria-current]::before { opacity:1; transform:none; } @media (hover:hover) { .cross .bar header nav a:hover::before { opacity:1; transform:none; } }
 .cross .bar header nav a:active { transform:scale(.98); } .cross .bar header nav a:active::before { background:var(--tint-strong); }
 .cross .bar-end { display:flex; justify-content:flex-end; align-items:center; gap:var(--sp-2); }
 /* Quiet while the goal box is on screen; the page's start button once it has scrolled away. */
 .cross .bar-cta { display:inline-flex; align-items:center; min-height:var(--control); padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--quiet); color:var(--ink); font-weight:600; white-space:nowrap; transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast),transform var(--t-press); }
-.cross .bar-cta:hover { background:var(--quiet-hover); } .cross .bar-cta:active { transform:scale(.985); }
-.cross .bar[data-scrolled=true] .bar-cta { background:var(--carrot); color:var(--on-carrot); box-shadow:var(--shadow-btn-flat); } .cross .bar[data-scrolled=true] .bar-cta:hover { background:var(--carrot-hover); }
+@media (hover:hover) { .cross .bar-cta:hover { background:var(--quiet-hover); } } .cross .bar-cta:active { transform:scale(.985); }
+.cross .bar[data-scrolled=true] .bar-cta { background:var(--carrot); color:var(--on-carrot); box-shadow:var(--shadow-btn-flat); } @media (hover:hover) { .cross .bar[data-scrolled=true] .bar-cta:hover { background:var(--carrot-hover); } }
 .cross .bar-menu { display:none; place-content:center; gap:var(--sp-1); width:var(--tap); height:var(--tap); border-radius:var(--r-2); background:var(--quiet); transition:background var(--t-fast),transform var(--t-press); }
-.cross .bar-menu:hover { background:var(--quiet-hover); } .cross .bar-menu:active { transform:scale(.96); }
+@media (hover:hover) { .cross .bar-menu:hover { background:var(--quiet-hover); } } .cross .bar-menu:active { transform:scale(.96); }
 .cross .bar-menu i { display:block; width:16px; height:1.5px; border-radius:var(--r-0); background:var(--ink); }
 .cross .skip { position:absolute; top:var(--sp-2); left:var(--sp-2); z-index:1; transform:translateY(-200%); padding:var(--sp-2) var(--sp-4); border-radius:var(--r-1); background:var(--card); color:var(--ink); box-shadow:var(--lift-1); }
 .cross .skip:focus-visible { transform:none; }
@@ -35,7 +35,7 @@
 .cross .bar-sheet nav { display:grid; }
 .cross .bar-sheet nav a { display:flex; align-items:center; justify-content:space-between; min-height:var(--sp-8); padding:var(--sp-2) 0; border-bottom:1px solid var(--hair); font-size:var(--fs-5); color:var(--ink); text-decoration:none; }
 .cross .bar-sheet nav a::after { content:"›"; color:var(--label); transition:transform var(--t-fast); }
-.cross .bar-sheet nav a[aria-current],.cross .bar-sheet nav a:hover { color:var(--carrot-ink); } .cross .bar-sheet nav a:hover::after { transform:translateX(3px); } .cross .bar-sheet nav a:active { background:var(--tint); }
+.cross .bar-sheet nav a[aria-current] { color:var(--carrot-ink); } @media (hover:hover) { .cross .bar-sheet nav a:hover { color:var(--carrot-ink); } .cross .bar-sheet nav a:hover::after { transform:translateX(3px); } } .cross .bar-sheet nav a:active { background:var(--tint); }
 .cross .bar-sheet .btn { width:100%; margin-top:var(--sp-5); }
 
 /* First screen: the promise, the goal box, the two ways in. Short enough that the replay starts on it. */
@@ -48,13 +48,13 @@
 .cross .hero .asker { width:100%; margin-top:var(--sp-6); }
 .cross .hero-ways { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-3); }
 .cross .hero-ways svg { width:16px; height:16px; fill:currentColor; }
-.cross .btn.ink { background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); } .cross .btn.ink:hover { background:var(--s1); box-shadow:var(--lift-1); }
+.cross .btn.ink { background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); } @media (hover:hover) { .cross .btn.ink:hover { background:var(--s1); box-shadow:var(--lift-1); } }
 /* Three of the apps an agent connects from, ahead of the words: light discs, each ringed in the button's own colour so the
    overlaps read as cut-outs. The ring changes with the button under the pointer. */
 .cross .stack { display:inline-flex; }
 .cross .stack img { width:24px; height:24px; padding:var(--sp-1); border:2px solid var(--ink); border-radius:var(--r-round); background:var(--card); transition:border-color var(--t-fast); }
 .cross .stack img+img { margin-left:calc(-1*var(--sp-2)); }
-.cross .btn.ink:hover .stack img { border-color:var(--s1); }
+@media (hover:hover) { .cross .btn.ink:hover .stack img { border-color:var(--s1); } }
 
 /* The goal box */
 .cross .asker { text-align:left; } .cross .asker.big { max-width:640px; margin-inline:auto; }
@@ -68,13 +68,13 @@
 .cross .asker textarea::placeholder { color:var(--label); opacity:1; }
 /* The submit button is an arrow until there is something to dig; then it says so. */
 .cross .asker .go-dig { display:inline-flex; align-items:center; justify-content:center; gap:0; flex:none; width:auto; height:var(--tap); min-width:var(--tap); padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--carrot); color:var(--on-carrot); font-size:var(--fs-3); font-weight:600; box-shadow:var(--shadow-btn-flat); transition:background var(--t-fast),transform var(--t-press); }
-.cross .asker .go-dig:hover { background:var(--carrot-hover); } .cross .asker .go-dig:active { transform:scale(.985); } .cross .go-dig i { font-style:normal; }
+@media (hover:hover) { .cross .asker .go-dig:hover { background:var(--carrot-hover); } } .cross .asker .go-dig:active { transform:scale(.985); } .cross .go-dig i { font-style:normal; }
 .cross .go-dig span { display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width var(--t-fast) var(--ease),opacity var(--t-fast),margin var(--t-fast) var(--ease); }
 .cross .go-dig[data-ready=true] span { max-width:5em; opacity:1; margin-right:var(--sp-2); }
 .cross .asker .note { min-height:calc(var(--sp-2) + 1.5em); margin:0; padding-top:var(--sp-2); text-align:center; font-size:var(--fs-2); line-height:1.5; color:var(--carrot-ink); }
 /* Quiet ways in under the box. */
 .cross .ask-ways { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--sp-1) var(--sp-5); } .cross .asker:not(.big) .ask-ways { justify-content:flex-start; }
-.cross .ask-ways .more { font-size:var(--fs-2); color:var(--soft); } .cross .ask-ways .more:hover { color:var(--carrot-ink); } .cross .ask-ways .more:active { color:var(--ink); }
+.cross .ask-ways .more { font-size:var(--fs-2); color:var(--soft); } @media (hover:hover) { .cross .ask-ways .more:hover { color:var(--carrot-ink); } } .cross .ask-ways .more:active { color:var(--ink); }
 
 @media (max-width:1080px) {
   .cross .bar header nav { display:none; }

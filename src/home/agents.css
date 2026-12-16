@@ -136,7 +136,7 @@
   .cross .ag-board { grid-template-columns:minmax(0,1fr); row-gap:var(--sp-3); }
   .cross .ag-switch { display:flex; justify-self:start; gap:var(--sp-0); padding:var(--sp-1); border-radius:var(--r-2); background:var(--quiet); }
   .cross .ag-switch [role=tab] { min-height:var(--control); padding:0 var(--sp-4); border-radius:var(--r-1); font-size:var(--fs-2); font-weight:500; text-align:center; color:var(--soft); transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
-  .cross .ag-switch [role=tab]:hover { color:var(--ink); } .cross .ag-switch [role=tab]:active { background:var(--tint-strong); }
+  @media (hover:hover) { .cross .ag-switch [role=tab]:hover { color:var(--ink); } } .cross .ag-switch [role=tab]:active { background:var(--tint-strong); }
   .cross .ag-switch [role=tab][aria-selected=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); }
   .cross .ag-pane,.cross .ag-how { grid-column:1; } .cross .ag-pane { grid-row:2; } .cross .ag-how { grid-row:3; margin-top:var(--sp-4); }
   .cross .ag-chat-body { align-content:start; }
@@ -173,7 +173,7 @@
   /* The apps sit two to a row, so the picker stays short. The chosen one is outlined where it stands. */
   .cross .ag-intro { --row:var(--sp-7); --gap:var(--sp-2); } .cross .ag-apps { grid-template-columns:repeat(2,minmax(0,1fr)); } .cross .ag-apps::before { display:none; }
   .cross .ag-apps button { gap:var(--sp-2); font-size:var(--fs-2); line-height:1.2; text-align:left; } .cross .ag-apps .ag-app-arrow { display:none; }
-  .cross .ag-apps button[aria-pressed=true],.cross .ag-dev[aria-pressed=true],.cross .ag-apps button[aria-pressed=true]:hover,.cross .ag-dev[aria-pressed=true]:hover { background:color-mix(in srgb,var(--white) 8%,transparent); box-shadow:var(--shadow-inset-carrot-lit); }
+  .cross .ag-apps button[aria-pressed=true],.cross .ag-dev[aria-pressed=true] { background:color-mix(in srgb,var(--white) 8%,transparent); box-shadow:var(--shadow-inset-carrot-lit); } @media (hover:hover) { .cross .ag-apps button[aria-pressed=true]:hover,.cross .ag-dev[aria-pressed=true]:hover { background:color-mix(in srgb,var(--white) 8%,transparent); box-shadow:var(--shadow-inset-carrot-lit); } }
   /* The picker and the steps take turns in the same space, so the panel keeps the picker's height. */
   .cross .ag-panel { grid-template-columns:minmax(0,1fr); } .cross .ag-intro,.cross .ag-setup { grid-area:1 / 1; }
   .cross .ag-picker[data-open=false] .ag-setup,.cross .ag-picker[data-open=true] .ag-intro { visibility:hidden; }

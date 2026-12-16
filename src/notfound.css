@@ -32,11 +32,11 @@
 .nf-lead { max-width:var(--measure); margin-top:var(--sp-4); font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:balance; }
 .nf-ways { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-6); }
 .nf-btn { display:inline-flex; align-items:center; justify-content:center; min-height:var(--tap); padding:var(--sp-2) var(--sp-5); border-radius:var(--r-2); font-size:var(--fs-3); font-weight:600; line-height:1.2; text-align:center; text-decoration:none; text-wrap:balance; background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); transition:background var(--t-fast),transform var(--t-press); }
-.nf-btn:hover { background:var(--s1); }
+@media (hover:hover) { .nf-btn:hover { background:var(--s1); } }
 .nf-btn:active { transform:scale(.985); }
 .nf-btn:focus-visible { border-radius:var(--r-2); }
 .nf-btn.nf-quiet { background:var(--quiet); color:var(--ink); box-shadow:none; }
-.nf-btn.nf-quiet:hover { background:var(--quiet-hover); }
+@media (hover:hover) { .nf-btn.nf-quiet:hover { background:var(--quiet-hover); } }
 /* A name with a hyphen in it stays on one line. */
 .nf-keep { white-space:nowrap; }
 /* The idle rabbit: ink on paper, the eyes in the colour behind it, the nose carrot. Its chin rests on the ground line. */

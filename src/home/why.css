@@ -7,7 +7,7 @@
 /* The digs */
 .cross .q-digs>.paned-tabs { gap:var(--sp-1); padding:var(--sp-3); border-right:1px solid var(--hair); background:var(--paper); }
 .cross .q-digs>.paned-tabs [role=tab] { justify-content:flex-start; padding:var(--sp-2) var(--sp-3); font-size:var(--fs-2); text-align:left; }
-.cross .q-digs>.paned-tabs [role=tab]:hover { background:var(--tint-soft); }
+@media (hover:hover) { .cross .q-digs>.paned-tabs [role=tab]:hover { background:var(--tint-soft); } }
 .cross .q-digs>.paned-tabs [role=tab]:active { background:var(--tint-strong); }
 .cross .q-digs>.paned-tabs [role=tab][aria-selected=true] { background:var(--carrot-soft); box-shadow:var(--shadow-edge-carrot); }
 .cross .q-digs>.paned-tabs [role=tab]:focus-visible { outline-offset:-3px; border-radius:var(--r-1); }
@@ -17,7 +17,7 @@
 .cross .q-dig-field { font:500 var(--fs-1)/1.3 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
 .cross .q-digs [aria-selected=true] .q-dig-field { color:var(--carrot-ink); }
 /* A label inside a tab darkens with the tab under the pointer and when pressed, so it stays readable on the tint. */
-.cross .q-digs [role=tab]:not([aria-selected=true]):is(:hover,:active) .q-dig-field { color:var(--soft); }
+.cross .q-digs [role=tab]:not([aria-selected=true]):active .q-dig-field { color:var(--soft); } @media (hover:hover) { .cross .q-digs [role=tab]:not([aria-selected=true]):hover .q-dig-field { color:var(--soft); } }
 .cross .q-dig-name { line-height:1.3; text-wrap:pretty; }
 
 /* One dig: its question, its tallies, its ideas */
@@ -39,13 +39,13 @@
 .cross .q-ideas>.panes>* { display:grid; }
 .cross .q-ideas>.paned-tabs { display:flex; flex-wrap:wrap; gap:var(--sp-2); min-width:0; }
 .cross .q-ideas>.paned-tabs [role=tab] { justify-content:flex-start; gap:var(--sp-2); min-width:var(--tap); padding:var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1); border-radius:var(--r-pill); font-size:var(--fs-2); line-height:1.2; color:var(--soft); box-shadow:var(--shadow-inset-line); }
-.cross .q-ideas>.paned-tabs [role=tab]:hover { background:var(--tint-soft); color:var(--ink); box-shadow:var(--shadow-inset-strong); }
+@media (hover:hover) { .cross .q-ideas>.paned-tabs [role=tab]:hover { background:var(--tint-soft); color:var(--ink); box-shadow:var(--shadow-inset-strong); } }
 .cross .q-ideas>.paned-tabs [role=tab]:active { background:var(--tint-strong); }
 .cross .q-ideas>.paned-tabs [role=tab][aria-selected=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-inset-carrot),var(--lift-1); }
 .cross .q-ideas>.paned-tabs [role=tab]:focus-visible { border-radius:var(--r-pill); }
 .cross .q-tab-id { font:500 var(--fs-1)/1.2 var(--mono); color:var(--label); }
 .cross .q-ideas [aria-selected=true] .q-tab-id { color:var(--carrot-ink); }
-.cross .q-ideas [role=tab]:not([aria-selected=true]):is(:hover,:active) .q-tab-id { color:var(--soft); }
+.cross .q-ideas [role=tab]:not([aria-selected=true]):active .q-tab-id { color:var(--soft); } @media (hover:hover) { .cross .q-ideas [role=tab]:not([aria-selected=true]):hover .q-tab-id { color:var(--soft); } }
 .cross .q-tab-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 /* A dig with many ideas keeps them on one row: the dens sit closer and the names stay in the pane. */
 .cross .q-ideas.q-many>.paned-tabs { gap:var(--sp-1); }
@@ -86,7 +86,7 @@
 .cross .q-prior>div { display:grid; gap:var(--sp-0); }
 .cross .q-prior dd { color:var(--ink); text-wrap:pretty; }
 .cross .q-prior a { font-weight:500; color:var(--ink); text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
-.cross .q-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } .cross .q-prior a:active { color:var(--ink); }
+@media (hover:hover) { .cross .q-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } } .cross .q-prior a:active { color:var(--ink); }
 .cross .q-prior a .icon { width:16px; height:16px; margin-left:var(--sp-1); vertical-align:-3px; color:var(--soft); }
 .cross .q-year { margin-left:var(--sp-2); font:400 var(--fs-1)/1 var(--mono); color:var(--label); }
 

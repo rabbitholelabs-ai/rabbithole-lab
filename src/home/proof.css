@@ -9,7 +9,7 @@
 .cross .proof-name .instrument { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .proof-name .instrument .glow { stroke:var(--carrot); }
 .cross .proof-name img { flex:none; width:20px; height:20px; }
 .cross a.proof-name { margin-inline:calc(-1*var(--sp-2)); padding-inline:var(--sp-2); border-radius:var(--r-1); text-decoration:none; transition:background var(--t-fast),color var(--t-fast); }
-.cross a.proof-name:hover { background:var(--tint); color:var(--carrot-ink); } .cross a.proof-name:active { background:var(--tint-strong); }
+@media (hover:hover) { .cross a.proof-name:hover { background:var(--tint); color:var(--carrot-ink); } } .cross a.proof-name:active { background:var(--tint-strong); }
 /* An app link's pad reaches past its name. On a wide screen both rows stop that far short of the edge, so the pad of the last app stays inside the row. */
 @media (min-width:1081px) { .cross .proof-list { padding-inline-end:var(--sp-2); } }
 /* Just above the fold to one column the names take more of the row, so the apps stay on one line. */

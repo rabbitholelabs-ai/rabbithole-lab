@@ -68,20 +68,20 @@
 /* Actions. Every control has a hover, a press and the shared focus ring. */
 .cross .btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--control); padding:0 var(--sp-4); border-radius:var(--r-2); font-size:var(--fs-3); font-weight:600; line-height:1.2; text-decoration:none; white-space:nowrap; background:var(--carrot); color:var(--on-carrot);
   box-shadow:var(--shadow-btn); transition:background var(--t-fast),transform var(--t-press),box-shadow var(--t-fast); }
-.cross .btn:hover { background:var(--carrot-hover); box-shadow:var(--shadow-btn-hover); }
+@media (hover:hover) { .cross .btn:hover { background:var(--carrot-hover); box-shadow:var(--shadow-btn-hover); } }
 .cross .btn:active { transform:scale(.985); }
 .cross .btn:disabled { opacity:.6; cursor:default; }
 .cross .btn i { font-style:normal; }
 .cross .btn.big { min-height:var(--tap); padding-inline:var(--sp-5); }
-.cross .btn.quiet { background:var(--quiet); color:var(--ink); box-shadow:none; } .cross .btn.quiet:hover { background:var(--quiet-hover); box-shadow:none; }
-.cross .sec.soil .btn.quiet { background:var(--soil-tint-strong); color:var(--cream); } .cross .sec.soil .btn.quiet:hover { background:color-mix(in srgb,var(--white) 20%,transparent); }
+.cross .btn.quiet { background:var(--quiet); color:var(--ink); box-shadow:none; } @media (hover:hover) { .cross .btn.quiet:hover { background:var(--quiet-hover); box-shadow:none; } }
+.cross .sec.soil .btn.quiet { background:var(--soil-tint-strong); color:var(--cream); } @media (hover:hover) { .cross .sec.soil .btn.quiet:hover { background:color-mix(in srgb,var(--white) 20%,transparent); } }
 /* On soil a button keeps its edge but casts no glow. */
-.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet),.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet):hover { box-shadow:var(--shadow-btn-flat); }
+.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet) { box-shadow:var(--shadow-btn-flat); } @media (hover:hover) { .cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet):hover { box-shadow:var(--shadow-btn-flat); } }
 /* A label that changes its words in place: both sit in one cell, so the control keeps its width. */
 .cross .swap { display:grid; justify-items:start; } .cross .swap>span { grid-area:1/1; } .cross .swap>[data-on=false] { visibility:hidden; }
 .cross .more { display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) 0; font-size:var(--fs-3); font-weight:500; color:var(--carrot-ink); text-decoration:none; }
-.cross .more i { font-style:normal; transition:transform var(--t-fast); } .cross .more:hover i { transform:translateX(3px); }
-.cross .more:hover { text-decoration:underline; text-decoration-color:var(--carrot); text-underline-offset:4px; } .cross .more:active { color:var(--ink); }
+.cross .more i { font-style:normal; transition:transform var(--t-fast); } @media (hover:hover) { .cross .more:hover i { transform:translateX(3px); } }
+@media (hover:hover) { .cross .more:hover { text-decoration:underline; text-decoration-color:var(--carrot); text-underline-offset:4px; } } .cross .more:active { color:var(--ink); }
 .cross .sec.soil .more { color:var(--carrot-on-soil); } .cross .sec.soil .more:active { color:var(--cream); }
 
 /* Product interface. `.ui` marks a region of dense interface: the only place, with code, where the smallest size is used. */
@@ -98,7 +98,7 @@
 /* Tabs over panes: a list of choices beside (or above) the pane they open. */
 .cross .paned-tabs { display:grid; align-content:start; }
 .cross .paned-tabs [role=tab] { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); min-height:var(--tap); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); font-size:var(--fs-3); color:var(--p-soft); transition:background var(--t-fast),color var(--t-fast); }
-.cross .paned-tabs [role=tab]:hover { color:var(--p-ink); background:var(--tint); } .cross .paned-tabs [role=tab]:active { background:var(--tint-strong); }
+@media (hover:hover) { .cross .paned-tabs [role=tab]:hover { color:var(--p-ink); background:var(--tint); } } .cross .paned-tabs [role=tab]:active { background:var(--tint-strong); }
 .cross .paned-tabs [role=tab][aria-selected=true] { background:var(--p-quiet); color:var(--p-ink); font-weight:500; }
 
 /* Code */
@@ -110,10 +110,10 @@
 /* Inside the chosen tab the ring sits on --quiet, where carrot is 2.7:1. Carrot-ink is 5.1:1; on soil the soil ring stands. */
 .cross .code-bar [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-ink); } .cross .sec.soil .code-bar [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-lit); }
 .cross .code-bar [role=tab] { min-height:var(--sp-6); padding:var(--sp-1) var(--sp-3); border-radius:var(--r-1); font-size:var(--fs-2); color:var(--soft); white-space:nowrap; transition:background var(--t-fast),color var(--t-fast); }
-.cross .code-bar [role=tab]:hover { color:var(--ink); background:var(--tint); } .cross .code-bar [role=tab]:active { background:var(--tint-strong); }
+@media (hover:hover) { .cross .code-bar [role=tab]:hover { color:var(--ink); background:var(--tint); } } .cross .code-bar [role=tab]:active { background:var(--tint-strong); }
 .cross .code-bar [role=tab][aria-selected=true] { background:var(--quiet); color:var(--ink); font-weight:500; }
 .cross .copy-btn { flex:none; min-height:var(--sp-6); padding:var(--sp-1) var(--sp-3); border-radius:var(--r-1); border:1px solid var(--hair); background:var(--card); font:400 var(--fs-1)/1.4 var(--mono); color:var(--soft); transition:border-color var(--t-fast),color var(--t-fast),background var(--t-fast); }
-.cross .copy-btn:hover,.cross .copy-btn[data-done=true] { border-color:var(--carrot); color:var(--carrot-ink); } .cross .copy-btn:active,.cross .copy-btn[data-done=true] { background:var(--carrot-soft); }
+.cross .copy-btn[data-done=true] { border-color:var(--carrot); color:var(--carrot-ink); } @media (hover:hover) { .cross .copy-btn:hover { border-color:var(--carrot); color:var(--carrot-ink); } } .cross .copy-btn:active,.cross .copy-btn[data-done=true] { background:var(--carrot-soft); }
 .cross .code-note { padding:var(--sp-3) var(--sp-4) 0; font-size:var(--fs-2); color:var(--soft); }
 .cross .code-tabs pre { margin:0; padding:var(--sp-3) var(--sp-4) var(--sp-4); overflow-x:auto; font:400 var(--fs-1)/1.65 var(--mono); color:var(--ink); tab-size:2; }
 /* What the example answers with sits at the foot of its panel, so it stays in one place from tab to tab. */
@@ -125,7 +125,7 @@
 .cross .tok-str { color:var(--carrot-ink); } .cross .tok-note { color:var(--label); }
 .cross .sec.soil .code-tabs { background:var(--soil-veil); border-color:var(--rule); } .cross .sec.soil .code-bar { border-color:var(--rule); } .cross .sec.soil .code-tabs pre { color:var(--cream); }
 .cross .sec.soil .tok-str { color:var(--sun); } .cross .sec.soil .tok-note,.cross .sec.soil .code-note { color:var(--label-soil); }
-.cross .sec.soil .code-bar [role=tab] { color:var(--tan); } .cross .sec.soil .code-bar [role=tab]:hover { color:var(--cream); background:var(--soil-tint); } .cross .sec.soil .code-bar [role=tab][aria-selected=true] { background:var(--soil-tint-strong); color:var(--cream); }
+.cross .sec.soil .code-bar [role=tab] { color:var(--tan); } @media (hover:hover) { .cross .sec.soil .code-bar [role=tab]:hover { color:var(--cream); background:var(--soil-tint); } } .cross .sec.soil .code-bar [role=tab][aria-selected=true] { background:var(--soil-tint-strong); color:var(--cream); }
 .cross .sec.soil .copy-btn { background:transparent; border-color:var(--rule); color:var(--tan); }
 
 /* Chips: a verdict in one word. */
