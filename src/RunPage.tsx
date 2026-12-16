@@ -361,10 +361,11 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   const question = run?.question;
   useEffect(() => { if (!sample) document.title = runTitle({ question, missing }); }, [sample, question, missing]);
 
-  // The same bar as the homepage. A sample report links back to where it was opened from; a private run to the account's runs.
-  const toRuns = inPage(() => { onHome(); setTimeout(() => document.getElementById("runs")?.scrollIntoView(), 50); });
+  // The same bar as the homepage. A sample report links back to where it was opened from; a private run to the account's runs,
+  // in the homepage's Your digs section, which is always there. The homepage lands on the section its address names.
+  const toRuns = inPage(() => { onHome(); history.replaceState(null, "", "/#digs"); });
   const toAsk = inPage(() => { onHome(); setTimeout(() => document.getElementById("topic")?.focus(), 80); });
-  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your runs", href: "/#runs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
+  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your runs", href: "/#digs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
   const header = <TopBar onHome={onHome} links={links} action={{ label: "Start a dig", href: "/", onClick: sample ? undefined : toAsk }} />;
 
   if (missing) return (

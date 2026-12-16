@@ -214,12 +214,14 @@ function App() {
   const home = () => go(null);
   const surface: BarLink = { label: WORDS.surface, href: "/", onClick: inPage(home) };
   const startDig: BarLink = { label: WORDS.dig, href: "/", onClick: inPage(() => { home(); setTimeout(() => document.getElementById("topic")?.focus(), 80); }) };
+  // The visitor's runs are listed in the homepage's Your digs section, which is always there; the homepage lands on it.
+  const yourRuns: BarLink = { label: "Your runs", href: "/#digs", onClick: inPage(() => { home(); history.replaceState(null, "", "/#digs"); }) };
   // While the report's code arrives the page already looks like the report opening: the same bar, the same line.
   // Each screen past the homepage is guarded: if its code does not arrive, it says so rather than leaving the page blank.
   const at = location.search;
   if (runId) return (
     <ScreenGuard at={at}><Suspense fallback={<div className="shell">
-      <TopBar onHome={home} links={[{ label: "Your runs", href: "/#runs" }, { label: "Connect your agent", href: "/#agents" }]} action={{ label: WORDS.dig, href: "/" }} />
+      <TopBar onHome={home} links={[yourRuns, { label: "Connect your agent", href: "/#agents" }]} action={{ label: WORDS.dig, href: "/" }} />
       <main className="runpage"><section className="rp-head"><div className="shell-in rp-in rp-state"><Working>{WORDS.openingRun}</Working></div></section></main>
     </div>}>
       <RunPage key={runId} id={runId} onHome={home} onNewRequest={direct} />
