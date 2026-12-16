@@ -95,20 +95,29 @@
   .cross .q-digs>.paned-tabs [role=tab] { flex:1 1 0; align-items:flex-start; box-shadow:none; }
   .cross .q-digs>.paned-tabs [role=tab][aria-selected=true] { box-shadow:var(--shadow-inset-carrot-soft); }
 }
-/* A phone shows one compact view: the digs by field, the tallies, the dens and one pane that scrolls inside itself. */
+/* A phone shows what a laptop shows, one part under another, less the window's bar and the ids on the dens (the chosen
+   idea names its id). Nothing in the window scrolls on its own, so a swipe always moves the page. The digs share their
+   rows (a subgrid): the tallies, the dens and the chosen idea start at the same place in every dig, and the window keeps
+   the height of the tallest. */
 @media (max-width:760px) {
   .cross .q-win .window-bar { display:none; }
-  .cross .q-digs>.paned-tabs { gap:var(--sp-0); padding:var(--sp-1); }
-  .cross .q-digs>.paned-tabs [role=tab] { flex:1 1 auto; align-items:center; justify-content:center; padding:var(--sp-1) var(--sp-2); }
-  /* The four fields share a row while it holds them (about 22em); a narrower row takes them two and two, not three and one. */
-  .cross .q-digs>.paned-tabs [role=tab] { min-width:clamp(0%, (22em - 100%) * 999, 40%); }
-  .cross .q-dig-field { font:500 var(--fs-2)/1.2 var(--text); letter-spacing:0; text-transform:none; color:var(--soft); }
-  .cross .q-digs [aria-selected=true] .q-dig-field { color:var(--ink); }
-  .cross .q-dig-name,.cross .q-dig-rest,.cross .q-meta,.cross .q-tally>.q-wide,.cross .q-ks { display:none; }
+  /* The digs, each with its field over its name: two to a row where the names fit, one to a row on a narrow phone. */
+  .cross .q-digs>.paned-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(160px,calc(50% - 1px)),1fr)); gap:var(--sp-0); padding:var(--sp-1); }
+  .cross .q-digs>.panes { grid-template-rows:auto auto minmax(0,1fr); }
+  .cross .q-digs>.panes>*,.cross .q-dig { grid-row:1 / -1; grid-template-rows:subgrid; }
   .cross .q-dig { padding:var(--sp-2) var(--sp-3) var(--sp-3); }
-  .cross .q-dig-head { gap:var(--sp-0); }
-  .cross .q-dig-q { min-height:calc(3*1.35em); font-size:var(--fs-2); }
-  .cross .q-tally { gap:var(--sp-1) var(--sp-3); padding-block:0; border:0; }
+  /* A shorter question leaves its room under the question, as on a laptop, so the run details sit on the tallies. */
+  .cross .q-dig-head { grid-template-rows:auto minmax(0,1fr) auto; }
+  .cross .q-dig-q { min-height:0; font-size:var(--fs-2); }
+  /* The run details wrap between items. A separator that would open a line sits outside the box and is clipped. */
+  .cross .q-meta { column-gap:var(--sp-5); overflow:hidden; }
+  .cross .q-meta span { position:relative; }
+  .cross .q-meta span:not(:last-child)::after { content:none; }
+  .cross .q-meta span+span::before { content:"·"; position:absolute; right:100%; width:var(--sp-5); text-align:center; color:var(--label); }
+  /* The tallies in columns: the three counts on one row, the time and the cost under them. */
+  .cross .q-tally { display:grid; grid-template-columns:repeat(3,max-content); align-content:start; gap:var(--sp-1) var(--sp-4); padding-block:var(--sp-2); }
+  .cross .q-tally>div { justify-self:start; }
+  .cross .q-tally [data-k=time] { margin-left:0; }
   .cross .q-ideas>.paned-tabs { gap:var(--sp-1); }
   .cross .q-ideas:not(.q-many)>.paned-tabs { flex-wrap:nowrap; }
   .cross .q-ideas:not(.q-many)>.paned-tabs [role=tab] { gap:var(--sp-1); min-width:0; padding-right:var(--sp-2); }
@@ -116,6 +125,11 @@
   .cross .q-ideas .q-tab-id { display:none; }
   /* On a narrow phone a name takes two lines inside the den's height instead of being cut. */
   .cross .q-ideas .q-tab-name { white-space:normal; }
-  .cross .q-idea { gap:var(--sp-2); height:158px; padding:var(--sp-3) var(--sp-3) var(--sp-5); overflow-y:auto; overscroll-behavior:auto; scrollbar-width:thin; scrollbar-color:var(--hair-strong) transparent;
-    mask-image:linear-gradient(to bottom,black calc(100% - var(--sp-5)),transparent); }
+  /* The chosen idea, whole: its name and verdict on the first row, its four checks on the row under them. */
+  .cross .q-idea { gap:var(--sp-2); padding:var(--sp-3); }
+  .cross .q-ks { order:1; flex-basis:100%; flex-wrap:wrap; }
+}
+/* On the narrowest phones the counts take one column and the time and the cost the next. */
+@media (max-width:480px) {
+  .cross .q-tally { grid-template-columns:repeat(2,max-content); grid-template-rows:repeat(3,auto); grid-auto-flow:column; }
 }
