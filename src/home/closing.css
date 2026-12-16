@@ -3,7 +3,7 @@
 .cross .closing-say { display:grid; gap:var(--sp-3); }
 .cross .closing-line { font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:pretty; }
 .cross .closing-agent { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-2); font-size:var(--fs-2); color:var(--soft); }
-.cross .closing-agent .icon { width:14px; height:14px; }
+.cross .closing-agent .icon { width:16px; height:16px; }
 
 /* Your digs: the title and its note on one side, the list (or the line that stands in for it) on the other. */
 .cross .closing-runs { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--sp-3) var(--sp-f3); align-items:start; padding-top:var(--sp-5); border-top:1px solid var(--hair); scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); }
@@ -52,7 +52,7 @@
 .cross .footer-col h3 { padding-bottom:var(--sp-2); font:400 var(--fs-2)/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
 .cross .footer-col li a { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--sp-6); font-size:var(--fs-2); line-height:1.4; color:var(--tan); text-decoration:none; transition:color var(--t-fast); }
 .cross .footer-col li a:hover { color:var(--carrot-lit); } .cross .footer-col li a:active { color:var(--cream); }
-.cross .footer-col li a .icon { width:14px; height:14px; opacity:.7; }
+.cross .footer-col li a .icon { width:16px; height:16px; opacity:.7; }
 .cross .footer-legal { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-6); padding-top:var(--sp-4); border-top:1px solid var(--rule); }
 .cross .footer-legal p { flex:1 1 20em; max-width:46em; font-size:var(--fs-2); line-height:1.45; color:var(--label-soil); text-wrap:pretty; }
 .cross .footer-up { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--control); font-size:var(--fs-2); font-weight:500; color:var(--cream); text-decoration:none; transition:color var(--t-fast); }

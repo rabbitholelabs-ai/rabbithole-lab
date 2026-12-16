@@ -33,7 +33,7 @@
 .cross .rec-claim { font:500 var(--fs-5)/var(--row) var(--display); letter-spacing:-.015em; color:var(--ink); text-wrap:pretty; }
 .cross .rec-prior { margin-top:var(--row); }
 .cross .rec-prior a { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:4px; overflow-wrap:anywhere; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
-.cross .rec-tail { white-space:nowrap; } .cross .rec-prior .icon { width:14px; height:14px; margin-left:var(--sp-1); vertical-align:-2px; }
+.cross .rec-tail { white-space:nowrap; } .cross .rec-prior .icon { width:16px; height:16px; margin-left:var(--sp-1); vertical-align:-3px; }
 .cross .rec-year { display:inline-block; margin-left:var(--sp-2); font:400 var(--fs-1)/1 var(--mono); color:var(--label); }
 
 /* The stamp: three short lines, so it stands beside the question without crowding it. */
