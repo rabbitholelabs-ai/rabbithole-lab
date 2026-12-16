@@ -62,7 +62,7 @@ export const COPY = {
     deep: "Rabbithole’s own hardware",
     beats: [
       { id: "goal", name: "The goal", caption: "A person tells their own agent what they want. The agent calls Rabbithole." },
-      { id: "dig", name: "The dig", caption: "Rabbithole reviews the field: {searches} searches, {sources} sources. A weak idea is struck down." },
+      { id: "dig", name: "The dig", caption: "Rabbithole reviews the field: {searches} searches, {sources} sources. An idea that may already be known is struck down." },
       { id: "question", name: "The question", caption: "The surviving idea becomes a question worth testing, with its checks fixed in advance." },
       { id: "launch", name: "Launch", caption: "The person sets a budget and compute hours, then launches. That approval is all Rabbithole asks." },
       { id: "methods", name: "Two methods", caption: "One encrypted input, two methods. Everything else is held the same." },
