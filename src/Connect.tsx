@@ -8,6 +8,7 @@ import mcpIcon from "./assets/clients/mcp.svg";
 import { MCP_TOOLS } from "../packages/contracts/src/index.ts";
 import { AGENT_ACCESS, api, API_BASE, DOCS_API_BASE, type ApiKey, ApiFailure, type NewApiKey } from "./api";
 import { Icon } from "./brand/icons";
+import { COPY } from "./home/copy";
 import { CopyButton } from "./home/primitives";
 import { supabase } from "./data";
 import { ALPHA_LIMITS, snippets } from "./runlogic";
@@ -41,7 +42,8 @@ export function connectionFromHash(hash: string): ConnectionView | null {
 }
 
 // The first thing to paste once the app is connected: a free check that starts nothing.
-const FIRST_PROMPT = "Use Rabbithole to check a research question about finding new planets. Show me the scope and the spending cap, then stop before you start.";
+// The same first prompt as the homepage, built on the featured goal.
+const FIRST_PROMPT = COPY.agents.prompt;
 
 function CopyBlock({ text, label }: { text: string; label: string }) {
   // Long addresses may break after a slash, never inside a word.
@@ -84,7 +86,7 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
       <p>{client === "cursor" ? "In Cursor’s MCP settings, open your user MCP configuration and add this entry under mcpServers. Keep any other servers you already use." : "Add this server to the private configuration of an MCP app that supports HTTP and bearer keys."} Replace YOUR_API_KEY with your Rabbithole key.</p>
       <CopyBlock text={s.json} label="Copy the MCP configuration" />
     </>}
-    <p className="ag-try">Check a question for free in your app</p>
+    <p className="ag-try">Try a goal for free in your app</p>
     <CopyBlock text={FIRST_PROMPT} label="Copy the prompt" />
   </div>;
 }

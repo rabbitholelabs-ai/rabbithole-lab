@@ -207,7 +207,7 @@ export const COPY = {
       sdk: "Build the SDK from the repository. The check is free.",
       curl: "A free check. It starts nothing and spends nothing.",
     },
-    prompt: "Use Rabbithole to check a research question about why some songs get stuck in your head. Show me the scope and the spending cap, then stop before you start.",
+    prompt: "Use Rabbithole on this goal: find a way to make encrypted calculations more accurate. Show me the scope and the spending cap, then stop before you start.",
     // What each example answers with. The answers themselves are built from the contract, in Agents.tsx.
     answers: {
       prompt: { title: "Your agent gets back", state: "Tool result" },

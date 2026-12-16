@@ -28,8 +28,8 @@ const ROWS: Row[] = [
   ...digRow("exoplanets", null),
 ];
 
-// ---- Four ways to make the same free check. Each asks the question of a recorded dig.
-const ASKED = SPECIMENS.find((s) => s.slug === "earworms")?.question ?? SPECIMENS[0].question;
+// ---- Four ways to make the same free check. Each one sends the featured goal, word for word.
+const ASKED = ENCRYPTED.goal;
 const AUTH = `"Authorization: Bearer $RABBITHOLE_API_KEY"`;
 // The SDK already points at the hosted service and reads the key from the shell. Any other deployment names its address.
 const HOSTED = DOCS_API_BASE !== API_BASE;
