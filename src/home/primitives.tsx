@@ -243,4 +243,3 @@ export function strata(rows: number, cols: number, from = 0, to = 1) {
     }).join("");
   }).join("\n");
 }
-export const Strata = ({ rows, from, to, className = "" }: { rows: number; from?: number; to?: number; className?: string }) => <pre className={`strata ${className}`} aria-hidden="true">{strata(rows, 240, from, to)}</pre>;

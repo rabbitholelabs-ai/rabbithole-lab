@@ -7,8 +7,9 @@ import { Icon } from "../brand/icons";
 import { Connect, connectionFromHash, PICKER } from "../Connect";
 import { EARWORM_EXAMPLE_URL } from "../example-route";
 import { COPY } from "./copy";
+import { Ground } from "./Ground";
 import { fill, History, historyLine, ResultCard, Say } from "./parts";
-import { type CodeTab, CodeTabs, Head, Section, Strata, useMedia, Window } from "./primitives";
+import { type CodeTab, CodeTabs, Head, Section, useMedia, Window } from "./primitives";
 import { SPECIMENS } from "./specimens";
 import { ENCRYPTED, studyUrl, totalHours, TRAILS } from "./study";
 import "./agents.css";
@@ -203,7 +204,7 @@ export function Agents() {
   const connect = (
     <div className="ag-pane ag-connect" key="connect" id="connect" tabIndex={-1} role="region" aria-label="Connect your agent">
       <Window className="ag-terminal" title={C.interfaces} state={COPY.nav.stage}>
-        <Strata rows={48} from={.35} to={.8} />
+        <Ground rows={48} from={.35} to={.8} grains={[2, 5]} />
         <Connect view={connection} onChange={setConnection} />
       </Window>
     </div>
