@@ -61,9 +61,12 @@ export function Ask({ typed, onStart, onDirect, big, label, extra }: { typed: Ty
   );
 }
 
-/** Scrolls to the first goal box and puts the cursor in it. */
+/** Puts the cursor in a goal box: one already in full view below the bar, or else the first, scrolled to. */
 export function focusAsk() {
-  const el = document.getElementById("topic");
-  el?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const top = document.querySelector(".cross .bar")?.getBoundingClientRect().bottom ?? 0;
+  const inView = [...document.querySelectorAll<HTMLTextAreaElement>(".cross textarea[name=start]")]
+    .find((box) => { const r = box.getBoundingClientRect(); return r.height > 0 && r.top >= top && r.bottom <= innerHeight; });
+  const el = inView ?? document.getElementById("topic");
+  if (!inView) el?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   el?.focus({ preventScroll: true });
 }
