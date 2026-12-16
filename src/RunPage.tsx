@@ -492,7 +492,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
               <table className="prov"><thead><tr><th scope="col">Source</th><th scope="col">Searches</th><th scope="col">Failed</th><th scope="col">Results</th></tr></thead>
                 <tbody>{report.coverage.providers.map((p) => <tr key={p.provider}><th scope="row">{p.provider === "datacite" ? "DataCite" : SOURCE_LABEL[p.provider]}</th><td>{p.searches}</td><td className={p.failed ? "bad" : ""}>{p.failed}</td><td>{p.results}</td></tr>)}</tbody></table>
               {failed.length ? <><h3>Failed searches</h3><ul className="failed">{failed.map((q) => <li key={q.at + q.query}>{q.provider}: “{q.query}”</li>)}</ul><p className="fine">A failed search is different from a search that found nothing. Coverage is narrower than planned.</p></> : <p className="fine">No searches failed.</p>}
-              <details><summary>All {report.coverage.queries.length} queries</summary><ul className="queries">{report.coverage.queries.map((q) => <li key={q.at + q.query + q.provider}><em>{q.provider}</em> {q.query} <span>{q.ok ? `${q.results} results` : "failed"}</span></li>)}</ul></details>
+              <details><summary>All {report.coverage.queries.length} queries</summary><ul className="queries" tabIndex={0} aria-label="Search queries">{report.coverage.queries.map((q) => <li key={q.at + q.query + q.provider}><em>{q.provider}</em> {q.query} <span>{q.ok ? `${q.results} results` : "failed"}</span></li>)}</ul></details>
             </div>
             {!sample && <div className="fact">
               <h2>Usage</h2>
@@ -534,7 +534,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
         {/* 6. Activity */}
         <details className="activity" open={active}>
           <summary>Activity ({events.length} events)</summary>
-          {events.length ? <ol className="feed-list">{[...events].reverse().map((e) => <li key={e.id} className={e.type.replace(".", "-")}><time dateTime={e.at}>+{elapsed(start, e.at)}</time><span>{e.message}</span><em>{e.phase === "finished" ? "finished" : `${e.phase}, cycle ${e.cycle}`}</em></li>)}</ol> : <p className="fine">No activity yet.</p>}
+          {events.length ? <ol className="feed-list" tabIndex={0} aria-label="Activity, newest first">{[...events].reverse().map((e) => <li key={e.id} className={e.type.replace(".", "-")}><time dateTime={e.at}>+{elapsed(start, e.at)}</time><span>{e.message}</span><em>{e.phase === "finished" ? "finished" : `${e.phase}, cycle ${e.cycle}`}</em></li>)}</ol> : <p className="fine">No activity yet.</p>}
         </details>
 
         {/* The sample was adapted from an earlier lab: it has a revision and a date, and no engine or contract of its own to name. */}
