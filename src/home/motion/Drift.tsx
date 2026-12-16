@@ -2,7 +2,7 @@
 // words are, a sheet of monospace characters, and the pixel drawings that come and go in the grid's cells.
 // Nothing here runs on import, so the homepage can still be drawn to HTML when the site is built.
 
-/** The soil ramp, light to heavy. The same characters as `Strata` in primitives. */
+/** The soil ramp, light to heavy. The same characters as `strata()` in primitives. */
 const SPECKS = " .·.:·°:;o+*x%#";
 /** One character cell in CSS pixels: Geist Mono 11px on a 13px line. */
 export const CW = 9, CH = 13;
