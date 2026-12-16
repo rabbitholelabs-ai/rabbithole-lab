@@ -104,6 +104,8 @@ form button { color:var(--on-carrot); }
 @media (hover:hover) { .options button:hover { border-color:var(--carrot); color:var(--carrot-ink); } .options button:hover::after { color:var(--carrot-ink); transform:translateX(3px); } }
 .ask form.small { display:flex; align-items:center; gap:var(--sp-2); margin-top:var(--sp-2); padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4); border-radius:var(--r-2); box-shadow:none; transition:border-color var(--t-fast); }
 .ask form.small input { flex:1; min-width:0; font:inherit; font-size:var(--fs-3); border:0; outline:0; background:none; color:var(--ink); padding:var(--sp-2) 0; } .ask form.small input::placeholder { color:var(--label); }
+/* The answer field's ring goes round the whole box, which is what reads as the field; not while the box's own button has focus. */
+.ask form.small:has(input:focus-visible) { outline:3px solid var(--carrot); outline-offset:3px; }
 .retry { display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-1); margin-top:var(--sp-4); } .retry .sbtn { margin-bottom:var(--sp-2); }
 
 /* The request as a document */

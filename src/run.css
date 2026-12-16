@@ -5,9 +5,9 @@
 /* ---------- The request card ---------- */
 .request .block,.request legend,.request .legend-label { display:block; margin:var(--sp-6) 0 var(--sp-2); padding:0; font:600 var(--fs-3)/1.4 var(--text); } .request .block:first-of-type { margin-top:var(--sp-5); }
 .opt { margin-left:var(--sp-2); font:400 var(--fs-1)/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.request textarea,.adder input { display:block; width:100%; border:1px solid var(--hair-strong); border-radius:var(--r-1); padding:var(--sp-3) var(--sp-3); background:var(--paper); color:var(--ink); font:inherit; font-size:var(--fs-3); line-height:1.5; outline:0; transition:border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast); }
+.request textarea,.adder input { display:block; width:100%; border:1px solid var(--hair-strong); border-radius:var(--r-1); padding:var(--sp-3) var(--sp-3); background:var(--paper); color:var(--ink); font:inherit; font-size:var(--fs-3); line-height:1.5; transition:border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast); }
 .request textarea { resize:vertical; } .request textarea::placeholder,.adder input::placeholder { color:var(--label); }
-.request textarea:focus,.adder input:focus { border-color:var(--carrot); background:var(--card); box-shadow:var(--shadow-ring-soft); outline:0; }
+.request textarea:focus,.adder input:focus { border-color:var(--carrot); background:var(--card); box-shadow:var(--shadow-ring-soft); }
 .request .q-input { font:500 var(--fs-5)/1.3 var(--display); letter-spacing:-.01em; min-height:96px; }
 .count-line { text-align:right; padding-top:var(--sp-2); font-variant-numeric:tabular-nums; }
 .request fieldset { border:0; padding:0; margin:0; min-width:0; } .request legend,.request .legend-label { margin-top:0; }
@@ -154,7 +154,7 @@
 .launch-input input { appearance:textfield; } .launch-input input::-webkit-inner-spin-button,.launch-input input::-webkit-outer-spin-button { appearance:none; margin:0; }
 .launch-input i { font:400 var(--fs-2)/1.2 var(--mono); color:var(--soft); white-space:nowrap; }
 @media (hover:hover) { .launch-input:hover { border-color:var(--label); } }
-.launch-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); } .launch-input:has([aria-invalid=true]) { border-color:var(--carrot-ink); }
+.launch-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); outline:3px solid transparent; outline-offset:3px; } .launch-input:has([aria-invalid=true]) { border-color:var(--carrot-ink); }
 /* The hint and a problem take the same place, so the card keeps its height when one replaces the other. */
 .launch-says { display:grid; margin-top:var(--sp-3); } .launch-says>* { grid-area:1 / 1; } .launch-says [data-off] { visibility:hidden; }
 .launch-problem { font-size:var(--fs-2); line-height:1.45; font-weight:500; color:var(--carrot-ink); }

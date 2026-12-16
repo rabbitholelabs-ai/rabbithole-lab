@@ -59,9 +59,9 @@
 /* The goal box */
 .cross .asker { text-align:left; } .cross .asker.big { max-width:640px; margin-inline:auto; }
 .cross .topic-label { display:block; margin-bottom:var(--sp-3); text-align:center; font:400 var(--fs-2)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .asker .ask-card { display:flex; align-items:center; gap:var(--sp-2); max-width:none; padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border:0; border-radius:var(--r-3); background:var(--card); box-shadow:var(--shadow-ask); transition:box-shadow var(--t-fast); }
+.cross .asker .ask-card { display:flex; align-items:center; gap:var(--sp-2); max-width:none; padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border:0; border-radius:var(--r-3); background:var(--card); box-shadow:var(--shadow-ask); transition:box-shadow var(--t-fast); outline:1px solid transparent; outline-offset:-1px; }
 @media (hover:hover) { .cross .asker .ask-card:hover { box-shadow:var(--shadow-ask-hover); } }
-.cross .asker .ask-card:focus-within { box-shadow:var(--shadow-ask-focus); }
+.cross .asker .ask-card:focus-within { box-shadow:var(--shadow-ask-focus); outline:3px solid transparent; outline-offset:3px; }
 .cross .ask-card .rabbit { flex:none; width:20px; fill:var(--hair-strong); } .cross .ask-card .eye,.cross .ask-card .nose { fill:var(--card); }
 .cross .asker textarea { display:block; flex:1; min-width:0; min-height:2.5em; max-height:5.5em; field-sizing:content; resize:none; padding:var(--sp-2) 0; border:0; outline:0; border-radius:0; background:none; box-shadow:none; font:inherit; font-size:var(--fs-4); line-height:1.5; color:var(--ink); scroll-margin-block:var(--sp-9); }
 /* The example goal is never cut: in a narrow box it wraps to a second line. */
