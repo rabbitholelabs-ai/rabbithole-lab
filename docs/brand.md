@@ -65,7 +65,7 @@ In code: `<Rabbit pose="digging" />`. The older `<Rabbit asleep />` still works.
 - All four drawings are 44 units tall. Set the height, not the width, when poses sit in a row, so they line up.
 - Smallest sizes: idle and asleep at 14px wide, digging and leaping at 24px tall.
 - Asleep may be dimmed to 60% and ringed in `--struck`. Leaping may be ringed in `--leaf`.
-- Movement: digging may rock gently for as long as the work lasts. Leaping moves once, then rests. Idle and asleep stay still.
+- Movement: digging may rock gently for as long as the work lasts. Leaping moves once, then rests. Idle and asleep stay still, apart from the mark in the homepage's top bar, which twitches an ear and blinks (section 7).
 - No new poses, costumes, speech bubbles or expressions without adding them here first.
 - The role tints already used inside the run view (a pink reviewer, a yellow note-taker) are left as they are. Do not add more.
 
@@ -334,7 +334,8 @@ Most cards need no shadow at all: a hairline border is enough. Use `--lift-2` fo
 
 **What may loop.** Only things that are truly ongoing:
 
-- the digging rabbit, while a run is working;
+- the digging rabbit, while a run is working, and in the homepage replay while it plays the dig;
+- the rabbit in the homepage's top bar, as the one exception: every six seconds or so its right ear twitches, and it blinks. No other rabbit moves while nothing is working;
 - a live dot or a typing caret, while something is live;
 - the slow ground behind the hero (tunnels and drifting specks), at 30 frames a second or fewer, paused when off screen or when the tab is hidden;
 - the soil specks wherever they appear (the footer under the wordmark included): a few grains change every few hundred milliseconds, so the ground reads as alive. Same limits: paused when off screen or when the tab is hidden, one still frame under reduced motion.
