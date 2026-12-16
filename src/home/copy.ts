@@ -152,7 +152,7 @@ export const COPY = {
     },
     budgetLabel: "Budget",
     budgetUnit: "in US dollars",
-    budgetHint: "The most this experiment may spend.",
+    budgetHint: "The budget is the most it may spend.",
     hoursLabel: "Compute hours",
     hoursUnit: "hours",
     hoursHint: "This study used {hours}.",
