@@ -315,8 +315,8 @@ export const COPY = {
     h2: { before: "Go down. Come back with ", accent: "something new", after: "." },
     line: "Give the lab a goal and see what comes back up.",
     askLabel: "Name your goal", // must differ from hero.ask.label, which the browser checks find by label
-    agentLine: "Are you an agent?",
-    agentLink: "Read the API description",
+    agentLine: "Are you an AI agent?",
+    agentLink: "Open the API reference",
     runs: {
       title: "Your digs",
       empty: "No digs yet. Your first one will show up here.",

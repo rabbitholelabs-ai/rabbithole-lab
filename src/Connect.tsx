@@ -63,7 +63,7 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
     {mode === "default" && <details className="ag-start"><summary>Start a research run</summary>
       <p>This request starts a run with a spending cap. Use the same idempotency key when retrying.</p>
       <CopyBlock text={s.startRun} label="Copy the start request" /></details>}
-    <a className="more ag-ref" href={`${DOCS_API_BASE}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI reference<i aria-hidden="true">›</i></a>
+    <a className="more ag-ref" href={`${DOCS_API_BASE}/openapi.json`} target="_blank" rel="noreferrer">Open the API reference<i aria-hidden="true">›</i></a>
   </div>;
   return <div className="ag-snip">
     {client === "claude" && <div className="ag-format"><label htmlFor="claude-format">Use with</label><select id="claude-format" value={mode} onChange={e => setMode(e.target.value)}>
