@@ -103,9 +103,16 @@ export function willWont(c: Card): { will: string; wont: string } {
   const cycles = c.max_cycles === 1 ? "one cycle" : `up to ${c.max_cycles} cycles`;
   return {
     will: `It will search ${sources} for titles and abstracts, propose competing hypotheses, try to knock each one down against fixed review criteria, and propose a test, over ${cycles}${c.include_datasets ? ", and look for datasets on DataCite for proposed tests" : ""}. It stops at an estimated ${money(c.max_cost_usd)}.`,
-    wont: "It won't read full texts, run experiments or show the run to anyone else. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
+    wont: "It won't read full texts or show the run to anyone else, and it won't run a proposed test until you approve its budget and compute hours on the report. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
   };
 }
+
+/** What a report's proposed tests are, in the website's words: a test runs once the person approves it. */
+export const PROPOSED_TESTS = "A proposed test runs only after you approve its budget and compute hours.";
+
+/** A report's limitations as its page shows them. The contract's line about experiments describes the review on its
+ *  own; the page, which carries the launch step, says it as PROPOSED_TESTS. Downloads keep the contract's words. */
+export const shownLimitations = (lines: readonly string[]) => [...new Set(lines.map((line) => (/^No experiment was run\b/.test(line) ? PROPOSED_TESTS : line)))];
 
 /* ---------- Run status ---------- */
 

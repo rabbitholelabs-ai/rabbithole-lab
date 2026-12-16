@@ -7,7 +7,7 @@ import { type BarLink, inPage, TopBar, Working } from "./shell/TopBar";
 import {
   CANDIDATE_STATUS, candidateGroups, candidateNote, dollars, elapsed, failedSearches, focusCandidate, isActive, lastWorkingPhase, LAUNCH_HINT, LAUNCH_MAX, LAUNCH_STUDY,
   type Launch, type LaunchForm, launchForm, launchKey, type LaunchProblem, MARK, mergeEvents, money, OUTCOME_TEXT, parseLaunch, priorComparison, progress, queueLaunch,
-  runTitle, SOURCE_LABEL, soFar, STATUS_LABEL, statusDetail, stopReasonText, tally, uncertainty, validateLaunch,
+  runTitle, shownLimitations, SOURCE_LABEL, soFar, STATUS_LABEL, statusDetail, stopReasonText, tally, uncertainty, validateLaunch,
 } from "./runlogic";
 import "./run.css";
 
@@ -507,7 +507,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             </div>
             <div className="fact">
               <h2>Limitations</h2>
-              <ul className="lims">{report.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+              <ul className="lims">{shownLimitations(report.limitations).map((l) => <li key={l}>{l}</li>)}</ul>
             </div>
           </section>
 

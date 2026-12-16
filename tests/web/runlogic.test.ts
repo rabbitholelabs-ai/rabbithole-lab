@@ -4,7 +4,7 @@ import { reportProblems, type RunEvent, type RunView, STOP_REASONS, validateRequ
 import { fixture, FIXTURE_IDS } from "../../src/fixtures.ts";
 import {
   addPhrase, ALPHA_LIMITS, elapsed, apiBaseFrom, CAPS, candidateGroups, candidateNote, cardFromPrepared, cardToRequest, checkCard, CYCLES, lastWorkingPhase,
-  mergeEvents, newCard, priorComparison, progress, runTitle, snippets, soFar, statusLine, STOP_REASON, stopReasonText, uncertainty, willWont,
+  mergeEvents, newCard, priorComparison, progress, PROPOSED_TESTS, runTitle, shownLimitations, snippets, soFar, statusLine, STOP_REASON, stopReasonText, uncertainty, willWont,
 } from "../../src/runlogic.ts";
 
 const q = "Why do some songs get stuck in your head for hours?";
@@ -65,7 +65,19 @@ test("the will and won't line reflects the card", () => {
   assert.match(w.will, /one cycle/);
   assert.match(w.will, /datasets on DataCite/);
   assert.match(w.will, /\$0\.25/);
-  assert.match(w.wont, /won't read full texts, run experiments/);
+  assert.match(w.wont, /won't read full texts or show the run to anyone else/);
+  // The experiment is part of the product: it waits for the person's approval, and the card says so plainly.
+  assert.match(w.wont, /won't run a proposed test until you approve its budget and compute hours/);
+  assert.doesNotMatch(w.wont, /run experiments|not run|preview|simulated/i);
+});
+
+test("a report page says the standard limitations without a hedge, and keeps every other line", () => {
+  const lines = fixture("fixture").report!.limitations;
+  const shown = shownLimitations(lines);
+  assert.equal(shown.length, lines.length);
+  assert.ok(shown.includes(PROPOSED_TESTS));
+  for (const line of shown) assert.doesNotMatch(line, /not run|preview|illustrat|simulated|coming/i, line);
+  assert.deepEqual(shown.filter((line) => line !== PROPOSED_TESTS), lines.filter((line) => !/^No experiment was run/.test(line)));
 });
 
 const run = (over: Partial<RunView>) => ({ ...fixture("fixture").run, ...over });
