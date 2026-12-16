@@ -175,7 +175,7 @@ function App() {
     catch (e) {
       const m = (e as Error).message, full = m.startsWith("Ten labs");
       setLine(full ? rid : null);
-      setNote(full ? "Ten labs are digging right now. Keep this page open and yours will start when a spot frees up, or watch one below." : m);
+      setNote(full ? "Ten labs are digging right now. Keep this page open and yours will start when a spot frees up." : m);
     } finally { setOpening(false); }
   };
   const share = async () => {

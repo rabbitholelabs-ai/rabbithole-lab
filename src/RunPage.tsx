@@ -409,7 +409,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
       <section className={`rp-head ${run.status}`} aria-labelledby="rp-q">
         <div className="shell-in rp-in">
           {/* The words are unchanged; the first three are set as a bracketed label. */}
-          <p className="kicker">{sample ? <b>Public lab example</b> : <><b>Private dig</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
+          <p className="kicker">{sample ? <b>Sample report</b> : <><b>Private dig</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
           <h1 id="rp-q">{run.question}</h1>
           <p className="status-line" role="status" aria-live="polite"><span className={`pill-status ${run.status}`}>{STATUS_LABEL[run.status]}</span>{statusDetail(run)}</p>
           <Steps run={run} events={events} />
