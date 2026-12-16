@@ -5,15 +5,18 @@ import { Home } from "./Home";
 import { COPY } from "./home/copy";
 import { YourRuns } from "./Runs";
 import { type Card, cardFromPrepared, newCard } from "./runlogic";
+import { screenCode } from "./screen-code";
+import { ScreenGuard } from "./ScreenGuard";
 import { type BarLink, inPage, TopBar, Working } from "./shell/TopBar";
 import type { Draft } from "./Start";
 import "./style.css";
 
 // The homepage is all that most visitors open, so the screens past it are fetched when one is first on its way:
 // the run report on its own, and the request card, the guided start and the lab view together (src/inside.ts).
-const RunPage = lazy(() => import("./RunPage").then((m) => ({ default: m.RunPage })));
+// A screen whose code does not arrive is caught by its ScreenGuard, below.
+const RunPage = lazy(() => screenCode(import("./RunPage")).then((m) => ({ default: m.RunPage })));
 const inside = () => import("./inside");
-const part = <K extends keyof Awaited<ReturnType<typeof inside>>>(name: K) => lazy(() => inside().then((m) => ({ default: m[name] })));
+const part = <K extends keyof Awaited<ReturnType<typeof inside>>>(name: K) => lazy(() => screenCode(inside()).then((m) => ({ default: m[name] })));
 const RequestCard = part("RequestCard"), RequestDraft = part("RequestDraft"), RequestHelp = part("RequestHelp");
 const Start = part("Start"), Spec = part("Spec"), Hole = part("Hole");
 const Feed = part("Feed"), Stats = part("Stats"), Trace = part("Trace");
@@ -102,10 +105,11 @@ function App() {
   }, []);
 
   // The inner screens are asked for as soon as one is on its way: when the address names one, or at the visitor's first touch of the homepage.
+  // This early fetch stays quiet if it fails: the screen deals with it when it opens, and nothing reloads under a visitor who is typing.
   const inner = Boolean(id || card || draft);
   useEffect(() => {
-    if (inner) { void inside(); return; }
-    const warm = () => void inside();
+    const warm = () => { inside().catch(() => {}); };
+    if (inner) { warm(); return; }
     addEventListener("pointerdown", warm, { once: true, passive: true });
     addEventListener("keydown", warm, { once: true });
     return () => { removeEventListener("pointerdown", warm); removeEventListener("keydown", warm); };
@@ -206,16 +210,18 @@ function App() {
   const surface: BarLink = { label: WORDS.surface, href: "/", onClick: inPage(home) };
   const startDig: BarLink = { label: WORDS.dig, href: "/", onClick: inPage(() => { home(); setTimeout(() => document.getElementById("topic")?.focus(), 80); }) };
   // While the report's code arrives the page already looks like the report opening: the same bar, the same line.
+  // Each screen past the homepage is guarded: if its code does not arrive, it says so rather than leaving the page blank.
+  const at = location.search;
   if (runId) return (
-    <Suspense fallback={<div className="shell">
+    <ScreenGuard at={at}><Suspense fallback={<div className="shell">
       <TopBar onHome={home} links={[{ label: "Your runs", href: "/#runs" }, { label: "Connect your agent", href: "/#agents" }]} action={{ label: WORDS.dig, href: "/" }} />
       <main className="runpage"><section className="rp-head"><div className="shell-in rp-in rp-state"><Working>{WORDS.openingRun}</Working></div></section></main>
     </div>}>
       <RunPage key={runId} id={runId} onHome={home} onNewRequest={direct} />
-    </Suspense>
+    </Suspense></ScreenGuard>
   );
   if (card) return (
-    <div className="shell">
+    <ScreenGuard at={at}><div className="shell">
       <TopBar onHome={home} links={[surface]} />
       <main className="compose">
         <div className="shell-in compose-in"><Suspense fallback={<section className="compose-intro"><Working>{WORDS.openingRequest}</Working></section>}>
@@ -228,14 +234,14 @@ function App() {
           <section className="compose-card"><RequestCard key={card.key} initial={card.card} labName={card.labName} onStarted={goRun} /></section>
         </Suspense></div>
       </main>
-    </div>
+    </div></ScreenGuard>
   );
   if (!id && !draft) return (
     <Home key={fresh} typed={typed} onStart={begin} onDirect={direct}
       labs={<><YourRuns onOpen={goRun} />{list(WORDS.earlier, mine, LEGACY_MINE)}</>} />
   );
   if (!id) return (
-    <div className="shell">
+    <ScreenGuard at={at}><div className="shell">
       <TopBar onHome={home} links={[surface]} />
       <main className="compose">
         <div className="shell-in compose-in"><Suspense fallback={<section className="compose-intro"><Working>{WORDS.openingGuide}</Working></section>}>
@@ -246,10 +252,10 @@ function App() {
           <section className="compose-card"><RequestDraft {...draft!} /></section>
         </Suspense></div>
       </main>
-    </div>
+    </div></ScreenGuard>
   );
   return (
-    <div className="shell lab-shell">
+    <ScreenGuard at={at}><div className="shell lab-shell">
       <TopBar onHome={home} links={[surface]} action={startDig} />
       <main className="inside">
         <section className="surface">
@@ -274,7 +280,7 @@ function App() {
             </> : <div className="empty" />}</Suspense>
         </section>
       </main>
-    </div>
+    </div></ScreenGuard>
   );
 }
 
