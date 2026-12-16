@@ -8,7 +8,7 @@ from browser_guest import mock_guest
 
 def check_agent_links(page, origin):
     # The first fragment is a cold load, the rest are same-document changes.
-    for slug, name in (("chatgpt", "ChatGPT"), ("cursor", "Cursor"), ("copilot", "GitHub Copilot"), ("gemini", "Gemini CLI"), ("other", "Another app"), ("claude", "Claude")):
+    for slug, name in (("chatgpt", "ChatGPT"), ("cursor", "Cursor"), ("copilot", "GitHub Copilot"), ("gemini", "Gemini CLI"), ("other", "Any MCP app"), ("claude", "Claude")):
         page.goto(origin + "/#connect-" + slug)
         heading = page.get_by_role("heading", name=name, exact=True)
         expect(heading).to_be_focused()

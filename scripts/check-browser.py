@@ -77,7 +77,7 @@ def check_journey(browser, origin, width):
         marks = picker.locator("img")
         expect(marks).to_have_count(6)
         assert marks.evaluate_all("(imgs) => imgs.every(img => img.complete && img.naturalWidth > 0)")
-        for app in ("ChatGPT", "Cursor", "GitHub Copilot", "Gemini CLI", "Another app", "Claude", "API & SDK"):
+        for app in ("ChatGPT", "Cursor", "GitHub Copilot", "Gemini CLI", "Any MCP app", "Claude", "API & SDK"):
             choice = page.get_by_role("button", name=app, exact=True)
             choice.focus()
             choice.press("Enter")

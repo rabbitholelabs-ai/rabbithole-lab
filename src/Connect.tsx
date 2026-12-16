@@ -28,7 +28,7 @@ const APPS = [
   { id: "copilot", label: "GitHub Copilot", icon: copilotIcon },
   { id: "gemini", label: "Gemini CLI", icon: geminiIcon },
   { id: "chatgpt", label: "ChatGPT", icon: chatgptIcon },
-  { id: "other", label: "Another app", icon: mcpIcon },
+  { id: "other", label: "Any MCP app", icon: mcpIcon },
 ] as const;
 type Client = (typeof APPS)[number]["id"] | "developer";
 export type ConnectionView = { client: Client; opened: boolean };
