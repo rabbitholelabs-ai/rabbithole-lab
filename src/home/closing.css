@@ -31,7 +31,13 @@
 /* Footer: bedrock, the darkest band. The page ends on the wordmark's last line, so the band has no padding below it. */
 .cross .sec.soil.footer { background:linear-gradient(var(--s4),var(--s6) 78%); border-top-color:var(--s2); --icon-glow:var(--carrot-lit); }
 .cross .sec.footer>.in { padding-bottom:0; }
-/* The wordmark, very large and faint, from rail to rail. */
+/* The ground (Ground in Closing.tsx, which takes its face and colour from here) is faint behind everything you read and
+   gathers only under the wordmark at the very bottom. */
+.cross .footer { --giant:calc(min(var(--frame),100vw)*.17); } /* about the height of the wordmark */
+.cross .footer-ground { position:absolute; inset:0; width:100%; height:100%; font-family:var(--mono); color:var(--white); opacity:var(--speck); pointer-events:none;
+  -webkit-mask-image:linear-gradient(to top,var(--black),var(--black) calc(var(--giant)*.6),color-mix(in srgb,var(--black) 25%,transparent) calc(var(--giant) + 40px));
+  mask-image:linear-gradient(to top,var(--black),var(--black) calc(var(--giant)*.6),color-mix(in srgb,var(--black) 25%,transparent) calc(var(--giant) + 40px)); }
+/* The wordmark, very large and faint, from rail to rail: the ground runs through its letters. */
 .cross .footer-giant { margin-top:var(--sp-f1); pointer-events:none; user-select:none; }
 .cross .footer-giant svg { display:block; width:100%; height:auto; }
 .cross .footer-giant text { font-family:var(--display); font-weight:700; fill:color-mix(in srgb,var(--cream) 9%,transparent); }
