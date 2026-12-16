@@ -293,6 +293,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     /** One finished frame for visitors who asked for no motion: the same on every visit. */
     still() {
       rnd = seeded(7); tunnels = []; glyphs = []; motes = []; taken.clear(); clock = 0; soilClock = 0;
+      nextDig = 300; nextGlyph = 700; nextLook = 1500; // the clock starts again, so do the waits counted on it
       for (let i = 0; i < 3; i++) { const t = dig(.5); if (t) { t.dug = t.len; tunnels.push(t); } } // only tunnels that got somewhere: a stub looks unfinished when nothing moves
       for (let i = 0; i < 3; i++) { const free = homes.filter(homeFree); if (free.length) glyphs.push(grow(pick(free), true)); }
       soil(); dust(true); draw();
