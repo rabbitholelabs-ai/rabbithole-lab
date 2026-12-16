@@ -7,9 +7,10 @@ import { Icon } from "../brand/icons";
 import { Rabbit } from "../Rabbit";
 import { TOOLS } from "../tools";
 import { COPY } from "./copy";
+import { Ground } from "./Ground";
 import { Instrument } from "./Instrument";
 import { Call, Checks, Example, fill, History, historyLine, Methods, QuestionCard, ResultCard, RunItem, Say } from "./parts";
-import { Chip, Strata, useAwake, useInView, usePrefersReducedMotion, Window } from "./primitives";
+import { Chip, useAwake, useInView, usePrefersReducedMotion, Window } from "./primitives";
 import { ENCRYPTED, reviewOf, studyUrl } from "./study";
 import "./stage.css";
 
@@ -95,8 +96,9 @@ export function Stage({ watch = 0 }: { watch?: number }) {
         <Window title={fill(S.window, { name: study.name })} state={study.field}>
           <div className="stage-map" data-playing={at !== null && !reduced}>
             <div className="band" data-band="surface" aria-hidden="true" />
-            <div className="band" data-band="soil" aria-hidden="true"><Strata rows={24} from={.2} to={.6} /></div>
-            <div className="band" data-band="deep" aria-hidden="true"><Strata rows={36} from={.6} to={1} /></div>
+            {/* A few grains keep changing: about as many a turn, for the band's size, as in the footer. */}
+            <div className="band" data-band="soil" aria-hidden="true"><Ground rows={24} from={.2} to={.6} grains={[2, 5]} /></div>
+            <div className="band" data-band="deep" aria-hidden="true"><Ground rows={36} from={.6} to={1} grains={[3, 7]} /></div>
             <p className="band-label tag" data-band="surface">{S.surface}</p>
             <p className="band-label tag on-soil" data-band="soil">{S.soil}</p>
             <p className="band-label tag on-soil" data-band="deep">{S.deep}</p>
