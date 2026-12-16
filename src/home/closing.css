@@ -61,18 +61,22 @@
 
 @media (max-width:1080px) {
   .cross .closing-grid,.cross .closing-runs { grid-template-columns:minmax(0,1fr); }
+  /* The wordmark keeps to the page's margins, as it does on a wide screen, rather than running to the screen's edge. */
+  .cross .footer-giant.bleed { margin-inline:0; }
   .cross .footer-grid { grid-template-columns:minmax(0,1fr); gap:var(--sp-5); }
 }
 @media (max-width:760px) {
   .cross .closing-grid { gap:var(--sp-4); padding-block:var(--sp-4) var(--sp-5); }
   /* Until there is a dig, one line says so. */
-  .cross .closing-runs { padding-top:var(--sp-4); } .cross .closing-runs:has(.closing-runs-list:empty) .closing-runs-head { display:none; }
+  .cross .closing-runs { padding-top:var(--sp-4); } .cross .closing-runs:has(.closing-runs-list:empty):not(:target) .closing-runs-head { display:none; }
   .cross .closing-line { font-size:var(--fs-3); }
   .cross .closing-runs .field li button { flex-direction:column; align-items:flex-start; } .cross .closing-runs .field em { max-width:none; }
   .cross .footer-grid { padding-block:var(--sp-4) var(--sp-5); }
   /* The status sits beside the name while both fit, and under it on the narrowest phones. */
   .cross .footer-brand { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-4); } .cross .footer-tagline { order:1; flex-basis:100%; font-size:var(--fs-3); }
   .cross .footer-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-4) var(--sp-5); }
+  /* The two columns' first links start on one line, even when one heading takes two. */
+  .cross .footer-col { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0; } .cross .footer-col h3 { align-self:end; }
   .cross .footer-col:last-child { grid-column:1 / -1; } .cross .footer-col:last-child ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--sp-5); }
   .cross .footer-col li a { min-height:var(--tap); }
   .cross .footer-up { min-height:var(--tap); }
