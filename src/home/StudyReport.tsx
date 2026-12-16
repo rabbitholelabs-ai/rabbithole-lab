@@ -18,7 +18,7 @@ import "./study-report.css";
 const P = COPY.parts, A = COPY.record.actions;
 /** Words only the page has. Every sentence the Markdown copy also says comes from DOC. */
 const W = {
-  back: "Back to homepage",
+  back: "Back to the homepage",
   connect: "Connect your agent",
   start: "Start a dig",
   contents: "In this report",

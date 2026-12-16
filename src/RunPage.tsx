@@ -365,13 +365,13 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   // in the homepage's Your digs section, which is always there. The homepage lands on the section its address names.
   const toRuns = inPage(() => { onHome(); history.replaceState(null, "", "/#digs"); });
   const toAsk = inPage(() => { onHome(); setTimeout(() => document.getElementById("topic")?.focus(), 80); });
-  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your digs", href: "/#digs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
+  const links: BarLink[] = [sample ? { label: "Back to the homepage", href: "/#get-title" } : { label: "Your digs", href: "/#digs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
   const header = <TopBar onHome={onHome} links={links} action={{ label: "Start a dig", href: "/", onClick: sample ? undefined : toAsk }} />;
 
   if (missing) return (
     <div className="shell">{header}
       <main className="runpage">
-        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This dig is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Digs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to Rabbithole</button></div></div></section>
+        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This dig is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Digs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to the homepage</button></div></div></section>
       </main>
     </div>
   );

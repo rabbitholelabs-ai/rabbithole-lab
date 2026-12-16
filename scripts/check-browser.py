@@ -117,7 +117,7 @@ def check_journey(browser, origin, width):
         content = download.path().read_text(encoding="utf-8")
         if QUESTION not in content or "Inner Voice Fit" not in content:
             raise AssertionError("Downloaded Markdown is missing the sample question or its candidate")
-        page.get_by_role("link", name="Back to homepage").click()
+        page.get_by_role("link", name="Back to the homepage").click()
         expect(page).to_have_url(origin + "/#get-title")
         expect(topic).to_be_visible()
     finally:
