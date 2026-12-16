@@ -20,6 +20,8 @@ const TICK = 500;
 const HOLD = [9, 12, 10, 10, 9, 16, 10] as const;
 const START = HOLD.map((_, i) => HOLD.slice(0, i).reduce((sum, n) => sum + n, 0));
 const END = START[HOLD.length - 1] + HOLD[HOLD.length - 1];
+// The tick of the dig on which the surviving idea arrives. If the replay is playing, its rabbit leaps then, once.
+const SURVIVES = 9;
 export const REPLAY_SECONDS = (END * TICK) / 1000;
 
 const BlockHead = ({ i, place }: { i: number; place?: string }) => (
@@ -62,6 +64,11 @@ export function Stage({ watch = 0 }: { watch?: number }) {
   const on = (i: number, step = 0) => at === null || reduced || i < at || (i === at && sub >= step);
   const live = (i: number, step = 0) => playing && at === i && sub >= step;
   const launch = at === null || at >= 6 ? "done" : at > 3 || (at === 3 && sub >= 6) ? "running" : "ready";
+  // The survivor's rabbit leaps when the replay plays up to it, once each time. Shown any other way (at rest, by a step
+  // chosen by hand, or already there when play is pressed), it rests.
+  const [leap, setLeap] = useState(false);
+  const reached = at !== null && on(1, SURVIVES), leaping = live(1, SURVIVES), was = useRef(reached);
+  useEffect(() => { if (!reached) setLeap(false); else if (leaping && !was.current) setLeap(true); was.current = reached; }, [reached, leaping]);
 
   // While it plays, keep the beat on screen: the cross-section is taller than a phone, and often taller than a laptop.
   useEffect(() => {
@@ -111,7 +118,7 @@ export function Stage({ watch = 0 }: { watch?: number }) {
                 {review?.ideas.map((idea, k) => {
                   const survived = idea.status === "survived";
                   return [
-                    <li key={idea.id} className={`idea ${survived ? "survived" : "struck"}`} data-on={on(1, survived ? 9 : 3)}>
+                    <li key={idea.id} className={`idea ${survived ? "survived" : "struck"}`} data-on={on(1, survived ? SURVIVES : 3)} data-leap={(survived && leap) || undefined}>
                       <Rabbit pose={survived ? "leaping" : "asleep"} /><b>{idea.name}</b><Chip kind={survived ? "pass" : "fail"}>{survived ? P.survived : P.struck}</Chip>
                     </li>,
                     k === 0 && review.lessons[0] && <li key="lesson" className="lesson" data-on={on(1, 6)}><span className="tag">{P.lesson}</span><p>{review.lessons[0]}</p></li>,

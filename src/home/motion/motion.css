@@ -32,3 +32,12 @@
 .cross :where(.stage[data-moving] .b-dig[data-state=now] .rabbit[data-pose=digging] .dirt circle:nth-child(3)) { animation-delay:calc(-.67*var(--dig)); }
 @keyframes mo-dig { 0%,50%,100% { transform:rotate(-2.5deg); } 25%,75% { transform:rotate(3deg) translateY(.5px); } }
 @keyframes mo-dirt { 0% { transform:translate(5px,3px) scale(.4); opacity:0; } 25% { opacity:1; } 100% { transform:translate(-3px,-6px) scale(1); opacity:0; } }
+/* The leap. When the replay plays up to the surviving idea, its rabbit leaves the ground once, then rests (Stage.tsx marks
+   the row data-leap for that pass only, never for a step chosen by hand). The body jumps while its shadow stays on the
+   ground and shrinks. Most of the body's parts are drawn turned, so they move with `translate`, which keeps their turn.
+   900 ms, after 120 ms (a tenth of --t-step) for the row to arrive; held still while the replay is paused or off screen. */
+.cross :where(.dig-ideas .idea[data-leap] .rabbit[data-pose=leaping] > :not(.shade)) { animation:mo-leap var(--t-leap) var(--ease) calc(var(--t-step)/10) backwards; }
+.cross :where(.dig-ideas .idea[data-leap] .rabbit[data-pose=leaping] > .shade) { transform-box:fill-box; transform-origin:center; animation:mo-leap-shade var(--t-leap) var(--ease) calc(var(--t-step)/10) backwards; }
+.cross :where(.stage:not([data-moving]) .dig-ideas .idea[data-leap] .rabbit > *) { animation-play-state:paused; }
+@keyframes mo-leap { 0% { translate:-10px 2px; } 42% { translate:2px -18px; } 100% { translate:none; } }
+@keyframes mo-leap-shade { 0% { transform:translateX(-10px); } 42% { transform:scaleX(.5); opacity:.1; } }
