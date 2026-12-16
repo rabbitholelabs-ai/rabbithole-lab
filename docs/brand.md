@@ -336,7 +336,8 @@ Most cards need no shadow at all: a hairline border is enough. Use `--lift-2` fo
 
 - the digging rabbit, while a run is working;
 - a live dot or a typing caret, while something is live;
-- the slow ground behind the hero (tunnels and drifting specks), at 30 frames a second or fewer, paused when off screen or when the tab is hidden.
+- the slow ground behind the hero (tunnels and drifting specks), at 30 frames a second or fewer, paused when off screen or when the tab is hidden;
+- the soil specks wherever they appear (the footer under the wordmark included): a few grains change every few hundred milliseconds, so the ground reads as alive. Same limits: paused when off screen or when the tab is hidden, one still frame under reduced motion.
 
 Demos that advance by themselves stop when the pointer or the keyboard is on them, and always have buttons to step through by hand. Nothing loops to get attention: no pulsing buttons, no bouncing arrows, no shimmer.
 
@@ -360,7 +361,7 @@ Type carries the texture. There are two, one for each ground.
 - Geist Mono 11px on a 13px line, tracking 0.2em (0.1em on a phone), white.
 - Opacity **0.085**. The range is 0.06 to 0.12. Only the share image uses 0.12, so the specks survive being shrunk.
 - Only on soil (`--s0` to `--s6`), behind everything else, and never on paper or card.
-- The pattern is fixed, so it does not change between visits. It may drift slowly behind the hero and nowhere else.
+- The pattern is fixed, so it does not change between visits. It is a dynamic ground: it may drift slowly behind the hero, and a few grains may change over time wherever soil appears. Under reduced motion it rests on the fixed pattern.
 - It is hidden from screen readers (`aria-hidden`) and cannot be selected or clicked.
 
 **Paper has the hairline cell grid.** Cells of about 100px in `--hair`, with a small dot where lines cross. It fades out behind headings so no line runs through a word. It appears in the hero and on the share image, not behind body text. The share image draws it in `--hair-strong`, so the grid survives being shrunk.
