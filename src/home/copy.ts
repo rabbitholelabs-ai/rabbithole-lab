@@ -264,7 +264,7 @@ export const COPY = {
       report: "Full report",
       limitations: "Limitations",
     },
-    stamp: { title: "Survived AI review", checks: "{passed} of {total} checks", passed: "{passed} of {total} checks passed" },
+    stamp: { title: "Survived AI review", checks: "{passed} of {total} review\u00a0checks", passed: "{passed} of {total} review checks passed" },
     sign: "Sign this page",
     namePlaceholder: "Your name",
     nameHelper: "Your name stays in this browser. Signing this sample gives no authorship credit.",
