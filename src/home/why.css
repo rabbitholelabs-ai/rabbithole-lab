@@ -132,6 +132,9 @@
   .cross .q-miss-head { column-gap:var(--sp-5); overflow:hidden; }
   .cross .q-miss-head span { position:relative; }
   .cross .q-miss-head span::before { content:"·"; position:absolute; right:100%; width:var(--sp-5); text-align:center; }
+  /* The earlier paper's link is a thumb high: its padding reaches above and below the line without moving it. */
+  .cross .q-prior a { padding-block:calc((var(--tap) - var(--fs-2))/2); }
+  .cross .q-prior a:focus-visible { padding-block:0; }
 }
 /* On the narrowest phones the counts take one column and the time and the cost the next. */
 @media (max-width:480px) {
