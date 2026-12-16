@@ -106,7 +106,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
       {ask && <>
         <div className="options">{ask.options.map((o, i) => <button key={i} style={{ animationDelay: `${i * 70}ms` }} onClick={() => step(area, [...turns, { q: ask.question, a: o }])}>{o}</button>)}</div>
         <form onSubmit={submit} className="small">
-          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} aria-label="Your own answer" placeholder="Or say it your way" /><button className="sbtn plain">Go</button>
+          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} autoComplete="off" enterKeyHint="go" aria-label="Your own answer" placeholder="Or say it your way" /><button className="sbtn plain">Go</button>
         </form>
       </>}
       <p className="note" role="status">{note}</p>

@@ -184,7 +184,7 @@ function Keys() {
       <h4>Your Rabbithole key</h4>
       <form className="ag-key-form" onSubmit={create}>
         <label htmlFor="key-name">Key name</label>
-        <input ref={nameInput} id="key-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+        <input ref={nameInput} id="key-name" value={name} maxLength={60} autoComplete="off" enterKeyHint="go" onChange={(e) => setName(e.target.value)} />
         <button className="btn" disabled={busy}>{busy ? "Creating" : "Create key"}</button>
       </form>
       {recovery && <div className="ag-check ag-recover">
