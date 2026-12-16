@@ -26,7 +26,7 @@
 .cross .exp-form .btn .icon { width:18px; height:18px; vertical-align:0; --icon-glow:var(--on-carrot); }
 
 /* The run */
-.cross .exp-pane.run:focus-visible { outline:2px solid var(--carrot); outline-offset:3px; }
+.cross .exp-pane.run:focus-visible { outline:3px solid var(--carrot); outline-offset:3px; }
 .cross .exp .window-state [data-live] { display:inline-flex; align-items:center; gap:var(--sp-2); }
 .cross .exp .window-state [data-live]::before { content:""; width:8px; height:8px; border-radius:var(--r-round); background:var(--carrot); }
 /* The dot breathes while the run is moving, and is still while the run waits out of view. */

@@ -38,6 +38,8 @@
 .cross .sec.soil .depth-label { color:var(--tan); } .cross .sec.soil .depth-label b { color:var(--sun); } .cross .sec.soil .depth-label::before { background:var(--carrot-lit); }
 .cross .sec.soil .title em { color:var(--carrot-on-soil); }
 .cross .sec.soil .two-tone { color:var(--tan); } .cross .sec.soil .two-tone b { color:var(--cream); }
+/* The focus ring follows the ground (brand.md rule 3): carrot-lit on soil, carrot again on a paper card that sits on soil. */
+.cross :is(.sec.soil,.on-soil) :focus-visible { outline-color:var(--carrot-lit); } .cross :is(.sec.soil,.on-soil) .on-paper :focus-visible { outline-color:var(--carrot); }
 
 /* Labels. The depth label opens a section; `.tag` is the small label inside product interface. */
 .cross .depth-label { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-1) var(--sp-3); padding-top:var(--sp-6); font:400 var(--fs-2)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }

@@ -52,7 +52,7 @@
 
 /* ---------- The connect panel: the terminal of this section. Soil, hairlines on soil, mono for keys and code.
    The picker sets its height. The chosen app's steps scroll inside it, so choosing an app never moves the page. ---------- */
-.cross .ag-connect { scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); border-radius:var(--r-3); } .cross .ag-connect:focus-visible { outline:2px solid var(--carrot); outline-offset:12px; border-radius:var(--r-3); }
+.cross .ag-connect { scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); border-radius:var(--r-3); } .cross .ag-connect:focus-visible { outline:3px solid var(--carrot); outline-offset:12px; border-radius:var(--r-3); }
 .cross .ag-terminal { --icon-glow:var(--carrot-lit); position:relative; display:flex; flex-direction:column; min-width:0; border:0; background:linear-gradient(var(--s4),var(--s5) 70%,var(--s6)); color:var(--cream); box-shadow:var(--shadow-window); }
 .cross .ag-terminal>.strata { opacity:.035; } .cross .ag-terminal>:not(.strata) { position:relative; }
 .cross .ag-terminal .window-bar { border-color:var(--rule); color:var(--tan); } .cross .ag-terminal .lights i { border-color:color-mix(in srgb,var(--white) 22%,transparent); } .cross .ag-terminal .window-state { color:var(--carrot-lit); }
