@@ -1,0 +1,13 @@
+/* The hero's living background: one canvas (Burrow.tsx draws the grid, glyphs, tunnels, dust and soil), plus two markers.
+   It paints under the hero's words (the hero's frame isolates it, in hero.css), rests off screen and in a hidden tab, and
+   under reduced motion draws one still frame. */
+.cross .mo-burrow { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.cross .mo-burrow canvas { position:absolute; inset:0; width:100%; height:100%; }
+/* The markers sit on two crossings of the grid's first row (Burrow.tsx draws a line every 101px), either side of the
+   headline: x 101 and 1111, y 101, less half the marker. */
+.cross .spark { position:absolute; top:calc(101px - 22px); width:45px; height:45px; border-radius:var(--r-round); background:var(--paper); border:1px solid var(--hair); }
+.cross .spark::after { content:""; position:absolute; inset:15px; background:var(--carrot); clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); animation:mo-spark var(--t-loop) ease-in-out infinite alternate; }
+.cross .spark.a { left:calc(101px - 22px); } .cross .spark.b { left:calc(1111px - 22px); } .cross .spark.b::after { animation-delay:calc(-.68*var(--t-loop)); }
+.cross .mo-burrow[data-live=false] .spark::after { animation-play-state:paused; }
+@keyframes mo-spark { from { transform:scale(.72); opacity:.55; } to { transform:scale(1.06); opacity:1; } }
+@media (max-width:1280px) { .cross .spark { display:none; } }

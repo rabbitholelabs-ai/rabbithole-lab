@@ -41,6 +41,8 @@
 /* First screen: the promise, the goal box, the two ways in. Short enough that the replay starts on it. */
 .cross .hero { border-top:0; text-align:center; scroll-margin-top:var(--sp-10); }
 .cross .hero>.in { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding-block:var(--sp-f3) var(--sp-f2); } .cross .hero>.in::before,.cross .hero>.in::after { content:none; }
+/* The living ground (motion/Burrow.tsx) fills the frame and paints under everything in it. */
+.cross .hero>.in { isolation:isolate; }
 .cross .hero .title { font-size:var(--fs-8); line-height:1.04; letter-spacing:-.035em; }
 .cross .hero .lead { max-width:var(--measure); margin-top:var(--sp-4); font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:balance; }
 .cross .hero .asker { width:100%; margin-top:var(--sp-6); }

@@ -1,8 +1,9 @@
-// The top bar and the first screen: what Rabbithole does, the goal box, and the two ways in.
+// The top bar and the first screen: what Rabbithole does, the goal box, and the two ways in, over the living ground.
 import { useEffect, useRef, useState } from "react";
 import { Rabbit } from "../Rabbit";
 import { Ask, focusAsk, type Typed } from "./Ask";
 import { COPY } from "./copy";
+import { Burrow } from "./motion/Burrow";
 import { Title } from "./primitives";
 import "./hero.css";
 
@@ -76,6 +77,7 @@ export function Hero({ typed, onStart, onDirect, onWatch }: { typed: Typed; onSt
   return (
     <section className="sec hero" id="top" aria-labelledby="hero-title">
       <div className="in">
+        <Burrow />
         <Title as="h1" id="hero-title" text={H.h1} />
         <p className="lead">{H.lead}</p>
         <Ask typed={typed} onStart={onStart} onDirect={onDirect} big />
