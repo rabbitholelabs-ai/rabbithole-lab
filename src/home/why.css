@@ -128,6 +128,10 @@
   /* The chosen idea, whole: its name and verdict on the first row, its four checks on the row under them. */
   .cross .q-idea { gap:var(--sp-2); padding:var(--sp-3); }
   .cross .q-ks { order:1; flex-basis:100%; flex-wrap:wrap; }
+  /* A check that fell short heads its note; when its verdict wraps, the separator stays behind, clipped. */
+  .cross .q-miss-head { column-gap:var(--sp-5); overflow:hidden; }
+  .cross .q-miss-head span { position:relative; }
+  .cross .q-miss-head span::before { content:"·"; position:absolute; right:100%; width:var(--sp-5); text-align:center; }
 }
 /* On the narrowest phones the counts take one column and the time and the cost the next. */
 @media (max-width:480px) {
