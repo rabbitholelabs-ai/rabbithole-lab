@@ -1,5 +1,8 @@
 // The top bar and the first screen: what Rabbithole does, the goal box, and the two ways in, over the living ground.
 import { useEffect, useRef, useState } from "react";
+import claudeIcon from "../assets/clients/claude-color.svg";
+import cursorIcon from "../assets/clients/cursor.svg";
+import mcpIcon from "../assets/clients/mcp.svg";
 import { Rabbit } from "../Rabbit";
 import { Ask, focusAsk, type Typed } from "./Ask";
 import { COPY } from "./copy";
@@ -82,7 +85,7 @@ export function Hero({ typed, onStart, onDirect, onWatch }: { typed: Typed; onSt
         <p className="lead">{H.lead}</p>
         <Ask typed={typed} onStart={onStart} onDirect={onDirect} big />
         <p className="hero-ways">
-          <a className="btn big ink" href="#agents">{H.secondary}</a>
+          <a className="btn big ink" href="#agents"><span className="stack" aria-hidden="true">{[claudeIcon, cursorIcon, mcpIcon].map((src) => <img key={src} src={src} alt="" width="14" height="14" />)}</span>{H.secondary}</a>
           <a className="btn big quiet" href="#replay" onClick={(e) => { e.preventDefault(); onWatch(); }}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.500 13 8l-9 5.500z" /></svg>{H.watch}
           </a>

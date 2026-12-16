@@ -49,6 +49,12 @@
 .cross .hero-ways { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-3); }
 .cross .hero-ways svg { width:12px; height:12px; fill:currentColor; }
 .cross .btn.ink { background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); } .cross .btn.ink:hover { background:var(--s1); box-shadow:var(--lift-1); }
+/* Three of the apps an agent connects from, ahead of the words: light discs, each ringed in the button's own colour so the
+   overlaps read as cut-outs. The ring changes with the button under the pointer. */
+.cross .stack { display:inline-flex; }
+.cross .stack img { width:24px; height:24px; padding:var(--sp-1); border:2px solid var(--ink); border-radius:var(--r-round); background:var(--card); transition:border-color var(--t-fast); }
+.cross .stack img+img { margin-left:calc(-1*var(--sp-2)); }
+.cross .btn.ink:hover .stack img { border-color:var(--s1); }
 
 /* The goal box */
 .cross .asker { text-align:left; } .cross .asker.big { max-width:640px; margin-inline:auto; }
