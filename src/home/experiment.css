@@ -58,6 +58,8 @@
   .cross .exp-switch button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); }
   .cross .exp-pane { grid-area:2 / 1; }
   .cross .exp-grid[data-view=plan] .exp-pane.run,.cross .exp-grid[data-view=run] .exp-pane.plan { visibility:hidden; }
+  /* Launch brings the run's top in just under the sticky bar (Experiment.tsx). */
+  .cross .exp-pane.run { scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); }
 }
 @media (max-width:760px) {
   .cross .exp-body { padding:var(--sp-4); }

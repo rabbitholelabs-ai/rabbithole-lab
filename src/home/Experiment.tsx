@@ -58,7 +58,12 @@ export function Experiment() {
     setCaps({ budget: read.budget.toLocaleString("en-US"), hours: read.hours.toLocaleString("en-US") });
     setTick(reduced ? null : 0);
     setView("run");
-    if (narrow) requestAnimationFrame(() => runPane.current?.focus());
+    // A narrow screen swaps the plan for the run in one place: bring the run's top, with its status, in under the bar.
+    if (narrow) requestAnimationFrame(() => {
+      const pane = runPane.current;
+      moveFocus(pane);
+      pane?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    });
   };
   const hidden = (pane: View) => (narrow && view !== pane ? { "aria-hidden": true, inert: true } : {});
   const state = live ? C.live : caps ? C.done : C.idle;
