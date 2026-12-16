@@ -26,6 +26,9 @@ const SURVIVES = 9;
 export const REPLAY_SECONDS = (END * TICK) / 1000;
 // Keys that scroll the page, unless the focused field or button uses them itself.
 const SCROLL_KEYS = new Set(["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End", " "]);
+/** Scrolls beat `i` on screen, no further than it takes. */
+const bring = (i: number, reduced: boolean) =>
+  document.getElementById(`stage-${S.beats[i].id}`)?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 
 const BlockHead = ({ i, place }: { i: number; place?: string }) => (
   <h3 className="sb-head">{place && <em>{place}</em>}<b>{i + 1}</b><span>{S.beats[i].name}</span></h3>
@@ -78,10 +81,10 @@ export function Stage({ watch = 0 }: { watch?: number }) {
   // While it plays, keep the beat on screen: the cross-section is taller than a phone, and often taller than a laptop.
   useEffect(() => {
     if (at === null || !follow.current) return;
-    document.getElementById(`stage-${S.beats[at].id}`)?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    bring(at, reduced);
   }, [at, reduced]);
-  // Once the visitor scrolls by themselves (a swipe, the wheel or a scrolling key), the page is theirs: the replay plays
-  // on but stops bringing its beat back on screen, until Watch, Play or a step is pressed again. A tap scrolls nothing.
+  // Once the visitor moves the page themselves (a touch that moves, the wheel or a scrolling key), the page is theirs:
+  // the replay plays on but stops bringing its beat back on screen, until Watch, Play or a step is pressed again.
   useEffect(() => {
     const stop = () => { follow.current = false; };
     const key = (e: KeyboardEvent) => {
@@ -102,7 +105,9 @@ export function Stage({ watch = 0 }: { watch?: number }) {
     if (tick === null) setTick(0);
     setPlaying(true);
   };
-  const jump = (i: number) => { follow.current = true; setTick(playing ? START[i] : START[i] + HOLD[i] - 1); };
+  // A step's button brings its beat on screen. The beat already showing keeps `at` as it is, so the effect above
+  // would not run for it: bring it here.
+  const jump = (i: number) => { follow.current = true; if (i === at) bring(i, reduced); setTick(playing ? START[i] : START[i] + HOLD[i] - 1); };
   const label = reduced ? S.next : playing ? S.pause : tick === null && played ? S.again : S.play;
   // A phone has room for one word beside the seven steps.
   const short = label === S.play ? S.playShort : label === S.next ? S.nextShort : label;
