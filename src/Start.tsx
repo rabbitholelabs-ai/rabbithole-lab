@@ -112,7 +112,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
       <p className="note" role="status">{note}</p>
       <div className="retry">
         {interrupted && <button className="sbtn" onClick={() => step(area, turns, drafting.current)}>Try again</button>}
-        {ask && <button className="shell-link" onClick={() => step(area, withInput, true)}>Skip the questions and draft the request</button>}
+        {ask && <button className="shell-link flow" onClick={() => step(area, withInput, true)}>Skip the questions and draft the request</button>}
         <button className="shell-link" onClick={writeManually}>Write the request myself</button>
         <button className="shell-link back soft" onClick={restart}>Start over</button>
       </div>

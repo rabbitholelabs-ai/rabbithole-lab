@@ -86,6 +86,10 @@
 @media (hover:hover) { .shell-link:hover::after { transform:translateX(3px); } .shell-link.back:hover::before { transform:translateX(-3px); } .shell-link.soft:hover { color:var(--ink); } }
 .shell-link:active { color:var(--ink); } .shell-link.soft:active { color:var(--carrot-ink); }
 @media (max-width:1080px) { .shell-link { min-height:44px; } }
+/* A link long enough to wrap: its words flow as text, so the arrow stays on the last word. */
+.shell-link.flow { display:inline-block; min-height:0; padding-block:var(--sp-3); }
+.shell-link.flow::after { position:relative; left:0; margin-left:var(--sp-2); transition:left var(--t-fast); }
+@media (hover:hover) { .shell-link.flow:hover::after { left:3px; transform:none; } }
 
 /* States: one working line with the digging rabbit, and a plain sentence when a request fails */
 .shell-working { display:flex; align-items:center; gap:var(--sp-4); font:500 var(--fs-5)/1.24 var(--display); letter-spacing:-.01em; color:var(--ink); }
