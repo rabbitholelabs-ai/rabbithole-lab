@@ -23,12 +23,17 @@ export function TopBar({ onHome, links = [], action, end }: { onHome?: () => voi
     return () => removeEventListener("scroll", on);
   }, []);
   // The phone menu: closes on Escape, on choosing a link, on a tap outside the bar, and when the screen grows past phone
-  // width. While it is open the page behind it does not scroll, as with the homepage's menu.
+  // width. While it is open the page behind it does not scroll, as with the homepage's menu. Escape from inside it hands
+  // focus back to the menu button, as the homepage's menu does, rather than dropping it with the hidden link.
   const [open, setOpen] = useState(false);
-  const face = useRef<HTMLDivElement>(null);
+  const face = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null), sheet = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (sheet.current?.contains(document.activeElement)) menu.current?.focus();
+      setOpen(false);
+    };
     const away = (e: PointerEvent) => { if (!face.current?.contains(e.target as Node)) setOpen(false); };
     const wide = matchMedia("(min-width: 1081px)"), grow = () => { if (wide.matches) setOpen(false); };
     const page = document.documentElement, was = page.style.overflow;
@@ -47,10 +52,10 @@ export function TopBar({ onHome, links = [], action, end }: { onHome?: () => voi
           <span className="shell-bar-end">
             {end}
             {action && link(action, "shell-bar-cta")}
-            {folded.length > 0 && <button type="button" className="shell-bar-menu" aria-expanded={open} aria-controls="shell-sheet" aria-label={open ? WORDS.close : WORDS.open} onClick={() => setOpen(!open)}><i /><i /></button>}
+            {folded.length > 0 && <button ref={menu} type="button" className="shell-bar-menu" aria-expanded={open} aria-controls="shell-sheet" aria-label={open ? WORDS.close : WORDS.open} onClick={() => setOpen(!open)}><i /><i /></button>}
           </span>
         </header>
-        {folded.length > 0 && <nav id="shell-sheet" className="shell-bar-sheet" aria-label={WORDS.sheet} hidden={!open}>{folded.map((l) => link(l))}</nav>}
+        {folded.length > 0 && <nav ref={sheet} id="shell-sheet" className="shell-bar-sheet" aria-label={WORDS.sheet} hidden={!open}>{folded.map((l) => link(l))}</nav>}
       </div>
     </div>
   );
