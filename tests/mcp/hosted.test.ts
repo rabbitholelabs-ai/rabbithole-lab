@@ -104,7 +104,7 @@ test("start, poll, not-ready, result summary/markdown/json, cancel", async () =>
   assert.equal(sum.structuredContent.candidate.id, "C2.2");
   assert.equal(sum.structuredContent.candidate.passed_review, true);
   assert.equal(sum.structuredContent.candidate.closest_prior_work.source.title, "Singing in the Brain");
-  assert.equal(sum.structuredContent.links.web, `https://rabbithole-psi-ten.vercel.app/?run=${id}`);
+  assert.equal(sum.structuredContent.links.web, `https://rabbitholelabs.dev/?run=${id}`);
   assert.match(sum.content[0].text, /not proven and not certified novel/);
   assert.match(sum.content[0].text, /Proposed test \(not run\)/);
   for (const l of STANDARD_LIMITATIONS) assert.ok(sum.content[0].text.includes(l));

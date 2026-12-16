@@ -20,7 +20,7 @@ This is a capped alpha. Costs are estimates (see Limits).
 The first authenticated request can validate a draft for free. It returns the normalized question, scope, sources, metadata and spending limits. Quota and concurrent-run capacity are evaluated only when a caller later asks to launch.
 
 ```sh
-export RH=https://rabbithole-psi-ten.vercel.app/api
+export RH=https://rabbitholelabs.dev/api
 # Set RABBITHOLE_API_KEY to the key from Connect your agent.
 curl --fail-with-body -sS "$RH/v1/runs/preview" \
   -H "Authorization: Bearer $RABBITHOLE_API_KEY" \

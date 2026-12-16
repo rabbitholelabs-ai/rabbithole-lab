@@ -17,7 +17,7 @@ import {
 } from "../../../packages/contracts/src/index.ts";
 import type { RunRow } from "../_shared/execution/port.ts";
 
-export const DEFAULT_WEB_URL = "https://rabbithole-psi-ten.vercel.app";
+export const DEFAULT_WEB_URL = "https://rabbitholelabs.dev";
 
 export interface LinkBases {
   /** Public base of this API, without a trailing slash, e.g. https://x.supabase.co/functions/v1/research-api */
