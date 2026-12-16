@@ -89,9 +89,9 @@ export const ENCRYPTED: Study = {
     { label: "Rounded together", sum: "2 + 3 = 5" },
   ],
   runs: [
-    { n: 1, hours: { from: 15, to: 15 }, step: { saw: "Precision, measured for both methods on the same encrypted inputs.", changed: "It adapted the test and ran it again.", because: "Each result shapes the next test." } },
+    { n: 1, hours: { from: 15, to: 15 }, step: { saw: "Precision, measured for both methods on the same encrypted inputs.", changed: "It adapted the test and ran it again.", because: null } },
     { n: 2, hours: { from: 2, to: 2 }, step: { saw: null, changed: "It adapted the test again.", because: null } },
-    { n: 3, hours: { from: 2, to: 3 }, last: true, step: { saw: "A median precision gain of at least 0.5 bit. Rare errors and boundary errors both pass.", changed: "Nothing. The lab stopped.", because: "The target set before launch was met." } },
+    { n: 3, hours: { from: 2, to: 3 }, last: true, step: { saw: "A median precision gain of at least 0.5 bit. Rare errors and boundary errors both pass.", changed: "Nothing.", because: "The target set before launch was met." } },
   ],
   sample: null,
   result: { number: "≥ 0.5 bit", measure: "Median precision gain", target: "Target: at least 0.5 bit", verdict: "pass", word: "Target met" },

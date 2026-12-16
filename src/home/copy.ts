@@ -243,7 +243,7 @@ export const COPY = {
       soft: "The report holds the review, the experiment history and the result. The notebook page carries your name.",
     },
     reportTitle: "The report",
-    reportBody: "The goal, the derived question, every idea and verdict, each run with what it saw, changed and why, and the result.",
+    reportBody: "The goal, the derived question, every idea and verdict, each run and what changed after it, and the result.",
     reports: {
       featured: "Open the encrypted-math report",
       sample: "Explore the earworm sample report", // fixed
