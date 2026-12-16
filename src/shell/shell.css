@@ -25,13 +25,13 @@
 .shell-brand { justify-self:start; display:flex; align-items:center; gap:var(--sp-2); font-family:var(--display); font-weight:700; font-size:var(--fs-4); letter-spacing:-.01em; color:var(--ink); text-decoration:none; white-space:nowrap; transition:color var(--t-fast); }
 .shell-brand .rabbit { width:21px; fill:var(--carrot); } .shell-brand .eye,.shell-brand .nose { fill:var(--paper); }
 .shell-brand small { font:500 var(--fs-2)/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--carrot-ink); border:1px solid color-mix(in srgb,var(--carrot) 33%,transparent); border-radius:var(--r-0); padding:var(--sp-1) var(--sp-2); margin-left:var(--sp-0); }
-.shell-bar header nav { display:flex; gap:var(--sp-f1); font-size:var(--fs-3); }
-.shell-bar header nav a { position:relative; color:var(--ink); text-decoration:none; padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); white-space:nowrap; }
+.shell-bar header nav { display:flex; gap:var(--sp-1); font-size:var(--fs-3); }
+.shell-bar header nav a { position:relative; color:var(--ink); text-decoration:none; padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); white-space:nowrap; transition:transform var(--t-press); }
 /* The hover pill sits behind the label and grows into place, as on the homepage. */
 .shell-bar header nav a::before { content:""; position:absolute; inset:0; border-radius:var(--r-1); background:var(--tint); opacity:0; transform:scale(.95); transition:opacity var(--t-fast),transform var(--t-fast); }
-.shell-bar header nav a:focus-visible::before { opacity:1; transform:none; } .shell-bar header nav a:active { transform:scale(.98); }
+.shell-bar header nav a:focus-visible::before { opacity:1; transform:none; } .shell-bar header nav a:active { transform:scale(.98); } .shell-bar header nav a:active::before { background:var(--tint-strong); }
 .shell-bar-end { display:flex; justify-content:flex-end; align-items:center; gap:var(--sp-4); }
-.shell-bar-cta { display:inline-flex; align-items:center; min-height:40px; background:var(--quiet); color:var(--ink); text-decoration:none; font-size:var(--fs-3); padding:var(--sp-2) var(--sp-4); border-radius:var(--r-2); white-space:nowrap; transition:background var(--t-fast); } .shell-bar-cta:active { transform:scale(.99); }
+.shell-bar-cta { display:inline-flex; align-items:center; min-height:var(--control); background:var(--quiet); color:var(--ink); text-decoration:none; font-size:var(--fs-3); font-weight:600; padding:var(--sp-2) var(--sp-4); border-radius:var(--r-2); white-space:nowrap; transition:background var(--t-fast),transform var(--t-press); } .shell-bar-cta:active { transform:scale(.985); }
 .shell-bar-menu { display:none; width:44px; height:44px; border-radius:var(--r-2); background:var(--quiet); place-content:center; gap:var(--sp-1); } .shell-bar-menu i { display:block; width:16px; height:1.5px; background:var(--ink); border-radius:var(--r-0); transition:transform var(--t-fast); }
 .shell-bar[data-open=true] .shell-bar-menu i:first-child { transform:translateY(3.25px) rotate(45deg); } .shell-bar[data-open=true] .shell-bar-menu i:last-child { transform:translateY(-3.25px) rotate(-45deg); }
 .shell-bar-sheet { position:absolute; left:0; right:0; top:100%; display:grid; padding:var(--sp-2) var(--gutter) var(--sp-4); border-block:1px solid var(--hair); background:var(--paper); box-shadow:var(--shadow-sheet); } .shell-bar-sheet[hidden] { display:none; }
@@ -85,7 +85,7 @@
 .shell-link { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:32px; padding:var(--sp-1) 0; font:500 var(--fs-3)/1.4 var(--text); color:var(--carrot-ink); text-decoration:none; text-align:left; }
 .shell-link::after { content:"›"; content:"›" / ""; transition:transform var(--t-fast); } .shell-link.back::after { content:none; } .shell-link.back::before { content:"‹"; content:"‹" / ""; transition:transform var(--t-fast); }
 .shell-link.soft { color:var(--soft); }
-@media (hover:hover) { .shell-link:hover::after { transform:translateX(3px); } .shell-link.back:hover::before { transform:translateX(-3px); } .shell-link.soft:hover { color:var(--ink); } }
+@media (hover:hover) { .shell-link:hover { text-decoration:underline; text-decoration-color:var(--carrot); text-underline-offset:4px; } .shell-link:hover::after { transform:translateX(3px); } .shell-link.back:hover::before { transform:translateX(-3px); } .shell-link.soft:hover { color:var(--ink); } }
 .shell-link:active { color:var(--ink); } .shell-link.soft:active { color:var(--carrot-ink); }
 @media (max-width:1080px) { .shell-link { min-height:44px; } }
 /* A link long enough to wrap: its words flow as text, so the arrow stays on the last word. */
