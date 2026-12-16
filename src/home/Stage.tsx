@@ -70,6 +70,8 @@ export function Stage({ watch = 0 }: { watch?: number }) {
   const [leap, setLeap] = useState(false);
   const reached = at !== null && on(1, SURVIVES), leaping = live(1, SURVIVES), was = useRef(reached);
   useEffect(() => { if (!reached) setLeap(false); else if (leaping && !was.current) setLeap(true); was.current = reached; }, [reached, leaping]);
+  // Paused by the visitor, it lands at once rather than hanging in the air while they choose another step.
+  useEffect(() => { if (!playing) setLeap(false); }, [playing]);
 
   // While it plays, keep the beat on screen: the cross-section is taller than a phone, and often taller than a laptop.
   useEffect(() => {
