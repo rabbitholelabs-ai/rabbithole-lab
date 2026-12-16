@@ -159,7 +159,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
         <div className="fixed">
           <p className="legend-label" id="rq-depth">Evidence depth</p>
           <p className="pill on static" aria-describedby="rq-depth">Abstracts</p>
-          <p className="hint">Titles and abstracts only. Full text is not available yet.</p>
+          <p className="hint">The lab reads titles and abstracts, not full texts.</p>
         </div>
         <fieldset className="toggles" aria-describedby="rq-cap-hint">
           <legend>Spending cap</legend>
