@@ -8,7 +8,7 @@
 /* Your digs: the title and its note on one side, the list (or the line that stands in for it) on the other. */
 .cross .closing-runs { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--sp-3) var(--sp-f3); align-items:start; padding-top:var(--sp-5); border-top:1px solid var(--hair); scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); }
 .cross .closing-runs-head { display:grid; gap:var(--sp-1); }
-.cross .closing-runs-head h3 { font-size:var(--fs-5); line-height:1.2; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
+.cross .closing-runs-head h3 { font-size:var(--fs-5); line-height:1.2; font-weight:500; letter-spacing:-.01em; color:var(--ink); }
 .cross .closing-runs-head p { max-width:30em; font-size:var(--fs-2); line-height:1.45; color:var(--soft); text-wrap:pretty; }
 .cross .closing-runs-body { min-width:0; }
 .cross .closing-runs-list { min-width:0; overflow-wrap:anywhere; }

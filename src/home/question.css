@@ -28,5 +28,5 @@
   .cross .q-step:not(:last-child) .q-who::after { margin-bottom:calc(-1*var(--sp-2) + var(--sp-1)); }
   .cross .q-said { gap:var(--sp-0); }
   .cross .q-goal { padding:var(--sp-1) var(--sp-3); }
-  .cross .q-asked { font-size:var(--fs-3); font-weight:600; letter-spacing:0; }
+  .cross .q-asked { font-size:var(--fs-3); letter-spacing:0; }
 }
