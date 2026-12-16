@@ -61,6 +61,8 @@
 .cross .rec-line::after { transition:background var(--t-fast); }
 .cross .rec-line:focus-within { outline:3px solid var(--carrot); outline-offset:3px; }
 .cross .rec-line:focus-within::after { background:var(--carrot); } .cross .rec-line:focus-within .icon { color:var(--carrot-ink); }
+/* On a phone the download button's ring measured under 3:1 in carrot. Carrot-ink keeps it above. */
+.cross .rec-keep .btn:focus-visible { outline-color:var(--carrot-ink); }
 /* The maker's imprint in the bottom corner, so a picture of the page says where it came from. */
 .cross .rec-imprint { display:flex; align-items:center; gap:var(--sp-2); height:var(--row); margin-bottom:var(--sp-1); font:700 var(--fs-3)/1 var(--display); letter-spacing:-.01em; color:var(--ink); }
 .cross .rec-imprint .rabbit { width:18.5px; fill:var(--carrot); } .cross .rec-imprint .eye,.cross .rec-imprint .nose { fill:var(--card); }
