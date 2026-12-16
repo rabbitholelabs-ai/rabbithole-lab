@@ -31,7 +31,7 @@ Claude Code connects with one command:
 The server is named `rabbithole` and has five tools. A dig is one research run.
 
 - `rabbithole_preview_research`: checks a draft question, its scope, sources and spending limits, and returns the normalized request with its defaults. It uses no research budget and creates no run.
-- `rabbithole_start_research`: starts a dig. Rabbithole develops up to three competing hypotheses from scholarly abstracts, reviews each against fixed criteria and prior work, and proposes a concrete test. It returns a `run_id` at once. On a retry, send the same `idempotency_key`.
+- `rabbithole_start_research`: starts a dig. Rabbithole develops up to three competing hypotheses per cycle from scholarly abstracts, reviews each against fixed criteria and prior work, and proposes a concrete test. It returns a `run_id` at once. On a retry, send the same `idempotency_key`.
 - `rabbithole_get_run`: reads a dig's status, phase, spending and stop reason.
 - `rabbithole_get_result`: returns the report of a finished dig: the assessment, every candidate with its review results, the closest prior work, the proposed test, coverage and limitations. `format` is `summary`, `markdown` or `json`.
 - `rabbithole_cancel_run`: stops a dig. A partial report is kept if there is useful evidence.
