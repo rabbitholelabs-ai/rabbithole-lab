@@ -38,7 +38,7 @@ export const COPY = {
       label: "What is your goal?", // fixed
       modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
       submit: "Dig in",
-      tooShort: "Enter at least 3 characters.",
+      tooShort: "Enter at least three characters to start.",
     },
   },
 
