@@ -135,6 +135,8 @@ export function Agents() {
   // The frame is drawn by the stylesheet alone. This only puts the panel where a keyboard meets it: after the list on a
   // narrow screen, where they share the frame, and after the examples on a wide one, where it sits to their right.
   const narrow = useMedia("(max-width: 1080px)");
+  // Where the switch shows, each pane is the tab panel of the tab that names it.
+  const pane = (v: View) => (narrow ? { role: "tabpanel", "aria-labelledby": `agents-view-${v}` } : {});
 
   // A shared URL, history navigation and a second click on the same fragment all
   // select the same view. The hero and saved #agents links both open the setup panel.
@@ -202,7 +204,7 @@ export function Agents() {
     </div>
   );
   const connect = (
-    <div className="ag-pane ag-connect" key="connect" id="connect" tabIndex={-1} role="region" aria-label="Connect your agent">
+    <div className="ag-pane ag-connect" key="connect" id="connect" tabIndex={-1} {...(narrow ? pane("connect") : { role: "region", "aria-label": "Connect your agent" })}>
       <Window className="ag-terminal" title={C.interfaces} state={COPY.nav.stage}>
         <Ground rows={48} from={.35} to={.8} grains={[2, 5]} />
         <Connect view={connection} onChange={setConnection} />
@@ -219,8 +221,8 @@ export function Agents() {
             <button key={v} type="button" role="tab" id={`agents-view-${v}`} aria-selected={v === view} aria-controls={PANE[v]} tabIndex={v === view ? 0 : -1} onClick={() => setView(v)}>{C.views[v]}</button>
           ))}
         </div>
-        <div className="ag-pane ag-pane-chat" id={PANE.chat}><Chat /></div>
-        <div className="ag-pane ag-pane-list" id={PANE.list}><Investigations /></div>
+        <div className="ag-pane ag-pane-chat" id={PANE.chat} {...pane("chat")}><Chat /></div>
+        <div className="ag-pane ag-pane-list" id={PANE.list} {...pane("list")}><Investigations /></div>
         {narrow ? [connect, how] : [how, connect]}
       </div>
     </Section>

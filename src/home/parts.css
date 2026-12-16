@@ -63,7 +63,7 @@
 .cross .run-head { display:flex; align-items:center; gap:var(--sp-3); }
 .cross .run-head>b { font:600 var(--fs-2)/1.2 var(--mono); color:var(--p-ink); white-space:nowrap; }
 .cross .clock { display:inline-flex; align-items:center; gap:var(--sp-1); font:400 var(--fs-1)/1.2 var(--mono); color:var(--p-soft); white-space:nowrap; }
-.cross .clock .icon { width:14px; height:14px; vertical-align:0; }
+.cross .clock .icon { width:16px; height:16px; vertical-align:0; }
 .cross .run-bar { flex:1; min-width:var(--sp-6); height:6px; border-radius:var(--r-pill); background:var(--p-quiet); overflow:hidden; }
 .cross .run-bar i { display:block; height:100%; border-radius:inherit; background:var(--carrot); transition:width var(--t-slow) var(--ease); }
 .cross .run[data-last] .run-bar i { background:var(--leaf); }
@@ -71,7 +71,7 @@
 /* The result card and the run history */
 .cross .result { display:grid; gap:var(--sp-0); min-width:0; }
 .cross .result-number { font-family:var(--display); font-size:var(--fs-6); line-height:1.1; font-weight:600; letter-spacing:-.02em; color:var(--p-ink); padding-top:var(--sp-1); }
-.cross .result-measure { font-weight:500; color:var(--p-ink); }
+.cross .result-measure { font-weight:500; color:var(--p-ink); text-wrap:pretty; }
 .cross .result-target { color:var(--p-soft); }
 .cross .result-word { padding-top:var(--sp-2); }
 .cross .result-checks { display:grid; margin-top:var(--sp-3); border-top:1px solid var(--p-line); }

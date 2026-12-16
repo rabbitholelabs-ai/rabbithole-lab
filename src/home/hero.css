@@ -47,7 +47,7 @@
 .cross .hero .lead { max-width:var(--measure); margin-top:var(--sp-4); font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:balance; }
 .cross .hero .asker { width:100%; margin-top:var(--sp-6); }
 .cross .hero-ways { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-3); }
-.cross .hero-ways svg { width:12px; height:12px; fill:currentColor; }
+.cross .hero-ways svg { width:16px; height:16px; fill:currentColor; }
 .cross .btn.ink { background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); } .cross .btn.ink:hover { background:var(--s1); box-shadow:var(--lift-1); }
 /* Three of the apps an agent connects from, ahead of the words: light discs, each ringed in the button's own colour so the
    overlaps read as cut-outs. The ring changes with the button under the pointer. */
@@ -59,9 +59,9 @@
 /* The goal box */
 .cross .asker { text-align:left; } .cross .asker.big { max-width:640px; margin-inline:auto; }
 .cross .topic-label { display:block; margin-bottom:var(--sp-3); text-align:center; font:400 var(--fs-2)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .asker .ask-card { display:flex; align-items:center; gap:var(--sp-2); max-width:none; padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border:0; border-radius:var(--r-3); background:var(--card); box-shadow:var(--shadow-ask); transition:box-shadow var(--t-fast); }
+.cross .asker .ask-card { display:flex; align-items:center; gap:var(--sp-2); max-width:none; padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border:0; border-radius:var(--r-3); background:var(--card); box-shadow:var(--shadow-ask); transition:box-shadow var(--t-fast); outline:1px solid transparent; outline-offset:-1px; }
 @media (hover:hover) { .cross .asker .ask-card:hover { box-shadow:var(--shadow-ask-hover); } }
-.cross .asker .ask-card:focus-within { box-shadow:var(--shadow-ask-focus); }
+.cross .asker .ask-card:focus-within { box-shadow:var(--shadow-ask-focus); outline:3px solid transparent; outline-offset:3px; }
 .cross .ask-card .rabbit { flex:none; width:20px; fill:var(--hair-strong); } .cross .ask-card .eye,.cross .ask-card .nose { fill:var(--card); }
 .cross .asker textarea { display:block; flex:1; min-width:0; min-height:2.5em; max-height:5.5em; field-sizing:content; resize:none; padding:var(--sp-2) 0; border:0; outline:0; border-radius:0; background:none; box-shadow:none; font:inherit; font-size:var(--fs-4); line-height:1.5; color:var(--ink); scroll-margin-block:var(--sp-9); }
 /* The example goal is never cut: in a narrow box it wraps to a second line. */
@@ -71,7 +71,7 @@
 .cross .asker .go-dig:hover { background:var(--carrot-hover); } .cross .asker .go-dig:active { transform:scale(.985); } .cross .go-dig i { font-style:normal; }
 .cross .go-dig span { display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width var(--t-fast) var(--ease),opacity var(--t-fast),margin var(--t-fast) var(--ease); }
 .cross .go-dig[data-ready=true] span { max-width:5em; opacity:1; margin-right:var(--sp-2); }
-.cross .asker .note { min-height:calc(var(--sp-2) + 1.5em); margin:0; padding-top:var(--sp-2); text-align:center; font-size:var(--fs-2); line-height:1.5; color:var(--struck-ink); }
+.cross .asker .note { min-height:calc(var(--sp-2) + 1.5em); margin:0; padding-top:var(--sp-2); text-align:center; font-size:var(--fs-2); line-height:1.5; color:var(--carrot-ink); }
 /* Quiet ways in under the box. */
 .cross .ask-ways { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--sp-1) var(--sp-5); } .cross .asker:not(.big) .ask-ways { justify-content:flex-start; }
 .cross .ask-ways .more { font-size:var(--fs-2); color:var(--soft); } .cross .ask-ways .more:hover { color:var(--carrot-ink); } .cross .ask-ways .more:active { color:var(--ink); }

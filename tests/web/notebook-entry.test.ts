@@ -28,7 +28,7 @@ test("the notebook export holds the hypothesis, its source, its test, the experi
   assert.doesNotMatch(text, /No experiment was run/);
   assert.match(text, /Sample signature/);
   assert.match(text, /no authorship or discovery credit/);
-  assert.match(text, /## Hypothesis\n\n\*\*Survived AI review\*\* \(4 of 4 checks passed\)\n\n/);
+  assert.match(text, /## Hypothesis\n\n\*\*Survived AI review\*\* \(4 of 4 review checks passed\)\n\n/);
   // The experiment ran, so the page says how it came out. It never marks the test as waiting.
   assert.match(text, /## Proposed test\n\n[^]*## Experiment result\n\n\*\*≥ 0\.5 bit\*\* · Median precision gain\n\nTarget: at least 0\.5 bit\n\nVerdict: Target met\n\n/);
   assert.doesNotMatch(text, /not run|preview|illustrat|simulated|coming/i);

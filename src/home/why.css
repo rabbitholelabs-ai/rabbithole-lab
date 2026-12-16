@@ -11,6 +11,8 @@
 .cross .q-digs>.paned-tabs [role=tab]:active { background:var(--tint-strong); }
 .cross .q-digs>.paned-tabs [role=tab][aria-selected=true] { background:var(--carrot-soft); box-shadow:var(--shadow-edge-carrot); }
 .cross .q-digs>.paned-tabs [role=tab]:focus-visible { outline-offset:-3px; border-radius:var(--r-1); }
+/* Inside the chosen tab the ring sits on carrot-soft, where carrot is 2.8:1. Carrot-ink is 5.4:1. */
+.cross .q-digs>.paned-tabs [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-ink); }
 .cross .q-dig-tab { display:grid; gap:var(--sp-0); min-width:0; }
 .cross .q-dig-field { font:500 var(--fs-1)/1.3 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
 .cross .q-digs [aria-selected=true] .q-dig-field { color:var(--carrot-ink); }
@@ -85,7 +87,7 @@
 .cross .q-prior dd { color:var(--ink); text-wrap:pretty; }
 .cross .q-prior a { font-weight:500; color:var(--ink); text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
 .cross .q-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } .cross .q-prior a:active { color:var(--ink); }
-.cross .q-prior a .icon { width:14px; height:14px; margin-left:var(--sp-1); vertical-align:-2px; color:var(--soft); }
+.cross .q-prior a .icon { width:16px; height:16px; margin-left:var(--sp-1); vertical-align:-3px; color:var(--soft); }
 .cross .q-year { margin-left:var(--sp-2); font:400 var(--fs-1)/1 var(--mono); color:var(--label); }
 
 /* A tablet stacks the digs over the chosen dig. */

@@ -12,7 +12,7 @@
 .cross .ag-chat-body { flex:1; display:grid; align-content:end; gap:var(--sp-4); padding:var(--sp-5); }
 .cross .ag-wait { display:flex; align-items:center; gap:var(--sp-2); font:400 var(--fs-1)/1.3 var(--mono); color:var(--label); }
 .cross .ag-wait::before,.cross .ag-wait::after { content:""; flex:1; min-width:var(--sp-3); border-top:1px solid var(--hair); }
-.cross .ag-wait .icon { flex:none; width:14px; height:14px; vertical-align:0; } .cross .ag-wait span { text-wrap:balance; }
+.cross .ag-wait .icon { flex:none; width:16px; height:16px; vertical-align:0; } .cross .ag-wait span { text-wrap:balance; }
 .cross .ag-chat .said { gap:var(--sp-2); }
 .cross .ag-result { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); border:1px solid var(--hair-strong); border-radius:var(--r-2); background:var(--paper); }
 .cross .ag-result>* { padding:var(--sp-4); } .cross .ag-result .history { align-content:start; border-left:1px solid var(--hair); }
@@ -52,13 +52,13 @@
 
 /* ---------- The connect panel: the terminal of this section. Soil, hairlines on soil, mono for keys and code.
    The picker sets its height. The chosen app's steps scroll inside it, so choosing an app never moves the page. ---------- */
-.cross .ag-connect { scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); border-radius:var(--r-3); } .cross .ag-connect:focus-visible { outline:2px solid var(--carrot); outline-offset:12px; border-radius:var(--r-3); }
+.cross .ag-connect { scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); border-radius:var(--r-3); } .cross .ag-connect:focus-visible { outline:3px solid var(--carrot); outline-offset:12px; border-radius:var(--r-3); }
 .cross .ag-terminal { --icon-glow:var(--carrot-lit); position:relative; display:flex; flex-direction:column; min-width:0; border:0; background:linear-gradient(var(--s4),var(--s5) 70%,var(--s6)); color:var(--cream); box-shadow:var(--shadow-window); }
 .cross .ag-terminal>.strata { opacity:.035; } .cross .ag-terminal>:not(.strata) { position:relative; }
 .cross .ag-terminal .window-bar { border-color:var(--rule); color:var(--tan); } .cross .ag-terminal .lights i { border-color:color-mix(in srgb,var(--white) 22%,transparent); } .cross .ag-terminal .window-state { color:var(--carrot-lit); }
 .cross .ag-terminal :focus-visible { outline-color:var(--carrot-lit); }
 .cross .ag-panel { flex:1; display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); min-height:0; font-size:var(--fs-3); line-height:1.5; }
-.cross .ag-panel h2,.cross .ag-panel h3 { font-family:var(--display); font-size:var(--fs-5); font-weight:600; line-height:1.15; letter-spacing:-.01em; color:var(--cream); } .cross .ag-panel h3 { border-radius:var(--r-1); }
+.cross .ag-panel h2,.cross .ag-panel h3 { font-family:var(--display); font-size:var(--fs-5); font-weight:500; line-height:1.2; letter-spacing:-.01em; color:var(--cream); } .cross .ag-panel h3 { border-radius:var(--r-1); }
 .cross .ag-panel p { color:var(--tan); } .cross .ag-panel a { color:var(--carrot-lit); text-underline-offset:3px; } .cross .ag-panel code { font-family:var(--mono); }
 .cross .ag-intro { --row:var(--tap); --gap:var(--sp-1); position:relative; display:flex; flex-direction:column; min-width:0; padding:var(--sp-5) var(--sp-5) 0; } .cross .ag-intro>p { margin-top:var(--sp-1); }
 
@@ -90,14 +90,14 @@
 /* An app Rabbithole does not connect to: a plain note with the way to ask anyway. */
 .cross .ag-panel .ag-later { padding:var(--sp-3) var(--sp-4); border-radius:var(--r-2); box-shadow:var(--shadow-inset-soil); font-size:var(--fs-2); text-wrap:pretty; }
 .cross .ag-keys { min-width:0; } .cross .ag-keys h4,.cross .ag-format label,.cross .ag-key-form label { margin:0; font:400 var(--fs-1)/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); } .cross .ag-keys h4 { margin-bottom:var(--sp-3); }
-.cross .ag-key-form { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border:0; border-radius:var(--r-2); background:var(--s6); box-shadow:var(--shadow-inset-soil); transition:box-shadow var(--t-fast); } .cross .ag-key-form:focus-within { box-shadow:var(--shadow-inset-carrot-lit); }
+.cross .ag-key-form { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border:0; border-radius:var(--r-2); background:var(--s6); box-shadow:var(--shadow-inset-soil); transition:box-shadow var(--t-fast); outline:1px solid transparent; outline-offset:-1px; } .cross .ag-key-form:focus-within { box-shadow:var(--shadow-inset-carrot-lit); outline:3px solid transparent; outline-offset:3px; }
 .cross .ag-key-form input { flex:1; min-width:120px; padding:var(--sp-2) 0; border:0; outline:0; background:none; font:inherit; font-size:var(--fs-3); color:var(--cream); }
 .cross .ag-key-form .btn { justify-self:auto; } .cross .ag-terminal .btn:disabled { opacity:.6; cursor:wait; }
 .cross .ag-terminal .btn.quiet { flex:none; background:color-mix(in srgb,var(--white) 8%,transparent); color:var(--cream); } .cross .ag-terminal .btn.ag-sure { background:var(--cream); color:var(--ink); }
 .cross .ag-terminal .btn.quiet:active { background:color-mix(in srgb,var(--white) 20%,transparent); }
 .cross .ag-panel .ag-fine { font-size:var(--fs-2); line-height:1.45; color:var(--label-soil); } .cross .ag-keys>.ag-fine { margin-top:var(--sp-3); }
 .cross .ag-panel .ag-note { margin-top:var(--sp-3); font-size:var(--fs-2); color:var(--carrot-lit); } .cross .ag-panel .ag-note:empty { margin:0; }
-.cross .ag-copy { flex:none; min-width:66px; justify-content:center; padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); border:1px solid color-mix(in srgb,var(--white) 18%,transparent); background:var(--s5); font:400 var(--fs-1)/1.4 var(--mono); text-align:center; color:var(--tan); transition:border-color var(--t-fast),color var(--t-fast),background var(--t-fast); }
+.cross .ag-copy { flex:none; min-width:66px; min-height:var(--sp-6); justify-content:center; padding:var(--sp-1) var(--sp-3); border-radius:var(--r-1); border:1px solid color-mix(in srgb,var(--white) 18%,transparent); background:var(--s5); font:400 var(--fs-1)/1.4 var(--mono); text-align:center; color:var(--tan); transition:border-color var(--t-fast),color var(--t-fast),background var(--t-fast); }
 .cross .ag-copy:active,.cross .ag-copy[data-done=true] { border-color:var(--carrot-lit); background:color-mix(in srgb,var(--carrot-lit) 14%,var(--s5)); color:var(--carrot-lit); }
 .cross .ag-check { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-4); margin-top:var(--sp-3); } .cross .ag-panel .ag-check .ag-fine { flex:1; min-width:200px; color:var(--tan); } .cross .ag-panel .ag-recover .ag-fine { color:var(--carrot-lit); }
 .cross .ag-fresh { margin-top:var(--sp-4); padding:var(--sp-4); border-radius:var(--r-2); background:color-mix(in srgb,var(--white) 4%,transparent); box-shadow:var(--shadow-inset-rule); animation:ag-in var(--t-med) var(--ease) both; }
@@ -135,7 +135,7 @@
   /* One frame, three views. Each pane keeps its place in the frame, so the tallest sets the height and the others fill it. */
   .cross .ag-board { grid-template-columns:minmax(0,1fr); row-gap:var(--sp-3); }
   .cross .ag-switch { display:flex; justify-self:start; gap:var(--sp-0); padding:var(--sp-1); border-radius:var(--r-2); background:var(--quiet); }
-  .cross .ag-switch [role=tab] { min-height:var(--control); padding:0 var(--sp-4); border-radius:var(--r-1); font-size:var(--fs-2); font-weight:500; color:var(--soft); transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
+  .cross .ag-switch [role=tab] { min-height:var(--control); padding:0 var(--sp-4); border-radius:var(--r-1); font-size:var(--fs-2); font-weight:500; text-align:center; color:var(--soft); transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
   .cross .ag-switch [role=tab]:hover { color:var(--ink); } .cross .ag-switch [role=tab]:active { background:var(--tint-strong); }
   .cross .ag-switch [role=tab][aria-selected=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); }
   .cross .ag-pane,.cross .ag-how { grid-column:1; } .cross .ag-pane { grid-row:2; } .cross .ag-how { grid-row:3; margin-top:var(--sp-4); }

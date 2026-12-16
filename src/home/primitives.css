@@ -23,17 +23,23 @@
 .cross .in { position:relative; width:min(var(--frame),100%); margin-inline:auto; padding-inline:var(--gutter); border-inline:1px solid var(--hair); }
 .cross .sec { position:relative; border-top:1px solid var(--hair); scroll-margin-top:var(--bar-h); }
 .cross .sec>.in { padding-bottom:var(--sp-f3); }
-.cross .sec>.in::before,.cross .sec>.in::after { content:"+"; position:absolute; top:-10px; width:19px; font:400 var(--fs-2)/19px var(--mono); text-align:center; color:var(--hair-strong); pointer-events:none; }
-.cross .sec>.in::before { left:-10px; } .cross .sec>.in::after { right:-10px; }
+.cross :is(.sec,.proof)>.in::before,.cross :is(.sec,.proof)>.in::after { content:"+"; position:absolute; top:-10px; width:19px; font:400 var(--fs-2)/19px var(--mono); text-align:center; color:var(--hair-strong); pointer-events:none; }
+.cross :is(.sec,.proof)>.in::before { left:-10px; } .cross :is(.sec,.proof)>.in::after { right:-10px; }
 .cross .bleed { margin-inline:calc(-1*var(--gutter)); }
 
 /* Soil bands: the same frame, underground. The lab view draws pebbles on its own `.soil`; these use type for texture. */
 .cross .sec.soil { background:linear-gradient(var(--s2),var(--s5)); color:var(--cream); border-top-color:var(--s0); }
 .cross .sec.soil::before { content:none; }
-.cross .sec.soil>.in { border-color:var(--rule); } .cross .sec.soil>.in::before,.cross .sec.soil>.in::after { color:var(--soil-tint-strong); }
+.cross .sec.soil>.in { border-color:var(--rule); }
+/* A mark on the seam between paper and soil takes each ground's line colour, and its arm along the seam stays the
+   paper's, so the whole + shows on both grounds. */
+.cross .sec.soil>.in::before,.cross .sec.soil>.in::after { color:transparent; background:linear-gradient(var(--hair-strong) 60%,var(--soil-tint-strong) 60%); -webkit-background-clip:text; background-clip:text; }
+.cross .sec.soil+.sec:not(.soil)>.in::before,.cross .sec.soil+.sec:not(.soil)>.in::after { color:transparent; background:linear-gradient(var(--soil-tint-strong) 40%,var(--hair-strong) 40%); -webkit-background-clip:text; background-clip:text; }
 .cross .sec.soil .depth-label { color:var(--tan); } .cross .sec.soil .depth-label b { color:var(--sun); } .cross .sec.soil .depth-label::before { background:var(--carrot-lit); }
 .cross .sec.soil .title em { color:var(--carrot-on-soil); }
 .cross .sec.soil .two-tone { color:var(--tan); } .cross .sec.soil .two-tone b { color:var(--cream); }
+/* The focus ring follows the ground (brand.md rule 3): carrot-lit on soil, carrot again on a paper card that sits on soil. */
+.cross :is(.sec.soil,.on-soil) :focus-visible { outline-color:var(--carrot-lit); } .cross :is(.sec.soil,.on-soil) .on-paper :focus-visible { outline-color:var(--carrot); }
 
 /* Labels. The depth label opens a section; `.tag` is the small label inside product interface. */
 .cross .depth-label { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-1) var(--sp-3); padding-top:var(--sp-6); font:400 var(--fs-2)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
@@ -51,7 +57,7 @@
 .cross .head { display:grid; gap:var(--sp-4); padding-block:var(--sp-5) var(--sp-f2); } .cross .head .two-tone { max-width:36em; }
 .cross .head.center { justify-items:center; text-align:center; }
 /* Split heading: the title on the left, its two-tone line on the right. */
-.cross .head.split { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:var(--sp-f3); align-items:end; }
+.cross .head.split { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:var(--sp-f3); align-items:last baseline; }
 
 /* Cells divided by hairlines. Cell content starts on the same line as headings, so one left edge runs down the page. */
 .cross .cells-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); border-block:1px solid var(--hair); margin-inline:calc(-1*var(--gutter)); }
@@ -69,6 +75,8 @@
 .cross .btn.big { min-height:var(--tap); padding-inline:var(--sp-5); }
 .cross .btn.quiet { background:var(--quiet); color:var(--ink); box-shadow:none; } .cross .btn.quiet:hover { background:var(--quiet-hover); box-shadow:none; }
 .cross .sec.soil .btn.quiet { background:var(--soil-tint-strong); color:var(--cream); } .cross .sec.soil .btn.quiet:hover { background:color-mix(in srgb,var(--white) 20%,transparent); }
+/* On soil a button keeps its edge but casts no glow. */
+.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet),.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet):hover { box-shadow:var(--shadow-btn-flat); }
 /* A label that changes its words in place: both sit in one cell, so the control keeps its width. */
 .cross .swap { display:grid; justify-items:start; } .cross .swap>span { grid-area:1/1; } .cross .swap>[data-on=false] { visibility:hidden; }
 .cross .more { display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) 0; font-size:var(--fs-3); font-weight:500; color:var(--carrot-ink); text-decoration:none; }
@@ -99,6 +107,8 @@
 .cross .code-bar [role=tablist] { display:flex; gap:var(--sp-0); min-width:0; overflow-x:auto; scrollbar-width:none; }
 /* The tab list scrolls sideways, which clips anything drawn outside it, so these rings are drawn inside. */
 .cross .code-bar [role=tab]:focus-visible,.cross .copy-btn:focus-visible { outline-offset:-3px; }
+/* Inside the chosen tab the ring sits on --quiet, where carrot is 2.7:1. Carrot-ink is 5.1:1; on soil the soil ring stands. */
+.cross .code-bar [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-ink); } .cross .sec.soil .code-bar [role=tab][aria-selected=true]:focus-visible { outline-color:var(--carrot-lit); }
 .cross .code-bar [role=tab] { min-height:var(--sp-6); padding:var(--sp-1) var(--sp-3); border-radius:var(--r-1); font-size:var(--fs-2); color:var(--soft); white-space:nowrap; transition:background var(--t-fast),color var(--t-fast); }
 .cross .code-bar [role=tab]:hover { color:var(--ink); background:var(--tint); } .cross .code-bar [role=tab]:active { background:var(--tint-strong); }
 .cross .code-bar [role=tab][aria-selected=true] { background:var(--quiet); color:var(--ink); font-weight:500; }
@@ -125,7 +135,7 @@
 /* Soil as type */
 .cross .strata { position:absolute; inset:0; margin:0; overflow:hidden; font:400 var(--fs-1)/13px var(--mono); letter-spacing:.2em; color:var(--white); opacity:var(--speck); white-space:pre; pointer-events:none; user-select:none; }
 
-@media (max-width:1280px) { .cross .in { border-inline:0; } .cross .sec>.in::before,.cross .sec>.in::after { display:none; } }
+@media (max-width:1280px) { .cross .in { border-inline:0; } .cross :is(.sec,.proof)>.in::before,.cross :is(.sec,.proof)>.in::after { display:none; } }
 @media (max-width:1080px) {
   .cross .head.split { grid-template-columns:minmax(0,1fr); }
   .cross .cells-grid { grid-template-columns:minmax(0,1fr); } .cross .cell { padding-block:var(--sp-4) var(--sp-5); } .cross .cell+.cell { border-left:0; border-top:1px solid var(--hair); }

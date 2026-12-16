@@ -25,21 +25,22 @@
 
 /* Everything on the sheet sits on the rules. */
 .cross .rec-h { display:block; margin:0; font:400 var(--fs-1)/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .rec-top { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:var(--row) calc(var(--row)*3); column-gap:var(--sp-5); align-items:center; }
+/* The question has three lines of room and takes a fourth when it needs one, so it never runs into the hypothesis. */
+.cross .rec-top { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:var(--row) minmax(calc(var(--row)*3),auto); column-gap:var(--sp-5); align-items:center; }
 .cross .rec-meta { grid-column:1 / -1; position:relative; display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:var(--sp-3); font:400 var(--fs-1)/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
 .cross .rec-meta::after,.cross .rec-line::after { content:""; position:absolute; left:0; right:0; bottom:3px; height:1px; background:var(--hair-strong); }
 .cross .rec-meta div { display:flex; gap:var(--sp-2); white-space:nowrap; } .cross .rec-meta dd { color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums; }
-.cross .rec-q { align-self:start; font-size:var(--fs-3); text-wrap:pretty; } .cross .rec-q .rec-h,.cross .rec-prior .rec-h { display:inline; margin-right:var(--sp-2); }
+.cross .rec-q { align-self:start; font-size:var(--fs-3); text-wrap:pretty; } .cross .rec-q .rec-h,.cross .rec-prior .rec-h { display:inline; margin-right:var(--sp-2); line-height:1; }
 .cross .rec-claim { font:500 var(--fs-5)/var(--row) var(--display); letter-spacing:-.015em; color:var(--ink); text-wrap:pretty; }
 .cross .rec-prior { margin-top:var(--row); }
 .cross .rec-prior a { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:4px; overflow-wrap:anywhere; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
-.cross .rec-tail { white-space:nowrap; } .cross .rec-prior .icon { width:14px; height:14px; margin-left:var(--sp-1); vertical-align:-2px; }
+.cross .rec-tail { white-space:nowrap; } .cross .rec-prior .icon { width:16px; height:16px; margin-left:var(--sp-1); vertical-align:-3px; }
 .cross .rec-year { display:inline-block; margin-left:var(--sp-2); font:400 var(--fs-1)/1 var(--mono); color:var(--label); }
 
-/* The stamp: three short lines, so it stands beside the question without crowding it. */
-.cross .rec-seal { display:grid; grid-template-columns:auto auto; align-items:center; column-gap:var(--sp-2); margin:0 var(--sp-1) 0 0; padding:var(--sp-1) var(--sp-3); border:2px solid var(--leaf-ink); border-radius:var(--r-1); outline:1.5px solid var(--leaf-ink); outline-offset:3px;
-  background:color-mix(in srgb,var(--leaf-soft) 34%,transparent); color:var(--leaf-ink); font:400 var(--fs-1)/17px var(--mono); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; transform:rotate(-7deg); opacity:.92; }
-.cross .rec-seal .icon { grid-row:span 2; width:28px; height:28px; } .cross .rec-seal b { max-width:10.5ch; font-weight:500; font-size:var(--fs-2); white-space:normal; }
+/* The stamp: four short lines, so it stands beside the question without crowding it. */
+.cross .rec-seal { display:grid; grid-template-columns:auto auto; align-content:center; align-items:center; column-gap:var(--sp-2); margin:0 var(--sp-1) 0 0; padding:var(--sp-1) var(--sp-3); border:2px solid var(--leaf-ink); border-radius:var(--r-1); outline:1.5px solid var(--leaf-ink); outline-offset:3px;
+  background:color-mix(in srgb,var(--leaf-soft) 34%,transparent); color:var(--leaf-ink); font:400 var(--fs-1)/16px var(--mono); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; transform:translateY(var(--sp-2)) rotate(-7deg); opacity:.92; }
+.cross .rec-seal .icon { grid-row:span 2; width:28px; height:28px; } .cross .rec-seal b { max-width:10.5ch; font-weight:500; font-size:var(--fs-2); white-space:normal; } .cross .rec-seal span { width:min-content; white-space:normal; }
 
 /* The result of the experiment, marked beside the margin line in the colour of its verdict. */
 .cross .rec-result { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:var(--sp-4); align-items:center; margin-top:var(--row); }
@@ -60,13 +61,15 @@
 .cross .rec-line::after { transition:background var(--t-fast); }
 .cross .rec-line:focus-within { outline:3px solid var(--carrot); outline-offset:3px; }
 .cross .rec-line:focus-within::after { background:var(--carrot); } .cross .rec-line:focus-within .icon { color:var(--carrot-ink); }
+/* On a phone the download button's ring measured under 3:1 in carrot. Carrot-ink keeps it above. */
+.cross .rec-keep .btn:focus-visible { outline-color:var(--carrot-ink); }
 /* The maker's imprint in the bottom corner, so a picture of the page says where it came from. */
 .cross .rec-imprint { display:flex; align-items:center; gap:var(--sp-2); height:var(--row); margin-bottom:var(--sp-1); font:700 var(--fs-3)/1 var(--display); letter-spacing:-.01em; color:var(--ink); }
 .cross .rec-imprint .rabbit { width:18.5px; fill:var(--carrot); } .cross .rec-imprint .eye,.cross .rec-imprint .nose { fill:var(--card); }
 
 /* Under the page: the copy to keep. */
 .cross .rec-keep { display:flex; align-items:center; gap:var(--sp-4); }
-.cross .rec-keep .btn { flex:none; min-height:var(--tap); } .cross .rec-keep .icon { width:18px; height:18px; }
+.cross .rec-keep .btn { flex:none; min-height:var(--tap); padding-inline:var(--sp-5); } .cross .rec-keep .icon { width:18px; height:18px; }
 .cross .rec-help { font-size:var(--fs-2); line-height:1.45; color:var(--soft); text-wrap:pretty; } .cross .rec-help b { font-weight:500; color:var(--carrot-ink); }
 
 @media (hover:hover) {
@@ -85,7 +88,7 @@
   .cross .rec-top { grid-template-rows:calc(var(--row)*3) auto; }
   .cross .rec-meta { grid-column:1; flex-direction:column; flex-wrap:nowrap; justify-content:flex-start; }
   .cross .rec-meta::after { content:none; }
-  .cross .rec-seal { grid-column:2; grid-row:1; }
+  .cross .rec-seal { grid-column:2; grid-row:1; transform:translateY(calc(-1*var(--sp-2))) rotate(-7deg); }
   .cross .rec-q { grid-column:1 / -1; }
   /* The verdict stands on the label's line and the number and its measure share the next. Each drops to a line of its
      own when the page is too narrow for the pair. */
@@ -113,8 +116,8 @@
   /* These pairs share a line too while both fit, and the second drops under the first on the narrowest phones:
      the entry's details and the stamp, the signature's label and the imprint. */
   .cross .rec-top,.cross .rec-sign { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-3); }
-  .cross .rec-meta { flex:1 1 96px; min-width:96px; flex-direction:row; flex-wrap:wrap; }
-  .cross .rec-seal { flex:none; height:calc(var(--row)*3 - var(--sp-2)); margin:var(--sp-1) var(--sp-1) var(--sp-1) auto; padding-inline:var(--sp-2); transform:rotate(-3deg); }
+  .cross .rec-meta { flex:1 1 96px; min-width:96px; flex-direction:row; flex-wrap:wrap; align-self:flex-start; }
+  .cross .rec-seal { flex:none; height:calc(var(--row)*4 - var(--sp-2)); margin:var(--sp-1) var(--sp-1) var(--sp-1) auto; padding-inline:var(--sp-2); transform:rotate(-3deg); }
   .cross .rec-result::before { left:-14px; }
   .cross .rec-number { font-size:var(--fs-5); }
   .cross .rec-sign .rec-h { flex:1 1 auto; white-space:nowrap; }

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { build, defineConfig, loadEnv, type Plugin } from "vite";
+import { STUDY_EXAMPLES } from "./src/example-route.ts";
 import { SCREEN_PARAMS } from "./src/screens.ts";
 
 const page = (name: string) => fileURLToPath(new URL(name, import.meta.url));
@@ -50,15 +51,42 @@ process.exit(0);`;
         };
         walk(main.fileName);
         if (!sheets.length) throw new Error("The homepage's stylesheet was not found in this build.");
+        // Every other screen's scripts too, so none waits for the one before it to arrive and run (src/entry.ts): a recorded
+        // study's report, the earworm sample, the page for an unknown sample, the run report, and the request card, the guided
+        // start and the lab (src/inside.ts).
+        const holding = (path: string) => Object.values(bundle).find((file) => file.type === "chunk" && file.moduleIds.some((id) => id.replaceAll("\\", "/").endsWith(path)));
+        const chain = (...paths: string[]) => {
+          const list: string[] = [], met = new Set<string>();
+          const follow = (name: string) => {
+            const file = bundle[name];
+            if (met.has(name) || !file || file.type !== "chunk") return;
+            met.add(name);
+            if (!file.isEntry) list.push(base + name);
+            file.imports.forEach(follow);
+          };
+          for (const path of paths) {
+            const file = holding(path);
+            if (!file) throw new Error(`${path} was not found in this build.`);
+            follow(file.fileName);
+          }
+          return list;
+        };
+        const and = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+        const unknown = chain("/src/PublicExample.tsx"), report = chain("/src/PublicExample.tsx", "/src/home/StudyReport.tsx", "/src/home/study.ts");
+        const sample = chain("/src/PublicExample.tsx", "/src/RunPage.tsx", "/src/fixtures.ts");
+        const run = and(scripts, chain("/src/RunPage.tsx")), inside = and(scripts, chain("/src/inside.ts"));
 
         const empty = '<div id="root"></div>';
         if (html.split(empty).length !== 2 || !html.includes("</head>")) throw new Error("index.html no longer has the empty root this build fills.");
         const links = sheets.map((href) => `<link rel="stylesheet" crossorigin href="${href}">`).join("\n");
-        // In the head, ahead of the stylesheet, so nothing holds it up. A screen other than the homepage is marked;
-        // for the homepage, its scripts are asked for together rather than one after another.
-        const ahead = `(function(){var q=new URLSearchParams(location.search);`
-          + `if(${JSON.stringify(SCREEN_PARAMS)}.some(function(k){return q.has(k)})){document.documentElement.setAttribute("data-screen","");return}`
-          + `${JSON.stringify(scripts)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)})})()`;
+        // In the head, ahead of the stylesheet, so nothing holds it up. A screen other than the homepage is marked. Each
+        // screen's scripts are asked for together rather than one after another, in the order src/entry.ts picks the screen.
+        const ahead = `(function(){var q=new URLSearchParams(location.search),n=q.getAll("example"),e=n.length===1&&!q.has("run")&&!q.has("dig")?n[0]:"",`
+          + `s=${JSON.stringify(SCREEN_PARAMS)}.some(function(k){return q.has(k)}),`
+          + `l=!s?${JSON.stringify(scripts)}:q.has("example")?(${JSON.stringify(STUDY_EXAMPLES)}.indexOf(e)>=0?${JSON.stringify(report)}:e==="earworms"?${JSON.stringify(sample)}:${JSON.stringify(unknown)})`
+          + `:q.has("run")?${JSON.stringify(run)}:${JSON.stringify(inside)};`
+          + `if(s)document.documentElement.setAttribute("data-screen","");`
+          + `l.forEach(function(h){var k=document.createElement("link");k.rel="modulepreload";k.crossOrigin="";k.href=h;document.head.appendChild(k)})})()`;
         // After the drawing: a marked screen starts from an empty root.
         const clear = `if(document.documentElement.hasAttribute("data-screen")){var r=document.getElementById("root");r.textContent="";r.removeAttribute("data-static")}`;
         return html.replace("</head>", () => `<script>${ahead}</script>\n${links}\n</head>`).replace(empty, () => `<div id="root" data-static>${frame}</div><script>${clear}</script>`);

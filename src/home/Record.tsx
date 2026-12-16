@@ -24,6 +24,26 @@ const hand = (name: string) => (name.length > 54 ? 3 : name.length > 44 ? 4 : na
 const recall = () => { try { return (localStorage.getItem(STORE) ?? "").slice(0, MAX); } catch { return ""; } };
 const remember = (name: string) => { try { if (name) localStorage.setItem(STORE, name); else localStorage.removeItem(STORE); } catch { /* nothing to do */ } };
 
+// The signature line is the only thing set in Caveat (record.css). Its face is asked for once the line comes within a
+// screen or two, so a visit that never reaches the record does not download it. Until it arrives, --hand's fallback writes.
+const HAND = "https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&display=swap";
+function useHand(id: string) {
+  useEffect(() => {
+    const line = document.getElementById(id);
+    if (!line || document.querySelector(`link[href="${HAND}"]`)) return;
+    const near = new IntersectionObserver((seen) => {
+      if (!seen.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      const face = document.createElement("link");
+      face.rel = "stylesheet";
+      face.href = HAND;
+      document.head.append(face);
+    }, { rootMargin: "1500px 0px" });
+    near.observe(line);
+    return () => near.disconnect();
+  }, [id]);
+}
+
 /** The earlier paper: its title, linked when there is a link, and its year. The last word, the arrow and the year never part. */
 function Prior({ work }: { work: NonNullable<Specimen["survivor"]["closest"]> }) {
   const cut = work.title.lastIndexOf(" ") + 1;
@@ -34,6 +54,7 @@ function Prior({ work }: { work: NonNullable<Specimen["survivor"]["closest"]> })
 export function Record() {
   const { study, entry } = PAGE, s = entry.survivor, r = study.result;
   const uid = useId(), field = `${uid}-name`, help = `${uid}-help`, form = `${uid}-form`;
+  useHand(field);
   const [name, setName] = useState(recall), [status, setStatus] = useState<"" | "started" | "failed">("");
   useEffect(() => {
     if (!status) return;

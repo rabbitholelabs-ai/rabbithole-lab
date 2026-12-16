@@ -25,8 +25,12 @@ export function Section({ id, depth, label, soil, className = "", children }: { 
   );
 }
 
+/** A title's carrot phrase reads as one unit: a short phrase never breaks across lines, and a long one never leaves
+ *  its article alone at the end of a line. */
+const keep = (phrase: string) => (phrase.length <= 20 ? phrase.replace(/ /g, " ") : phrase.replace(/^(a|an|the) /i, "$1 "));
+
 export function Title({ text, as: As = "h2", id, className = "" }: { text: Heading; as?: "h1" | "h2" | "h3"; id?: string; className?: string }) {
-  return <As id={id} className={`title ${className}`}>{text.before}<em>{text.accent}</em>{text.after}</As>;
+  return <As id={id} className={`title ${className}`}>{text.before}<em>{keep(text.accent)}</em>{text.after}</As>;
 }
 
 /** A two-tone line: the sentence that leads, then the rest. A phone shows a section's leading sentence alone. */

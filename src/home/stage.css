@@ -54,7 +54,9 @@
 .cross .diggers .instrument { width:20px; height:20px; fill:none; stroke:var(--tan); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .diggers .instrument .glow { stroke:var(--carrot-lit); }
 .cross .dig-ideas { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); gap:var(--sp-3); align-items:stretch; }
 .cross .dig-ideas .idea { display:grid; align-content:start; justify-items:start; gap:var(--sp-1); padding:var(--sp-3); border-radius:var(--r-1); background:var(--soil-veil); box-shadow:var(--shadow-inset-rule); color:var(--cream); }
-.cross .dig-ideas .idea .rabbit { height:22px; } .cross .dig-ideas .idea b { font-weight:600; }
+/* The poses share one height so they line up: 24px, the smallest a leaping rabbit is drawn. Its 2px of growth
+   hangs past the row, so the idea text does not move. */
+.cross .dig-ideas .idea .rabbit { height:24px; margin-block:-1px; } .cross .dig-ideas .idea b { font-weight:600; }
 .cross .dig-ideas .idea.struck { box-shadow:var(--shadow-inset-struck-lit-soft); } .cross .dig-ideas .idea.struck b { text-decoration:line-through; text-decoration-color:var(--struck-lit); color:var(--tan); } .cross .dig-ideas .idea.struck .rabbit { opacity:.6; }
 .cross .dig-ideas .idea.survived { box-shadow:var(--shadow-inset-leaf-strong); }
 .cross .dig-ideas .lesson { display:grid; align-content:start; gap:var(--sp-1); padding:var(--sp-3); border-radius:var(--r-0); background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); transform:rotate(-1deg); --p-label:var(--label); }
@@ -96,9 +98,9 @@
 .cross .stage-caption { display:grid; align-content:center; gap:var(--sp-0); min-height:4.200em; font-size:var(--fs-3); line-height:1.4; color:var(--ink); text-wrap:pretty; }
 /* The caption belongs to the page, not to the drawing above it, so its label keeps the page's label size. */
 .cross .stage-bar .stage-caption .tag { font-size:var(--fs-2); color:var(--carrot-ink); }
-.cross .stage-play { display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--tap); min-width:10.5em; padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--ink); color:var(--cream); font-size:var(--fs-3); font-weight:600; white-space:nowrap; transition:background var(--t-fast),transform var(--t-press); }
+.cross .stage-play { display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--tap); min-width:10.5em; padding:0 var(--sp-5); border-radius:var(--r-2); background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); font-size:var(--fs-3); font-weight:600; white-space:nowrap; transition:background var(--t-fast),transform var(--t-press); }
 .cross .stage-play:hover { background:var(--s1); } .cross .stage-play:active { transform:scale(.985); }
-.cross .stage-play svg { width:14px; height:14px; fill:currentColor; } .cross .stage-play-short { display:none; }
+.cross .stage-play svg { width:16px; height:16px; fill:currentColor; } .cross .stage-play-short { display:none; }
 .cross .stage-beats { display:flex; gap:var(--sp-1); }
 /* The button is the target; the circle inside it is the dot. */
 .cross .stage-beats button { display:grid; place-items:center; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); }

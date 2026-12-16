@@ -16,17 +16,17 @@
 .cross .exp-label { font-weight:500; color:var(--ink); }
 .cross .exp-input { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-3); border:1px solid var(--hair-strong); border-radius:var(--r-1); background:var(--paper); box-shadow:var(--shadow-well); cursor:text; transition:border-color var(--t-fast),box-shadow var(--t-fast); }
 .cross .exp-input:hover { border-color:var(--label); }
-.cross .exp-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); }
-.cross .exp-input:has([aria-invalid=true]) { border-color:var(--struck); }
+.cross .exp-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); outline:3px solid transparent; outline-offset:3px; }
+.cross .exp-input:has([aria-invalid=true]) { border-color:var(--carrot-ink); }
 .cross .exp-input input { flex:1; width:100%; min-width:0; height:var(--control); padding:0; border:0; outline:0; background:none; font:500 var(--fs-3)/1.2 var(--mono); color:var(--ink); }
 .cross .exp-input i { font:400 var(--fs-2)/1.2 var(--mono); color:var(--soft); white-space:nowrap; }
 .cross .exp-note { min-height:2.9em; color:var(--soft); text-wrap:pretty; }
-.cross .exp-note[data-wrong] { color:var(--struck-ink); font-weight:500; }
+.cross .exp-note[data-wrong] { color:var(--carrot-ink); font-weight:500; }
 .cross .exp-form .btn { justify-self:stretch; }
 .cross .exp-form .btn .icon { width:18px; height:18px; vertical-align:0; --icon-glow:var(--on-carrot); }
 
 /* The run */
-.cross .exp-pane.run:focus-visible { outline:2px solid var(--carrot); outline-offset:3px; }
+.cross .exp-pane.run:focus-visible { outline:3px solid var(--carrot); outline-offset:3px; }
 .cross .exp .window-state [data-live] { display:inline-flex; align-items:center; gap:var(--sp-2); }
 .cross .exp .window-state [data-live]::before { content:""; width:8px; height:8px; border-radius:var(--r-round); background:var(--carrot); }
 /* The dot breathes while the run is moving, and is still while the run waits out of view. */
@@ -52,8 +52,8 @@
 
 @media (max-width:1080px) {
   .cross .exp-grid { grid-template-columns:minmax(0,1fr); gap:var(--sp-3); }
-  .cross .exp-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-1); padding:var(--sp-1); border-radius:var(--r-2); background:var(--quiet); }
-  .cross .exp-switch button { min-height:var(--control); border-radius:var(--r-1); font-size:var(--fs-3); font-weight:500; text-align:center; color:var(--soft); transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
+  .cross .exp-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-0); padding:var(--sp-1); border-radius:var(--r-2); background:var(--quiet); }
+  .cross .exp-switch button { min-height:var(--control); border-radius:var(--r-1); font-size:var(--fs-2); font-weight:500; text-align:center; color:var(--soft); transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
   .cross .exp-switch button:hover { color:var(--ink); } .cross .exp-switch button:active { background:var(--tint-strong); }
   .cross .exp-switch button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); }
   .cross .exp-pane { grid-area:2 / 1; }
@@ -62,6 +62,7 @@
   .cross .exp-pane.run { scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); }
 }
 @media (max-width:760px) {
+  .cross .exp-switch button { min-height:var(--tap); }
   .cross .exp-body { padding:var(--sp-4); }
   /* The replay above already says how long the three runs took. */
   .cross .exp-foot>p { display:none; }
