@@ -11,3 +11,15 @@
 .cross .mo-burrow[data-live=false] .spark::after { animation-play-state:paused; }
 @keyframes mo-spark { from { transform:scale(.72); opacity:.55; } to { transform:scale(1.06); opacity:1; } }
 @media (max-width:1280px) { .cross .spark { display:none; } }
+
+/* The rabbit lives. In the top bar its right ear twitches every six seconds or so, and it blinks. No token is that long,
+   so both times are counted in loops (--t-loop, 2.4 s): 6.4 s for the ear, 5.2 s for the blink. */
+.cross .bar .brand .rabbit[data-pose=idle] ellipse:nth-child(2) { animation:mo-ear calc(var(--t-loop)*8/3) ease-in-out infinite; }
+.cross .bar .brand .rabbit[data-pose=idle] .eye { transform-box:fill-box; transform-origin:center; animation:mo-blink calc(var(--t-loop)*13/6) linear infinite; }
+/* The ear is drawn tilted 9 degrees about its middle; the twitch turns it about its root. 300 ms of a 6.4 s loop. */
+@keyframes mo-ear {
+  0%,95.3%,100% { transform:translate(24.8px,22.9px) rotate(0deg) translate(-24.8px,-22.9px) translate(26.5px,12px) rotate(9deg) translate(-26.5px,-12px); }
+  96.9% { transform:translate(24.8px,22.9px) rotate(13deg) translate(-24.8px,-22.9px) translate(26.5px,12px) rotate(9deg) translate(-26.5px,-12px); }
+  98.4% { transform:translate(24.8px,22.9px) rotate(-4deg) translate(-24.8px,-22.9px) translate(26.5px,12px) rotate(9deg) translate(-26.5px,-12px); }
+}
+@keyframes mo-blink { 0%,95.5%,100% { transform:scaleY(1); } 97.7% { transform:scaleY(.12); } }
