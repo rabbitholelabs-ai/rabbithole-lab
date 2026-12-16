@@ -25,11 +25,12 @@
 
 /* Everything on the sheet sits on the rules. */
 .cross .rec-h { display:block; margin:0; font:400 var(--fs-1)/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .rec-top { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:var(--row) calc(var(--row)*3); column-gap:var(--sp-5); align-items:center; }
+/* The question has three lines of room and takes a fourth when it needs one, so it never runs into the hypothesis. */
+.cross .rec-top { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:var(--row) minmax(calc(var(--row)*3),auto); column-gap:var(--sp-5); align-items:center; }
 .cross .rec-meta { grid-column:1 / -1; position:relative; display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:var(--sp-3); font:400 var(--fs-1)/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
 .cross .rec-meta::after,.cross .rec-line::after { content:""; position:absolute; left:0; right:0; bottom:3px; height:1px; background:var(--hair-strong); }
 .cross .rec-meta div { display:flex; gap:var(--sp-2); white-space:nowrap; } .cross .rec-meta dd { color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums; }
-.cross .rec-q { align-self:start; font-size:var(--fs-3); text-wrap:pretty; } .cross .rec-q .rec-h,.cross .rec-prior .rec-h { display:inline; margin-right:var(--sp-2); }
+.cross .rec-q { align-self:start; font-size:var(--fs-3); text-wrap:pretty; } .cross .rec-q .rec-h,.cross .rec-prior .rec-h { display:inline; margin-right:var(--sp-2); line-height:1; }
 .cross .rec-claim { font:500 var(--fs-5)/var(--row) var(--display); letter-spacing:-.015em; color:var(--ink); text-wrap:pretty; }
 .cross .rec-prior { margin-top:var(--row); }
 .cross .rec-prior a { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:4px; overflow-wrap:anywhere; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
