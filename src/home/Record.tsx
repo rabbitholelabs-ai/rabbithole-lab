@@ -93,6 +93,8 @@ export function Record() {
                     <input
                       id={field} type="text" autoComplete="name" autoCapitalize="words" spellCheck={false} maxLength={MAX} dir="auto" enterKeyHint="done"
                       placeholder={C.namePlaceholder} aria-describedby={help} data-size={hand(name)} value={name} onChange={(e) => write(e.target.value)}
+                      /* The keyboard's Done key (Enter) closes the keyboard; only the Download button saves the file. */
+                      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }}
                     />
                   </span>
                 </label>
