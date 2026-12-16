@@ -24,6 +24,8 @@ const END = START[HOLD.length - 1] + HOLD[HOLD.length - 1];
 // The tick of the dig on which the surviving idea arrives. If the replay is playing, its rabbit leaps then, once.
 const SURVIVES = 9;
 export const REPLAY_SECONDS = (END * TICK) / 1000;
+// Keys that scroll the page, unless the focused field or button uses them itself.
+const SCROLL_KEYS = new Set(["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End", " "]);
 
 const BlockHead = ({ i, place }: { i: number; place?: string }) => (
   <h3 className="sb-head">{place && <em>{place}</em>}<b>{i + 1}</b><span>{S.beats[i].name}</span></h3>
@@ -78,6 +80,20 @@ export function Stage({ watch = 0 }: { watch?: number }) {
     if (at === null || !follow.current) return;
     document.getElementById(`stage-${S.beats[at].id}`)?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
   }, [at, reduced]);
+  // Once the visitor scrolls by themselves (a swipe, the wheel or a scrolling key), the page is theirs: the replay plays
+  // on but stops bringing its beat back on screen, until Watch, Play or a step is pressed again. A tap scrolls nothing.
+  useEffect(() => {
+    const stop = () => { follow.current = false; };
+    const key = (e: KeyboardEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (e.defaultPrevented || !SCROLL_KEYS.has(e.key) || el?.closest("input,textarea,select,[contenteditable]") || (e.key === " " && el?.closest("button,a,summary"))) return;
+      stop();
+    };
+    addEventListener("touchmove", stop, { passive: true });
+    addEventListener("wheel", stop, { passive: true });
+    addEventListener("keydown", key);
+    return () => { removeEventListener("touchmove", stop); removeEventListener("wheel", stop); removeEventListener("keydown", key); };
+  }, []);
 
   const toggle = () => {
     follow.current = true;
