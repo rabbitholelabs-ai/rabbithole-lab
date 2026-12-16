@@ -5,7 +5,6 @@ import cursorIcon from "../assets/clients/cursor.svg";
 import geminiIcon from "../assets/clients/gemini-color.svg";
 import copilotIcon from "../assets/clients/githubcopilot.svg";
 import mcpIcon from "../assets/clients/mcp.svg";
-import chatgptIcon from "../assets/clients/openai.svg";
 import { TOOLS } from "../tools";
 import { COPY } from "./copy";
 import { Instrument } from "./Instrument";
@@ -13,13 +12,13 @@ import "./proof.css";
 
 const P = COPY.proof;
 
-// Every app here opens its setup recipe in the connection panel (src/Connect.tsx). Add one there first.
+// Every app here opens its setup recipe in the connection panel (src/Connect.tsx). Add one there first. Only apps that
+// connect today are listed: the panel explains why ChatGPT does not.
 const APPS = [
   { name: "Claude", href: "#connect-claude", icon: claudeIcon },
   { name: "Cursor", href: "#connect-cursor", icon: cursorIcon },
   { name: "GitHub Copilot", href: "#connect-copilot", icon: copilotIcon },
   { name: "Gemini CLI", href: "#connect-gemini", icon: geminiIcon },
-  { name: "ChatGPT", href: "#connect-chatgpt", icon: chatgptIcon },
   { name: "Any MCP app", href: "#connect-other", icon: mcpIcon },
 ];
 

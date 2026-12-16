@@ -11,7 +11,7 @@ from browser_frame import open_live
 
 SOURCES = ["OpenAlex", "arXiv", "Crossref", "PubMed", "DataCite"]
 APPS = [("Claude", "#connect-claude"), ("Cursor", "#connect-cursor"), ("GitHub Copilot", "#connect-copilot"),
-        ("Gemini CLI", "#connect-gemini"), ("ChatGPT", "#connect-chatgpt"), ("Any MCP app", "#connect-other")]
+        ("Gemini CLI", "#connect-gemini"), ("Any MCP app", "#connect-other")]
 WIDTHS = (320, 390, 768, 1024, 1440)
 BOXES = """() => [...document.querySelectorAll('.proof .proof-name')].map(el => {
   const b = el.getBoundingClientRect();
