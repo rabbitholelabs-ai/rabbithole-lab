@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, StrictMode, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { checkName, countPapers, loadMine, loadNodes, loadRun, type Node, nudge, openLab, type Run, supabase } from "./data";
 import { Home } from "./Home";
@@ -7,6 +7,7 @@ import { YourRuns } from "./Runs";
 import { type Card, cardFromPrepared, newCard } from "./runlogic";
 import { screenCode } from "./screen-code";
 import { ScreenGuard } from "./ScreenGuard";
+import { moveFocus } from "./shell/focus";
 import { type BarLink, inPage, TopBar, Working } from "./shell/TopBar";
 import type { Draft } from "./Start";
 import "./style.css";
@@ -157,7 +158,11 @@ function App() {
   const go = (next: string | null) => { history.pushState(null, "", next ? `?dig=${next}` : location.pathname); setId(next); setRunId(null); setCard(null); setNote(""); setDraft(null); setTyped({ text: "", note: "" }); setFresh((f) => f + 1); scrollTo(0, 0); };
   const goRun = (rid: string) => { history.pushState(null, "", `?run=${encodeURIComponent(rid)}`); setRunId(rid); setId(null); setCard(null); setDraft(null); scrollTo(0, 0); };
   // The guided start is one history entry and its draft takes its place; from anywhere else the request is a new entry.
+  // A request the guided start drafted opens with the keyboard on its title, once the title is drawn. One written by
+  // hand opens on its question, which the card focuses itself (src/Request.tsx).
+  const toTitle = useRef(false);
   const compose = (c: Card, labName?: string) => {
+    toTitle.current = c.origin === "guided" && Boolean(c.question);
     const entry: Entry = { card: c, labName };
     if (param("start") !== null || param("ask") !== null) history.replaceState(entry, "", "?ask=1"); else history.pushState(entry, "", "?ask=1");
     setId(null); setRunId(null); setDraft(null); setCard({ card: c, labName, key: Date.now() }); scrollTo(0, 0);
@@ -227,7 +232,7 @@ function App() {
         <div className="shell-in compose-in"><Suspense fallback={<section className="compose-intro"><Working>{WORDS.openingRequest}</Working></section>}>
           <section className="ask compose-intro">
             <p className="shell-depth"><b>[ 00 M ]</b><i>·</i>{WORDS.request}</p>
-            <h1>{card.labName ? "Check your request" : "Ask it precisely"}</h1>
+            <h1 ref={(title) => { if (title && toTitle.current) { toTitle.current = false; moveFocus(title); } }} tabIndex={-1}>{card.labName ? "Check your request" : "Ask it precisely"}</h1>
             <p className="lede">{card.labName ? "Edit the question, scope, sources and limits before you start the run." : "Write your question, choose what to include or leave out, then set your spending cap."}</p>
             <RequestHelp onBack={home} />
           </section>

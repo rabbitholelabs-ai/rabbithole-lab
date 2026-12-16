@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { moveFocus } from "./shell/focus";
 import { Working } from "./shell/TopBar";
 import { narrow, prepare, type Turn } from "./data";
 import type { Prepared } from "./runlogic";
@@ -77,7 +78,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
   }, [topic]);
   // A submitted choice disappears. Resume there unless the visitor moved to another control.
   useEffect(() => {
-    if (!busy && document.activeElement === document.body) heading.current?.focus();
+    if (!busy && document.activeElement === document.body) moveFocus(heading.current, { scroll: true });
   }, [busy]);
   const restart = () => { leaveStep(); onBack(); };
   const submit = (e: React.FormEvent) => {

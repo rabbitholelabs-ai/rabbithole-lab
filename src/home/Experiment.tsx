@@ -3,6 +3,7 @@
 // then the result. At rest the run window shows the recorded study, finished. Launch plays it through from the first run.
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "../brand/icons";
+import { moveFocus } from "../shell/focus";
 import { COPY } from "./copy";
 import { type CapsProblem, readCaps } from "./caps";
 import { Checks, Clock, fill, historyLine, Methods, ResultCard, RunItem } from "./parts";
@@ -115,7 +116,7 @@ export function Experiment() {
               </ol>
               <div className="exp-end">
                 <p className="exp-stops" data-on={on(STOP)}><Icon name="check" />{P.stops}</p>
-                <button type="button" className="exp-skip" data-on={live} onClick={() => setTick(null)}>{C.skip}</button>
+                <button type="button" className="exp-skip" data-on={live} onClick={() => { setTick(null); moveFocus(runPane.current); }}>{C.skip}</button>
               </div>
               <div className="exp-result" data-on={on(RESULT)}><ResultCard study={study} wide /></div>
             </div>

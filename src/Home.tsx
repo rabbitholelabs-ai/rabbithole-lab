@@ -12,13 +12,17 @@ import { Question } from "./home/Question";
 import { Record } from "./home/Record";
 import { Stage } from "./home/Stage";
 import { Trails } from "./home/Trails";
+import { moveFocus } from "./shell/focus";
 
 export function Home({ typed, labs, onStart, onDirect }: { typed: Typed; labs: ReactNode; onStart: (topic: string) => void; onDirect: (question: string) => void }) {
   // Each press of "Watch one investigation" plays the replay from the start.
   const [watch, setWatch] = useState(0);
+  // The keyboard goes with it, so the next Tab continues in the replay rather than in the hero above it.
   const play = () => {
     setWatch((n) => n + 1);
-    document.getElementById("replay")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const replay = document.getElementById("replay");
+    replay?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    moveFocus(replay);
   };
   // A link from a report arrives with a section's name. The sections are drawn by script, so the browser's own jump
   // can find nothing: land there once they exist, and once more when the fonts settle, unless the visitor has moved.
