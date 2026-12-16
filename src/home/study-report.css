@@ -122,10 +122,12 @@
   .cross .sec.study-top>.in { grid-template-columns:minmax(0,1fr); row-gap:var(--sp-5); padding-block:var(--sp-5) var(--sp-6); }
   .cross .study-lead { gap:var(--sp-4); }
   .cross .study-counts { gap:var(--sp-3) var(--sp-5); } .cross .study-counts dd { font-size:var(--fs-4); }
+  /* Three or more figures stand in two columns that span the line, so none is left alone on a line and no label wraps. */
+  .cross .study-counts:has(>:nth-child(3)) { display:grid; grid-template-columns:repeat(2,auto); justify-content:space-between; column-gap:var(--sp-3); }
   .cross .study-sum { padding:var(--sp-4); border-radius:var(--r-2); }
   .cross .study-toc ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .cross .study-part { gap:var(--sp-3); padding-block:var(--sp-6); }
-  .cross .study-part-head h2 { font-size:var(--fs-5); }
+  .cross .study-part-head h2 { font-size:var(--fs-5); letter-spacing:-.01em; }
   .cross .study-p,.cross .study-part>.history .history-line { font-size:var(--fs-3); }
   .cross .study-card,.cross .study-ground { padding:var(--sp-4); }
   .cross .study-quote { font-size:var(--fs-5); }
