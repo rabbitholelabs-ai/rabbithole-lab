@@ -55,7 +55,7 @@
 .cross .head { display:grid; gap:var(--sp-4); padding-block:var(--sp-5) var(--sp-f2); } .cross .head .two-tone { max-width:36em; }
 .cross .head.center { justify-items:center; text-align:center; }
 /* Split heading: the title on the left, its two-tone line on the right. */
-.cross .head.split { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:var(--sp-f3); align-items:end; }
+.cross .head.split { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:var(--sp-f3); align-items:last baseline; }
 
 /* Cells divided by hairlines. Cell content starts on the same line as headings, so one left edge runs down the page. */
 .cross .cells-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); border-block:1px solid var(--hair); margin-inline:calc(-1*var(--gutter)); }
