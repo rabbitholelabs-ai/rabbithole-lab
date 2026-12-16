@@ -72,7 +72,8 @@
 
 /* The experiment */
 .cross .study-test { display:grid; gap:var(--sp-5); }
-.cross .study-launch { display:flex; align-items:flex-start; gap:var(--sp-3); max-width:46em; padding:var(--sp-3) var(--sp-4); border-radius:var(--r-2); background:var(--carrot-soft); color:var(--ink); text-wrap:pretty; }
+.cross .study-launch { display:flex; align-items:flex-start; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); border-radius:var(--r-2); background:var(--carrot-soft); color:var(--ink); text-wrap:pretty; }
+.cross .study-launch>span { max-width:var(--measure); }
 .cross .study-launch .icon { flex:none; width:20px; height:20px; margin-top:var(--sp-0); vertical-align:0; color:var(--carrot-ink); }
 .cross .study-lab { display:grid; border-top:1px solid var(--hair); }
 .cross .study-lab>div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3fr); gap:var(--sp-1) var(--sp-5); padding:var(--sp-3) 0; border-bottom:1px solid var(--hair); }
