@@ -46,8 +46,8 @@
 /* The fork: one line down from the input, branching to each method. */
 .cross .methods-pair::before { content:""; position:absolute; top:calc(-1*var(--sp-3)); left:50%; height:var(--sp-3); border-left:1.5px dashed var(--p-line-strong); }
 .cross .methods-pair::after { content:""; position:absolute; top:0; left:25%; right:25%; height:var(--sp-3); border:1.5px dashed var(--p-line-strong); border-bottom:0; border-radius:var(--r-1) var(--r-1) 0 0; }
-.cross .methods-pair li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--sp-3); align-items:start; padding:var(--sp-3); border-radius:var(--r-2); background:var(--p-fill); border:1px solid var(--p-line-strong); }
-.cross .methods-id { display:grid; place-items:center; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); background:var(--p-quiet); font:600 var(--fs-2)/1 var(--mono); color:var(--p-ink); }
+.cross .methods-pair li { display:flex; flex-wrap:wrap; gap:var(--sp-3); align-items:flex-start; padding:var(--sp-3); border-radius:var(--r-2); background:var(--p-fill); border:1px solid var(--p-line-strong); }
+.cross .methods-id { flex:none; display:grid; place-items:center; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); background:var(--p-quiet); font:600 var(--fs-2)/1 var(--mono); color:var(--p-ink); }
 .cross .methods-pair li:last-child .methods-id { background:var(--carrot); color:var(--on-carrot); }
 .cross .methods-pair strong { display:block; font-weight:600; color:var(--p-ink); } .cross .methods-pair p { color:var(--p-soft); text-wrap:pretty; }
 .cross .constant { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-1) var(--sp-3); color:var(--p-ink); }
@@ -88,3 +88,5 @@
 .cross .history ol { display:grid; }
 .cross .history li { display:flex; justify-content:space-between; gap:var(--sp-3); font:400 var(--fs-1)/1.7 var(--mono); color:var(--p-soft); } .cross .history li b { font-weight:500; color:var(--p-ink); }
 .cross .history-line { color:var(--p-soft); text-wrap:pretty; }
+/* The name sits beside its badge while it has room, and under it on the narrowest cards. */
+.cross .methods-pair li>div { flex:1 1 5em; min-width:0; }

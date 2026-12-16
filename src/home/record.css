@@ -120,7 +120,7 @@
   .cross .rec-sign .rec-h { flex:1 1 auto; white-space:nowrap; }
   .cross .rec-by { display:contents; }
   .cross .rec-imprint { order:1; margin:0 0 0 auto; }
-  .cross .rec-line { order:2; flex:1 0 100%; }
+  .cross .rec-line { order:2; flex:1 0 100%; min-width:0; }
   .cross .rec-keep { display:grid; gap:var(--sp-2); }
 }
 @media (prefers-reduced-motion:reduce) {

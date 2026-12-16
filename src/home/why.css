@@ -100,6 +100,8 @@
   .cross .q-win .window-bar { display:none; }
   .cross .q-digs>.paned-tabs { gap:var(--sp-0); padding:var(--sp-1); }
   .cross .q-digs>.paned-tabs [role=tab] { flex:1 1 auto; align-items:center; justify-content:center; padding:var(--sp-1) var(--sp-2); }
+  /* The four fields share a row while it holds them (about 22em); a narrower row takes them two and two, not three and one. */
+  .cross .q-digs>.paned-tabs [role=tab] { min-width:clamp(0%, (22em - 100%) * 999, 40%); }
   .cross .q-dig-field { font:500 var(--fs-2)/1.2 var(--text); letter-spacing:0; text-transform:none; color:var(--soft); }
   .cross .q-digs [aria-selected=true] .q-dig-field { color:var(--ink); }
   .cross .q-dig-name,.cross .q-dig-rest,.cross .q-meta,.cross .q-tally>.q-wide,.cross .q-ks { display:none; }
