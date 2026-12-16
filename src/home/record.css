@@ -66,7 +66,7 @@
 
 /* Under the page: the copy to keep. */
 .cross .rec-keep { display:flex; align-items:center; gap:var(--sp-4); }
-.cross .rec-keep .btn { flex:none; min-height:var(--tap); } .cross .rec-keep .icon { width:18px; height:18px; }
+.cross .rec-keep .btn { flex:none; min-height:var(--tap); padding-inline:var(--sp-5); } .cross .rec-keep .icon { width:18px; height:18px; }
 .cross .rec-help { font-size:var(--fs-2); line-height:1.45; color:var(--soft); text-wrap:pretty; } .cross .rec-help b { font-weight:500; color:var(--carrot-ink); }
 
 @media (hover:hover) {
