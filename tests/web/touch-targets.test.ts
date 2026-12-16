@@ -59,9 +59,12 @@ test("the replay's bar keeps one height on upright tablets and stays small on sh
   const upright = stage.find((r) => r.media.includes("(orientation:portrait)") && r.selectors.includes(".cross .stage-caption"));
   assert.equal(upright?.decls.get("grid-column"), "1 / -1", "an upright tablet gives the caption its own line");
   // Safari's visible area on an upright phone is 548 to 664 px high, so the short-screen rule has to reach past it.
+  const height = (r: (typeof stage)[number]) => Number(/\(max-height:(\d+)px\)/.exec(r.media)![1]);
+  // The bar holds the replay's only controls and the page follows the beats, so it stays at the screen's foot at every height.
+  assert.ok(!stage.some((r) => r.selectors.includes(".cross .stage-bar") && r.decls.get("position") === "relative"), "the bar must stay sticky");
   const short = stage.filter((r) => /\(max-height:(\d+)px\)/.test(r.media));
   assert.ok(short.length > 0, "no short-screen rule for the bar");
-  for (const r of short) assert.ok(Number(/\(max-height:(\d+)px\)/.exec(r.media)![1]) >= 664, `${r.media} misses an upright phone in Safari`);
+  for (const r of short) assert.ok(height(r) >= 664, `${r.media} misses an upright phone in Safari`);
   // The step's name leaves the screen but not the caption that screen readers hear.
   const tag = short.find((r) => r.selectors.some((s) => s.endsWith(".tag")));
   assert.ok(tag, "the short bar handles the step's name");
