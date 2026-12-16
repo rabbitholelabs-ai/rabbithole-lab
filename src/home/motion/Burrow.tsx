@@ -2,7 +2,8 @@
 // dig down like roots, dust drifts, and soil rises either side of the question box. It never crosses the words:
 // everything is kept to where the grid shows and away from every line of text and every control.
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { type Box, CELL, CH, CW, type Drawing, Sheet, clamp01, ease, every, hash, monoFont, nearest, noise, paintDrawing, pixelRatio, rgb, seeded, sketch, tend, useLive, wordBoxes } from "./Drift";
+import { useAwake, useInView, usePrefersReducedMotion } from "../primitives";
+import { type Box, CELL, CH, CW, type Drawing, Sheet, clamp01, ease, every, hash, monoFont, nearest, noise, paintDrawing, pixelRatio, rgb, seeded, sketch, tend, wordBoxes } from "./Drift";
 import "./motion.css";
 
 const HALF = CELL / 2;              // tunnels turn on the grid lines and half way between them
@@ -29,7 +30,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const point = { x: 0, y: 0, tx: 0, ty: 0, on: false, heat: 0 };
   let taken = new Set<number>(); // lattice nodes already under a tunnel: a new one may share a stretch, like roots off one trunk, but must then go its own way
 
-  // The same clearing as the old CSS mask: nothing shows in the middle of the hero, where the words are.
+  // A clearing: nothing shows in the middle of the hero, where the words are. A phone shows the grid along the top only.
   const mask = (x: number, y: number) => phone ? clamp01(1 - y / 120) : clamp01((Math.hypot((x - W * .5) / (W * .46), (y - H * .46) / (H * .62)) - .72) / .28);
   const touches = (b: Box, x: number, y: number, w: number, h: number, pad: number) => b.x < x + w + pad && b.x + b.w > x - pad && b.y < y + h + pad && b.y + b.h > y - pad;
   // Is this box too near a word (within `pad`) or one of the two markers (which need less room)?
@@ -194,7 +195,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
         if (cols < 10) continue;
         const f: Field = { x: side > 0 ? to - cols * CW : from, y: H - rows * CH, cols, rows, side, seed: side > 0 ? 11 : 47, sheet: new Sheet(document.createElement("canvas"), ink, font), open: new Float32Array(cols * rows) };
         f.sheet.fit(cols * CW, rows * CH, dpr);
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) f.open[r * cols + c] = hits(f.x + c * CW, f.y + r * CH, CW, CH, 7) ? 0 : 1; // a clean plate around each corner label
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) f.open[r * cols + c] = hits(f.x + c * CW, f.y + r * CH, CW, CH, 7) ? 0 : 1; // a clean plate around every word and marker
         fields.push(f);
       }
     }
@@ -292,6 +293,7 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     /** One finished frame for visitors who asked for no motion: the same on every visit. */
     still() {
       rnd = seeded(7); tunnels = []; glyphs = []; motes = []; taken.clear(); clock = 0; soilClock = 0;
+      nextDig = 300; nextGlyph = 700; nextLook = 1500; // the clock starts again, so do the waits counted on it
       for (let i = 0; i < 3; i++) { const t = dig(.5); if (t) { t.dug = t.len; tunnels.push(t); } } // only tunnels that got somewhere: a stub looks unfinished when nothing moves
       for (let i = 0; i < 3; i++) { const free = homes.filter(homeFree); if (free.length) glyphs.push(grow(pick(free), true)); }
       soil(); dust(true); draw();
@@ -302,12 +304,12 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
 
 export function Burrow() {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), made = useRef<ReturnType<typeof scene> | null>(null);
-  const { live, reduced } = useLive(root);
-  const calm = useRef(reduced);
-  calm.current = reduced;
+  const reduced = usePrefersReducedMotion(), awake = useAwake(), seen = useInView(root);
+  const live = seen && awake && !reduced;
   useLayoutEffect(() => {
-    const s = made.current = scene(root.current!, canvas.current!);
-    const fit = () => { if (s.fit()) calm.current ? s.still() : s.draw(); };
+    // The setting is read here as well as through the hook, so a visitor who asked for no motion never sees a frame of it.
+    const s = made.current = scene(root.current!, canvas.current!), calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const fit = () => { if (s.fit()) calm.matches ? s.still() : s.draw(); };
     const sizes = new ResizeObserver(fit); // also runs once now, before the first paint
     sizes.observe(root.current!);
     document.fonts?.addEventListener?.("loadingdone", fit); // the words move when the fonts arrive

@@ -27,5 +27,5 @@ test("the sample retains the public lab's question, winning claim and source URL
   assert.equal(report.question.original, saved.run.question);
   assert.equal(report.candidates.find((c) => c.id === report.assessment.recommended_candidate_id)?.hypothesis, saved.run.finding?.claim);
   for (const source of report.sources) assert.ok(publicUrls.has(source.url), source.url);
-  assert.ok(report.limitations.some((line) => line.includes("illustrative")));
+  assert.ok(report.limitations.some((line) => line.includes("Adapted from a public demo lab")));
 });

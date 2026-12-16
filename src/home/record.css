@@ -1,0 +1,128 @@
+/* The record: on the left the report, with its run history and the way in; on the right the notebook page and the copy
+   to keep. On narrower screens the heading runs across the top. On a phone they stack: the page, the copy, the report. */
+.cross .rec-layout { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:var(--sp-f3); align-items:start; }
+.cross .rec-side { display:grid; align-content:start; gap:var(--sp-4); min-width:0; }
+.cross .rec-side .head { padding-bottom:var(--sp-3); }
+.cross .rec-page { display:grid; gap:var(--sp-5); min-width:0; padding-top:var(--sp-5); }
+
+/* The report: what it holds, its run history, and the way in. */
+.cross .rec-report { display:grid; gap:var(--sp-3); min-width:0; padding:var(--sp-5); border:1px solid var(--hair-strong); border-radius:var(--r-2); background:var(--card); box-shadow:var(--lift-1); }
+.cross .rec-report h3 { font-family:var(--display); font-size:var(--fs-5); font-weight:500; line-height:1.2; letter-spacing:-.01em; }
+.cross .rec-holds { color:var(--soft); text-wrap:pretty; }
+.cross .rec-report .history { padding-block:var(--sp-3); border-block:1px solid var(--hair); }
+.cross .rec-links { display:grid; justify-items:start; }
+
+/* Two sheets of ruled paper, the top one a little askew. */
+.cross .rec-desk { --row:26px; --tilt:-.6deg; --under:rotate(1.2deg); position:relative; display:grid; }
+.cross .rec-desk::before { content:""; grid-area:1/1; border:1px solid var(--hair-strong); border-radius:var(--r-0); background:var(--card); box-shadow:var(--lift-1); transform:var(--under); }
+.cross .rec-sheet { grid-area:1/1; position:relative; display:flex; flex-direction:column; min-width:0; padding:var(--row) var(--sp-6) var(--row) var(--sp-8); border:1px solid var(--hair-strong); border-radius:var(--r-0); transform:rotate(var(--tilt));
+  background:repeating-linear-gradient(transparent 0 calc(var(--row) - 1px),color-mix(in srgb,var(--hair) 62%,transparent) calc(var(--row) - 1px) var(--row)) 0 -3px,var(--card);
+  box-shadow:var(--lift-2),var(--shadow-paper); font-size:var(--fs-2); line-height:var(--row); color:var(--soft); }
+/* The margin line and the punch holes. */
+.cross .rec-sheet::before { content:""; position:absolute; top:0; bottom:0; left:56px; width:1px; background:color-mix(in srgb,var(--carrot) 36%,transparent); }
+.cross .rec-holes { position:absolute; top:0; bottom:0; left:21px; display:flex; flex-direction:column; justify-content:space-around; padding-block:7%; pointer-events:none; }
+.cross .rec-holes i { width:14px; height:14px; border-radius:var(--r-round); background:var(--paper); box-shadow:var(--shadow-punch); }
+
+/* Everything on the sheet sits on the rules. */
+.cross .rec-h { display:block; margin:0; font:400 var(--fs-1)/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .rec-top { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:var(--row) calc(var(--row)*3); column-gap:var(--sp-5); align-items:center; }
+.cross .rec-meta { grid-column:1 / -1; position:relative; display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:var(--sp-3); font:400 var(--fs-1)/var(--row) var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .rec-meta::after,.cross .rec-line::after { content:""; position:absolute; left:0; right:0; bottom:3px; height:1px; background:var(--hair-strong); }
+.cross .rec-meta div { display:flex; gap:var(--sp-2); white-space:nowrap; } .cross .rec-meta dd { color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums; }
+.cross .rec-q { align-self:start; font-size:var(--fs-3); text-wrap:pretty; } .cross .rec-q .rec-h,.cross .rec-prior .rec-h { display:inline; margin-right:var(--sp-2); }
+.cross .rec-claim { font:500 var(--fs-5)/var(--row) var(--display); letter-spacing:-.015em; color:var(--ink); text-wrap:pretty; }
+.cross .rec-prior { margin-top:var(--row); }
+.cross .rec-prior a { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:4px; overflow-wrap:anywhere; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
+.cross .rec-tail { white-space:nowrap; } .cross .rec-prior .icon { width:14px; height:14px; margin-left:var(--sp-1); vertical-align:-2px; }
+.cross .rec-year { display:inline-block; margin-left:var(--sp-2); font:400 var(--fs-1)/1 var(--mono); color:var(--label); }
+
+/* The stamp: three short lines, so it stands beside the question without crowding it. */
+.cross .rec-seal { display:grid; grid-template-columns:auto auto; align-items:center; column-gap:var(--sp-2); margin:0 var(--sp-1) 0 0; padding:var(--sp-1) var(--sp-3); border:2px solid var(--leaf-ink); border-radius:var(--r-1); outline:1.5px solid var(--leaf-ink); outline-offset:3px;
+  background:color-mix(in srgb,var(--leaf-soft) 34%,transparent); color:var(--leaf-ink); font:400 var(--fs-1)/17px var(--mono); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; transform:rotate(-7deg); opacity:.92; }
+.cross .rec-seal .icon { grid-row:span 2; width:28px; height:28px; } .cross .rec-seal b { max-width:10.5ch; font-weight:500; font-size:var(--fs-2); white-space:normal; }
+
+/* The result of the experiment, marked beside the margin line in the colour of its verdict. */
+.cross .rec-result { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:var(--sp-4); align-items:center; margin-top:var(--row); }
+.cross .rec-result::before { content:""; position:absolute; left:-23px; top:5px; bottom:3px; width:3px; border-radius:var(--r-0); background:var(--leaf-ink); }
+.cross .rec-result[data-verdict=fail]::before { background:var(--struck-ink); } .cross .rec-result[data-verdict=unclear]::before { background:var(--sun-ink); }
+.cross .rec-result .rec-h { grid-column:1 / -1; }
+.cross .rec-number { font:600 var(--fs-6)/calc(var(--row)*2) var(--display); letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
+.cross .rec-measure { display:grid; } .cross .rec-measure b { font-weight:500; color:var(--ink); }
+
+/* The signature line is the field: the visitor signs the page itself. */
+.cross .rec-sign { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 var(--sp-4); align-items:end; margin-top:var(--row); padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+.cross .rec-by { display:grid; min-width:0; cursor:text; }
+.cross .rec-line { position:relative; display:flex; align-items:flex-end; gap:var(--sp-2); height:calc(var(--row)*2); border-radius:var(--r-0); }
+.cross .rec-line .icon { flex:none; width:20px; height:20px; margin-bottom:var(--sp-2); color:var(--label); transition:color var(--t-fast); }
+.cross .rec-line input { flex:1; min-width:0; height:100%; padding:0 0 var(--sp-0); border:0; border-radius:0; outline:0; background:none; box-shadow:none; font:600 var(--fs-7)/1 var(--script); color:var(--ink); }
+.cross .rec-line input[data-size="6"] { font-size:var(--fs-6); } .cross .rec-line input[data-size="5"] { font-size:var(--fs-5); } .cross .rec-line input[data-size="4"] { font-size:var(--fs-4); } .cross .rec-line input[data-size="3"] { font-size:var(--fs-3); }
+.cross .rec-line input::placeholder { color:var(--label); opacity:1; }
+.cross .rec-line::after { transition:background var(--t-fast); }
+.cross .rec-line:focus-within { outline:3px solid var(--carrot); outline-offset:3px; }
+.cross .rec-line:focus-within::after { background:var(--carrot); } .cross .rec-line:focus-within .icon { color:var(--carrot-ink); }
+/* The maker's imprint in the bottom corner, so a picture of the page says where it came from. */
+.cross .rec-imprint { display:flex; align-items:center; gap:var(--sp-2); height:var(--row); margin-bottom:var(--sp-1); font:700 var(--fs-3)/1 var(--display); letter-spacing:-.01em; color:var(--ink); }
+.cross .rec-imprint .rabbit { width:18.5px; fill:var(--carrot); } .cross .rec-imprint .eye,.cross .rec-imprint .nose { fill:var(--card); }
+
+/* Under the page: the copy to keep. */
+.cross .rec-keep { display:flex; align-items:center; gap:var(--sp-4); }
+.cross .rec-keep .btn { flex:none; min-height:var(--tap); } .cross .rec-keep .icon { width:18px; height:18px; }
+.cross .rec-help { font-size:var(--fs-2); line-height:1.45; color:var(--soft); text-wrap:pretty; } .cross .rec-help b { font-weight:500; color:var(--carrot-ink); }
+
+@media (hover:hover) {
+  .cross .rec-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); }
+  .cross .rec-by:hover .rec-line::after { background:var(--carrot); }
+}
+.cross .rec-prior a:active { color:var(--ink); text-decoration-color:var(--ink); }
+
+@media (max-width:1080px) {
+  /* The heading runs across the top; the report sits beside a narrower page. */
+  .cross .rec-layout { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--sp-4) var(--sp-f2); }
+  .cross .rec-side { display:contents; }
+  .cross .rec-side .head { grid-column:1 / -1; padding-bottom:var(--sp-4); }
+  .cross .rec-page { padding-top:0; }
+  /* On a narrower page the stamp stands beside the entry's details, and the question takes the full line. */
+  .cross .rec-top { grid-template-rows:calc(var(--row)*3) auto; }
+  .cross .rec-meta { grid-column:1; flex-direction:column; flex-wrap:nowrap; justify-content:flex-start; }
+  .cross .rec-meta::after { content:none; }
+  .cross .rec-seal { grid-column:2; grid-row:1; }
+  .cross .rec-q { grid-column:1 / -1; }
+  /* The verdict stands on the label's line and the number and its measure share the next. Each drops to a line of its
+     own when the page is too narrow for the pair. */
+  .cross .rec-result { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-3); }
+  .cross .rec-result::after { content:""; order:1; flex-basis:100%; }
+  .cross .rec-result .rec-h { flex:1 1 auto; white-space:nowrap; }
+  .cross .rec-result .chip { order:1; }
+  .cross .rec-number { order:2; }
+  .cross .rec-measure { order:2; flex:1 1 150px; min-width:0; }
+  .cross .rec-keep { flex-wrap:wrap; row-gap:var(--sp-2); }
+}
+@media (max-width:760px) {
+  /* A phone: the page, the copy to keep, then the way into the report. The page carries the hypothesis, the result and the signature. */
+  .cross .rec-layout { grid-template-columns:minmax(0,1fr); row-gap:var(--sp-4); }
+  .cross .rec-side .head { grid-column:auto; padding-bottom:var(--sp-1); }
+  .cross .rec-page { gap:var(--sp-4); }
+  .cross .rec-report { order:1; gap:0; padding:var(--sp-2) 0 0; border:0; border-top:1px solid var(--hair); border-radius:0; background:none; box-shadow:none; }
+  .cross .rec-report h3,.cross .rec-holds,.cross .rec-report .history { display:none; }
+  .cross .rec-desk { --row:24px; --tilt:0deg; --under:translate(4px,5px); }
+  .cross .rec-sheet { padding:var(--row) var(--sp-4) var(--row) var(--sp-7); }
+  .cross .rec-sheet::before { left:27px; }
+  .cross .rec-holes { left:8px; } .cross .rec-holes i { width:10px; height:10px; }
+  .cross .rec-q,.cross .rec-prior { display:none; }
+  .cross .rec-claim { font-size:var(--fs-4); letter-spacing:-.01em; }
+  /* These pairs share a line too while both fit, and the second drops under the first on the narrowest phones:
+     the entry's details and the stamp, the signature's label and the imprint. */
+  .cross .rec-top,.cross .rec-sign { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-3); }
+  .cross .rec-meta { flex:1 1 96px; min-width:96px; flex-direction:row; flex-wrap:wrap; }
+  .cross .rec-seal { flex:none; height:calc(var(--row)*3 - var(--sp-2)); margin:var(--sp-1) var(--sp-1) var(--sp-1) auto; padding-inline:var(--sp-2); transform:rotate(-3deg); }
+  .cross .rec-result::before { left:-14px; }
+  .cross .rec-number { font-size:var(--fs-5); }
+  .cross .rec-sign .rec-h { flex:1 1 auto; white-space:nowrap; }
+  .cross .rec-by { display:contents; }
+  .cross .rec-imprint { order:1; margin:0 0 0 auto; }
+  .cross .rec-line { order:2; flex:1 0 100%; min-width:0; }
+  .cross .rec-keep { display:grid; gap:var(--sp-2); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cross .rec-line::after,.cross .rec-line .icon,.cross .rec-prior a { transition:none!important; }
+}

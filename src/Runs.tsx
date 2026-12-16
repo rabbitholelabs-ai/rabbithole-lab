@@ -7,7 +7,7 @@ import { isActive, OUTCOME_TEXT, STATUS_LABEL } from "./runlogic";
 const VIA: Record<string, string> = { web: "Web", api: "API", sdk: "SDK", mcp: "MCP" };
 const label = (r: RunListItem) => isActive(r.status) ? STATUS_LABEL[r.status] : r.research_outcome && r.status === "completed" ? OUTCOME_TEXT[r.research_outcome] : STATUS_LABEL[r.status];
 
-// The account's private runs, wherever they were started: here, or by an agent with one of its keys.
+// The account's private digs, wherever they were started: here, or by an agent with one of its keys.
 export function YourRuns({ onOpen, current }: { onOpen: (id: string) => void; current?: string }) {
   const [runs, setRuns] = useState<RunListItem[] | null>(null);
   useEffect(() => {
@@ -22,7 +22,7 @@ export function YourRuns({ onOpen, current }: { onOpen: (id: string) => void; cu
   if (!runs?.length) return null;
   return (
     <div className="field" id="runs">
-      <h2>Your runs</h2>
+      <h2>Your digs</h2>
       <ul>{runs.slice(0, 6).map((r) => (
         <li key={r.run_id}>
           <button className={r.run_id === current ? "on" : ""} onClick={() => onOpen(r.run_id)}>
@@ -31,7 +31,7 @@ export function YourRuns({ onOpen, current }: { onOpen: (id: string) => void; cu
           </button>
         </li>
       ))}</ul>
-      <p className="fine">Private to this browser's guest account, including runs your agent started with one of its keys.</p>
+      <p className="fine">Private to this browser's guest account, including digs your agent started with one of its keys.</p>
     </div>
   );
 }

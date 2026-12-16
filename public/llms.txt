@@ -1,0 +1,66 @@
+# Rabbithole
+
+> Give your agent a research lab. Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments on its own hardware and brings the results and run history back to your agent.
+
+Rabbithole is an autonomous, recursive research laboratory that gives AI agents the ability to conduct original scientific research. It generates novel, technically rigorous research questions, designs and executes long-running experiments on its own computational infrastructure, and recursively uses findings to guide subsequent investigations. Through MCP, a single agent can initiate and manage multiple research investigations, receiving verifiable evidence and experimental histories directly within its existing environment.
+
+## How an investigation goes
+
+1. A goal. A person tells their own AI agent what they want to achieve. Any agent that speaks the Model Context Protocol (MCP) will do: a chat, a code editor, an automated workflow.
+2. A question worth testing. Rabbithole reviews prior work, weighs competing ideas, strikes down the weak ones and derives a rigorous question: a constraint, a credible comparison, and a result that could disprove it.
+3. Launch. The person sees the proposed test, sets the budget and the compute hours, and launches it. That approval is the only thing asked of them.
+4. The experiment runs. Rabbithole prepares the code, data and compute and runs controlled comparisons on its own hardware, for hours. Each result shapes the next test: it can change the test, open a related investigation, or justify stopping.
+5. Results come back to the agent. The finding, its uncertainty, the failed attempts and the full run history arrive in the environment the person started from.
+
+"Recursive" means a decision caused by evidence: a finding changes the next test.
+
+## Connect an agent
+
+- MCP endpoint (Streamable HTTP): https://rabbitholelabs.dev/api/mcp
+- API base: https://rabbitholelabs.dev/api
+- [OpenAPI description](https://rabbitholelabs.dev/api/openapi.json): every route, request and response of the HTTP API. It needs no credential.
+
+Every other call carries `Authorization: Bearer <API key>`. A person creates the key on the website, under "Connect your agent". The workspace comes from the key, never from the request.
+
+Claude Code connects with one command:
+
+    claude mcp add --transport http rabbithole https://rabbitholelabs.dev/api/mcp --header "Authorization: Bearer $RABBITHOLE_API_KEY"
+
+## MCP tools
+
+The server is named `rabbithole` and has five tools. A dig is one research run.
+
+- `rabbithole_preview_research`: checks a draft question, its scope, sources and spending limits, and returns the normalized request with its defaults. It uses no research budget and creates no run.
+- `rabbithole_start_research`: starts a dig. Rabbithole develops up to three competing hypotheses per cycle from scholarly abstracts, reviews each against fixed criteria and prior work, and proposes a concrete test. It returns a `run_id` at once. On a retry, send the same `idempotency_key`.
+- `rabbithole_get_run`: reads a dig's status, phase, spending and stop reason.
+- `rabbithole_get_result`: returns the report of a finished dig: the assessment, every candidate with its review results, the closest prior work, the proposed test, coverage and limitations. `format` is `summary`, `markdown` or `json`.
+- `rabbithole_cancel_run`: stops a dig. A partial report is kept if there is useful evidence.
+
+## HTTP API
+
+Paths are relative to https://rabbitholelabs.dev/api.
+
+- `GET /openapi.json` and `GET /v1/health` need no credential.
+- `POST /v1/runs/preview`: checks a draft request. No research spend.
+- `POST /v1/runs`: starts a dig and answers `202` with a `run_id`. Send an `Idempotency-Key` header and reuse it on a retry.
+- `GET /v1/runs`: your digs, newest first.
+- `GET /v1/runs/{run_id}`: status, phase, usage, stop reason and when to ask again.
+- `GET /v1/runs/{run_id}/result`: the report, as `format=json` or `format=markdown`. `GET /v1/runs/{run_id}/report.md` returns the Markdown directly.
+- `GET /v1/runs/{run_id}/events`: what happened in the dig, in order.
+- `POST /v1/runs/{run_id}/cancel`: stops a dig.
+
+Limits for one dig: a spending cap of 0.05 to 2.00 USD (default 0.50), 60 to 1800 seconds (default 600), 1 to 3 cycles (default 2) and 4 to 40 searches (default 24). A question is 10 to 400 characters. A request over a limit is refused with `unsupported_constraint`. It is never silently capped.
+
+## Reports
+
+- [Encrypted-math report](https://rabbitholelabs.dev/?example=encrypted-math): the recorded study "Rounding together", in cryptography. The goal: find a way to make encrypted calculations more accurate. The question: could rounding numbers together make encrypted math more accurate, using the same number of bits? Rabbithole reviews 61 sources in 12 searches. One launch, three runs, 19 to 20 hours of compute. The result: a median precision gain of at least 0.5 bit. The target is met, and rare errors and boundary errors both pass.
+- [Scent Trails report](https://rabbitholelabs.dev/?example=scent-trails): the recorded study "Scent trails", on search agents. The goal: could three search agents find more relevant results by leaving a scent trail, as ants do? Rabbithole reviews 26 sources. The experiment, "Two Read Echo", covers 5,500 questions. The result: the signal gets through, with no clear gain overall. The study falls short of its target, and the lab asks a sharper question next: when should an agent follow the trail?
+- [Earworm sample report](https://rabbitholelabs.dev/?example=earworms): a sample of the evidence report a dig returns, for the question "Why do some songs get stuck in your head?", in music cognition.
+- [Homepage](https://rabbitholelabs.dev/): one investigation, followed from its goal to its result.
+
+## How to read a report
+
+- A survivor is a hypothesis that cleared AI review against the evidence the lab inspected. That is not proof.
+- The review reads titles and abstracts, not full texts.
+- "No match in our search" is about the lab's own searches. It does not certify that an idea is new.
+- Every measurement on the website comes from a recorded study.

@@ -1,110 +1,95 @@
-// The top bar and the hero: the promise, two ways in, and the question box over the living background.
+// The top bar and the first screen: what Rabbithole does, the goal box, and the two ways in, over the living ground.
 import { useEffect, useRef, useState } from "react";
 import claudeIcon from "../assets/clients/claude-color.svg";
 import cursorIcon from "../assets/clients/cursor.svg";
 import mcpIcon from "../assets/clients/mcp.svg";
 import { Rabbit } from "../Rabbit";
-import { TOOLS } from "../tools";
 import { Ask, focusAsk, type Typed } from "./Ask";
 import { COPY } from "./copy";
 import { Burrow } from "./motion/Burrow";
 import { Title } from "./primitives";
 import "./hero.css";
 
-const N = COPY.nav;
-const brand = <><Rabbit />{N.brand}{" "}<small>{N.stage}</small></>;
+const N = COPY.nav, H = COPY.hero;
+const brand = <><Rabbit />{N.brand} <small>{N.stage}</small></>;
 
-export function Bar({ here }: { here: number }) {
+/** The bar stays one height and always carries the start button. Below 1081px the section links move into a menu. */
+export function Bar() {
   const sheet = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState<string>();
-  useEffect(() => {
-    const sections = N.links.map(({ id }) => document.getElementById(id));
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const line = innerHeight * .34;
-      const section = sections.find(el => {
-        const rect = el?.getBoundingClientRect();
-        return rect && rect.top <= line && rect.bottom > line;
-      });
-      setScrolled(scrollY > 160);
-      setCurrent(section?.id);
-    };
-    const update = () => { frame ||= requestAnimationFrame(measure); };
-    const wide = matchMedia("(min-width: 1081px)");
-    const closeOnResize = () => { if (wide.matches) sheet.current?.close(); };
-    measure();
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
-    wide.addEventListener("change", closeOnResize);
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", update);
-      removeEventListener("resize", update);
-      wide.removeEventListener("change", closeOnResize);
-    };
-  }, []);
+  const [current, setCurrent] = useState<string | null>(null);
 
-  const jump = () => { sheet.current?.close(); focusAsk(); };
-  const links = N.links.map(({ id, label }) => (
-    <a key={id} href={id === "agents" ? "#agent-examples" : `#${id}`} aria-current={current === id ? "location" : undefined}
-      onClick={() => sheet.current?.close()}>{label}</a>
-  ));
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      setScrolled(scrollY > 160);
+      const line = innerHeight * .34;
+      let at: string | null = null;
+      for (const { id } of N.links) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) at = id;
+      }
+      setCurrent(at);
+    };
+    const on = () => { frame ||= requestAnimationFrame(read); };
+    read();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", on); removeEventListener("resize", on); };
+  }, []);
+  // The menu belongs to narrow screens. It closes itself when the window grows past them.
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 1081px)"), on = () => { if (wide.matches) sheet.current?.close(); };
+    wide.addEventListener("change", on);
+    return () => wide.removeEventListener("change", on);
+  }, []);
+  // While the menu is open the page behind it does not scroll.
+  const lock = (on: boolean) => { document.documentElement.style.overflow = on ? "hidden" : ""; };
+  useEffect(() => () => lock(false), []);
+  const open = () => { sheet.current?.showModal(); lock(true); };
+  const close = () => sheet.current?.close();
+  const start = () => { close(); focusAsk(); };
+
+  const links = N.links.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={current === id ? "location" : undefined} onClick={close}>{label}</a>);
   return (
     <div className="bar" data-scrolled={scrolled}>
-      <a className="skip" href="#topic">Skip to the question</a>
+      <a className="skip" href="#topic">{N.menu.skip}</a>
       <header className="in">
-        <a className="brand" href="#top" title="Back to the top">{brand}</a>
-        <nav aria-label="Sections">{links}</nav>
+        <a className="brand" href="#top" title={N.menu.top}>{brand}</a>
+        <nav aria-label={N.label}>{links}</nav>
         <span className="bar-end">
-          {here > 1 && <span className="here">{N.presence.replace("{n}", String(here))}</span>}
-          <button type="button" className="bar-cta" onClick={jump}>{N.cta}</button>
-          <button type="button" className="bar-menu" aria-haspopup="dialog" aria-controls="bar-sheet" aria-label="Open the menu" onClick={() => sheet.current?.showModal()}><i /><i /></button>
+          <button type="button" className="bar-cta" onClick={start}>{N.cta}</button>
+          <button type="button" className="bar-menu" aria-haspopup="dialog" aria-controls="bar-sheet" aria-label={N.menu.open} onClick={open}><i /><i /></button>
         </span>
       </header>
-      <dialog id="bar-sheet" ref={sheet} className="bar-sheet" aria-label="Explore Rabbithole"
-        onClick={e => { if (e.target === e.currentTarget && e.clientY > e.currentTarget.getBoundingClientRect().bottom) e.currentTarget.close(); }}>
+      <dialog id="bar-sheet" ref={sheet} className="bar-sheet" aria-label={N.menu.title} onClose={() => lock(false)} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <div className="menu-top">
-          <span className="brand">{brand}</span>
-          <button type="button" className="bar-menu" aria-label="Close the menu" onClick={() => sheet.current?.close()}><i /><i /></button>
+          <a className="brand" href="#top" onClick={close}>{brand}</a>
+          <button type="button" className="bar-menu" aria-label={N.menu.close} onClick={close}><i /><i /></button>
         </div>
-        <nav aria-label="Sections">
-          {links}
-          <a href="#connect" onClick={() => sheet.current?.close()}>Agent setup</a>
-        </nav>
-        <button type="button" className="btn" onClick={jump}>{N.cta} <i aria-hidden="true">→</i></button>
+        <nav aria-label={N.label}>{links}<a href="#connect" onClick={close}>{N.menu.setup}</a></nav>
+        <button type="button" className="btn big" onClick={start}>{N.cta}<i aria-hidden="true">→</i></button>
       </dialog>
     </div>
   );
 }
 
-export function Hero({ typed, onStart, onDirect, onWatch }: { typed: Typed; onWatch: () => void; onStart: (topic: string) => void; onDirect: (question: string) => void }) {
-  const H = COPY.hero;
+/** `onWatch` plays the replay under the hero from its first beat. */
+export function Hero({ typed, onStart, onDirect, onWatch }: { typed: Typed; onStart: (topic: string) => void; onDirect: (question: string) => void; onWatch: () => void }) {
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title">
+    <section className="sec hero" id="top" aria-labelledby="hero-title">
       <div className="in">
         <Burrow />
-        <div className="corner-labels" aria-hidden="true">
-          <span className="c tl">[ {TOOLS.length} INDEXES ]</span><span className="c tr">[ REVIEW ]</span><span className="c bl">[ SURVIVED / STRUCK ]</span><span className="c br">[ ENTRY .MD ]</span>
-        </div>
-        <a className="pill" href="#launch">{H.pill}<i aria-hidden="true">→</i></a>
         <Title as="h1" id="hero-title" text={H.h1} />
         <p className="lead">{H.lead}</p>
-        <div className="launch">
-          <Ask typed={typed} onStart={onStart} onDirect={onDirect} big extra={
-            <>
-              <a className="more watch" href="#replay" onClick={e => {
-                if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) onWatch();
-              }}>
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="currentColor" /><path d="M7 5.5 12.5 9 7 12.5Z" fill="currentColor"/></svg>
-                {H.primary}
-              </a>
-              <a className="more" href="#agents"><span className="stack" aria-hidden="true">{[claudeIcon, cursorIcon, mcpIcon].map((src) => <img key={src} src={src} alt="" width="14" height="14" />)}</span>{H.secondary}<i aria-hidden="true">›</i></a>
-            </>
-          } />
-          <p className="launch-note">{H.ask.reassurance}</p>
-        </div>
+        <Ask typed={typed} onStart={onStart} onDirect={onDirect} big />
+        <p className="hero-ways">
+          <a className="btn big ink" href="#agents"><span className="stack" aria-hidden="true">{[claudeIcon, cursorIcon, mcpIcon].map((src) => <img key={src} src={src} alt="" width="14" height="14" />)}</span>{H.secondary}</a>
+          <a className="btn big quiet" href="#replay" onClick={(e) => { e.preventDefault(); onWatch(); }}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.500 13 8l-9 5.500z" /></svg>{H.watch}
+          </a>
+        </p>
       </div>
     </section>
   );

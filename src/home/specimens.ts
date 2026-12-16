@@ -28,7 +28,7 @@ export const SPECIMENS: Specimen[] = [
     "seconds": 99,
     "costUsd": "0.19",
     "searches": 19,
-    "sources": 13,
+    "sources": 101,
     "cycles": 2,
     "criteria": [
       {

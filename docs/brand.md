@@ -1,6 +1,6 @@
 # Rabbithole brand kit
 
-This is how Rabbithole looks, moves and speaks. It turns the creative brief, [The Notebook Underground](superpowers/specs/2026-12-11-notebook-underground-design.md), into rules you can build from. If the two disagree, the brief wins and this file is wrong.
+This is how Rabbithole looks, moves and speaks. It turns the creative brief, [The Notebook Underground](superpowers/specs/2026-12-11-notebook-underground-design.md), into rules you can build from. If the two disagree, the brief wins and this file is wrong. The story and the voice (sections 1 and 10) follow the founder's definition in [`AGENTS.md`](../AGENTS.md) and the current brief, [The investor-ready prototype](superpowers/specs/2026-12-13-story-and-polish-brief.md).
 
 - **See it:** open `scripts/brand-preview.html` in a browser. It shows every colour, ratio, pose and icon on one page.
 - **Use it:** the tokens live in `src/style.css` under `:root`. The rabbit is `src/Rabbit.tsx`. The icons are `src/brand/icons.tsx`.
@@ -8,13 +8,15 @@ This is how Rabbithole looks, moves and speaks. It turns the creative brief, [Th
 
 ## 1. Story and promise
 
-1. You bring a curiosity. You leave with something new, with your name on it.
-2. Rabbithole generates competing ideas for your question.
-3. It strikes down the ones that are already known or do not hold. Most die. That is the point.
-4. It launches the experiment that tests the survivor, on its own compute, for as long as it takes.
-5. A person does this by hand on the website. An agent does it through the API, SDK or MCP, a hundred digs at a time.
+Rabbithole gives a person's own AI agent a research lab. The story is one investigation in five steps, always told in this order and in the present tense:
 
-The headline is always **Put your name on something new.** with "something new" in carrot. The three verbs are always in this order: **generate, strike down, launch.** The feeling is the quiet thrill of a lab notebook at 2 a.m.: confident and plain.
+1. **A goal.** A person tells their own agent what they want to achieve.
+2. **A question worth testing.** Rabbithole reviews the field, strikes down the weak ideas and derives a question worth testing.
+3. **Launch.** The person sees the proposed test, sets a budget and compute hours, and launches it. That approval is the only thing asked of them.
+4. **The experiment runs.** It runs on Rabbithole's own hardware, for hours. Each result shapes the next test.
+5. **Results come back to the agent.** The finding, its uncertainty, the failed attempts and the full run history arrive where the person started.
+
+The headline is always **Give your agent a research lab.** with "a research lab" in carrot. The steps are always named in this order: **goal, question, launch, runs, results.** Two verbs are fixed: the lab **digs**, which is the research, and the person **launches**, which starts the experiment. The feeling is the quiet thrill of a lab notebook at 2 a.m.: confident and plain.
 
 ## 2. Mark and wordmark
 
@@ -24,14 +26,14 @@ The mark is the rabbit's face followed by the word **Rabbithole**.
 | --- | --- |
 | The rabbit | The idle pose from `src/Rabbit.tsx`. No other pose appears in the mark. |
 | The word | "Rabbithole", one word, capital R, in Bricolage Grotesque 700, tracking −0.01em. |
-| Proportion | With the word at size S, the rabbit's drawing is 1.16 × S wide and the gap to the word is 0.47 × S. At 19px type that is a 22px rabbit and a 9px gap. They are centred on each other. |
+| Proportion | With the word at size S, the rabbit's drawing is 1.16 × S wide and the gap to the word is 0.47 × S. At 18px type that is a 21px rabbit and an 8px gap. They are centred on each other. |
 | On paper and card | Carrot rabbit, with eyes and nose cut out in the colour behind it. Ink word. |
 | On soil | Cream rabbit, eyes cut out in the soil colour, carrot nose. Cream word. |
 | One colour only | All ink on paper, or all cream on soil. |
 | Clear space | Call the width of the rabbit's drawing x. Keep x clear on every side. In the top bar, half of x is the minimum. |
 | Smallest size | Word at 16px. Rabbit alone at 14px wide. Below that, use the favicon. |
 
-**Favicon and app icon.** `public/icon.svg` is a cream rabbit looking out of a burrow on a soil tile (`--s3`, burrow `--s6`). It is drawn larger than the mark's rabbit, with bigger eyes, so both eyes survive at 16px. `public/apple-touch-icon.png` is the same picture on a full square, because phones round the corners themselves.
+**Favicon and app icon.** `public/icon.svg` is a cream rabbit looking out of a burrow on a soil tile (`--s3`, burrow `--s6`). It is drawn larger than the mark's rabbit, with bigger eyes, so both eyes survive at 16px. `public/apple-touch-icon.png` is the same picture on a full square, because phones round the corners themselves. `public/favicon.ico` holds the same picture at 32px and 16px, for browsers that ask for that file: two renders of `icon.svg` in one .ico.
 
 **What not to do**
 
@@ -48,7 +50,7 @@ The rabbit is the cursor of the story. It has four poses, and each means one thi
 | Pose | Meaning | Where it appears | Drawing box |
 | --- | --- | --- | --- |
 | **Idle** | Nothing to report. Calm and waiting. | The mark. The question box. Empty states. | 40 × 44 |
-| **Digging** | Work is happening: a run is searching or reviewing. | Next to a running step, in loaders, in the launch console. | 48 × 44 |
+| **Digging** | Work is happening: a run is searching or reviewing. | Next to a running step, in loaders, beside the specialists searching in the replay. | 48 × 44 |
 | **Asleep** | An idea that failed review. | Next to a struck-down idea, and nowhere else. | 40 × 44 |
 | **Leaping** | An idea that survived. | Next to a surviving idea, and on the share image. | 56 × 44 |
 
@@ -63,7 +65,7 @@ In code: `<Rabbit pose="digging" />`. The older `<Rabbit asleep />` still works.
 - All four drawings are 44 units tall. Set the height, not the width, when poses sit in a row, so they line up.
 - Smallest sizes: idle and asleep at 14px wide, digging and leaping at 24px tall.
 - Asleep may be dimmed to 60% and ringed in `--struck`. Leaping may be ringed in `--leaf`.
-- Movement: digging may rock gently for as long as the work lasts. Leaping moves once, then rests. Idle and asleep stay still.
+- Movement: digging may rock gently for as long as the work lasts. Leaping moves once, then rests. Idle and asleep stay still, apart from the mark in the homepage's top bar, which twitches an ear and blinks (section 7).
 - No new poses, costumes, speech bubbles or expressions without adding them here first.
 - The role tints already used inside the run view (a pink reviewer, a yellow note-taker) are left as they are. Do not add more.
 
@@ -126,7 +128,7 @@ Every ratio here is computed with the WCAG 2 formula by `node scripts/brand-asse
 | `--ink` | `--card` | 17.14 | Passes for all text | Body text on raised surfaces |
 | `--soft` | `--paper` | 5.86 | Passes for all text | Secondary text |
 | `--soft` | `--card` | 6.28 | Passes for all text | Secondary text on raised surfaces |
-| `--label` | `--paper` | 4.72 | Passes for all text | Monospace labels, 12px |
+| `--label` | `--paper` | 4.72 | Passes for all text | Monospace labels, 14px |
 | `--label` | `--card` | 5.06 | Passes for all text | Monospace labels and placeholders on cards |
 | `--carrot-ink` | `--paper` | 5.84 | Passes for all text | Links and small accent text |
 | `--carrot-ink` | `--card` | 6.26 | Passes for all text | Links and small accent text on cards |
@@ -198,47 +200,46 @@ Four faces, four jobs.
 
 | Face | Job | Weights |
 | --- | --- | --- |
-| **Bricolage Grotesque** | Headings and the wordmark. | 600 for headings, 500 for the smallest heading and for pull quotes, 700 for the wordmark only. Never 800. |
+| **Bricolage Grotesque** | Headings and the wordmark. | 500 for headings and pull quotes, 600 for headings on report pages and for a result's number, 700 for the wordmark only. Never 800. |
 | **Instrument Sans** | Everything you read. | 400 for text, 500 for navigation and tags, 600 for emphasis and buttons. |
 | **Geist Mono** | Labels in square brackets, numbers in counters, code, and the soil specks. | 400. 500 for the number inside a label. |
 | **Caveat** | One place only: a name signed in the notebook. | 600. |
 
 ### The scale
 
-Sizes are in pixels, written as size / line height. Phone means a screen under 600px wide. Between the two, headings scale smoothly.
+Eight sizes, each a token in `src/style.css`. Every stylesheet takes its sizes from them, and `node scripts/lint-tokens.mjs` reports any size that is not one of them. The two largest scale smoothly with the width of the screen.
 
-| Style | Face and weight | Desktop | Phone | Tracking |
-| --- | --- | --- | --- | --- |
-| Heading 1 | Bricolage 600 | 52 / 54 | 36 / 40 | −0.03em |
-| Heading 2 | Bricolage 600 | 40 / 44 | 30 / 34 | −0.03em |
-| Heading 3 | Bricolage 600 | 28 / 32 | 23 / 28 | −0.02em |
-| Heading 4 | Bricolage 500 | 21 / 26 | 19 / 24 | −0.01em |
-| Lead | Instrument Sans 400 | 17 / 26 | 16 / 24 | 0 |
-| Body | Instrument Sans 400 | 16 / 24 | 16 / 24 | 0 |
-| Small | Instrument Sans 400 | 14 / 20 | 14 / 20 | 0 |
-| Label | Geist Mono 400, capitals | 12 / 12 | 12 / 12 | +0.06em |
-| Code | Geist Mono 400 | 13.5 / 21 | 13 / 20 | 0 |
-| Signature | Caveat 600 | 34 / 34 | 30 / 30 | 0 |
-| Wordmark | Bricolage 700 | 19 | 19 | −0.01em |
+| Token | Size | Style | Face and weight | Line height | Tracking |
+| --- | --- | --- | --- | --- | --- |
+| `--fs-8` | 38 to 64px | Headline: the first screen and the 404 page | Bricolage 500 | 1.04 | −0.035em |
+| `--fs-7` | 30 to 44px | Heading: a section, a report | Bricolage 500, 600 on report pages | 1.08 | −0.03em |
+| `--fs-6` | 28px | Sub-heading, and the number on a result card | Bricolage 500, 600 for a number | 1.15 | −0.02em |
+| `--fs-5` | 22px | Card heading | Bricolage 500 | 1.2 | −0.01em |
+| `--fs-4` | 18px | Lead, and the wordmark | Instrument Sans 400. Bricolage 700 for the wordmark | 1.45 | 0 |
+| `--fs-3` | 16px | Body, buttons, inputs | Instrument Sans 400, 600 on buttons | 1.5 | 0 |
+| `--fs-2` | 14px | Small: captions, tables, navigation, bracketed labels | Instrument Sans 400. Geist Mono 400 for labels | 1.4 to 1.5 | 0, +0.06em on labels |
+| `--fs-1` | 12px | Code, and the labels inside a window or a card: tags, chips, ids, clocks, table heads | Geist Mono 400 to 500 | 1.3, 1.65 for code | +0.06em on tags |
 
 ```css
-h1 { font-size: clamp(36px, 28.7px + 1.88vw, 52px); line-height: 1.04; }
-h2 { font-size: clamp(30px, 25.4px + 1.18vw, 40px); line-height: 1.1; }
-h3 { font-size: clamp(23px, 20.7px + .59vw, 28px); line-height: 1.15; }
-h4 { font-size: clamp(19px, 18.1px + .24vw, 21px); line-height: 1.24; }
+--fs-1: 12px; --fs-2: 14px; --fs-3: 16px; --fs-4: 18px; --fs-5: 22px; --fs-6: 28px;
+--fs-7: clamp(30px, 3.6vw, 44px);
+--fs-8: clamp(38px, 5.4vw, 64px);
 ```
 
 **Details**
 
-- The brief sets heading tracking at −0.03em. The kit keeps that at 40px and up and loosens it to −0.02em at 28px and −0.01em at 21px, because tight letters get hard to read when small.
+- Text a visitor reads is never under 14px. A label is 14px on the page (bars, section labels, footers, documents) and steps down to `--fs-1` only inside a window or a card, where the interface is dense. Apart from those labels, `--fs-1` is for code.
+- A window's title is never cut. On a phone the bar drops its three lights, and at any width the state on the right gives way when the two do not both fit.
+- A page uses these eight sizes and no others. If a design calls for 13px or 20px, use the nearest step.
+- On a phone the lead drops to `--fs-3`.
+- Heading tracking is −0.03em at the heading size and loosens to −0.02em at 28px and −0.01em at 22px, because tight letters get hard to read when small.
 - Headings are sentence case and balanced across lines (`text-wrap: balance`). Paragraphs are at most 74 characters wide.
 - No italics. Emphasis is weight 600, or the one carrot phrase in a heading.
-- Nothing under 12px, except the specks.
 - Numbers that change (counters, costs, times) use `font-variant-numeric: tabular-nums` so they do not jump.
 
 ### The two-tone sentence
 
-The standard sub-heading. One paragraph at Lead size: a short claim in ink at weight 600, then its continuation in `--soft` at weight 400.
+The standard sub-heading. One paragraph at Lead size: a short claim in ink at weight 500, then its continuation in `--soft` at weight 400. On a phone a section's sub-heading shows the claim alone.
 
 > **Most ideas die.** Each one is checked against published work and fixed review criteria, and the ones that are already known or do not hold are struck down.
 
@@ -249,29 +250,31 @@ The standard sub-heading. One paragraph at Lead size: a short claim in ink at we
 ### The bracketed label
 
 ```
-[ −03 M ] · THE NOTEBOOK
-[ −04 M ] · LAUNCH  [ PREVIEW ]
-[ 02 ] STRIKE DOWN
+[ −05 M ] · THE RECORD
+[ −02 M ] · THE EXPERIMENT
+[ 03 ] LAUNCH
 ```
 
-- Geist Mono 12px, capitals, tracking +0.06em, in `--label` on paper and `--label-soil` on soil.
+- Geist Mono 14px (`--fs-2`), capitals, tracking +0.06em, in `--label` on paper and `--label-soil` on soil.
 - One space inside each bracket. A middle dot with a space on each side before the name.
 - Depth uses a real minus sign (−, not a hyphen), two digits, and M for metres. The surface is `[ 00 M ]`.
 - The number is weight 500, in `--carrot-ink` on paper and `--carrot-lit` on soil.
 - A label names a place or a state. It is never a sentence.
+- A label never hedges. No step is marked `[ PREVIEW ]`, "illustration", "simulated", "coming" or "not run".
 
 ### The signature
 
-Caveat appears once: the name a visitor signs under "Proposed by" in the notebook entry. It sits on a `--hair-strong` line, in ink, at 34px. Nothing else on the site is handwritten.
+Caveat appears once: the name a visitor signs under "Proposed by" in the notebook entry. It sits on a `--hair-strong` line, in ink, at the heading size (`--fs-7`). A long name steps down one size at a time, to 28, 22 and then 18px, so it stays on its line. Nothing else on the site is handwritten.
 
 ## 6. Space, radius, line, shadow
 
 ### Space
 
-Everything is a multiple of 4px. Pick from the scale. If a design calls for 13px or 22px, use the nearest step.
+Everything is a multiple of 4px, plus one 2px step for hairline gaps. Pick from the scale. If a design calls for 13px or 22px, use the nearest step.
 
 | Token | Value | Typical use |
 | --- | --- | --- |
+| `--sp-0` | 2px | Hairline gaps: between two tabs, under a signature |
 | `--sp-1` | 4px | Between an icon and its label inside a tag |
 | `--sp-2` | 8px | Padding inside tags. Between an icon and the text in a button |
 | `--sp-3` | 12px | Between a label and what it labels. Padding inside small buttons |
@@ -283,17 +286,20 @@ Everything is a multiple of 4px. Pick from the scale. If a design calls for 13px
 | `--sp-9` | 96px | Top and bottom of a section on desktop |
 | `--sp-10` | 128px | Above the hero headline on desktop |
 
-The page is one framed column, at most 1240px wide, with 52px of side padding on desktop and 20px on a phone.
+Three fluid steps keep the same rhythm between a phone and the full frame, so a phone is never a desktop page with desktop gaps: `--sp-f1` (16 to 24px), `--sp-f2` (24 to 48px) and `--sp-f3` (40 to 80px). Sections use them for their own padding.
+
+The page is one framed column, at most 1240px wide (`--frame`), with 52px of side padding on desktop and 20px on a phone (`--gutter`). A column of text is at most 720px wide (`--measure`). The top bar is 64px tall (`--bar-h`), buttons and inputs are 40px tall (`--control`), and anything pressed on a phone is at least 44px (`--tap`).
 
 ### Radius
 
 | Token | Value | Use |
 | --- | --- | --- |
+| `--r-0` | 6px | Small chips, and the corners of the focus ring |
 | `--r-1` | 8px | Tags, inputs, small buttons, code chips |
 | `--r-2` | 12px | Buttons, cards, code panels |
 | `--r-3` | 20px | The question box, the notebook page, soil panels |
 
-Full circles are for things that are round by nature: a burrow, a status dot. Nothing else gets a pill shape.
+Full circles (`--r-round`) are for things that are round by nature: a burrow, a status dot. A pill shape (`--r-pill`) is for the three things listed under Exceptions and nothing else.
 
 ### Line
 
@@ -313,22 +319,26 @@ Two, both tinted with ink so they stay warm, both for paper only.
 --lift-2: 0 1px 2px #24170f0f, 0 28px 56px -30px #24170f47; /* the question box, windows, the notebook page */
 ```
 
+Every other shadow on the site is a named token in `src/style.css` (`--shadow-*`): the faces of the primary button, the question box at rest, under the pointer and in focus, and one-pixel inset lines. No stylesheet writes a shadow by hand.
+
 Most cards need no shadow at all: a hairline border is enough. Use `--lift-2` for at most one thing per screen. On soil there are no shadows: separate surfaces with a `--rule` line and a step of soil.
 
 ## 7. Motion
 
 | What | Time | Notes |
 | --- | --- | --- |
-| Hover, focus, press | 150 ms | Colour, border and background only. Nothing changes size. |
+| Hover, focus, press | 150 ms | Colour, border and background. A press may shrink the control by 4% at most. Nothing moves the layout. |
 | Things arriving: cards, rows, panels, tab changes | 350 ms | Fade in and rise at most 16px. A group arrives 60 ms apart, five items at most. |
 | The leap | 900 ms | The rabbit leaves the ground once when an idea survives, then rests. |
 | Easing | `cubic-bezier(.2,.8,.2,1)` | The same curve for everything: quick start, soft landing. |
 
 **What may loop.** Only things that are truly ongoing:
 
-- the digging rabbit, while a run is working;
+- the digging rabbit, while a run is working, and in the homepage replay while it plays the dig;
+- the rabbit in the homepage's top bar, as the one exception: every six seconds or so its right ear twitches, and it blinks. No other rabbit moves while nothing is working;
 - a live dot or a typing caret, while something is live;
-- the slow ground behind the hero (tunnels and drifting specks), at 30 frames a second or fewer, paused when off screen or when the tab is hidden.
+- the slow ground behind the hero (tunnels and drifting specks), at 30 frames a second or fewer, paused when off screen or when the tab is hidden;
+- the soil specks wherever they appear (the footer under the wordmark included): a few grains change every few hundred milliseconds, so the ground reads as alive. Same limits: paused when off screen or when the tab is hidden, one still frame under reduced motion.
 
 Demos that advance by themselves stop when the pointer or the keyboard is on them, and always have buttons to step through by hand. Nothing loops to get attention: no pulsing buttons, no bouncing arrows, no shimmer.
 
@@ -352,7 +362,7 @@ Type carries the texture. There are two, one for each ground.
 - Geist Mono 11px on a 13px line, tracking 0.2em (0.1em on a phone), white.
 - Opacity **0.085**. The range is 0.06 to 0.12. Only the share image uses 0.12, so the specks survive being shrunk.
 - Only on soil (`--s0` to `--s6`), behind everything else, and never on paper or card.
-- The pattern is fixed, so it does not change between visits. It may drift slowly behind the hero and nowhere else.
+- The pattern is fixed, so it does not change between visits. It is a dynamic ground: it may drift slowly behind the hero, and a few grains may change over time wherever soil appears. Under reduced motion it rests on the fixed pattern.
 - It is hidden from screen readers (`aria-hidden`) and cannot be selected or clicked.
 
 **Paper has the hairline cell grid.** Cells of about 100px in `--hair`, with a small dot where lines cross. It fades out behind headings so no line runs through a word. It appears in the hero and on the share image, not behind body text. The share image draws it in `--hair-strong`, so the grid survives being shrunk.
@@ -412,30 +422,36 @@ To add an icon, draw it in `src/brand/icons.tsx` to the rules above and add a ro
 
 ## 10. Voice
 
-Confident, plain, never hype. We say what happened and let the visitor feel the thrill.
+Confident, plain, never hype. We say what Rabbithole does and let the visitor feel the thrill.
 
-- **"You" is the visitor.** "Rabbithole" or "the lab" does the work.
-- **Aspirational lines are about the visitor, never about a result.** "Put your name on something new" is fine. "This is a new result" is not.
-- **Failure is said plainly.** Most ideas die, and we say so.
+- **The name is "Rabbithole".** One word, capital R, in every sentence, title and label.
+- **"You" is the visitor.** "Your agent" is the visitor's own AI agent. "Rabbithole" or "the lab" does the work.
+- **Present tense, all five steps.** Rabbithole derives the question, runs the experiment and brings the results back to the agent. Every step is stated as what Rabbithole does. No step is labelled "preview", "illustration", "simulated", "coming" or "not run", and no section contradicts another.
+- **"Launch" is the experiment. "Dig" is the research.** A person launches the proposed test once they have set a budget and compute hours. Starting research is a dig: "Start a dig", "Dig in", "Your digs". Never "launch" a dig.
+- **"Recursive" is the founder's word, with one meaning:** a decision caused by evidence. Use it where a finding changes the next test. Agents searching in parallel and repeated review are not recursive.
+- **Every measurement comes from a recorded study.** We never write a number the record does not hold.
+- **Aspirational lines are about the visitor, never about a result.** "Come back with something new" is fine. "This is a new result" is not.
+- **Failure is said plainly.** Weak ideas are struck down and some experiments fall short of their target, and we say so.
 - **Short sentences, everyday words.** If a sentence needs a term from the field, explain it in the same breath.
 - **Sentence case** everywhere, except the monospace labels, which are capitals.
 
 | Do | Don't |
 | --- | --- |
-| Put your name on something new. | Revolutionize your research with AI! |
-| Generate, strike down, launch. | Ideate, validate, ship. |
+| Give your agent a research lab. | Revolutionize your research with AI! |
+| Goal, question, launch, runs, results. | Ideate, validate, ship. |
 | Most ideas die. That is the point. | Never waste time on a bad idea again. |
 | This idea survived review. | Rabbithole made a discovery. |
 | Six ideas proposed. Five struck down. One survived. | Our breakthrough engine finds winning ideas. |
 | A hypothesis worth testing, not a proven result. | Proven by AI. |
 | How to prove it wrong | Why this is right |
 | Closest earlier work | Never been done before |
-| The lab revises its strategy. | Recursive self-improvement |
+| Each result shapes the next test. | Recursive self-improvement |
 | It reads abstracts, not full texts. | It has read everything ever published. |
 | Then Rabbithole runs the experiment. You never touch a GPU or a queue. | Seamlessly leverage our cutting-edge compute. |
-| One agent can dig a hundred holes. | Infinitely scalable research at the speed of thought. |
-| Launch is in preview. | Fully autonomous experiments, available now! |
-| Start digging | Get started for free today! |
+| One agent can start and manage several investigations. | Infinitely scalable research at the speed of thought. |
+| Set a budget and compute hours, then launch. | Launch is in preview. |
+| The experiment runs for hours on Rabbithole's own hardware. | Fully autonomous experiments, available now! |
+| Start a dig | Get started for free today! |
 | Enter at least three characters to start. | Oops! Something went wrong. |
 
 **Words we avoid**
@@ -443,10 +459,13 @@ Confident, plain, never hype. We say what happened and let the visitor feel the 
 - "revolutionary", "breakthrough", "game-changing", "cutting-edge", "magic", "supercharge", "unlock", "seamless", "AI-powered".
 - "discovery" or "discovered" as a claim about a specific result. An idea "survived review".
 - "proven", "validated", "guaranteed", "globally novel". A search that finds no match is not a certificate.
-- "recursive". The lab "revises its strategy".
+- "recursive" for anything but a finding that changes the next test.
+- "preview", "illustration" or "illustrative", "simulated", "coming" and "not run" as a label on any step, screen or figure.
+- "launch" for starting a dig. A person launches the experiment.
+- "Rabbit Hole", "RabbitHole" and "rabbithole" as the name.
 - Exclamation marks.
 
-**Words we like:** curiosity, idea, dig, hole, burrow, surface, lab, notebook, struck down, survived, launch.
+**Words we like:** goal, question, idea, dig, hole, burrow, surface, lab, notebook, struck down, survived, launch, experiment, run, result, run history, recursive.
 
 ## 11. Do not
 
@@ -462,13 +481,13 @@ Confident, plain, never hype. We say what happened and let the visitor feel the 
 - No pose used for anything but its own meaning.
 - No motion that loops to get attention.
 - No exclamation marks, and none of the words in the avoid list.
+- No hedging label on a step the site shows: no "preview", "illustration", "simulated", "coming" or "not run".
 - Never say a specific idea is proven or is a discovery.
 
 ## Exceptions
 
-- The status pill above the headline is fully round. It is the only round control; everything else uses 8, 12 or 20.
-- The hero headline and the closing headline may be set at 64px. Every other heading stays on the 52 / 40 / 28 / 21 scale.
-- The proof strip under the replay rolls continuously: its two rows, the sources and the apps, are tickers with no buttons, and a pointer on them does not stop them. The owner asked for this on 13 December 2026. The rows still rest off screen, in a hidden tab, under reduced motion and while keyboard focus is on them. Section 7 holds everywhere else: nothing else loops to get attention, and other self-advancing demos keep their buttons.
+- Three things are fully round (`--r-pill`): the tabs of the question explorer, the chip between the two methods of an experiment, and the track of a progress bar. Everything else uses 6, 8, 12 or 20.
+- The headline on the first screen and on the 404 page is the only text at `--fs-8`. Every other heading uses `--fs-7`, `--fs-6` or `--fs-5`.
 
 ## Additions
 
@@ -486,21 +505,28 @@ The brief fixes the paper, soil and accent tokens. Everything below is added by 
 /* Type */
 --display: "Bricolage Grotesque", sans-serif;
 --text: "Instrument Sans", system-ui, sans-serif;
---hand: "Caveat", cursive;  /* --mono already exists */
+--hand: "Caveat", "Bradley Hand", cursive;  /* --mono already exists */
+--fs-1: 12px; --fs-2: 14px; --fs-3: 16px; --fs-4: 18px; --fs-5: 22px; --fs-6: 28px;
+--fs-7: clamp(30px, 3.6vw, 44px); --fs-8: clamp(38px, 5.4vw, 64px);
 
 /* Space, 4px base */
+--sp-0: 2px;
 --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
 --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+--sp-f1: clamp(16px, 2.4vw, 24px); --sp-f2: clamp(24px, 4vw, 48px); --sp-f3: clamp(40px, 6vw, 80px);
+--gutter: clamp(20px, 3.6vw, 52px); --frame: 1240px; --measure: 720px;
+--bar-h: 64px; --tap: 44px; --control: 40px;
 
 /* Radius */
---r-1: 8px; --r-2: 12px; --r-3: 20px;
+--r-0: 6px; --r-1: 8px; --r-2: 12px; --r-3: 20px; --r-pill: 999px; --r-round: 50%;
 
 /* Shadow, paper only */
 --lift-1: 0 1px 2px #24170f0f, 0 4px 12px -6px #24170f24;
 --lift-2: 0 1px 2px #24170f0f, 0 28px 56px -30px #24170f47;
 
 /* Motion */
---t-fast: 150ms; --t-reveal: 350ms; --t-leap: 900ms;
+--t-press: 60ms; --t-fast: 150ms; --t-med: 350ms; --t-reveal: 350ms; --t-slow: 700ms; --t-leap: 900ms;
+--t-step: 1200ms; --t-loop: 2400ms;  /* one breath of a live dot; one pass of a line being written */
 --ease: cubic-bezier(.2,.8,.2,1);
 
 /* Texture */
@@ -539,6 +565,7 @@ Other ways to run it:
 - `node scripts/brand-assets.mjs --contrast` prints the two contrast tables of section 4 and writes nothing.
 - `node scripts/brand-assets.mjs --shot preview.png` also saves a picture of the whole preview page.
 - Without `playwright-core` the script still rebuilds the preview page and tells you which pictures it skipped.
+- The script does not write `public/favicon.ico`. Render `public/icon.svg` at 32px and 16px on a transparent ground and pack the two PNG files into one .ico whenever the icon changes.
 
 **To change the share image,** edit `scripts/og.html`, open it in a browser at 1200 × 630 to check it, then run the script. The file holds its own copy of the leaping rabbit and the mark, so if those drawings change in `src/Rabbit.tsx`, paste the new shapes in.
 

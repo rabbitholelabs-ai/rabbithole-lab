@@ -3,291 +3,308 @@
 export type Heading = { before: string; accent: string; after: string };
 export type TwoTone = { bold: string; soft: string };
 
-// Every word the homepage shows. Text in {braces} is a placeholder the component fills in.
-// Lines marked "fixed" are found by name in scripts/check-browser.py. Do not reword them.
+// Every word the homepage shows, in one voice. The page follows one investigation: a goal, a question worth testing,
+// a launch, the experiment, and the results back in the agent's chat. Facts about the two studies live in study.ts.
+// Text in {braces} is a placeholder the component fills in.
+// Lines marked "fixed" are found by name in scripts/check-browser.py. Change them together with the check.
 export const COPY = {
   meta: {
-    title: "Rabbithole: put your name on something new",
-    description: "Give your AI lab a research question. Explore competing hypotheses, see what the literature rules out and take home a test plan. Experiment launch is in preview.",
+    title: "Rabbithole: give your agent a research lab",
+    description: "Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments on its own hardware and brings the results and run history back to your agent.",
+    tagline: "Give your agent a research lab.",
   },
 
   nav: {
     brand: "Rabbithole",
     stage: "Alpha",
+    label: "Sections",
     links: [
-      { id: "why", label: "Why now" },
-      { id: "how", label: "The dig" },
-      { id: "notebook", label: "Notebook" },
-      { id: "launch", label: "Launch" },
-      { id: "agents", label: "Agents" },
-      { id: "specimens", label: "Specimens" },
-      { id: "access", label: "Access" },
+      { id: "question", label: "The question" },
+      { id: "experiment", label: "The experiment" },
+      { id: "agents", label: "Your agent" },
+      { id: "record", label: "The record" },
+      { id: "faq", label: "FAQ" },
     ],
-    presence: "{n} here now",
     cta: "Start a dig",
+    menu: { title: "Menu", open: "Open the menu", close: "Close the menu", setup: "Agent setup", skip: "Skip to the goal box", top: "Back to the top" },
   },
 
   hero: {
-    pill: "Digs are live. Experiment launch is in preview.",
-    h1: { before: "Put your name on ", accent: "something new", after: "." },
-    lead: "Ask a question. RabbitHole autonomously reviews the evidence, designs and runs computational experiments, then analyzes the results.",
-    primary: "Watch a real dig",
+    h1: { before: "Give your agent ", accent: "a research lab", after: "." },
+    lead: "Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments on its own hardware and brings the results back to your agent.",
+    watch: "Watch one investigation",
     secondary: "Connect your agent", // fixed, and the only link on the page with this name
     ask: {
-      label: "What are you curious about?", // fixed
-      placeholder: "A topic or a question…",
-      placeholderShort: "A topic or a hunch…",
-      modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
+      label: "What is your goal?", // fixed
+      modes: { direct: "I already have a precise question" }, // fixed
       submit: "Dig in",
-      tooShort: "Enter at least 3 characters.",
-      examples: [
-        "Why dreams feel real",
-        "Computing on encrypted data",
-        "Solar cells that recover overnight",
-        "Why cats knock things off tables",
-      ],
-      fieldsLabel: "Or start from a field",
-      fields: ["Biology", "Astronomy", "Neuroscience", "Cryptography", "Number theory", "Machine learning"],
-      reassurance: "You review the question and spending cap before the dig starts.",
+      tooShort: "Enter at least three characters to start.",
     },
+  },
+
+  // The replay under the hero. Seven beats, one caption each, the same study from the goal to the result.
+  stage: {
+    label: "One investigation, start to finish",
+    window: "One investigation · {name}",
+    rest: "One goal, one launch, three runs on Rabbithole’s own hardware, and the result back in the agent’s chat.",
+    play: "Play the replay",
+    playShort: "Play",
+    pause: "Pause",
+    again: "Replay",
+    next: "Next step",
+    nextShort: "Next",
+    beatsLabel: "Steps of the investigation",
+    beat: "Step {n}: {name}",
+    step: "Step {n} of {of} · {name}",
+    whole: "The whole investigation",
+    surface: "Your agent’s chat",
+    soil: "Rabbithole’s lab",
+    deep: "Rabbithole’s own hardware",
+    beats: [
+      { id: "goal", name: "The goal", caption: "A person tells their own agent what they want. The agent calls Rabbithole." },
+      { id: "dig", name: "The dig", caption: "Rabbithole reviews the field: {searches} searches, {sources} sources. An idea that may already be known is struck down." },
+      { id: "question", name: "The question", caption: "The surviving idea becomes a question worth testing, with its checks fixed in advance." },
+      { id: "launch", name: "Launch", caption: "The person sets a budget and compute hours, then launches. That approval is all Rabbithole asks." },
+      { id: "methods", name: "Two methods", caption: "One encrypted input, two methods. Everything else is held the same." },
+      { id: "runs", name: "Three runs", caption: "The experiment runs for hours on Rabbithole’s own hardware. Each result shapes the next test." },
+      { id: "return", name: "The return", caption: "The result and the full run history come back to the agent’s chat." },
+    ],
+  },
+
+  // The chat, the cards and the run view. The same parts draw the replay, the launch step, the agent's side and the reports.
+  parts: {
+    you: "You",
+    agent: "Your agent",
+    lab: "Rabbithole",
+    calls: "Calls Rabbithole with the goal.",
+    sends: { goal: "goal", question: "question", launch: "launch", result: "result" },
+    sendsTo: "sends the {what} to", // read aloud around the word on the wire: "Your agent sends the goal to Rabbithole"
+    getsFrom: "receives the {what} from",
+    proposed: "Proposed test",
+    struck: "Struck down",
+    survived: "Survived",
+    lesson: "Lesson",
+    reviewed: "Reviewed {sources} sources in {searches} searches.",
+    reviewedSources: "Reviewed {sources} sources.",
+    derived: "Rabbithole derived a question worth testing.",
+    questionLabel: "Question",
+    checksLabel: "Checks fixed in advance",
+    methodsLabel: "Two methods",
+    constantLabel: "Held the same",
+    exampleLabel: "In small numbers",
+    budget: "Budget",
+    hours: "Compute hours",
+    approved: "Approved",
+    launch: "Launch",
+    launched: "Launched",
+    running: "Running",
+    oneClick: "One click. Nothing else is asked.",
+    waiting: "{hours} later, the agent checks back.",
+    run: "Run {n}",
+    hoursEach: "{hours} of compute",
+    saw: "Saw",
+    changed: "Changed",
+    because: "Because",
+    resultLabel: "Result",
+    history: "Run history",
+    historyLine: "One launch, {runs} runs, {hours} of compute. No new prompts, no manual restarts.",
+    report: "Open the full report",
+    hardware: "Rabbithole’s own hardware",
+    input: "One encrypted input",
+    stops: "The lab stops.",
+    next: "A sharper question",
   },
 
   proof: {
-    indexes: "Searches for papers and datasets across",
+    indexes: "Reads papers and datasets from",
     sources: "Paper and dataset sources",
-    apps: "Connect your research tools",
+    apps: "Works in your agent",
+    connections: "Agent connections",
   },
 
-  replay: {
-    titlePrefix: "Replay of a real run:",
-    states: { digging: "DIGGING", surfaced: "SURFACED" },
-    caption: "Six ideas proposed. Five struck down. One survived, after the lab revised its strategy.",
-  },
-
-  why: {
-    label: "WHY NOW",
-    h2: { before: "All you need now is ", accent: "a question", after: "." },
+  question: {
+    label: "THE QUESTION",
+    h2: { before: "First it digs for ", accent: "a question worth testing", after: "." },
     sub: {
-      bold: "Start with a question you can test.",
-      soft: "Watch AI specialists search the literature, challenge each idea and explain their verdicts.",
+      bold: "You bring a goal. The lab brings the question.",
+      soft: "Specialists propose rival ideas and strike down the weak ones.",
     },
-    listHeading: "Pick a curiosity",
+    from: "The goal, in the person’s words",
+    to: "The question Rabbithole derived",
+    lab: "The goal, in the lab’s words",
+    listHeading: "Recorded digs",
+    ideasLabel: "Ideas in this dig",
+    meta: { ran: "Ran {date}", searches: "{n} searches", sources: "{n} sources", round: "1 round", rounds: "{n} rounds" },
     counters: { proposed: "Proposed", struck: "Struck down", survived: "Survived", cost: "Est. cost", time: "Time" },
     verdicts: { survived: "Survived", struck: "Struck down", known: "Known already", unknown: "Unknown" },
-    realRuns: "These ideas and AI reviews come from recorded digs. Costs are estimates.",
+    checkWords: { pass: "Passed", fail: "Failed", unknown: "Unknown" },
+    closest: "Closest earlier work",
+    adds: "What this adds",
+    realRuns: "Every idea and verdict comes from a recorded dig. A survivor cleared AI review; that is not proof.",
   },
 
-  how: {
-    label: "THE DIG",
-    h2: { before: "Follow one question ", accent: "all the way down", after: "." },
-    steps: [
-      {
-        tab: "Build the lab",
-        title: {
-          bold: "A lab forms around your question.",
-          soft: "It picks the specialists, the paper indexes and the checks every idea must pass.",
-        },
-        note: "The checks are locked before the first idea exists. The lab can never loosen them.",
-      },
-      {
-        tab: "Search",
-        title: {
-          bold: "The specialists read what is already published.",
-          soft: "Each one searches a paper index and reports what is known and what is still open.",
-        },
-        note: "The lab compares titles and abstracts. Several indexes can return the same paper.",
-      },
-      {
-        tab: "Strike down",
-        title: {
-          bold: "Most ideas die here.",
-          soft: "The lab proposes rival ideas, then holds each one up against published work and the locked checks.",
-        },
-        note: "A check marked unknown never counts as a pass.",
-      },
-      {
-        tab: "Revise",
-        title: {
-          bold: "If nothing survives, the lab changes its plan.",
-          soft: "It writes down what failed, swaps specialists and digs again, inside your spending cap.",
-        },
-        note: "It can rewrite its strategy. It can never rewrite the checks.",
-      },
-      {
-        tab: "Surface",
-        title: {
-          bold: "One idea comes up alive.",
-          soft: "It surfaces with its closest earlier work, its sources and a test that could prove it wrong.",
-        },
-        note: "Every struck-down idea stays in the report, with the reason it fell.",
-      },
-    ],
-  },
-
-  notebook: {
-    label: "THE NOTEBOOK",
-    h2: { before: "Keep a page of ", accent: "your own", after: "." },
+  experiment: {
+    label: "THE EXPERIMENT",
+    h2: { before: "Then it ", accent: "runs the experiment", after: "." },
     sub: {
-      bold: "Sign a sample entry.",
-      soft: "Choose a hypothesis from a real dig and take its source and proposed test with you.",
+      bold: "You approve a budget and compute hours. That is all Rabbithole asks.",
+      soft: "The experiment runs for hours on Rabbithole’s own hardware, and each result shapes the next test until the evidence says stop.",
     },
-    fields: {
-      entry: "Entry",
-      date: "Date",
-      question: "Question",
-      claim: "Claim",
-      closest: "Closest earlier work",
-      adds: "What this adds",
-      falsify: "How to prove it wrong",
-    },
-    namePlaceholder: "Your name",
-    nameHelper: "Your name stays in this browser. Signing this sample gives no authorship credit.",
-    stamp: { title: "Survived AI review", checks: "{passed} of {total} checks" },
-    actions: { start: "Start a dig", download: "Download Markdown" },
-    sampleLink: "Explore the earworm sample report", // fixed
-    footnote: "A survivor is a hypothesis worth testing, with the test attached. AI review is not proof.",
-  },
-
-  launch: {
-    label: "LAUNCH",
-    tag: "PREVIEW",
-    h2: { before: "Then Rabbithole ", accent: "runs the experiment", after: "." },
-    sub: {
-      bold: "A surviving idea still needs its test.",
-      soft: "Preview how a test would run on Rabbithole’s machines, from the first job in the queue to the final measurement.",
-    },
-    cells: [
-      { title: "Managed compute", body: "Choose the test and its baseline. Rabbithole would handle the machines and the queue." },
-      { title: "Runs for days", body: "Follow each stage of a longer experiment, even after you close the tab." },
-      { title: "A stop rule up front", body: "Decide in advance when to stop measuring, even if the hypothesis fails." },
-    ],
-    console: {
-      queued: "Queued",
-      running: "Running",
-      day: "Day {n} of ~{m}",
-      stopRule: "Stop rule",
-      result: "Result",
-      computeHours: "Compute hours",
-    },
-    caption: "The test plans come from recorded digs. The queue and timings are simulated. No experiments are running.",
+    budgetLabel: "Budget",
+    budgetUnit: "in US dollars",
+    budgetHint: "The budget is the most it may spend.",
+    hoursLabel: "Compute hours",
+    hoursUnit: "hours",
+    hoursHint: "This study used {hours}.",
+    launch: "Launch the experiment",
+    relaunch: "Launch again",
+    needBudget: "Set a budget before you launch.",
+    budgetNumber: "Enter the budget as a number of dollars.",
+    budgetAbove: "Set a budget above $0.",
+    budgetCents: "Enter the budget in dollars and cents.",
+    needHours: "This study needs at least {n} compute hours.",
+    hoursWhole: "Enter the compute hours as a whole number.",
+    viewsLabel: "The launch step",
+    planTab: "Proposed test",
+    runTab: "The run",
+    planWindow: "Proposed test",
+    runWindow: "The run",
+    idle: "Recorded run",
+    live: "Running",
+    done: "Finished",
+    elapsed: "{hours} elapsed",
+    hoursShort: "{n} h",
+    caps: "Your caps: ${budget} · {hours} compute hours",
+    skip: "Skip to the result",
   },
 
   agents: {
-    label: "FOR AGENTS",
-    h2: { before: "One agent can dig ", accent: "a hundred holes", after: "." },
+    label: "YOUR AGENT",
+    h2: { before: "All of it comes back to ", accent: "your agent’s chat", after: "." },
     sub: {
-      bold: "Give your agent a research lab.",
-      soft: "Preview a question, start a capped dig and retrieve the evidence in a consistent format. Alpha limits apply.",
+      bold: "Your agent calls Rabbithole through MCP.",
+      soft: "It starts investigations, checks on them and returns with the evidence and the run history.",
     },
-    tabs: { prompt: "Prompt", mcp: "MCP", sdk: "SDK", curl: "cURL" },
-    prompt: "Use Rabbithole to preview a research question about why some songs get stuck in your head. Show me the scope and the spending cap, then stop before launch.",
+    chatTitle: "Your agent · chat",
+    listTitle: "Investigations",
+    listLead: "One agent, several investigations.",
+    columns: { name: "Investigation", state: "State", step: "Step" },
+    states: { result: "Result back", ready: "Question ready" },
+    steps: { runs: "Run {n} of {n}", experiment: "{name} · {sample}", review: "Review finished" },
+    times: { hours: "{hours} of compute", seconds: "{seconds} seconds of review" },
+    viewsLabel: "Choose a view",
+    views: { chat: "Chat", list: "Investigations", connect: "Connect" },
+    howTitle: "How to connect",
+    choose: "Choose your app", // fixed, in scripts/browser_connector.py
+    interfaces: "MCP · HTTP API · SDK",
+    tabs: { prompt: "Prompt", mcp: "MCP", sdk: "SDK", curl: "cURL" }, // fixed, in scripts/browser_connector.py
+    copy: { prompt: "Copy the prompt", mcp: "Copy the MCP example", sdk: "Copy the SDK example", curl: "Copy the cURL example" },
+    examplesLabel: "Ways to call Rabbithole",
+    notes: {
+      prompt: "Paste this into your agent once it is connected.",
+      mcp: "For Claude Code. Set RABBITHOLE_API_KEY in your shell first.",
+      sdk: "Build the SDK from the repository. The check is free.",
+      curl: "A free check. It starts nothing and spends nothing.",
+    },
+    prompt: "Use Rabbithole on this goal: find a way to make encrypted calculations more accurate. Show me the scope and the spending cap, then stop before you start.",
+    // What each example answers with. The answers themselves are built from the contract, in Agents.tsx.
+    answers: {
+      prompt: { title: "Your agent gets back", state: "Tool result" },
+      mcp: { title: "Your agent can now call", state: "{n} tools" },
+      sdk: { title: "What the check returns", state: "200 OK" },
+      curl: { title: "What comes back", state: "200 OK" },
+    },
     agentBlock: {
       title: "Are you an AI agent?",
-      body: "Call rabbithole_preview_research to check the question, scope and budget for free before starting a run.",
+      body: "Call rabbithole_preview_research to check the question, scope and budget for free before starting a dig.",
       action: "Open the API reference",
     },
-    scale: { running: "Digs running", struck: "Ideas struck down", survivors: "Survivors" },
-    cells: [
-      { title: "Private by default", body: "A dig belongs to the account that started it. No other account can open it." },
-      { title: "Capped by your budget", body: "You set a spending cap on every dig. The lab stops there, and you can cancel any time." },
-      { title: "The same report every time", body: "One structured format: every idea, its verdicts, its sources and the proposed test." },
-    ],
   },
 
-  specimens: {
-    label: "SPECIMENS",
-    h2: { before: "Ideas that ", accent: "made it out alive", after: "." },
+  trails: {
+    label: "SCENT TRAILS",
+    h2: { before: "A result that falls short gets ", accent: "the same care", after: "." },
     sub: {
-      bold: "Six hypotheses survived AI review.",
-      soft: "Open each proposed test to see what would rule it out.",
+      bold: "Not every experiment meets its target.",
+      soft: "Rabbithole reports that just as plainly, with the sharper question the evidence points to.",
     },
-    card: {
+    steps: { review: "The review", experiment: "The experiment" },
+    reviewLine: "Rabbithole reviews {sources} sources and proposes an experiment.",
+    experimentLine: "It runs {name} across {sample}.",
+    report: "Open the Scent Trails report",
+  },
+
+  record: {
+    label: "THE RECORD",
+    h2: { before: "Keep ", accent: "the whole record", after: "." },
+    sub: {
+      bold: "Every investigation leaves a report and a notebook page.",
+      soft: "The report holds the review, the experiment history and the result. The notebook page carries your name.",
+    },
+    reportTitle: "The report",
+    reportBody: "The goal, the derived question, every idea and verdict, each run and what changed after it, and the result.",
+    reports: {
+      featured: "Open the encrypted-math report",
+      sample: "Explore the earworm sample report", // fixed
+    },
+    // The notebook page. The same words head the sections of its Markdown copy (notebook-entry.ts).
+    page: "Notebook page",
+    fields: {
+      entry: "Entry",
       field: "Field",
-      survived: "Survived",
-      struck: "Struck down",
+      ran: "Run date",
+      question: "Question",
+      hypothesis: "Hypothesis",
       closest: "Closest earlier work",
-      falsify: "Prove it wrong",
-      cost: "Cost",
-      time: "Time",
+      adds: "What this adds",
+      baseline: "Compared against",
+      falsify: "How to prove it wrong",
+      result: "Experiment result",
+      verdict: "Verdict",
+      report: "Full report",
+      limitations: "Limitations",
     },
-    died: "{n} died so this one could live",
-    diedNone: "No rival ideas in this dig", // for a dig where the survivor was the only idea proposed
+    stamp: { title: "Survived AI review", checks: "{passed} of {total} checks", passed: "{passed} of {total} checks passed" },
+    sign: "Sign this page",
+    namePlaceholder: "Your name",
+    nameHelper: "Your name stays in this browser. Signing this sample gives no authorship credit.",
+    actions: { download: "Download Markdown", started: "Download started", failed: "Couldn’t start the download. Try again." },
   },
 
-  access: {
-    label: "ACCESS",
-    h2: { before: "Pick your ", accent: "way down", after: "." },
-    sub: {
-      bold: "Digging is free while Rabbithole is in alpha.",
-      soft: "Daily limits apply, and every dig is capped by a budget you set.",
-    },
-    plans: [
+  faq: {
+    label: "FAQ",
+    h2: { before: "Questions, ", accent: "answered plainly", after: "." },
+    listLabel: "Questions",
+    items: [
       {
-        name: "Dig by hand",
-        price: "Free in alpha",
-        line: "For people, on the website.",
-        points: [
-          "Start from a topic or a precise question",
-          "Every idea, verdict and source in one report",
-          "A spending cap you approve first",
-          "Daily limits while in alpha",
-        ],
-        action: "Start a dig",
+        q: "Who comes up with the question?",
+        short: "The question",
+        a: "Rabbithole does. You give your agent a goal in your own words. The lab reviews the field, strikes down weak ideas and derives a question worth testing, with its checks fixed in advance.",
       },
       {
-        name: "Dig by agent",
-        price: "Free in alpha",
-        line: "HTTP API, TypeScript SDK and MCP.",
-        points: [
-          "Hosted and local MCP, five tools",
-          "Free previews before any dig starts",
-          "The same structured report every time",
-          "Private, capped and cancellable",
-        ],
-        action: "Get an API key", // never "Connect your agent": CI allows one link with that name
+        q: "Where do the experiments run?",
+        short: "Where it runs",
+        a: "On Rabbithole’s own hardware. You approve a budget and compute hours, and the lab does the rest. Nothing runs on your machine.",
       },
       {
-        name: "Launch",
-        price: "In preview",
-        line: "Launched experiments on our compute.",
-        points: [
-          "Experiments run on Rabbithole's machines",
-          "Runs that last for days",
-          "A stop rule set before launch",
-          "Nothing for you to set up or watch",
-        ],
-        action: "See launch preview",
+        q: "What do I have to do?",
+        short: "Your part",
+        a: "Approve the launch. You see the proposed test, set a budget and compute hours, and launch. Between runs the lab adapts on its own: no new prompts, no manual restarts.",
       },
-    ],
-    faqTitle: "FAQ",
-    faq: [
+      {
+        q: "What comes back?",
+        short: "What comes back",
+        a: "The finding and its uncertainty, the failed attempts and the full run history, in your agent’s chat. The same record is kept as a report you can download in Markdown or JSON.",
+      },
       {
         q: "Is the idea really new?",
-        a: "A survivor passed the lab’s checks against the evidence it inspected. A search can miss relevant papers. The report shows the closest work so you can judge the gap yourself.",
-      },
-      {
-        q: "What does it read?",
-        a: "The lab reads paper titles and abstracts from OpenAlex, arXiv, Crossref and PubMed. It can also look for datasets on DataCite. Coverage varies by question.",
-      },
-      {
-        q: "What can I keep?",
-        a: "Download the report in Markdown or JSON to keep the hypotheses, sources and proposed tests. You can also sign and save a sample notebook entry on this page.",
-      },
-      {
-        q: "What does it cost?",
-        a: "Digs are free during alpha, subject to daily limits. Set a spending cap before you start. The report estimates how much of your allowance the dig used.",
-      },
-      {
-        q: "Can my agent use it?",
-        a: "Yes. Agents connect through the HTTP API, the TypeScript SDK or MCP, hosted or local. They can preview a question for free, start a dig, check on it, read the report and cancel.",
+        short: "Is it new?",
+        a: "A survivor cleared AI review against the evidence the lab inspected: paper titles and abstracts, not full texts. A search can miss relevant papers, so the report shows the closest earlier work and you can judge the gap yourself.",
       },
       {
         q: "What happens to my questions?",
-        a: "They stay private to your account, and no other account can open your digs or reports. To do the work, the lab sends your question to its AI models and to the paper indexes it searches. Digs are kept for now, and there is no delete button yet.",
-      },
-      {
-        q: "Does it run the experiment?",
-        a: "Yes. You choose what to test and what to compare it against. RabbitHole runs the experiment on its own hardware, analyzes the results, and records them in your lab notebook. The launch preview shows a simulated run.",
+        short: "Your privacy",
+        a: "They stay private to your account, and no other account can open your digs or reports. To do the work, the lab sends your question to its AI models and to the paper indexes it searches. Digs are kept, and there is no delete button.",
       },
     ],
   },
@@ -295,23 +312,28 @@ export const COPY = {
   closing: {
     label: "YOUR TURN",
     h2: { before: "Go down. Come back with ", accent: "something new", after: "." },
-    line: "Pick a small corner of a small field and see what survives.",
-    askLabel: "Name your curiosity", // must differ from hero.ask.label, which CI finds by label
+    line: "Give the lab a goal and see what comes back up.",
+    askLabel: "Name your goal", // must differ from hero.ask.label, which the browser checks find by label
+    agentLine: "Are you an AI agent?",
+    agentLink: "Open the API reference",
     runs: {
       title: "Your digs",
       empty: "No digs yet. Your first one will show up here.",
-      note: "Private to this browser's guest account, including digs your agent started with one of its keys.",
+      note: "Private to this browser’s guest account, including digs your agent started with one of its keys.",
     },
   },
 
   footer: {
-    tagline: "The lab notebook that goes underground.",
+    label: "Bedrock",
+    nav: "Footer",
     columns: [
-      { title: "Product", links: ["How a dig works", "The notebook", "Launch preview", "Access"] },
-      { title: "For agents", links: ["Get an API key", "MCP setup", "TypeScript SDK", "API reference"] },
-      { title: "Notebook", links: ["Earworm sample report", "Specimens", "FAQ", "Your digs"] },
+      { title: "The investigation", links: ["The question", "The experiment", "Scent Trails", "The record"] },
+      { title: "For agents", links: ["Agent setup", "MCP", "TypeScript SDK", "API reference"] },
+      { title: "Reports", links: ["Encrypted-math report", "Scent Trails report", "Earworm sample report", "Your digs"] },
     ],
     backToTop: "Back to the surface",
+    newTab: " (opens in a new tab)",
+    status: "API v1 · alpha",
     smallPrint: "Rabbithole is in alpha. The lab reads titles and abstracts, not full papers, and AI review is not proof.",
   },
 } as const satisfies Shape;
@@ -320,48 +342,55 @@ export const COPY = {
 type Of<T, N extends number, R extends readonly T[] = readonly []> = R["length"] extends N ? R : Of<T, N, readonly [...R, T]>;
 type Section = { label: string; h2: Heading; sub: TwoTone };
 type Cell = { title: string; body: string };
+export type BeatId = "goal" | "dig" | "question" | "launch" | "methods" | "runs" | "return";
+export type NavId = "question" | "experiment" | "agents" | "record" | "faq";
 type Shape = {
-  meta: { title: string; description: string };
-  nav: { brand: string; stage: string; links: Of<{ id: "why" | "how" | "notebook" | "launch" | "agents" | "specimens" | "access"; label: string }, 7>; presence: string; cta: string };
+  meta: { title: string; description: string; tagline: string };
+  nav: { brand: string; stage: string; label: string; links: Of<{ id: NavId; label: string }, 5>; cta: string; menu: Record<"title" | "open" | "close" | "setup" | "skip" | "top", string> };
   hero: {
-    pill: string; h1: Heading; lead: string; primary: string; secondary: string;
-    ask: {
-      label: string; placeholder: string; placeholderShort: string; modes: { guided: string; direct: string }; submit: string; tooShort: string;
-      examples: Of<string, 4>; fieldsLabel: string; fields: Of<string, 6>; reassurance: string;
-    };
+    h1: Heading; lead: string; watch: string; secondary: string;
+    ask: { label: string; modes: { direct: string }; submit: string; tooShort: string };
   };
-  proof: { indexes: string; sources: string; apps: string };
-  replay: { titlePrefix: string; states: { digging: string; surfaced: string }; caption: string };
-  why: Section & {
-    listHeading: string;
+  stage: {
+    label: string; window: string; rest: string; play: string; playShort: string; pause: string; again: string; next: string; nextShort: string; beatsLabel: string; beat: string;
+    step: string; whole: string; surface: string; soil: string; deep: string; beats: Of<{ id: BeatId; name: string; caption: string }, 7>;
+  };
+  parts: Record<
+    | "you" | "agent" | "lab" | "calls" | "reviewed" | "reviewedSources" | "derived" | "questionLabel" | "checksLabel" | "methodsLabel" | "constantLabel" | "exampleLabel"
+    | "budget" | "hours" | "approved" | "launch" | "launched" | "running" | "oneClick" | "waiting" | "run" | "hoursEach" | "saw" | "changed" | "because" | "resultLabel"
+    | "history" | "historyLine" | "report" | "hardware" | "input" | "stops" | "next" | "sendsTo" | "getsFrom" | "proposed" | "struck" | "survived" | "lesson", string
+  > & { sends: Record<"goal" | "question" | "launch" | "result", string> };
+  proof: Record<"indexes" | "sources" | "apps" | "connections", string>;
+  question: Section & {
+    from: string; to: string; lab: string; listHeading: string; ideasLabel: string;
+    meta: Record<"ran" | "searches" | "sources" | "round" | "rounds", string>;
     counters: Record<"proposed" | "struck" | "survived" | "cost" | "time", string>;
     verdicts: Record<"survived" | "struck" | "known" | "unknown", string>;
-    realRuns: string;
+    checkWords: Record<"pass" | "fail" | "unknown", string>;
+    closest: string; adds: string; realRuns: string;
   };
-  how: { label: string; h2: Heading; steps: Of<{ tab: string; title: TwoTone; note: string }, 5> };
-  notebook: Section & {
-    fields: Record<"entry" | "date" | "question" | "claim" | "closest" | "adds" | "falsify", string>;
-    namePlaceholder: string; nameHelper: string; stamp: { title: string; checks: string };
-    actions: { start: string; download: string }; sampleLink: string; footnote: string;
-  };
-  launch: Section & {
-    tag: string; cells: Of<Cell, 3>;
-    console: Record<"queued" | "running" | "day" | "stopRule" | "result" | "computeHours", string>;
-    caption: string;
-  };
+  experiment: Section & Record<
+    | "budgetLabel" | "budgetUnit" | "budgetHint" | "hoursLabel" | "hoursUnit" | "hoursHint" | "launch" | "relaunch"
+    | "needBudget" | "budgetNumber" | "budgetAbove" | "budgetCents" | "needHours" | "hoursWhole"
+    | "viewsLabel" | "planTab" | "runTab" | "planWindow" | "runWindow" | "idle" | "live" | "done" | "elapsed" | "hoursShort" | "caps" | "skip", string
+  >;
   agents: Section & {
-    tabs: Record<"prompt" | "mcp" | "sdk" | "curl", string>; prompt: string;
+    chatTitle: string; listTitle: string; listLead: string;
+    columns: Record<"name" | "state" | "step", string>;
+    states: Record<"result" | "ready", string>; steps: Record<"runs" | "experiment" | "review", string>; times: Record<"hours" | "seconds", string>;
+    viewsLabel: string; views: Record<"chat" | "list" | "connect", string>; howTitle: string; choose: string; interfaces: string;
+    tabs: Record<"prompt" | "mcp" | "sdk" | "curl", string>; copy: Record<"prompt" | "mcp" | "sdk" | "curl", string>; examplesLabel: string; prompt: string; notes: Record<"prompt" | "mcp" | "sdk" | "curl", string>;
+    answers: Record<"prompt" | "mcp" | "sdk" | "curl", { title: string; state: string }>;
     agentBlock: { title: string; body: string; action: string };
-    scale: Record<"running" | "struck" | "survivors", string>; cells: Of<Cell, 3>;
   };
-  specimens: Section & {
-    card: Record<"field" | "survived" | "struck" | "closest" | "falsify" | "cost" | "time", string>;
-    died: string; diedNone: string;
+  trails: Section & { steps: Record<"review" | "experiment", string>; reviewLine: string; experimentLine: string; report: string };
+  record: Section & {
+    reportTitle: string; reportBody: string; reports: Record<"featured" | "sample", string>; page: string;
+    fields: Record<"entry" | "field" | "ran" | "question" | "hypothesis" | "closest" | "adds" | "baseline" | "falsify" | "result" | "verdict" | "report" | "limitations", string>;
+    stamp: Record<"title" | "checks" | "passed", string>; sign: string; namePlaceholder: string; nameHelper: string;
+    actions: Record<"download" | "started" | "failed", string>;
   };
-  access: Section & {
-    plans: Of<{ name: string; price: string; line: string; points: Of<string, 4>; action: string }, 3>;
-    faqTitle: string; faq: Of<{ q: string; a: string }, 7>;
-  };
-  closing: { label: string; h2: Heading; line: string; askLabel: string; runs: { title: string; empty: string; note: string } };
-  footer: { tagline: string; columns: Of<{ title: string; links: readonly string[] }, 3>; backToTop: string; smallPrint: string };
+  faq: { label: string; h2: Heading; listLabel: string; items: Of<{ q: string; short: string; a: string }, 6> };
+  closing: { label: string; h2: Heading; line: string; askLabel: string; agentLine: string; agentLink: string; runs: { title: string; empty: string; note: string } };
+  footer: { label: string; nav: string; columns: Of<{ title: string; links: readonly string[] }, 3>; backToTop: string; newTab: string; status: string; smallPrint: string };
 };

@@ -918,7 +918,7 @@ export const FIXTURE_REPORT: Report = {
   "Review judgments were made by AI models against the recorded criteria; no human expert reviewed them.",
   "\"No match in our search\" means no matching work was located in these searches. It does not certify novelty.",
   "No experiment was run. Proposed tests are proposals.",
-  "Fixture data: derived from a legacy public demo lab for the website's fixture mode. Not produced by the v1 research API; the cost figures are illustrative."
+  "Adapted from a public demo lab that ran before the v1 research API. Its usage and cost were not metered."
  ],
  "provenance": {
   "engine": "legacy-dig (fixture)",

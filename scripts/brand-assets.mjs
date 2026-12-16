@@ -71,7 +71,7 @@ const SHORT = { pass: "All text", large: "Large text only", fail: "Decoration on
 const LIGHT = [
   ["ink", "paper", "Body text and headings"], ["ink", "card", "Body text on raised surfaces"],
   ["soft", "paper", "Secondary text"], ["soft", "card", "Secondary text on raised surfaces"],
-  ["label", "paper", "Monospace labels, 12px"], ["label", "card", "Monospace labels and placeholders on cards"],
+  ["label", "paper", "Monospace labels, 14px"], ["label", "card", "Monospace labels and placeholders on cards"],
   ["carrot-ink", "paper", "Links and small accent text"], ["carrot-ink", "card", "Links and small accent text on cards"],
   ["carrot-ink", "carrot-soft", "Text on the carrot tint"],
   ["carrot", "paper", "The carrot phrase in a heading; the focus ring"], ["carrot", "card", "The carrot phrase in a heading on a card"],
@@ -132,16 +132,16 @@ const POSES = [
   ["leaping", "Leaping", "An idea that survived.", "56 × 44"],
 ];
 const TYPE = [
-  ["Heading 1", "Bricolage Grotesque 600", "52 / 54", "36 / 40", "−0.03em", `<span style="font:600 52px/54px var(--display);letter-spacing:-.03em">Put your name on <em>something new</em>.</span>`],
-  ["Heading 2", "Bricolage Grotesque 600", "40 / 44", "30 / 34", "−0.03em", `<span style="font:600 40px/44px var(--display);letter-spacing:-.03em">Most ideas die. <em>That is the point.</em></span>`],
-  ["Heading 3", "Bricolage Grotesque 600", "28 / 32", "23 / 28", "−0.02em", `<span style="font:600 28px/32px var(--display);letter-spacing:-.02em">Then Rabbithole runs the experiment</span>`],
-  ["Heading 4", "Bricolage Grotesque 500", "21 / 26", "19 / 24", "−0.01em", `<span style="font:500 21px/26px var(--display);letter-spacing:-.01em">How to prove it wrong</span>`],
-  ["Lead", "Instrument Sans 400", "17 / 26", "16 / 24", "0", `<span style="font:400 17px/26px var(--text)">You bring a curiosity. You leave with something new, with your name on it.</span>`],
+  ["Headline", "Bricolage Grotesque 500", "64 / 67", "38 / 40", "−0.035em", `<span style="font:500 64px/67px var(--display);letter-spacing:-.035em">Give your agent <em>a research lab</em>.</span>`],
+  ["Heading", "Bricolage Grotesque 500", "44 / 48", "30 / 32", "−0.03em", `<span style="font:500 44px/48px var(--display);letter-spacing:-.03em">Then it <em>runs the experiment</em>.</span>`],
+  ["Sub-heading", "Bricolage Grotesque 500", "28 / 32", "28 / 32", "−0.02em", `<span style="font:500 28px/32px var(--display);letter-spacing:-.02em">Each result shapes the next</span>`],
+  ["Card heading", "Bricolage Grotesque 500", "22 / 26", "22 / 26", "−0.01em", `<span style="font:500 22px/26px var(--display);letter-spacing:-.01em">How to prove it wrong</span>`],
+  ["Lead", "Instrument Sans 400", "18 / 26", "16 / 24", "0", `<span style="font:400 18px/26px var(--text)">Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments on its own hardware and brings the results back to your agent.</span>`],
   ["Body", "Instrument Sans 400, 600 for emphasis", "16 / 24", "16 / 24", "0", `<span style="font:400 16px/24px var(--text)">Each idea is checked against published work and fixed review criteria. <b style="font-weight:600">Most die.</b></span>`],
   ["Small", "Instrument Sans 400", "14 / 20", "14 / 20", "0", `<span style="font:400 14px/20px var(--text);color:var(--soft)">The lab reads abstracts, not full texts, and AI review is not proof.</span>`],
-  ["Label", "Geist Mono 400, number 500", "12 / 12", "12 / 12", "+0.06em, capitals", `<span class="lbl">[ <b>−03</b> M ] <i>·</i> THE NOTEBOOK</span>`],
-  ["Code", "Geist Mono 400", "13.5 / 21", "13 / 20", "0", `<span style="font:400 13.5px/21px var(--mono)">const run = await client.runs.create({ question });</span>`],
-  ["Signature", "Caveat 600", "34 / 34", "30 / 30", "0", `<span style="font:600 34px/34px var(--hand);color:var(--ink)">Ada Lovelace</span>`],
+  ["Label", "Geist Mono 400, number 500", "14 / 17", "14 / 17", "+0.06em, capitals", `<span class="lbl" style="font-size:14px">[ <b>−05</b> M ] <i>·</i> THE RECORD</span>`],
+  ["Code", "Geist Mono 400", "12 / 20", "12 / 20", "0", `<span style="font:400 12px/20px var(--mono)">const run = await client.runs.create({ question });</span>`],
+  ["Signature", "Caveat 600", "44 / 44", "30 / 30", "0", `<span style="font:600 44px/44px var(--hand);color:var(--ink)">Ada Lovelace</span>`],
 ];
 const SPACE = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128];
 
@@ -190,7 +190,7 @@ h1 em,h2 em,.scale em { font-style:normal; color:var(--carrot); }
 
 .rabbit { display:block; overflow:visible; fill:var(--ink); } .eye { fill:var(--ground); } .nose { fill:var(--carrot); } .lid { fill:none; stroke:var(--ground); stroke-width:1.6; stroke-linecap:round; } .dirt { fill:var(--s1); }
 .on-soil { --ground:var(--s3); background:var(--s3); color:var(--cream); } .on-soil .rabbit { fill:var(--cream); } .on-soil .dirt { fill:var(--tan); }
-.brand { display:inline-flex; align-items:center; gap:.47em; font:700 19px/1 var(--display); letter-spacing:-.01em; color:var(--ink); } .brand .rabbit { width:1.16em; fill:var(--carrot); } .brand .nose { fill:var(--ground); }
+.brand { display:inline-flex; align-items:center; gap:.47em; font:700 18px/1 var(--display); letter-spacing:-.01em; color:var(--ink); } .brand .rabbit { width:1.16em; fill:var(--carrot); } .brand .nose { fill:var(--ground); }
 .on-soil .brand { color:var(--cream); } .on-soil .brand .rabbit { fill:var(--cream); } .on-soil .brand .nose { fill:var(--carrot); }
 ${iconCss}
 
@@ -218,7 +218,7 @@ h2+ul,h2+div { margin-top:36px; }
 .faces b { display:block; font-size:44px; line-height:48px; color:var(--ink); font-weight:600; } .faces strong { color:var(--ink); font-weight:600; }
 .scale td:first-child { width:120px; font-weight:600; } .scale td:nth-child(2) { width:230px; color:var(--soft); } .scale td.num { width:92px; color:var(--soft); font-weight:400; } .scale td:nth-child(5) { width:120px; color:var(--soft); font-size:13px; } .scale td { padding-block:14px; }
 .patterns { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:16px; margin-top:40px; } .patterns li { background:var(--card); border:1px solid var(--hair); border-radius:var(--r-2); padding:22px 24px 24px; } .patterns h3 { margin-bottom:18px; }
-.sign { display:flex; align-items:flex-end; gap:10px; font-size:14px; color:var(--soft); } .sign span { flex:1; border-bottom:1px solid var(--hair-strong); font:600 34px/34px var(--hand); color:var(--ink); padding:0 6px 2px; }
+.sign { display:flex; align-items:flex-end; gap:10px; font-size:14px; color:var(--soft); } .sign span { flex:1; border-bottom:1px solid var(--hair-strong); font:600 44px/44px var(--hand); color:var(--ink); padding:0 6px 2px; }
 
 /* Mark */
 .marks { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; } .marks>li { border:1px solid var(--hair); border-radius:var(--r-2); min-height:190px; display:grid; place-items:center; position:relative; overflow:hidden; } .marks .brand { font-size:44px; }
@@ -275,7 +275,7 @@ const page = `<!doctype html>
 
 <section class="hero"><div class="in">
   <p class="lbl">[ <b>00</b> M ] <i>·</i> THE SURFACE</p>
-  <h1>Put your name on <em>something new</em>.</h1>
+  <h1>Give your agent <em>a research lab</em>.</h1>
   <p class="two"><b>The brand kit at a glance.</b> The rabbit and the icons below are drawn by the components the site ships, and every ratio is worked out from the token table, so this page cannot drift from the code.</p>
 </div></section>
 
@@ -298,11 +298,11 @@ ${sec("−02", "TYPE", "Four faces, <em>four jobs</em>", `
     <li><b style="font-family:var(--hand)">Aa</b><span><strong>Caveat.</strong> One place only: a name signed in the notebook.</span></li>
   </ul>
   <h3 class="sub">The scale</h3>
-  <p class="note">Size and line height in pixels. Phone means a screen under 600px wide.</p>
+  <p class="note">Size and line height in pixels, from the eight type tokens in <code>src/style.css</code>. The two largest scale with the width of the screen; the phone column is a screen 390px wide.</p>
   <table class="scale"><thead><tr><th>Style</th><th>Face and weight</th><th>Desktop</th><th>Phone</th><th>Tracking</th><th>At desktop size</th></tr></thead><tbody>${TYPE.map(([n, f, d, p, t, s]) => `<tr><td>${n}</td><td>${f}</td><td class="num">${d}</td><td class="num">${p}</td><td>${t}</td><td>${s}</td></tr>`).join("")}</tbody></table>
   <ul class="patterns">
     <li><h3 class="lbl">THE TWO-TONE SENTENCE</h3><p class="two"><b>Most ideas die.</b> Each one is checked against published work and fixed review criteria, and the ones that are already known or do not hold are struck down.</p></li>
-    <li><h3 class="lbl">THE BRACKETED LABEL</h3><p class="lbl" style="line-height:2.4">[ <b>−03</b> M ] <i>·</i> THE NOTEBOOK<br>[ <b>−04</b> M ] <i>·</i> LAUNCH &nbsp;[ PREVIEW ]<br>[ <b>02</b> ] STRIKE DOWN</p></li>
+    <li><h3 class="lbl">THE BRACKETED LABEL</h3><p class="lbl" style="line-height:2.4">[ <b>−05</b> M ] <i>·</i> THE RECORD<br>[ <b>−02</b> M ] <i>·</i> THE EXPERIMENT<br>[ <b>03</b> ] LAUNCH</p></li>
     <li><h3 class="lbl">THE SIGNATURE</h3><p class="sign">Proposed by <span>Ada Lovelace</span></p></li>
   </ul>
 `)}
@@ -369,10 +369,10 @@ ${sec("−06", "SPACE AND SURFACE", "Steps of four, <em>three corners</em>, two 
     <li><b>.2, .8, .2, 1</b>The one easing curve</li>
   </ul>
   <div class="share">
-    <img class="og" src="../public/og.png" width="1200" height="630" alt="The share image: Put your name on something new.">
+    <img class="og" src="../public/og.png" width="1200" height="630" alt="The share image: Give your agent a research lab.">
     <div class="fav">${[16, 32, 64].map((s) => `<figure><img src="../public/icon.svg" width="${s}" height="${s}" alt="">${s}</figure>`).join("")}<figure><img class="apple" src="../public/apple-touch-icon.png" width="90" height="90" alt="">touch icon, 180</figure></div>
   </div>
-  <p class="end on-soil" style="background:none">${brand()}<span>Generate, strike down, launch.</span></p>
+  <p class="end on-soil" style="background:none">${brand()}<span>Give your agent a research lab.</span></p>
 </div></section>
 </body>
 </html>

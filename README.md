@@ -1,14 +1,14 @@
 # Rabbithole
 
-**Give your agent a research lab.** You send a research question. Rabbithole runs a bounded investigation in the background: it reads real scholarly abstracts, proposes rival hypotheses, reviews each one against fixed criteria and a prior-work search, revises its strategy when they all fail, and returns an evidence report with a proposed next test. A hypothesis that passes has cleared AI review against the papers it found. It is not proven, globally novel or experimentally verified.
+**Give your agent a research lab.** Tell your own AI agent what you want to achieve. Rabbithole reviews the field, derives a question worth testing, and runs the experiment on its own hardware once you approve a budget and the compute hours. Each result shapes the next test. The results and the full run history come back to your agent.
 
-**Status: capped alpha.** You can use it on the website, over HTTP, from the TypeScript SDK, or from an MCP host. Costs are estimates and every run has a hard spending cap. See [`docs/api.md`](docs/api.md).
+**The website** is the investor-ready prototype of the complete product: https://rabbitholelabs.dev. Its current brief is [`docs/superpowers/specs/2026-12-13-story-and-polish-brief.md`](docs/superpowers/specs/2026-12-13-story-and-polish-brief.md), its visual language is described in [`docs/superpowers/specs/2026-12-11-notebook-underground-design.md`](docs/superpowers/specs/2026-12-11-notebook-underground-design.md), and its brand kit is [`docs/brand.md`](docs/brand.md).
 
-Live: https://rabbithole-psi-ten.vercel.app · API base: `https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api` (also at `/api` on the website)
+**The research run** behind the review half is available on the website, over HTTP, from the TypeScript SDK and from an MCP host, in a capped alpha. It reads real scholarly abstracts, proposes rival hypotheses, reviews each one against fixed criteria and a prior-work search, revises its strategy when they all fail, and returns an evidence report with a proposed test. A hypothesis that passes has cleared AI review against the papers it found; review alone does not prove it. Costs are estimates and every run has a hard spending cap. See [`docs/api.md`](docs/api.md).
 
-Explore a finished example before starting a run. It uses a recorded public lab with illustrative usage figures and opens without an account. [Open the earworm report](https://rabbithole-psi-ten.vercel.app/?example=earworms)
+Live: https://rabbitholelabs.dev · API base: `https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api` (also at `/api` on the website)
 
-The homepage is a prototype of the finished product: bring a curiosity, the lab generates ideas, strikes down the known and the weak, and (in preview) launches the experiment that tests the survivor. Its design brief is [`docs/superpowers/specs/2026-12-11-notebook-underground-design.md`](docs/superpowers/specs/2026-12-11-notebook-underground-design.md) and its brand kit is [`docs/brand.md`](docs/brand.md).
+Explore a finished example before starting a run. It is adapted from a recorded public lab and opens without an account. [Open the earworm report](https://rabbitholelabs.dev/?example=earworms)
 
 ## Use it
 

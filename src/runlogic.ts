@@ -103,9 +103,16 @@ export function willWont(c: Card): { will: string; wont: string } {
   const cycles = c.max_cycles === 1 ? "one cycle" : `up to ${c.max_cycles} cycles`;
   return {
     will: `It will search ${sources} for titles and abstracts, propose competing hypotheses, try to knock each one down against fixed review criteria, and propose a test, over ${cycles}${c.include_datasets ? ", and look for datasets on DataCite for proposed tests" : ""}. It stops at an estimated ${money(c.max_cost_usd)}.`,
-    wont: "It won't read full texts, run experiments or show the run to anyone else. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
+    wont: "It won't read full texts or show the dig to anyone else, and it won't run a proposed test until you approve its budget and compute hours on the report. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
   };
 }
+
+/** What a report's proposed tests are, in the website's words: a test runs once the person approves it. */
+export const PROPOSED_TESTS = "A proposed test runs only after you approve its budget and compute hours.";
+
+/** A report's limitations as its page shows them. The contract's line about experiments describes the review on its
+ *  own; the page, which carries the launch step, says it as PROPOSED_TESTS. Downloads keep the contract's words. */
+export const shownLimitations = (lines: readonly string[]) => [...new Set(lines.map((line) => (/^No experiment was run\b/.test(line) ? PROPOSED_TESTS : line)))];
 
 /* ---------- Run status ---------- */
 
@@ -156,10 +163,10 @@ const PHASE_TEXT: Record<Phase, string> = {
 export const STOP_REASON: Record<StopReason, string> = {
   objective_met: "A candidate passed every review check, so the lab stopped.",
   cycle_limit: "Every planned cycle ran and no candidate passed every review check.",
-  budget_limit: "The run reached its spending or search cap.",
-  deadline: "The run reached its time limit.",
-  user_cancelled: "The run was cancelled from this account.",
-  needs_clarification: "The question was too ambiguous to plan. Answer the questions below and start a new run.",
+  budget_limit: "The dig reached its spending or search cap.",
+  deadline: "The dig reached its time limit.",
+  user_cancelled: "The dig was cancelled from this account.",
+  needs_clarification: "The question was too ambiguous to plan. Answer the questions below and start a new dig.",
   policy_refusal: "The lab does not research this kind of request.",
   insufficient_evidence: "The searches worked, but too little relevant evidence came back to judge.",
   provider_failure: "Essential search or model providers stayed unavailable.",
@@ -211,7 +218,7 @@ export function candidateGroups(r: Report): CandidateGroup[] {
 
 export const MARK = {
   pass: { symbol: "✓", word: "pass" },
-  fail: { symbol: "✕", word: "FAIL" },
+  fail: { symbol: "✕", word: "fail" },
   unknown: { symbol: "?", word: "unknown" },
 } as const;
 
@@ -255,19 +262,19 @@ export function candidateNote(candidate: Candidate, report: Report): string {
     `Hypothesis\n${candidate.hypothesis}`,
   ];
   if (prior.source) {
-    sections.push(`Closest prior work\n${prior.source.title}\n${prior.source.url}\n${prior.access}`);
+    sections.push(`Closest earlier work\n${prior.source.title}\n${prior.source.url}\n${prior.access}`);
     if (prior.finding) sections.push(`What the lab found in this source\n${prior.finding}`);
-    if (prior.difference) sections.push(`What this idea might add\n${prior.difference}`);
+    if (prior.difference) sections.push(`What this adds\n${prior.difference}`);
     if (prior.source.access === "metadata") sections.push("The difference still needs checking against the paper.");
   } else {
-    sections.push("Closest prior work\nThe report does not link a closest source.");
+    sections.push("Closest earlier work\nThe report does not link a closest source.");
   }
   if (test) {
-    sections.push(`Proposed test (not run)\n${test.summary}`);
+    sections.push(`Proposed test\n${test.summary}`);
     if (test.setup && test.setup !== test.summary) sections.push(`Setup\n${test.setup}`);
-    if (test.baseline) sections.push(`Baseline\n${test.baseline}`);
+    if (test.baseline) sections.push(`Compared against\n${test.baseline}`);
     if (test.measurements.length) sections.push(`Measurements\n${test.measurements.join("\n")}`);
-    sections.push(`What would count against it\n${test.falsification || "The report does not specify a result."}`);
+    sections.push(`How to prove it wrong\n${test.falsification || "The report does not specify a result."}`);
   } else {
     sections.push("Proposed test\nThe report does not record an experiment for this idea.");
   }
@@ -289,6 +296,99 @@ export function uncertainty(r: Report): string[] {
 }
 
 export const failedSearches = (r: Report) => r.coverage.queries.filter((q) => !q.ok);
+
+/* ---------- Launching the proposed test ---------- */
+
+/** What the person types before a launch: a budget in US dollars and whole compute hours. */
+export type LaunchForm = { budget: string; hours: string };
+/** The caps a launch was queued with, and when. A queued launch holds nothing else: no progress and no result. */
+export type Launch = { budget_usd: string; compute_hours: number; queued_at: string };
+export type LaunchCaps = Pick<Launch, "budget_usd" | "compute_hours">;
+export type LaunchProblem = { ok: false; budget: boolean; hours: boolean; message: string };
+export type LaunchCheck = ({ ok: true } & LaunchCaps) | LaunchProblem;
+
+/** The most one launch may ask for. */
+export const LAUNCH_MAX = { budget_usd: 100_000, compute_hours: 1_000 } as const;
+/** Where a full run can be watched from launch to result: a recorded study. */
+export const LAUNCH_STUDY = { label: "Watch a full run on the encrypted-math study", href: "/?example=encrypted-math" } as const;
+/** The line under the two fields. A problem takes its place, so no problem may be longer than it. */
+export const LAUNCH_HINT = "The budget is the most this experiment may spend. Compute hours are the most it may run.";
+
+/** Where this browser keeps the launch queued for one run's proposed test. */
+export const launchKey = (runId: string) => `rh-launch-${runId}`;
+
+/** "$250", "$250.50", "$100,000": whole dollars are written without cents. */
+export const dollars = (usd: string | number) => {
+  const [whole, cents] = Number(usd).toFixed(2).split(".");
+  return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${cents === "00" ? "" : `.${cents}`}`;
+};
+
+// A plain decimal: no exponent and no separators, so what was typed is what is queued.
+const PLAIN_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)$/;
+
+function budgetProblem(text: string): string | null {
+  if (!text) return "Set a budget before you launch.";
+  if (!PLAIN_NUMBER.test(text)) return "Enter the budget as a number of dollars.";
+  const value = Number(text);
+  if (value <= 0) return "Set a budget above $0.";
+  if ((text.split(".")[1] ?? "").replace(/0+$/, "").length > 2) return "Enter the budget in dollars and cents.";
+  if (value > LAUNCH_MAX.budget_usd) return `Set a budget of ${dollars(LAUNCH_MAX.budget_usd)} or less.`;
+  return null;
+}
+
+function hoursProblem(text: string): string | null {
+  if (!text) return "Set the compute hours before you launch.";
+  if (!PLAIN_NUMBER.test(text) || !Number.isInteger(Number(text))) return "Enter the compute hours as a whole number.";
+  const value = Number(text);
+  if (value < 1) return "Set at least 1 compute hour.";
+  if (value > LAUNCH_MAX.compute_hours) return `Set ${LAUNCH_MAX.compute_hours.toLocaleString("en-US")} compute hours or fewer.`;
+  return null;
+}
+
+/** The two caps, checked. One sentence says what to fix: the budget first, then the hours. */
+export function validateLaunch(form: LaunchForm): LaunchCheck {
+  const budget = form.budget.trim(), hours = form.hours.trim();
+  const b = budgetProblem(budget), h = hoursProblem(hours);
+  if (b === null && h === null) return { ok: true, budget_usd: Number(budget).toFixed(2), compute_hours: Number(hours) };
+  return { ok: false, budget: b !== null, hours: h !== null, message: !budget && !hours ? "Set a budget and compute hours before you launch." : (b ?? h)! };
+}
+
+/** The launch as it joins the queue. */
+export const queueLaunch = (caps: LaunchCaps, now: Date): Launch => ({ budget_usd: caps.budget_usd, compute_hours: caps.compute_hours, queued_at: now.toISOString() });
+
+/** A stored launch, read back. Anything this page did not write is no launch at all, and nothing but the caps and the time is kept. */
+export function parseLaunch(text: string | null | undefined): Launch | null {
+  if (!text) return null;
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { return null; }
+  if (!raw || typeof raw !== "object") return null;
+  const { budget_usd, compute_hours, queued_at } = raw as Record<string, unknown>;
+  if (typeof budget_usd !== "string" || typeof compute_hours !== "number" || typeof queued_at !== "string") return null;
+  const check = validateLaunch({ budget: budget_usd, hours: String(compute_hours) });
+  if (!check.ok || check.budget_usd !== budget_usd) return null;
+  const at = Date.parse(queued_at);
+  if (Number.isNaN(at) || new Date(at).toISOString() !== queued_at) return null;
+  return { budget_usd, compute_hours, queued_at };
+}
+
+/** The form a withdrawn launch goes back to: its two caps, ready to edit. */
+export const launchForm = (launch: Launch | null): LaunchForm =>
+  launch ? { budget: launch.budget_usd.replace(/\.00$/, ""), hours: String(launch.compute_hours) } : { budget: "", hours: "" };
+
+/* ---------- The tab title ---------- */
+
+const SITE = "Rabbithole", TITLE_LENGTH = 60;
+
+/** What the tab says for a run: its question once it has loaded, cut at a word near 60 characters. */
+export function runTitle(state: { question?: string | null; missing?: boolean }): string {
+  if (state.missing) return `Dig not found | ${SITE}`;
+  const chars = Array.from((state.question ?? "").replace(/\s+/g, " ").trim());
+  if (!chars.length) return `Dig | ${SITE}`;
+  if (chars.length <= TITLE_LENGTH) return `${chars.join("")} | ${SITE}`;
+  const head = chars.slice(0, TITLE_LENGTH + 1).join(""), space = head.lastIndexOf(" ");
+  const kept = space >= TITLE_LENGTH / 2 ? head.slice(0, space) : chars.slice(0, TITLE_LENGTH).join("");
+  return `${kept.replace(/[\s,;:.!?-]+$/, "")}… | ${SITE}`;
+}
 
 /* ---------- Events ---------- */
 
@@ -368,7 +468,7 @@ export function snippets(apiBase: string) {
 
 /** The alpha's limits, stated from the contract so the page cannot drift from the service. */
 export const ALPHA_LIMITS = [
-  `Each run is capped at ${money(LIMITS.max_cost_usd.max)} (default ${money(LIMITS.max_cost_usd.default)}) and ${LIMITS.max_cycles.max} cycles; an account can spend ${money(SERVICE_DEFAULTS.workspace_daily_usd)} a day and run ${SERVICE_DEFAULTS.max_active_runs_per_workspace} at once.`,
-  "Runs are private to the account that started them. Runs your agent starts appear under Your runs here.",
+  `Each dig is capped at ${money(LIMITS.max_cost_usd.max)} (default ${money(LIMITS.max_cost_usd.default)}) and ${LIMITS.max_cycles.max} cycles; an account can spend ${money(SERVICE_DEFAULTS.workspace_daily_usd)} a day and run ${SERVICE_DEFAULTS.max_active_runs_per_workspace} at once.`,
+  "Digs are private to the account that started them. Digs your agent starts appear under Your digs here.",
   "Evidence is titles and abstracts only, and every cost shown is an estimate.",
 ];

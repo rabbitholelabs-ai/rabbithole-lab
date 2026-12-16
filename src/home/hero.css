@@ -1,101 +1,103 @@
-/* The top bar, the hero and the question box. */
-/* Top bar */
+/* The top bar, the first screen and the goal box. */
+/* Top bar: one height at every width, with the start button always in it. */
 .cross .bar { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--hair); margin-bottom:-1px; }
-.cross .bar header { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; height:76px; transition:height 200ms var(--ease); } .cross .bar[data-scrolled=true] header { height:60px; }
-.cross .bar .brand { font-size:20px; font-weight:700; letter-spacing:-.01em; } .cross .bar .brand .rabbit { width:22px; fill:var(--carrot); } .cross .bar .brand .nose { fill:var(--paper); }
-.cross .bar a.brand { color:var(--ink); text-decoration:none; }
-.cross .brand small { font:500 12px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--carrot-ink); border:1px solid color-mix(in srgb,var(--carrot) 33%,transparent); border-radius:8px; padding:3px 6px; margin-left:2px; }
-.cross .bar header nav { display:flex; gap:clamp(0px,.3vw,4px); font-size:16px; } .cross .bar header nav a { position:relative; color:var(--ink); text-decoration:none; padding:8px 10px; border-radius:8px; }
+.cross .bar header { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--sp-2); height:var(--bar-h); padding-block:0; border-block:0; }
+.cross .brand { display:inline-flex; align-items:center; gap:var(--sp-2); justify-self:start; font-family:var(--display); font-size:var(--fs-4); font-weight:700; letter-spacing:-.01em; color:var(--ink); text-decoration:none; white-space:nowrap; transition:color var(--t-fast); }
+@media (hover:hover) { .cross .brand:hover { color:var(--carrot-ink); } } .cross .brand:active { transform:scale(.98); }
+.cross .brand .rabbit { width:21px; fill:var(--carrot); } .cross .brand .nose { fill:var(--paper); }
+.cross .brand small { padding:var(--sp-0) var(--sp-2); border:1px solid color-mix(in srgb,var(--carrot) 33%,transparent); border-radius:var(--r-1); font:500 var(--fs-2)/1.4 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--carrot-ink); }
+.cross .bar header nav { display:flex; gap:var(--sp-1); }
+.cross .bar header nav a { position:relative; padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); color:var(--ink); text-decoration:none; white-space:nowrap; transition:transform var(--t-press); }
 /* The pill behind a nav label grows into place on hover and stays on the section in view. */
-.cross .bar header nav a::before { content:""; position:absolute; inset:0; border-radius:8px; background:#24170f0d; opacity:0; transform:scale(.95); transition:opacity var(--t-fast),transform var(--t-fast); }
-.cross .bar header nav a:hover::before,.cross .bar header nav a:focus-visible::before,.cross .bar header nav a[aria-current]::before { opacity:1; transform:none; } .cross .bar header nav a:active { transform:scale(.98); }
-.cross .bar-end { display:flex; justify-content:flex-end; align-items:center; gap:14px; } .cross .bar .here { font:400 12px var(--mono); color:var(--soft); }
-.cross .bar-cta { display:inline-flex; align-items:center; height:44px; padding:0 14px; border-radius:12px; background:#ece6d6; color:var(--ink); text-decoration:none; font-size:16px; transition:background var(--t-fast),transform 60ms; } .cross .bar-cta:hover { background:#e2dac6; } .cross .bar-cta:active { transform:scale(.99); }
-.cross .bar-menu { display:none; width:44px; height:44px; border-radius:12px; background:#ece6d6; place-content:center; gap:5px; } .cross .bar-menu i { display:block; width:16px; height:1.5px; background:var(--ink); border-radius:2px; transition:transform var(--t-fast); }
-.cross .skip { position:absolute; top:8px; left:8px; z-index:1; transform:translateY(-160%); padding:10px 14px; background:var(--card); color:var(--ink); }
+.cross .bar header nav a::before { content:""; position:absolute; inset:0; border-radius:var(--r-1); background:var(--tint); opacity:0; transform:scale(.95); transition:opacity var(--t-fast),transform var(--t-fast); }
+.cross .bar header nav a:hover::before,.cross .bar header nav a:focus-visible::before,.cross .bar header nav a[aria-current]::before { opacity:1; transform:none; }
+.cross .bar header nav a:active { transform:scale(.98); } .cross .bar header nav a:active::before { background:var(--tint-strong); }
+.cross .bar-end { display:flex; justify-content:flex-end; align-items:center; gap:var(--sp-2); }
+/* Quiet while the goal box is on screen; the page's start button once it has scrolled away. */
+.cross .bar-cta { display:inline-flex; align-items:center; min-height:var(--control); padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--quiet); color:var(--ink); font-weight:600; white-space:nowrap; transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast),transform var(--t-press); }
+.cross .bar-cta:hover { background:var(--quiet-hover); } .cross .bar-cta:active { transform:scale(.985); }
+.cross .bar[data-scrolled=true] .bar-cta { background:var(--carrot); color:var(--on-carrot); box-shadow:var(--shadow-btn-flat); } .cross .bar[data-scrolled=true] .bar-cta:hover { background:var(--carrot-hover); }
+.cross .bar-menu { display:none; place-content:center; gap:var(--sp-1); width:var(--tap); height:var(--tap); border-radius:var(--r-2); background:var(--quiet); transition:background var(--t-fast),transform var(--t-press); }
+.cross .bar-menu:hover { background:var(--quiet-hover); } .cross .bar-menu:active { transform:scale(.96); }
+.cross .bar-menu i { display:block; width:16px; height:1.5px; border-radius:var(--r-0); background:var(--ink); }
+.cross .skip { position:absolute; top:var(--sp-2); left:var(--sp-2); z-index:1; transform:translateY(-200%); padding:var(--sp-2) var(--sp-4); border-radius:var(--r-1); background:var(--card); color:var(--ink); box-shadow:var(--lift-1); }
 .cross .skip:focus-visible { transform:none; }
-.cross .bar-sheet { position:fixed; inset:0 0 auto; width:100%; max-width:none; max-height:100dvh; margin:0; padding:0 var(--gutter) max(20px,env(safe-area-inset-bottom)); border:0; border-bottom:1px solid var(--hair); background:var(--paper); color:var(--ink); box-shadow:var(--lift-2); overscroll-behavior:contain; }
-.cross .bar-sheet::backdrop { background:#24170f66; }
-.cross .bar-sheet[open] { animation:bar-drop 200ms var(--ease); }
+
+/* The menu: a sheet over the whole screen, so nothing behind it can be scrolled or pressed. */
+.cross .bar-sheet { position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; padding:0 var(--gutter) max(var(--sp-5),env(safe-area-inset-bottom)); border:0; background:var(--paper); color:var(--ink); overflow-y:auto; overscroll-behavior:contain; }
+.cross .bar-sheet:not([open]) { display:none; }
+.cross .bar-sheet::backdrop { background:var(--scrim); }
+.cross .bar-sheet[open] { animation:bar-drop var(--t-fast) var(--ease); }
 @keyframes bar-drop { from { opacity:0; transform:translateY(-8px); } }
-.cross .menu-top { display:flex; justify-content:space-between; align-items:center; height:64px; border-bottom:1px solid var(--hair); }
-.cross .bar-sheet .bar-menu i:first-child { transform:translateY(3.25px) rotate(45deg); }
-.cross .bar-sheet .bar-menu i:last-child { transform:translateY(-3.25px) rotate(-45deg); }
-.cross .bar-sheet a { display:flex; align-items:center; justify-content:space-between; padding:11px 2px; font-size:18px; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--hair); }
-.cross .bar-sheet a::after { content:"›"; color:var(--label); }
-.cross .bar-sheet a[aria-current],.cross .bar-sheet a:hover { color:var(--carrot-ink); }
-.cross .bar-sheet .btn { width:100%; margin-top:16px; height:46px; }
-.cross .bar-sheet .btn i { font-style:normal; }
+.cross .menu-top { display:flex; justify-content:space-between; align-items:center; height:var(--bar-h); border-bottom:1px solid var(--hair); }
+.cross .bar-sheet .bar-menu { display:grid; }
+.cross .bar-sheet .bar-menu i:first-child { transform:translateY(2.750px) rotate(45deg); } .cross .bar-sheet .bar-menu i:last-child { transform:translateY(-2.750px) rotate(-45deg); }
+.cross .bar-sheet nav { display:grid; }
+.cross .bar-sheet nav a { display:flex; align-items:center; justify-content:space-between; min-height:var(--sp-8); padding:var(--sp-2) 0; border-bottom:1px solid var(--hair); font-size:var(--fs-5); color:var(--ink); text-decoration:none; }
+.cross .bar-sheet nav a::after { content:"›"; color:var(--label); transition:transform var(--t-fast); }
+.cross .bar-sheet nav a[aria-current],.cross .bar-sheet nav a:hover { color:var(--carrot-ink); } .cross .bar-sheet nav a:hover::after { transform:translateX(3px); } .cross .bar-sheet nav a:active { background:var(--tint); }
+.cross .bar-sheet .btn { width:100%; margin-top:var(--sp-5); }
 
-/* Hero: the promise, then the box. Short enough that the replay shows on the first screen. */
-.cross .hero { border-top:0; text-align:center; } .cross .hero>.in { padding-block:clamp(30px,4.3vw,62px) clamp(26px,3vw,44px); }
-.cross .corner-labels { position:absolute; inset:0; pointer-events:none; }
-.cross .corner-labels .c { position:absolute; font:400 12px/1 var(--mono); letter-spacing:.06em; color:var(--label); background:var(--paper); padding:2px 4px; } .cross .c.tl { left:12px; top:16px; } .cross .c.tr { right:12px; top:16px; } .cross .c.bl { left:12px; bottom:16px; } .cross .c.br { right:12px; bottom:16px; }
-.cross .hero .pill,.cross .hero .title,.cross .hero .lead,.cross .hero .launch { position:relative; }
-/* The status pill is the one fully round control on the page (recorded in the brand kit). */
-.cross .pill { display:inline-flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--hair); border-radius:999px; padding:5px 6px 5px 13px; font-size:clamp(12px,3.4vw,14px); font-weight:500; color:var(--ink); text-decoration:none; transition:border-color var(--t-fast); } .cross .pill i { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--ink); color:var(--paper); font-style:normal; font-size:12px; } .cross .pill:hover { border-color:var(--hair-strong); }
-.cross .hero .title { font-size:clamp(40px,5.2vw,64px); line-height:1.04; letter-spacing:-.035em; font-weight:500; margin:20px auto 0; max-width:none; text-wrap:balance; }
-.cross .hero .lead { font-size:clamp(16px,1.3vw,18px); line-height:1.5; color:var(--soft); margin:16px auto 0; max-width:640px; text-wrap:balance; }
-.cross .launch { margin-top:clamp(24px,2.3vw,34px); }
+/* First screen: the promise, the goal box, the two ways in. Short enough that the replay starts on it. */
+.cross .hero { border-top:0; text-align:center; scroll-margin-top:var(--sp-10); }
+.cross .hero>.in { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding-block:var(--sp-f3) var(--sp-f2); } .cross .hero>.in::before,.cross .hero>.in::after { content:none; }
+/* The living ground (motion/Burrow.tsx) fills the frame and paints under everything in it. */
+.cross .hero>.in { isolation:isolate; }
+.cross .hero .title { font-size:var(--fs-8); line-height:1.04; letter-spacing:-.035em; }
+.cross .hero .lead { max-width:var(--measure); margin-top:var(--sp-4); font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:balance; }
+.cross .hero .asker { width:100%; margin-top:var(--sp-6); }
+.cross .hero-ways { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-3); }
+.cross .hero-ways svg { width:12px; height:12px; fill:currentColor; }
+.cross .btn.ink { background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); } .cross .btn.ink:hover { background:var(--s1); box-shadow:var(--lift-1); }
+/* Three of the apps an agent connects from, ahead of the words: light discs, each ringed in the button's own colour so the
+   overlaps read as cut-outs. The ring changes with the button under the pointer. */
+.cross .stack { display:inline-flex; }
+.cross .stack img { width:24px; height:24px; padding:var(--sp-1); border:2px solid var(--ink); border-radius:var(--r-round); background:var(--card); transition:border-color var(--t-fast); }
+.cross .stack img+img { margin-left:calc(-1*var(--sp-2)); }
+.cross .btn.ink:hover .stack img { border-color:var(--s1); }
 
-/* The question box */
+/* The goal box */
 .cross .asker { text-align:left; } .cross .asker.big { max-width:640px; margin-inline:auto; }
-.cross .topic-label { display:block; text-align:center; margin-bottom:12px; font:400 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .asker .ask-card { display:flex; align-items:center; gap:10px; padding:10px 10px 10px 20px; background:var(--card); border:0; border-radius:20px; max-width:none;
-  box-shadow:0 0 0 1px #24170f14,0 0 0 10px var(--paper),0 0 44px #24170f08,0 16px 24px -12px #24170f0d,0 32px 32px -20px #24170f0d,0 56px 56px -20px #24170f0a,0 88px 56px -20px #24170f0a; transition:box-shadow var(--t-fast); }
-.cross .asker .ask-card:focus-within { box-shadow:0 0 0 2px var(--carrot),0 0 0 10px var(--paper),0 0 44px #24170f08,0 16px 24px -12px #24170f0d,0 32px 32px -20px #24170f0d,0 56px 56px -20px #24170f0a,0 88px 56px -20px #24170f0a; }
-.cross .ask-card .rabbit { width:20px; flex:none; fill:#c1b39c; } .cross .ask-card .eye,.cross .ask-card .nose { fill:var(--card); }
-.cross .asker textarea { display:block; flex:1; min-width:0; min-height:2.5em; max-height:5.5em; field-sizing:content; resize:none; font:inherit; font-size:18px; line-height:1.5; border:0; outline:0; background:none; color:var(--ink); padding:.5em 0; scroll-margin-block:100px; }
+.cross .topic-label { display:block; margin-bottom:var(--sp-3); text-align:center; font:400 var(--fs-2)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .asker .ask-card { display:flex; align-items:center; gap:var(--sp-2); max-width:none; padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border:0; border-radius:var(--r-3); background:var(--card); box-shadow:var(--shadow-ask); transition:box-shadow var(--t-fast); }
+@media (hover:hover) { .cross .asker .ask-card:hover { box-shadow:var(--shadow-ask-hover); } }
+.cross .asker .ask-card:focus-within { box-shadow:var(--shadow-ask-focus); }
+.cross .ask-card .rabbit { flex:none; width:20px; fill:var(--hair-strong); } .cross .ask-card .eye,.cross .ask-card .nose { fill:var(--card); }
+.cross .asker textarea { display:block; flex:1; min-width:0; min-height:2.5em; max-height:5.5em; field-sizing:content; resize:none; padding:var(--sp-2) 0; border:0; outline:0; border-radius:0; background:none; box-shadow:none; font:inherit; font-size:var(--fs-4); line-height:1.5; color:var(--ink); scroll-margin-block:var(--sp-9); }
+/* The example goal is never cut: in a narrow box it wraps to a second line. */
 .cross .asker textarea::placeholder { color:var(--label); opacity:1; }
-.cross .hero .watch { color:var(--carrot-ink); }
-.cross .hero .watch svg { flex:none; }
-.cross .hero .watch:hover { text-decoration:underline; text-underline-offset:4px; }
 /* The submit button is an arrow until there is something to dig; then it says so. */
-.cross .asker .go-dig { display:inline-flex; align-items:center; justify-content:center; gap:0; flex:none; height:44px; min-width:44px; padding:0 14px; border-radius:12px; background:var(--carrot); color:var(--on-carrot); font-weight:600; font-size:16px;
-  box-shadow:inset 0 1px 0 #ffffff59,inset 0 -6px 12px #a93a0533,0 .5px .5px #a93a0540,0 1px 1px #a93a0530,0 2px 4px #a93a0526; transition:background var(--t-fast),transform 60ms; }
+.cross .asker .go-dig { display:inline-flex; align-items:center; justify-content:center; gap:0; flex:none; width:auto; height:var(--tap); min-width:var(--tap); padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--carrot); color:var(--on-carrot); font-size:var(--fs-3); font-weight:600; box-shadow:var(--shadow-btn-flat); transition:background var(--t-fast),transform var(--t-press); }
 .cross .asker .go-dig:hover { background:var(--carrot-hover); } .cross .asker .go-dig:active { transform:scale(.985); } .cross .go-dig i { font-style:normal; }
-.cross .go-dig span { display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width 220ms var(--ease),opacity 160ms,margin 220ms var(--ease); } .cross .go-dig[data-ready=true] span { max-width:5em; opacity:1; margin-right:8px; }
-.cross .asker .note { min-height:31px; padding-top:10px; text-align:center; font-size:14px; line-height:21px; }
-/* Two quiet ways in under the box: a precise question, or an agent. */
-.cross .ask-ways { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 22px; padding-top:10px; font-size:14px; } .cross .asker:not(.big) .ask-ways { justify-content:flex-start; }
-.cross .ask-ways .more { font-size:14px; color:var(--soft); padding:4px 0; } .cross .ask-ways .more:hover { color:var(--carrot-ink); }
-.cross .stack { display:inline-flex; margin-right:2px; } .cross .stack img { width:22px; height:22px; padding:4px; border-radius:50%; background:var(--card); border:1px solid var(--hair); margin-left:-7px; } .cross .stack img:first-child { margin-left:0; }
-.cross .launch-note { margin-top:14px; color:var(--soft); font-size:14px; }
-
-/* The replay's band under the hero */
-.cross .stage { position:relative; scroll-margin-top:84px; } .cross .stage>.in:first-child { padding-bottom:clamp(28px,4vw,48px); }
-.cross .stage-caption { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 14px; margin-top:18px; font-size:14px; color:var(--soft); text-align:center; }
+.cross .go-dig span { display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width var(--t-fast) var(--ease),opacity var(--t-fast),margin var(--t-fast) var(--ease); }
+.cross .go-dig[data-ready=true] span { max-width:5em; opacity:1; margin-right:var(--sp-2); }
+.cross .asker .note { min-height:calc(var(--sp-2) + 1.5em); margin:0; padding-top:var(--sp-2); text-align:center; font-size:var(--fs-2); line-height:1.5; color:var(--struck-ink); }
+/* Quiet ways in under the box. */
+.cross .ask-ways { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--sp-1) var(--sp-5); } .cross .asker:not(.big) .ask-ways { justify-content:flex-start; }
+.cross .ask-ways .more { font-size:var(--fs-2); color:var(--soft); } .cross .ask-ways .more:hover { color:var(--carrot-ink); } .cross .ask-ways .more:active { color:var(--ink); }
 
 @media (max-width:1080px) {
-  .cross .bar header nav,.cross .corner-labels .c { display:none; }
-  .cross .bar header { grid-template-columns:1fr auto; }
+  .cross .bar header nav { display:none; }
+  .cross .bar header { grid-template-columns:minmax(0,1fr) auto; }
   .cross .bar-menu { display:grid; }
 }
-.cross .bar .brand,.cross .brand small { white-space:nowrap; }
-.cross .hero { scroll-margin-top:120px; }
-@media (max-width:1150px) { .cross .bar .here { display:none; } }
-@media (max-width:700px) {
-  .cross .bar a.brand,.cross .pill,.cross .more,.cross .copy-btn { min-height:44px; display:inline-flex; align-items:center; }
-  .cross .bar header { height:64px; }
-  .cross .asker .ask-card { padding-left:14px; }
-  .cross .asker textarea { font-size:16px; }
-  .cross .launch-note { margin-top:8px; text-wrap:balance; }
-}
-@media (max-width:600px) {
-  .cross .hero .title { font-size:clamp(34px,10.3vw,44px); }
-  .cross .hero .lead { margin-top:14px; }
-  .cross .ask-ways { gap:0 16px; padding-top:6px; }
-  .cross .ask-ways button { flex-basis:100%; justify-content:center; }
-  .cross .ask-ways .more { gap:5px; }
+@media (max-width:760px) {
+  .cross .hero>.in { padding-block:var(--sp-5) var(--sp-5); }
+  .cross .hero .lead { margin-top:var(--sp-3); font-size:var(--fs-3); text-wrap:pretty; }
+  .cross .hero .asker { margin-top:var(--sp-5); }
+  /* The box keeps room for the two lines of the example goal, so typing a shorter one never changes its height. */
+  .cross .asker .ask-card { min-height:calc(var(--sp-8) + var(--sp-4)); padding-left:var(--sp-4); }
+  .cross .asker textarea { font-size:var(--fs-3); }
   .cross .asker .go-dig[data-ready=true] span { max-width:0; opacity:0; margin:0; }
-  .cross .asker .go-dig[data-ready=true] { background:var(--carrot-hover); }
+  .cross .hero-ways { width:100%; } .cross .hero-ways .btn { flex:1 1 auto; }
+  .cross .bar-cta { min-height:var(--tap); }
 }
-@media (max-width:419px) { .cross .bar-cta { display:none; } }
-@media (max-width:369px) {
-  .cross .asker textarea { max-height:10em; }
-  .cross .ask-ways .stack { display:none; }
-  .cross .pill { padding-inline:9px 5px; gap:5px; }
+/* The narrowest phones: the name gives up its label so the start button keeps its place. */
+@media (max-width:480px) {
+  .cross .bar .brand small { display:none; }
+  .cross .bar-cta { padding-inline:var(--sp-3); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cross .bar-sheet[open] { animation:none; }
+/* On a touch screen the bar's brand and start button are thumb-sized at any width. */
+@media (pointer:coarse) {
+  .cross .bar .brand,.cross .bar-cta { min-height:var(--tap); }
 }

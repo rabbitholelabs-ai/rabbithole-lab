@@ -8,16 +8,18 @@ import mcpIcon from "./assets/clients/mcp.svg";
 import { MCP_TOOLS } from "../packages/contracts/src/index.ts";
 import { AGENT_ACCESS, api, API_BASE, DOCS_API_BASE, type ApiKey, ApiFailure, type NewApiKey } from "./api";
 import { Icon } from "./brand/icons";
+import { COPY } from "./home/copy";
 import { CopyButton } from "./home/primitives";
 import { supabase } from "./data";
 import { ALPHA_LIMITS, snippets } from "./runlogic";
 import { checkAgentConnection, type ConnectionResult } from "./agentConnection";
 
 const TOOL_SAYS: Record<string, string> = {
-  rabbithole_start_research: "Start a bounded investigation",
+  rabbithole_preview_research: "Check a request for free",
+  rabbithole_start_research: "Start a dig",
   rabbithole_get_run: "Check progress, limits and spend",
   rabbithole_get_result: "Get the report and its sources",
-  rabbithole_cancel_run: "Stop a run",
+  rabbithole_cancel_run: "Stop a dig",
 };
 
 const APPS = [
@@ -26,7 +28,7 @@ const APPS = [
   { id: "copilot", label: "GitHub Copilot", icon: copilotIcon },
   { id: "gemini", label: "Gemini CLI", icon: geminiIcon },
   { id: "chatgpt", label: "ChatGPT", icon: chatgptIcon },
-  { id: "other", label: "Another app", icon: mcpIcon },
+  { id: "other", label: "Any MCP app", icon: mcpIcon },
 ] as const;
 type Client = (typeof APPS)[number]["id"] | "developer";
 export type ConnectionView = { client: Client; opened: boolean };
@@ -39,7 +41,9 @@ export function connectionFromHash(hash: string): ConnectionView | null {
   return app ? { client: app.id, opened: true } : null;
 }
 
-const PREVIEW_PROMPT = "Use Rabbithole to preview a question about finding new planets. Show me the scope and spending cap. Stop before launch.";
+// The first thing to paste once the app is connected: a free check that starts nothing.
+// The same first prompt as the homepage, built on the featured goal.
+const FIRST_PROMPT = COPY.agents.prompt;
 
 function CopyBlock({ text, label }: { text: string; label: string }) {
   // Long addresses may break after a slash, never inside a word.
@@ -54,12 +58,12 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
     <div className="ag-format"><label htmlFor="api-interface">Interface</label><select id="api-interface" value={mode} onChange={e => setMode(e.target.value)}>
       <option value="default">HTTP API</option><option value="sdk">TypeScript SDK</option>
     </select></div>
-    <p>Set RABBITHOLE_API_KEY in your shell. {mode === "sdk" ? "Build the SDK from the repository, then preview a request." : "List one run from your workspace. An empty list is a successful response."}</p>
+    <p>Set RABBITHOLE_API_KEY in your shell. {mode === "sdk" ? "Build the SDK from the repository, then check a request for free." : "List one run from your workspace. An empty list is a successful response."}</p>
     <CopyBlock text={mode === "sdk" ? s.sdk : s.curl} label="Copy the client example" />
     {mode === "default" && <details className="ag-start"><summary>Start a research run</summary>
       <p>This request starts a run with a spending cap. Use the same idempotency key when retrying.</p>
       <CopyBlock text={s.startRun} label="Copy the start request" /></details>}
-    <a className="more ag-ref" href={`${DOCS_API_BASE}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI reference<i aria-hidden="true">›</i></a>
+    <a className="more ag-ref" href={`${DOCS_API_BASE}/openapi.json`} target="_blank" rel="noreferrer">Open the API reference<i aria-hidden="true">›</i></a>
   </div>;
   return <div className="ag-snip">
     {client === "claude" && <div className="ag-format"><label htmlFor="claude-format">Use with</label><select id="claude-format" value={mode} onChange={e => setMode(e.target.value)}>
@@ -82,8 +86,8 @@ function SetupInstructions({ client }: { client: Exclude<Client, "chatgpt"> }) {
       <p>{client === "cursor" ? "In Cursor’s MCP settings, open your user MCP configuration and add this entry under mcpServers. Keep any other servers you already use." : "Add this server to the private configuration of an MCP app that supports HTTP and bearer keys."} Replace YOUR_API_KEY with your Rabbithole key.</p>
       <CopyBlock text={s.json} label="Copy the MCP configuration" />
     </>}
-    <p className="ag-try">Try a free preview in your app</p>
-    <CopyBlock text={PREVIEW_PROMPT} label="Copy the preview prompt" />
+    <p className="ag-try">Try a goal for free in your app</p>
+    <CopyBlock text={FIRST_PROMPT} label="Copy the prompt" />
   </div>;
 }
 
@@ -180,7 +184,7 @@ function Keys() {
       <h4>Your Rabbithole key</h4>
       <form className="ag-key-form" onSubmit={create}>
         <label htmlFor="key-name">Key name</label>
-        <input ref={nameInput} id="key-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+        <input ref={nameInput} id="key-name" value={name} maxLength={60} autoComplete="off" enterKeyHint="go" onChange={(e) => setName(e.target.value)} />
         <button className="btn" disabled={busy}>{busy ? "Creating" : "Create key"}</button>
       </form>
       {recovery && <div className="ag-check ag-recover">
@@ -215,25 +219,27 @@ function Keys() {
 export function Connect({ view: { client, opened }, onChange }: { view: ConnectionView; onChange: (next: ConnectionView) => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const picker = useRef<HTMLDivElement>(null);
+  const setup = useRef<HTMLDivElement>(null);
   function selectClient(next: Client) {
     onChange({ client: next, opened: true });
   }
   useEffect(() => {
+    // The panel keeps one height for every app, so each app's instructions scroll inside it, from the top.
+    if (setup.current) setup.current.scrollTop = 0;
     if (opened && window.matchMedia("(max-width: 760px)").matches) heading.current?.focus();
   }, [client, opened]);
   function back() {
     onChange({ client, opened: false });
     requestAnimationFrame(() => picker.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus());
   }
-  const tools = <ul className="ag-tools" aria-label={AGENT_ACCESS === "alpha" ? "MCP tools" : "Planned MCP tools"}>{MCP_TOOLS.map((t) => <li key={t.name}><code>{t.name}</code><span>{TOOL_SAYS[t.name] ?? t.title}</span></li>)}</ul>;
+  const tools = <ul className="ag-tools" aria-label="MCP tools">{MCP_TOOLS.map((t) => <li key={t.name}><code>{t.name}</code><span>{TOOL_SAYS[t.name] ?? t.title}</span></li>)}</ul>;
 
   if (AGENT_ACCESS !== "alpha") return (
-    <div className="ag-panel ag-soon">
+    <div className="ag-panel ag-closed">
       <div>
-        <p className="ag-soon-tag">Coming soon</p>
         <h2>Connect your agent</h2>
         <p>Your agent sends a question, its scope and a budget. Rabbithole runs the whole investigation and returns one structured report: the competing hypotheses, what passed review and what failed, the papers behind each judgement, what is still uncertain, and what to test next.</p>
-        <p className="ag-fine">An HTTP API, a TypeScript SDK and an MCP server are in development. Every run will be private to your account, capped by your budget and cancellable. Today you can try the same research process on this page.</p>
+        <p className="ag-fine">This site does not issue agent keys. Ask the same question in the <a href="#hero-title">web app</a>.</p>
       </div>
       {tools}
     </div>
@@ -244,7 +250,7 @@ export function Connect({ view: { client, opened }, onChange }: { view: Connecti
     <div className="ag-panel ag-picker" data-open={opened}>
       <div className="ag-intro" ref={picker}>
         <h2>Connect your agent</h2>
-        <p>Where do you want to use Rabbithole?</p>
+        <p>Where will you use Rabbithole?</p>
         <div className="ag-apps" role="group" aria-label="Choose your app">
           {APPS.map(app => <button type="button" key={app.id} id={`connect-${app.id}`} aria-pressed={client === app.id} aria-controls="agent-setup" onClick={() => selectClient(app.id)}>
             <span className="ag-app-mark"><img src={app.icon} alt="" width="26" height="26" /></span>
@@ -255,14 +261,19 @@ export function Connect({ view: { client, opened }, onChange }: { view: Connecti
           <span className="ag-app-mark" aria-hidden="true"><Icon name="key" /></span>
           <span>API &amp; SDK</span><span className="ag-app-arrow" aria-hidden="true">→</span>
         </button>
-        <details className="ag-details"><summary>Research tools and limits</summary>{tools}
-          <ul className="ag-limits" aria-label="Alpha limits">{ALPHA_LIMITS.map(l => <li key={l}>{l}</li>)}</ul>
+        {/* The open list scrolls inside the panel, so it takes keyboard focus to be scrolled with the arrow keys. */}
+        <details className="ag-details"><summary>Tools and limits</summary>
+          <div className="ag-more" tabIndex={0} role="group" aria-label="Tools and limits">
+            {tools}
+            <ul className="ag-limits" aria-label="Alpha limits">{ALPHA_LIMITS.map(l => <li key={l}>{l}</li>)}</ul>
+          </div>
         </details>
       </div>
-      <div className="ag-setup" id="agent-setup">
+      {/* One fixed height per screen size: the chosen app's steps scroll inside this region instead of moving the page. */}
+      <div className="ag-setup" id="agent-setup" ref={setup} role="region" aria-labelledby="agent-client" tabIndex={0}>
         <button type="button" className="ag-back" onClick={back}>← Choose another app</button>
         <h3 ref={heading} id="agent-client" tabIndex={-1}>{currentApp ? currentApp.label : "API & SDK"}</h3>
-        {client === "chatgpt" && <p className="ag-later">ChatGPT setup is coming once Rabbithole supports OAuth. You can preview the same research question in the <a href="#hero-title">web app</a> today.</p>}
+        {client === "chatgpt" && <p className="ag-later">ChatGPT connects through OAuth sign-in, which Rabbithole does not offer. Ask the same question in the <a href="#hero-title">web app</a>.</p>}
         <div hidden={client === "chatgpt"}><Keys /></div>
         {client !== "chatgpt" && <SetupInstructions key={client} client={client} />}
       </div>

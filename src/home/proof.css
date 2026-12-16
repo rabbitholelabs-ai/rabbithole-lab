@@ -1,65 +1,34 @@
-/* The proof strip: two hairline rows under the replay. Each is a 260px lead cell that stays put, then a ticker of panes divided by hairlines. */
-.cross .proof-row { --pane:204px; --pace:5.6s; --cell:190px; display:grid; grid-template-columns:260px minmax(0,1fr); margin-inline:calc(-1*var(--gutter)); border-top:1px solid var(--hair); }
-.cross .proof-lead { display:flex; align-items:center; min-width:0; padding:0 20px 0 var(--gutter); font-size:16px; line-height:24px; font-weight:500; color:var(--ink); }
-.cross .proof-lead span { text-wrap:balance; } .cross .proof-lead b { font-weight:500; color:var(--carrot-ink); }
+/* The strip under the replay: two quiet rows, what the lab reads and where it works. See Proof.tsx. Nothing rolls. */
+.cross .proof { border-top:1px solid var(--hair); }
+.cross .proof-row { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,12fr); align-items:center; gap:var(--sp-2) var(--sp-5); min-height:var(--sp-8); padding-block:var(--sp-2); }
+.cross .proof-row+.proof-row { border-top:1px solid var(--hair); }
+.cross .proof-lead { font-size:var(--fs-2); line-height:1.4; color:var(--soft); }
+.cross .proof-list { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-1) var(--sp-4); min-width:0; }
+.cross .proof-name { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--control); font-size:var(--fs-3); line-height:1.3; color:var(--ink); white-space:nowrap; }
+.cross .proof-name b { font-weight:500; }
+.cross .proof-name .instrument { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .proof-name .instrument .glow { stroke:var(--carrot); }
+.cross .proof-name img { flex:none; width:20px; height:20px; }
+.cross a.proof-name { margin-inline:calc(-1*var(--sp-2)); padding-inline:var(--sp-2); border-radius:var(--r-1); text-decoration:none; transition:background var(--t-fast),color var(--t-fast); }
+.cross a.proof-name:hover { background:var(--tint); color:var(--carrot-ink); } .cross a.proof-name:active { background:var(--tint-strong); }
+/* An app link's pad reaches past its name. On a wide screen both rows stop that far short of the edge, so the pad of the last app stays inside the row. */
+@media (min-width:1081px) { .cross .proof-list { padding-inline-end:var(--sp-2); } }
+/* Just above the fold to one column the names take more of the row, so the apps stay on one line. */
+@media (min-width:1081px) and (max-width:1280px) { .cross .proof-row { grid-template-columns:minmax(0,4fr) minmax(0,13fr); } }
 
-/* The ticker. The rail clips a track that holds the list twice, and the track slides by exactly one list, so the loop has no seam.
-   One pane crosses its own width in --pace; the script turns that into --lap, the time for the whole list, so every row keeps the same speed.
-   A long name widens its own pane; it never spills over a hairline. A short list gets wider panes, so one list always
-   outruns the rail by a pane and no source or app is ever on show twice. --least is the shorter row's count: both rows
-   take its pane width, so their hairlines line up as they roll. */
-.cross .proof-rail { container-type:inline-size; min-width:0; overflow:hidden; border-left:1px solid var(--hair); scroll-margin-top:84px; }
-.cross .proof-rail:focus-visible { outline:3px solid var(--carrot); outline-offset:-4px; }
-.cross .proof-track { display:flex; width:max-content; animation:proof-roll var(--lap,calc(var(--n)*var(--pace))) linear infinite; will-change:transform; }
-.cross .proof-rail[data-reverse] .proof-track { animation-direction:reverse; }
-.cross .proof-panes { display:flex; }
-.cross .proof-panes>li { flex:none; display:grid; min-width:max(var(--pane),calc(100cqw/(var(--least,var(--n)) - 1))); border-right:1px solid var(--hair); }
-@keyframes proof-roll { to { transform:translateX(-50%); } }
-
-/* One tile: a mark and a name. A source tile is not a control, so it says what it covers in plain sight. */
-.cross .proof-tile { position:relative; display:grid; align-content:center; justify-items:center; gap:4px; min-height:96px; padding:12px 14px; text-align:center; color:var(--ink); text-decoration:none; }
-.cross .proof-name { display:inline-flex; align-items:center; gap:10px; min-width:0; }
-.cross .proof-name b { font:500 18px/24px var(--display); letter-spacing:-.01em; white-space:nowrap; }
-.cross .proof-name .instrument { flex:none; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .proof-name .instrument .glow { stroke:var(--carrot); }
-.cross .proof-name img { flex:none; width:22px; height:22px; }
-.cross .proof-does { max-width:calc(var(--pane) - var(--inset,40px)); font-size:12px; line-height:16px; color:var(--soft); text-wrap:balance; } /* two even lines */
-
-/* Keep the setup action or availability visible on every device. Hover and focus lift the tile. */
-.cross .proof-app::before { content:""; position:absolute; inset:9px; border-radius:12px; background:var(--card); opacity:0; transform:scale(.97); transition:opacity 200ms,transform 200ms var(--ease);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 10px var(--paper),var(--lift-1),0 18px 26px -16px color-mix(in srgb,var(--ink) 22%,transparent); }
-.cross .proof-app:focus-visible::before { opacity:1; transform:none; }
-.cross .proof-app:focus-visible { outline:0; } .cross .proof-app:focus-visible::before { outline:3px solid var(--carrot); outline-offset:2px; } /* the ring belongs on the card, not under it */
-.cross .proof-app>* { position:relative; }
-.cross .proof-go { display:inline-flex; align-items:center; gap:5px; font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-ink); }
-.cross .proof-go svg { width:9px; height:9px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
-/* Hover belongs to devices that hover. On touch a tap tints the tile and nothing else. */
-@media (hover:hover) { .cross .proof-app:hover::before { opacity:1; transform:none; } }
-@media (hover:none) { .cross .proof-app:active { background-color:#24170f08; } }
-
-/* Narrower desktops: a slimmer lead cell and smaller names. */
-@media (max-width:1179px) { .cross .proof-row { --pane:192px; --cell:160px; grid-template-columns:216px minmax(0,1fr); } .cross .proof-lead { padding-right:16px; } .cross .proof-name b { font-size:16px; } .cross .proof-tile { padding-inline:10px; } }
-
-/* Phones and small tablets: the sentence sits above its ticker. */
-@media (max-width:899px) {
-  .cross .proof-row { --pane:176px; --pace:4.6s; --inset:28px; display:block; }
-  .cross .proof-lead { padding:20px var(--gutter) 16px; }
-  .cross .proof-rail { border-left:0; border-top:1px solid var(--hair); }
-  .cross .proof-name b { font-size:18px; }
+@media (max-width:1080px) {
+  .cross .proof-row { grid-template-columns:minmax(0,1fr); padding-block:var(--sp-3); }
+  .cross .proof-list { justify-content:flex-start; gap:0 var(--sp-5); }
 }
-
-/* Reduced motion: nothing rolls and the copy goes. With room, every pane is on show: as few rows as fit, filled evenly
-   (the script counts the columns from --cell, the narrowest a pane may be). On a phone the row is one list that scrolls
-   sideways, and a pane cut off at the edge says there is more. */
-@media (prefers-reduced-motion:reduce) {
-  .cross .proof-track { display:block; width:auto; animation:none; will-change:auto; }
-  .cross .proof-panes[aria-hidden] { display:none; }
-  .cross .proof-panes { display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); margin:0 -1px -1px 0; } /* the rail clips the outer hairlines */
-  .cross .proof-panes>li { min-width:0; border-bottom:1px solid var(--hair); }
+/* A phone shows the apps as a row of marks, each a thumb wide. Their names stay for a screen reader. */
+@media (max-width:760px) {
+  .cross .proof-row { gap:0; padding-block:var(--sp-2); }
+  .cross .proof-list { gap:0 var(--sp-4); }
+  .cross .proof-name { min-height:var(--sp-6); font-size:var(--fs-2); }
+  .cross .proof-row.apps .proof-list { justify-content:space-between; gap:0; }
+  .cross a.proof-name { justify-content:center; width:var(--tap); min-height:var(--tap); margin-inline:0; padding-inline:0; }
+  .cross a.proof-name b { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .cross a.proof-name img { width:24px; height:24px; }
 }
-@media (prefers-reduced-motion:reduce) and (max-width:899px) {
-  .cross .proof-rail { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
-  .cross .proof-rail::-webkit-scrollbar { display:none; }
-  .cross .proof-track { width:max-content; }
-  .cross .proof-panes { display:flex; margin:0; }
-  .cross .proof-panes>li { min-width:var(--pane); border-bottom:0; }
+@media (pointer:coarse) {
+  .cross a.proof-name { min-height:var(--tap); }
 }

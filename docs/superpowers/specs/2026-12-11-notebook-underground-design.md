@@ -2,6 +2,8 @@
 
 Status: approved by the owner on 2026-12-11. This is the creative brief and build plan for the whole team. Read it fully before touching a file.
 
+Update, 13 December 2026: the story, the voice and the rules about what the site may claim are replaced by [`2026-12-13-story-and-polish-brief.md`](2026-12-13-story-and-polish-brief.md). The site now presents the complete product, experiments included, without a preview label. The visual language described here stays.
+
 ## Why this exists
 
 The site is a prototype that shows investors what the finished product is. The first Firecrawl-inspired pass (merged as PR #10) borrowed the structure but not the finish: it is static, wordy, shows no working demos and no proof, and its copy undersells the product. This pass brings it to a standard a funded developer-tools company would ship, with Rabbithole's own identity.

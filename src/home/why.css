@@ -1,191 +1,142 @@
-/* Why now: the curiosity switcher on the left, the kill list on the right. On desktop the block has one height:
-   the list column sets it, and the kill list scrolls inside its panel instead of moving the page. */
-.cross .why-demo { border-block:1px solid var(--hair); }
-.cross .why-grid { display:grid; grid-template-columns:minmax(0,36fr) minmax(0,64fr); min-height:860px; }
+/* The recorded digs: a window with the digs down one side and the chosen dig beside them. See Why.tsx.
+   Digs share one grid cell and so do the ideas inside a dig, so no choice changes the height of the page. */
+.cross .q-win { min-width:0; }
+.cross .q-digs { display:grid; grid-template-columns:184px minmax(0,1fr); min-width:0; }
+.cross .q-digs>.panes>* { display:grid; }
 
-/* Left: pick a curiosity. One highlight slides between the items. */
-.cross .why-pick { display:flex; flex-direction:column; min-width:0; border-right:1px solid var(--hair); }
-.cross .why-pick-head { padding:19px 28px 18px var(--gutter); }
-.cross .why-tabs { position:relative; display:grid; }
-.cross .why-tab { position:relative; z-index:1; display:grid; align-content:start; gap:5px; min-width:0; padding:19px 28px 21px var(--gutter); border-top:1px solid var(--hair); transition:background var(--t-fast); scroll-margin-top:64px; }
-@media (hover:hover) { .cross .why-tab:hover:not([aria-selected=true]) { background:#24170f08; } }
-.cross .why-tab:focus-visible { outline-offset:-3px; outline-color:var(--carrot-ink); }
-.cross .why-tab-field { font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); transition:color var(--t-fast); }
-.cross .why-tab[aria-selected=true] .why-tab-field { color:var(--carrot-ink); }
-.cross .why-tab-title { font:600 20px/1.2 var(--display); letter-spacing:-.015em; color:var(--ink); text-wrap:balance; }
-.cross .why-tab-q { font-size:14px; line-height:20px; color:var(--soft); text-wrap:pretty; }
-.cross .why-bar { position:absolute; left:0; top:0; background:var(--carrot-soft); box-shadow:inset 3px 0 0 var(--carrot); pointer-events:none; transition:transform 260ms var(--ease),width 260ms var(--ease),height 260ms var(--ease); }
-/* Under the list: what K1 to K4 mean in this run, with a mark for every idea each check stopped. */
-.cross .why-key { flex:1; padding:19px 28px 20px var(--gutter); border-top:1px solid var(--hair); }
-.cross .why-key dl { display:grid; margin-top:12px; } .cross .why-key dl>div { display:grid; grid-template-columns:30px minmax(0,1fr); align-items:baseline; padding-block:5px; }
-.cross .why-key dt { font:500 12px/20px var(--mono); letter-spacing:.04em; color:var(--label); }
-.cross .why-key dd { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px; line-height:20px; color:var(--ink); }
-.cross .why-tally { display:inline-flex; gap:3px; color:var(--struck-ink); } .cross .why-tally .why-mark { display:block; width:14px; height:14px; }
-.cross .why-tally [data-result=unknown],.cross .why-fell[data-result=unknown] b { color:var(--soft); }
-.cross .why-real { display:flex; align-items:center; min-height:92px; padding:14px 28px 14px var(--gutter); border-top:1px solid var(--hair); font-size:14px; line-height:20px; color:var(--soft); text-wrap:pretty; }
+/* The digs */
+.cross .q-digs>.paned-tabs { gap:var(--sp-1); padding:var(--sp-3); border-right:1px solid var(--hair); background:var(--paper); }
+.cross .q-digs>.paned-tabs [role=tab] { justify-content:flex-start; padding:var(--sp-2) var(--sp-3); font-size:var(--fs-2); text-align:left; }
+.cross .q-digs>.paned-tabs [role=tab]:hover { background:var(--tint-soft); }
+.cross .q-digs>.paned-tabs [role=tab]:active { background:var(--tint-strong); }
+.cross .q-digs>.paned-tabs [role=tab][aria-selected=true] { background:var(--carrot-soft); box-shadow:var(--shadow-edge-carrot); }
+.cross .q-digs>.paned-tabs [role=tab]:focus-visible { outline-offset:-3px; border-radius:var(--r-1); }
+.cross .q-dig-tab { display:grid; gap:var(--sp-0); min-width:0; }
+.cross .q-dig-field { font:500 var(--fs-1)/1.3 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .q-digs [aria-selected=true] .q-dig-field { color:var(--carrot-ink); }
+/* A label inside a tab darkens with the tab under the pointer and when pressed, so it stays readable on the tint. */
+.cross .q-digs [role=tab]:not([aria-selected=true]):is(:hover,:active) .q-dig-field { color:var(--soft); }
+.cross .q-dig-name { line-height:1.3; text-wrap:pretty; }
 
-/* Right: the run, its counters, the kill list, and where the survivor stands. */
-.cross .why-panel { position:relative; min-width:0; background:var(--card); }
-.cross .why-panel-in { position:absolute; inset:0; display:flex; flex-direction:column; }
-.cross .why-head { display:grid; grid-template-columns:36px minmax(0,1fr) auto; column-gap:14px; align-items:start; padding:18px 24px 17px; }
-.cross .why-q { font:600 20px/1.25 var(--display); letter-spacing:-.015em; text-wrap:balance; padding-top:1px; }
-.cross .why-meta { display:flex; flex-wrap:wrap; margin-top:7px; } .cross .why-meta span:not(:last-child)::after { content:"·"; margin-inline:8px; }
-.cross .why-head-end { display:flex; align-items:center; gap:14px; min-height:40px; }
-.cross .why-status { display:inline-flex; align-items:center; justify-content:flex-end; gap:8px; min-width:14ch; font:500 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--carrot-ink); white-space:nowrap; }
-/* The live dot, the ellipsis and the digging only move while the replay is really advancing. */
-.cross .why-status>i { width:7px; height:7px; border-radius:50%; background:var(--carrot); } .cross .why-panel[data-playing=true] .why-status>i { animation:why-live 1s ease-in-out infinite alternate; }
-.cross .why-status[data-state=done] { color:var(--leaf-ink); } .cross .why-status[data-state=done]>i { background:var(--leaf-ink); }
-.cross .why-dots { margin-left:-7px; } .cross .why-dots b { font-weight:500; } .cross .why-panel[data-playing=true] .why-dots b { animation:why-dot-1 .8s steps(1) infinite; } .cross .why-panel[data-playing=true] .why-dots b:nth-child(2) { animation-name:why-dot-2; } .cross .why-panel[data-playing=true] .why-dots b:nth-child(3) { animation-name:why-dot-3; }
-.cross .why-replay { min-width:120px; }
-.cross .why-replay .icon { width:16px; height:16px; animation:why-turn 500ms var(--ease); }
+/* One dig: its question, its tallies, its ideas */
+.cross .q-dig { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); gap:var(--sp-2); min-width:0; padding:var(--sp-4) var(--sp-5); }
+.cross .q-dig-head { display:grid; gap:var(--sp-1); min-width:0; }
+.cross .q-dig-q { min-height:calc(2*1.35em); font-size:var(--fs-3); line-height:1.35; font-weight:500; color:var(--ink); text-wrap:pretty; }
+.cross .q-meta { display:flex; flex-wrap:wrap; font:400 var(--fs-1)/1.4 var(--mono); color:var(--soft); }
+.cross .q-meta span:not(:last-child)::after { content:"·"; margin-inline:var(--sp-2); color:var(--label); }
+.cross .q-tally { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp-1) var(--sp-4); padding-block:var(--sp-1); border-block:1px solid var(--hair); }
+.cross .q-tally>div { display:flex; flex-direction:row-reverse; align-items:baseline; gap:var(--sp-1); }
+.cross .q-tally dt { font:500 var(--fs-1)/1.3 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .q-tally dd { font:600 var(--fs-3)/1.3 var(--mono); font-variant-numeric:tabular-nums; color:var(--ink); }
+.cross .q-tally [data-k=struck] dd { color:var(--struck-ink); }
+.cross .q-tally [data-k=survived] dd { color:var(--leaf-ink); }
+.cross .q-tally [data-k=time] { margin-left:auto; }
 
-/* The kill counter sits right under the question, so the numbers and the run are read together. */
-.cross .why-count { flex:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr); border-block:1px solid var(--hair); }
-@media (min-width:641px) { .cross .why-count[data-cost=false] { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.cross .why-count>div { min-width:0; padding:13px 12px 15px 24px; } .cross .why-count>div+div { border-left:1px solid var(--hair); }
-.cross .why-count dt { display:flex; align-items:center; gap:7px; white-space:nowrap; } .cross .why-count dt .icon { width:16px; height:16px; color:var(--soft); }
-.cross .why-count dd { margin-top:8px; min-height:28px; font:400 28px/1 var(--mono); letter-spacing:-.04em; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
-.cross .why-count [data-id=struck] dd { color:var(--struck); } .cross .why-count [data-id=survived] dd { color:var(--leaf-ink); }
-.cross .why-tick { display:inline-block; animation:why-rise 240ms var(--ease); } .cross .why-wait { color:var(--hair-strong); } .cross .why-scramble { color:var(--label); }
+/* The ideas of a dig: a row of dens, then the chosen idea */
+.cross .q-ideas { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:var(--sp-2); min-width:0; }
+.cross .q-ideas>.panes>* { display:grid; }
+.cross .q-ideas>.paned-tabs { display:flex; flex-wrap:wrap; gap:var(--sp-2); min-width:0; }
+.cross .q-ideas>.paned-tabs [role=tab] { justify-content:flex-start; gap:var(--sp-2); min-width:var(--tap); padding:var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1); border-radius:var(--r-pill); font-size:var(--fs-2); line-height:1.2; color:var(--soft); box-shadow:var(--shadow-inset-line); }
+.cross .q-ideas>.paned-tabs [role=tab]:hover { background:var(--tint-soft); color:var(--ink); box-shadow:var(--shadow-inset-strong); }
+.cross .q-ideas>.paned-tabs [role=tab]:active { background:var(--tint-strong); }
+.cross .q-ideas>.paned-tabs [role=tab][aria-selected=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-inset-carrot),var(--lift-1); }
+.cross .q-ideas>.paned-tabs [role=tab]:focus-visible { border-radius:var(--r-pill); }
+.cross .q-tab-id { font:500 var(--fs-1)/1.2 var(--mono); color:var(--label); }
+.cross .q-ideas [aria-selected=true] .q-tab-id { color:var(--carrot-ink); }
+.cross .q-ideas [role=tab]:not([aria-selected=true]):is(:hover,:active) .q-tab-id { color:var(--soft); }
+.cross .q-tab-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* A dig with many ideas keeps them on one row: the dens sit closer and the names stay in the pane. */
+.cross .q-ideas.q-many>.paned-tabs { gap:var(--sp-1); }
+.cross .q-ideas.q-many>.paned-tabs [role=tab] { gap:var(--sp-1); padding-right:var(--sp-2); }
 
-/* The rabbit's burrow. Dashed means not dug yet. */
-.cross .why-den { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; border:1px dashed var(--hair-strong); transition:border-color var(--t-fast),background var(--t-fast); }
-.cross .why-den .rabbit { display:block; height:22px; width:auto; fill:var(--ink); animation:why-pop 220ms var(--ease); }
-.cross .why-den .rabbit[data-pose=digging],.cross .why-den .rabbit[data-pose=leaping] { height:24px; }
-.cross .why-den .eye { fill:var(--card); } .cross .why-den .lid { stroke:var(--card); } .cross .why-den .dirt { fill:var(--s1); } .cross .why-den .dirt circle { animation:none; }
-.cross .why-head .why-den,.cross .why-idea:not([data-stage=undug]) .why-den { border-style:solid; background:var(--paper); }
-.cross .why-head .why-den[data-live=true],.cross .why-idea[data-stage=reviewing] .why-den { border-color:var(--carrot); }
-.cross .why-panel[data-playing=true] .why-head .why-den .rabbit,.cross .why-panel[data-playing=true] .why-idea[data-stage=reviewing] .why-den .rabbit { animation:why-dig .45s ease-in-out infinite alternate; }
-.cross .why-idea[data-end=struck] .why-den { border-color:var(--struck); } .cross .why-idea[data-end=struck] .why-den .rabbit { opacity:.6; }
-.cross .why-idea[data-end=survived] .why-den { border-color:var(--leaf-ink); background:var(--leaf-soft); } .cross .why-idea[data-end=survived] .why-den .rabbit { animation:why-leap var(--t-leap) var(--ease) both; margin-top:-3px; }
-.cross .why-idea[data-end=survived] .why-den .eye { fill:var(--leaf-soft); }
+/* The den: asleep and ringed in red beside a struck idea, leaping and ringed in green beside the survivor. */
+.cross .q-den { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:var(--r-round); border:1px solid var(--hair-strong); background:var(--card); }
+.cross .q-den .rabbit { display:block; width:auto; height:22px; fill:var(--ink); }
+.cross .q-den .eye { fill:var(--card); } .cross .q-den .lid { stroke:var(--card); }
+.cross .q-den[data-status=struck] { border-color:var(--struck); } .cross .q-den[data-status=struck] .rabbit { opacity:.6; }
+.cross .q-den[data-status=survived] { border-color:var(--leaf-ink); background:var(--leaf-soft); }
+.cross .q-den[data-status=survived] .rabbit { height:24px; } .cross .q-den[data-status=survived] .eye { fill:var(--leaf-soft); }
 
-/* One row per idea, sized to what it holds. The list scrolls inside the panel when it has to, with a soft edge to say so. */
-.cross .why-ideas { position:relative; flex:1; min-height:0; overflow-y:auto; padding:0; list-style:none; scrollbar-width:thin; scrollbar-color:var(--hair-strong) transparent;
-  background:linear-gradient(var(--card) 40%,transparent) top/100% 28px no-repeat local,linear-gradient(transparent,var(--card) 60%) bottom/100% 28px no-repeat local,linear-gradient(#24170f14,transparent) top/100% 10px no-repeat,linear-gradient(transparent,#24170f14) bottom/100% 10px no-repeat; }
-.cross .why-ideas:focus-visible { outline-offset:-3px; }
-.cross .why-idea { position:relative; isolation:isolate; display:grid; grid-template-columns:36px minmax(0,1fr) auto minmax(108px,auto); column-gap:14px; row-gap:4px; align-items:center; align-content:start; padding:15px 24px 16px; border-bottom:1px solid var(--hair); }
-.cross .why-idea::before { content:""; position:absolute; left:0; top:-1px; bottom:0; width:2px; background:var(--struck); transform:scaleY(0); transform-origin:top; transition:transform var(--t-med) var(--ease); }
-.cross .why-idea[data-end=struck]::before { transform:none; }
-/* The survivor lifts off the list: a leaf card with a ring and soft stacked shadows, resting inside its row. */
-.cross .why-lift { position:absolute; inset:5px 8px; z-index:-1; border-radius:12px; background:color-mix(in srgb,var(--leaf-soft) 66%,var(--card)); box-shadow:0 0 0 1px color-mix(in srgb,var(--leaf-ink) 26%,transparent),0 1px 2px #24170f12,0 8px 16px -8px #24170f2b,0 22px 30px -22px #24170f33; opacity:0; transform:scale(.985); transition:opacity var(--t-med) var(--ease),transform var(--t-med) var(--ease); }
-.cross .why-idea[data-end=survived] .why-lift { opacity:1; transform:none; }
-.cross .why-idea .why-den { grid-row:1/span 2; align-self:start; margin-top:-6px; }
-.cross .why-name { display:flex; align-items:baseline; gap:10px; min-width:0; }
-.cross .why-name small { flex:none; font:400 12px/1 var(--mono); letter-spacing:.04em; color:var(--label); }
-.cross .why-name b { font:600 18px/24px var(--display); letter-spacing:-.01em; color:var(--ink); }
-.cross .why-name b span { background:linear-gradient(var(--struck),var(--struck)) no-repeat 0 56%/0 1.5px; -webkit-box-decoration-break:clone; box-decoration-break:clone; transition:background-size var(--t-med) var(--ease),color var(--t-med); }
-.cross .why-idea[data-end=struck] .why-name b span { background-size:100% 1.5px; color:var(--soft); }
-.cross .why-idea[data-end=survived] .why-name small { color:var(--leaf-ink); }
-.cross .why-checks { display:flex; gap:4px; transition:opacity var(--t-med) var(--ease); } .cross .why-k { display:inline-flex; }
-.cross .why-k .chip { gap:5px; padding:5px 6px; transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
-/* A pass is quiet and a failure is loud, so the eye lands on the check that stopped the idea. */
-.cross .why-k .chip:is(.plain,.pass) { background:transparent; color:var(--soft); box-shadow:inset 0 0 0 1px var(--hair-strong); } .cross .why-k .chip.pass .why-mark { color:var(--leaf-ink); }
-.cross .why-idea[data-end=survived] .why-k .chip { background:var(--leaf-soft); color:var(--leaf-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--leaf-ink) 22%,transparent); }
-.cross .why-mark { width:10px; height:10px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; animation:why-pop 240ms var(--ease); }
-.cross .why-k[data-result=pending] .why-mark { fill:currentColor; stroke:none; opacity:.5; animation:none; }
-.cross .why-verdict { justify-self:end; } .cross .why-verdict .chip { animation:why-pop 260ms var(--ease); } .cross .why-idea[data-end=survived] .why-verdict .chip { background:var(--leaf); }
+/* The chosen idea */
+.cross .q-idea { display:grid; align-content:start; gap:var(--sp-3); min-width:0; padding:var(--sp-3) var(--sp-4); border-radius:var(--r-2); background:var(--paper); box-shadow:var(--shadow-inset-line); }
+.cross .q-idea[data-status=survived] { background:color-mix(in srgb,var(--leaf-soft) 55%,var(--card)); box-shadow:var(--shadow-inset-leaf); }
+.cross .q-idea:focus-visible { outline-offset:-3px; border-radius:var(--r-2); }
+.cross .q-idea-head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); }
+.cross .q-idea-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp-0) var(--sp-2); margin-right:auto; }
+.cross .q-idea-name b { font-size:var(--fs-3); line-height:1.3; font-weight:600; color:var(--ink); }
+.cross .q-idea-name span { font:400 var(--fs-1)/1.3 var(--mono); color:var(--label); }
+.cross .q-idea[data-status=struck] .q-idea-name b { text-decoration:line-through; text-decoration-color:var(--struck); text-decoration-thickness:1.5px; }
+.cross .q-ks { display:flex; gap:var(--sp-1); }
+.cross .q-ks .chip { gap:var(--sp-0); }
+.cross .q-ks .chip.plain { background:transparent; box-shadow:var(--shadow-inset-strong); }
+.cross .q-ks .chip.plain .q-mark { color:var(--leaf-ink); }
+.cross .q-ks .chip.pass { box-shadow:var(--shadow-inset-leaf); }
+.cross .q-mark { width:10px; height:10px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.cross .q-claim { color:var(--ink); text-wrap:pretty; }
+.cross .q-miss { display:grid; gap:var(--sp-1); }
+.cross .q-miss-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp-0) var(--sp-2); font:500 var(--fs-1)/1.4 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--struck-ink); }
+.cross .q-miss-head b { font-weight:500; } .cross .q-miss-head span { color:var(--soft); }
+.cross .q-miss-head span::before { content:"· "; }
+.cross .q-note { color:var(--soft); text-wrap:pretty; }
+.cross .q-lesson { padding:var(--sp-2) var(--sp-3); border-radius:var(--r-0); background:color-mix(in srgb,var(--sun) 20%,var(--card)); box-shadow:var(--shadow-edge-sun); color:var(--ink); text-wrap:pretty; }
+.cross .q-lesson .tag { display:inline-block; margin-right:var(--sp-2); padding:var(--sp-0) var(--sp-1); border-radius:var(--r-0); background:var(--sun); color:var(--ink); vertical-align:1px; }
+.cross .q-prior { display:grid; gap:var(--sp-3); }
+.cross .q-prior>div { display:grid; gap:var(--sp-0); }
+.cross .q-prior dd { color:var(--ink); text-wrap:pretty; }
+.cross .q-prior a { font-weight:500; color:var(--ink); text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
+.cross .q-prior a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } .cross .q-prior a:active { color:var(--ink); }
+.cross .q-prior a .icon { width:14px; height:14px; margin-left:var(--sp-1); vertical-align:-2px; color:var(--soft); }
+.cross .q-year { margin-left:var(--sp-2); font:400 var(--fs-1)/1 var(--mono); color:var(--label); }
 
-/* A row's words open and close by height: the idea when it is proposed, the reason when it falls. */
-.cross .why-text { grid-column:2/4; min-width:0; }
-.cross .why-fold { display:grid; grid-template-rows:0fr; transition:grid-template-rows var(--t-med) var(--ease); } .cross .why-fold[data-open=true] { grid-template-rows:1fr; }
-.cross .why-fold>* { min-height:0; overflow:hidden; opacity:0; visibility:hidden; transition:opacity var(--t-med) var(--ease),visibility 0s var(--t-med); }
-.cross .why-fold[data-open=true]>* { opacity:1; visibility:visible; transition:opacity var(--t-med) var(--ease),visibility 0s; }
-.cross .why-hyp,.cross .why-after { font-size:14px; line-height:21px; color:var(--soft); text-wrap:pretty; }
-.cross .why-after b { margin-right:6px; font:500 12px/21px var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--struck-ink); }
-.cross .why-proof { margin-top:8px; padding-left:12px; border-left:2px solid var(--carrot); } .cross .why-proof b { color:var(--leaf-ink); }
-.cross .why-idea[data-end=survived] .why-hyp { color:var(--ink); }
-/* Before its turn a row is a skeleton: a dashed burrow and two grey bars. */
-.cross .why-ghost { display:block; height:21px; background:linear-gradient(var(--hair),var(--hair)) no-repeat 0 50%/100% 9px; }
-.cross .why-idea[data-stage=undug] .why-name b span { color:transparent; background:linear-gradient(var(--hair),var(--hair)) no-repeat 0 50%/100% 12px; user-select:none; }
-.cross .why-idea[data-stage=undug] .why-checks { opacity:0; visibility:hidden; }
-/* A short list has room: the ideas are set larger and the surviving claim reads as a pull quote. */
-.cross .why-ideas[data-dense=false] .why-idea { row-gap:7px; padding-block:18px 20px; }
-.cross .why-ideas[data-dense=false] .why-hyp { font-size:16px; line-height:24px; } .cross .why-ideas[data-dense=false] .why-after { padding-top:9px; } .cross .why-ideas[data-dense=false] .why-proof { margin-top:10px; padding-top:0; }
-.cross .why-ideas[data-dense=false] .why-idea:is([data-stage=proposed],[data-stage=reviewing]) .why-hyp { color:var(--ink); }
-.cross .why-ideas[data-dense=false] .why-idea[data-end=survived] .why-hyp { padding-block:2px 4px; font:500 20px/26px var(--display); letter-spacing:-.01em; }
-.cross .why-ideas[data-dense=true] .why-idea[data-open=true] .why-after { padding-top:6px; }
-.cross .why-more { grid-column:4; grid-row:2; justify-self:end; align-self:start; display:inline-flex; align-items:center; gap:5px; padding-left:8px; font-size:14px; font-weight:500; line-height:21px; color:var(--soft); transition:color var(--t-fast); }
-@media (hover:hover) { .cross .why-more:hover { color:var(--ink); } .cross .why-closest a:hover { color:var(--carrot-ink); text-decoration-color:var(--carrot); } }
-.cross .why-more i { font-style:normal; transform:rotate(90deg); transition:transform var(--t-fast); } .cross .why-more[aria-expanded=true] i { transform:rotate(-90deg); }
-
-/* The lab's note to itself between cycles. */
-.cross .why-revised { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; padding:10px 24px 11px; border-bottom:1px solid var(--hair); background:color-mix(in srgb,var(--sun) 20%,var(--card)); box-shadow:inset 2px 0 0 var(--sun); }
-.cross .why-revised b { flex:none; padding:5px 7px; border-radius:8px; background:var(--sun); color:var(--ink); font:500 12px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; }
-.cross .why-revised span { flex:1 1 300px; min-width:0; font-size:14px; line-height:20px; color:var(--ink); text-wrap:pretty; }
-
-/* The foot of the panel: the nearest published work, and where to go next. */
-.cross .why-out { flex:none; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 32px; min-height:92px; padding:10px 24px 10px 74px; border-top:1px solid var(--hair); transition:opacity var(--t-med) var(--ease); }
-.cross .why-out[data-on=false] { opacity:0; visibility:hidden; }
-.cross .why-closest { min-width:0; font-size:14px; line-height:21px; text-wrap:pretty; } .cross .why-closest .mono-label { display:block; margin-bottom:3px; }
-.cross .why-closest a { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--hair-strong); text-underline-offset:3px; transition:color var(--t-fast),text-decoration-color var(--t-fast); }
-.cross .why-closest .icon { width:14px; height:14px; margin-left:5px; vertical-align:-2px; } .cross .why-year { margin-left:10px; font:400 12px/1 var(--mono); color:var(--label); white-space:nowrap; }
-.cross .why-links { display:grid; } .cross .why-links .more { padding-block:3px; }
-
-@keyframes why-live { to { opacity:.35; } }
-@keyframes why-dot-1 { 0%,24% { opacity:0; } 25%,100% { opacity:1; } }
-@keyframes why-dot-2 { 0%,49% { opacity:0; } 50%,100% { opacity:1; } }
-@keyframes why-dot-3 { 0%,74% { opacity:0; } 75%,100% { opacity:1; } }
-@keyframes why-turn { from { transform:rotate(-180deg); } }
-@keyframes why-pop { from { transform:scale(.5); opacity:0; } }
-@keyframes why-rise { from { transform:translateY(6px); opacity:0; } }
-@keyframes why-dig { from { transform:rotate(-5deg); } to { transform:rotate(4deg) translateY(1.5px); } }
-@keyframes why-leap { 0% { transform:translateY(9px) scale(.85); } 45% { transform:translateY(-9px) scale(1.06); } 100% { transform:none; } }
-
-@media (max-width:1199px) {
-  .cross .why-count>div { padding-left:18px; padding-right:8px; }
-  .cross .why-count dt .icon { display:none; }
+/* A tablet stacks the digs over the chosen dig. */
+@media (max-width:1080px) {
+  .cross .q-digs { grid-template-columns:minmax(0,1fr); }
+  .cross .q-digs>.paned-tabs { display:flex; flex-wrap:wrap; padding:var(--sp-2); border-right:0; border-bottom:1px solid var(--hair); }
+  .cross .q-digs>.paned-tabs [role=tab] { flex:1 1 0; align-items:flex-start; box-shadow:none; }
+  .cross .q-digs>.paned-tabs [role=tab][aria-selected=true] { box-shadow:var(--shadow-inset-carrot-soft); }
 }
-@media (max-width:1100px) {
-  .cross .why-pick-head,.cross .why-tab,.cross .why-key,.cross .why-real { padding-right:20px; }
-  .cross .why-idea { grid-template-columns:36px minmax(0,1fr) auto; }
-  .cross .why-checks { grid-column:2; grid-row:2; } .cross .why-verdict { grid-column:3; } .cross .why-text { grid-column:2/4; grid-row:3; } .cross .why-more { grid-column:3; grid-row:2; align-self:center; }
-  .cross .why-idea .why-den { grid-row:1/span 3; }
-  .cross .why-count dd { font-size:20px; min-height:20px; } .cross .why-count [data-id=struck] dd { color:var(--struck-ink); }
-  .cross .why-out { min-height:112px; padding-left:24px; }
+/* A phone shows what a laptop shows, one part under another, less the window's bar and the ids on the dens (the chosen
+   idea names its id). Nothing in the window scrolls on its own, so a swipe always moves the page. The digs share their
+   rows (a subgrid): the tallies, the dens and the chosen idea start at the same place in every dig, and the window keeps
+   the height of the tallest. */
+@media (max-width:760px) {
+  .cross .q-win .window-bar { display:none; }
+  /* The digs, each with its field over its name: two to a row where the names fit, one to a row on a narrow phone. */
+  .cross .q-digs>.paned-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(160px,calc(50% - 1px)),1fr)); gap:var(--sp-0); padding:var(--sp-1); }
+  .cross .q-digs>.panes { grid-template-rows:auto auto minmax(0,1fr); }
+  .cross .q-digs>.panes>*,.cross .q-dig { grid-row:1 / -1; grid-template-rows:subgrid; }
+  .cross .q-dig { padding:var(--sp-2) var(--sp-3) var(--sp-3); }
+  /* A shorter question leaves its room under the question, as on a laptop, so the run details sit on the tallies. */
+  .cross .q-dig-head { grid-template-rows:auto minmax(0,1fr) auto; }
+  .cross .q-dig-q { min-height:0; font-size:var(--fs-2); }
+  /* The run details wrap between items. A separator that would open a line sits outside the box and is clipped. */
+  .cross .q-meta { column-gap:var(--sp-5); overflow:hidden; }
+  .cross .q-meta span { position:relative; }
+  .cross .q-meta span:not(:last-child)::after { content:none; }
+  .cross .q-meta span+span::before { content:"·"; position:absolute; right:100%; width:var(--sp-5); text-align:center; color:var(--label); }
+  /* The tallies in columns: the three counts on one row, the time and the cost under them. */
+  .cross .q-tally { display:grid; grid-template-columns:repeat(3,max-content); align-content:start; gap:var(--sp-1) var(--sp-4); padding-block:var(--sp-2); }
+  .cross .q-tally>div { justify-self:start; }
+  .cross .q-tally [data-k=time] { margin-left:0; }
+  .cross .q-ideas>.paned-tabs { gap:var(--sp-1); }
+  .cross .q-ideas:not(.q-many)>.paned-tabs { flex-wrap:nowrap; }
+  .cross .q-ideas:not(.q-many)>.paned-tabs [role=tab] { gap:var(--sp-1); min-width:0; padding-right:var(--sp-2); }
+  .cross .q-ideas.q-many>.paned-tabs [role=tab] { padding-right:var(--sp-1); }
+  .cross .q-ideas .q-tab-id { display:none; }
+  /* On a narrow phone a name takes two lines inside the den's height instead of being cut. */
+  .cross .q-ideas .q-tab-name { white-space:normal; }
+  /* The chosen idea, whole: its name and verdict on the first row, its four checks on the row under them. */
+  .cross .q-idea { gap:var(--sp-2); padding:var(--sp-3); }
+  .cross .q-ks { order:1; flex-basis:100%; flex-wrap:wrap; }
+  /* A check that fell short heads its note; when its verdict wraps, the separator stays behind, clipped. */
+  .cross .q-miss-head { column-gap:var(--sp-5); overflow:hidden; }
+  .cross .q-miss-head span { position:relative; }
+  .cross .q-miss-head span::before { content:"·"; position:absolute; right:100%; width:var(--sp-5); text-align:center; }
+  /* The earlier paper's link is a thumb high: its padding reaches above and below the line without moving it. */
+  .cross .q-prior a { padding-block:calc((var(--tap) - var(--fs-2))/2); }
+  .cross .q-prior a:focus-visible { padding-block:0; }
 }
-/* Phone and tablet: chips, then the key to the checks, then the run. Everything takes its own height and nothing scrolls inside. */
-@media (max-width:899px) {
-  .cross .why-grid { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "tabs" "key" "panel" "real"; min-height:0; }
-  .cross .why-pick { display:contents; }
-  .cross .why-pick-head { grid-area:head; padding:16px var(--gutter) 2px; }
-  .cross .why-tabs { grid-area:tabs; display:flex; gap:8px; overflow-x:auto; padding:10px var(--gutter) 16px; scroll-padding-inline:var(--gutter); scrollbar-width:none; }
-  .cross .why-tab { flex:none; align-content:center; min-height:44px; padding:0 14px; border:0; border-radius:8px; box-shadow:inset 0 0 0 1px var(--hair-strong); }
-  .cross .why-tab[aria-selected=true] { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--carrot) 45%,transparent); }
-  .cross .why-tab-field,.cross .why-tab-q { display:none; }
-  .cross .why-tab-title { font-size:16px; white-space:nowrap; }
-  .cross .why-bar { border-radius:8px; }
-  .cross .why-key { grid-area:key; padding:14px var(--gutter) 12px; } .cross .why-key dl { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; margin-top:6px; } .cross .why-key dl>div { grid-template-columns:26px minmax(0,1fr); padding-block:3px; }
-  .cross .why-real { grid-area:real; min-height:0; padding:16px var(--gutter); }
-  .cross .why-panel { grid-area:panel; border-top:1px solid var(--hair); } .cross .why-panel-in { position:static; }
-  .cross .why-ideas { overflow:visible; background:none; } .cross .why-out[data-on=false] { display:none; }
-  .cross .why-head,.cross .why-idea,.cross .why-revised { padding-inline:var(--gutter); } .cross .why-out { min-height:0; padding:14px var(--gutter); }
-  .cross .why-count>div { padding-left:var(--gutter); }
-  .cross .why-closest a { display:inline-block; padding-block:10px; vertical-align:middle; }
-  .cross .why-more,.cross .why-links .more,.cross .why-replay { min-height:44px; }
+/* On the narrowest phones the counts take one column and the time and the cost the next. */
+@media (max-width:480px) {
+  .cross .q-tally { grid-template-columns:repeat(2,max-content); grid-template-rows:repeat(3,auto); grid-auto-flow:column; }
 }
-@media (max-width:640px) {
-  .cross .why-head { grid-template-columns:36px minmax(0,1fr); row-gap:10px; padding-bottom:12px; } .cross .why-head-end { grid-column:1/-1; justify-content:space-between; } .cross .why-status { justify-content:flex-start; min-width:0; }
-  .cross .why-meta { letter-spacing:.02em; }
-  /* Proposed, struck and survived stay in sight under the page header while the list plays. Cost and time wait at the foot. */
-  .cross .why-count { position:sticky; top:60px; z-index:2; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--card); }
-  .cross .why-count>div { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; padding:0 12px 0 var(--gutter); } .cross .why-count>div:nth-child(n+2) { padding-left:12px; }
-  .cross .why-count dt { letter-spacing:.02em; } .cross .why-count dd { margin:0; }
-  .cross .why-count>div:nth-child(n+4) { display:none; }
-  .cross .why-key dl { grid-template-columns:minmax(0,1fr); }
-  /* A row that has not been proposed yet is one 44 px line; it grows when its turn comes. */
-  .cross .why-ideas .why-idea[data-stage=undug] { row-gap:0; padding-block:4px; } .cross .why-idea[data-stage=undug] :is(.why-checks,.why-text) { display:none; } .cross .why-idea[data-stage=undug] .why-den { margin-top:0; }
-  .cross .why-more { scroll-margin-top:120px; }
-  .cross .why-out { grid-template-columns:minmax(0,1fr); gap:6px; } .cross .why-links { display:flex; flex-wrap:wrap; gap:0 22px; }
-  .cross .why-lift { inset:5px 6px; }
-}
-@media (max-width:389px) {
-  .cross .why-count>div,.cross .why-count>div:nth-child(n+2) { flex-direction:column; justify-content:center; gap:3px; padding:8px 2px; }
-  .cross .why-idea .why-den { grid-row:1; margin-top:0; }
-  .cross .why-name { flex-wrap:wrap; gap:4px 8px; }
-  .cross .why-checks,.cross .why-text { grid-column:1/-1; }
-  .cross .why-checks { justify-self:start; }
-}
-/* On phones cost and time sit with the closest earlier work, once the run is done. */
-.cross .why-late { display:none; }
-@media (max-width:640px) { .cross .why-late { display:flex; gap:28px; } .cross .why-late div { display:grid; gap:4px; } .cross .why-late dd { font:400 20px/1 var(--mono); letter-spacing:-.04em; font-variant-numeric:tabular-nums; color:var(--ink); } }

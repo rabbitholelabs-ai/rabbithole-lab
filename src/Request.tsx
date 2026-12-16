@@ -65,7 +65,7 @@ function ConfirmedScope({ request }: { request: NormalizedRequest }) {
   );
 }
 
-// The request card: everything the run will be held to, editable before launch.
+// The request card: everything the run will be held to, editable before the dig starts.
 export function RequestCard({ initial, labName, onStarted }: { initial: Card; labName?: string; onStarted: (runId: string) => void }) {
   const [card, setCard] = useState(initial);
   const [key, setKey] = useState(() => crypto.randomUUID()); // one per card, reused on retry so a retry cannot start a second run
@@ -121,6 +121,8 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
     } finally { setBusy(false); }
   };
   const { will, wont } = willWont(card);
+  // The longest the first sentence can get: the card keeps room for it, so ticking a source never moves the buttons under it.
+  const room = willWont({ ...card, sources: [...SOURCES], max_cycles: CYCLES[CYCLES.length - 1], include_datasets: true }).will;
   const len = card.question.trim().length;
 
   return (
@@ -157,12 +159,12 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
         <div className="fixed">
           <p className="legend-label" id="rq-depth">Evidence depth</p>
           <p className="pill on static" aria-describedby="rq-depth">Abstracts</p>
-          <p className="hint">Titles and abstracts only. Full text is not available yet.</p>
+          <p className="hint">The lab reads titles and abstracts, not full texts.</p>
         </div>
         <fieldset className="toggles" aria-describedby="rq-cap-hint">
           <legend>Spending cap</legend>
           <div className="pills">{CAPS.map((c) => <label key={c} className="pill"><input type="radio" name="rq-cap" checked={card.max_cost_usd === c} onChange={() => set("max_cost_usd", c)} /><span>{money(c)}</span></label>)}</div>
-          <p className="hint" id="rq-cap-hint">The run stops before its estimated cost exceeds your cap. Web presets go up to {money(CAPS[CAPS.length - 1])}. The alpha API accepts caps up to {money(LIMITS.max_cost_usd.max)}.</p>
+          <p className="hint" id="rq-cap-hint">The dig stops before its estimated cost exceeds your cap. Web presets go up to {money(CAPS[CAPS.length - 1])}. The alpha API accepts caps up to {money(LIMITS.max_cost_usd.max)}.</p>
         </fieldset>
         <fieldset className="toggles">
           <legend>Cycles</legend>
@@ -172,14 +174,14 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       </div>
 
 
-      <div className="willwont"><p><b>What it will do.</b> {will}</p><p><b>What it won't.</b> {wont}</p></div>
+      <div className="willwont"><p><span><b>What it will do.</b> {will}</span><span className="willwont-room" aria-hidden="true"><b>What it will do.</b> {room}</span></p><p><b>What it won't.</b> {wont}</p></div>
 
-      <section className="request-preview" aria-label="Request preview">
+      <section className="request-preview" aria-label="Request check">
         <button type="button" className="sbtn plain" onClick={checkPreview} disabled={busy || preview.status === "pending"}>
-          {preview.status === "error" ? "Retry preview" : "Preview request"}
+          {preview.status === "error" ? "Check again" : "Check request"}
         </button>
         <p className="hint" role="status">
-          {preview.status === "pending" ? "Checking your request…" : preview.status === "ready" ? "Rabbithole confirmed these settings. Your remaining allowance and available capacity are checked when you start." : "Check the scope and limits for free before starting your run."}
+          {preview.status === "pending" ? "Checking your request…" : preview.status === "ready" ? "Rabbithole confirmed these settings. Your remaining allowance and available capacity are checked when you start." : "Check the scope and limits for free before you start the dig."}
         </p>
         {preview.status === "ready" && <ConfirmedScope request={preview.request} />}
         {preview.status === "error" && <ul className="problems" role="alert">{preview.messages.map((message) => <li key={message}>{message}</li>)}</ul>}
@@ -188,12 +190,12 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       {problems.length > 0 && <ul className="problems" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
       {failure && <div className="problems" role="alert">
         <p>{failure.message}</p>
-        {failure.code === "idempotency_conflict" && <p>This card already started a run with different settings. <button type="button" className="inline" onClick={() => { setKey(crypto.randomUUID()); setFailure(null); }}>Start it as a new run</button></p>}
+        {failure.code === "idempotency_conflict" && <p>This card already started a dig with different settings. <button type="button" className="inline" onClick={() => { setKey(crypto.randomUUID()); setFailure(null); }}>Start it as a new dig</button></p>}
         {failure.code === "quota_exceeded" && <p>The alpha allowance for today is used up. Try again tomorrow.</p>}
       </div>}
 
       <div className="go">
-        <button type="button" className="sbtn" onClick={start} disabled={busy}>{busy ? "Starting" : failure?.retryable ? "Try again" : "Start research run"}</button>
+        <button type="button" className="sbtn" onClick={start} disabled={busy}>{busy ? "Starting" : failure?.retryable ? "Try again" : "Start the dig"}</button>
         <p className="fine">Private to this browser's guest account. It runs in the background, so you can close the tab once it starts.</p>
       </div>
     </article>
@@ -204,10 +206,10 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
 export function RequestDraft({ crumbs: [topic, ...answers], writing, interrupted }: Draft) {
   if (interrupted) return (
     <article className="spec guide-notes" aria-labelledby="guide-topic">
-      <p className="spec-tag shell-label bracket">Your topic</p>
+      <p className="spec-tag shell-label bracket">Your goal</p>
       <h2 id="guide-topic">{topic}</h2>
       {answers.length > 0 && <dl>{answers.map(({ q, a }, i) => <div key={i}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>}
-      <p className="guide-handoff"><Icon name="pen" /><span>No run has started. If you write the request yourself, the question field will include your topic{answers.length > 0 && " and answers"}.</span></p>
+      <p className="guide-handoff"><Icon name="pen" /><span>No dig has started. If you write the request yourself, the question field will include your goal{answers.length > 0 && " and answers"}.</span></p>
     </article>
   );
   return (

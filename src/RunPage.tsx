@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { type Candidate, type EventPage, isTerminal, type ProposedTest, renderReportMarkdown, type Report, type RunEvent, type RunView, type UsageSnapshot } from "../packages/contracts/src/index.ts";
 import { RabbitholeError as ApiFailure } from "../packages/sdk-typescript/src/errors.ts";
 import type { Result } from "./api";
 import { EARWORM_EXAMPLE_URL, fixturesEnabled } from "./example-route";
 import { type BarLink, inPage, TopBar, Working } from "./shell/TopBar";
 import {
-  CANDIDATE_STATUS, candidateGroups, candidateNote, elapsed, failedSearches, focusCandidate, isActive, lastWorkingPhase, MARK, mergeEvents, money,
-  OUTCOME_TEXT, priorComparison, progress, SOURCE_LABEL, soFar, STATUS_LABEL, statusDetail, stopReasonText, tally, uncertainty,
+  CANDIDATE_STATUS, candidateGroups, candidateNote, dollars, elapsed, failedSearches, focusCandidate, isActive, lastWorkingPhase, LAUNCH_HINT, LAUNCH_MAX, LAUNCH_STUDY,
+  type Launch, type LaunchForm, launchForm, launchKey, type LaunchProblem, MARK, mergeEvents, money, OUTCOME_TEXT, parseLaunch, priorComparison, progress, queueLaunch,
+  runTitle, shownLimitations, SOURCE_LABEL, soFar, STATUS_LABEL, statusDetail, stopReasonText, tally, uncertainty, validateLaunch,
 } from "./runlogic";
 import "./run.css";
 
@@ -164,15 +165,15 @@ function Cancel({ run, source, onDone }: { run: RunView; source: Source; onDone:
   const yes = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (asking) yes.current?.focus(); }, [asking]);
   if (run.status === "cancelling") return <p className="cancel-note">Cancelling. No new paid work will start.</p>;
-  if (!asking) return <button type="button" className="sbtn on-soil danger" onClick={() => setAsking(true)}>Cancel run</button>;
+  if (!asking) return <button type="button" className="sbtn on-soil danger" onClick={() => setAsking(true)}>Cancel dig</button>;
   const go = async () => {
     setBusy(true); setErr("");
     try { onDone(await source.cancel()); setAsking(false); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
     <div className="confirm" role="group" aria-label="Confirm cancellation">
-      <p>Stop this run? No new paid work starts after this; calls already in flight may still be charged. A partial report is kept if there is useful evidence.</p>
-      <div><button ref={yes} type="button" className="sbtn danger-solid" onClick={go} disabled={busy}>{busy ? "Cancelling" : "Yes, cancel the run"}</button><button type="button" className="sbtn on-soil" onClick={() => setAsking(false)}>Keep it running</button></div>
+      <p>Stop this dig? No new paid work starts after this; calls already in flight may still be charged. A partial report is kept if there is useful evidence.</p>
+      <div><button ref={yes} type="button" className="sbtn danger-solid" onClick={go} disabled={busy}>{busy ? "Cancelling" : "Yes, cancel the dig"}</button><button type="button" className="sbtn on-soil" onClick={() => setAsking(false)}>Keep it running</button></div>
       {err && <p className="field-error" role="alert">{err}</p>}
     </div>
   );
@@ -184,15 +185,99 @@ function TestBody({ t, report }: { t: ProposedTest; report: Report }) {
     <>
       <p className="test-summary">{t.summary}</p>
       <dl className="test-grid">
-        <div><dt>Baseline or control</dt><dd>{t.baseline ?? <span className="none">Not specified</span>}</dd></div>
+        <div><dt>Compared against</dt><dd>{t.baseline ?? <span className="none">Not specified</span>}</dd></div>
         <div><dt>What to measure</dt><dd>{items(t.measurements, "Not specified")}</dd></div>
         <div><dt>Confounds to rule out</dt><dd>{items(t.confounds, "None listed")}</dd></div>
-        <div><dt>It would be wrong if</dt><dd>{t.falsification ?? <span className="none">Not specified</span>}</dd></div>
+        <div><dt>How to prove it wrong</dt><dd>{t.falsification ?? <span className="none">Not specified</span>}</dd></div>
         {t.missing.length > 0 && <div className="missing"><dt>Could not be specified</dt><dd>{items(t.missing, "")}</dd></div>}
         {t.datasets.length > 0 && <div><dt>Possible open data</dt><dd>{t.datasets.map((d) => <Cite key={d} id={d} report={report} />)}</dd></div>}
       </dl>
       <details className="setup"><summary>Full setup</summary><p>{t.setup}</p></details>
     </>
+  );
+}
+
+// A launch is kept in this browser, one per run, so a reload shows the same card. Where storage is refused it lasts for the visit.
+const storedLaunch = (runId: string): Launch | null => { try { return parseLaunch(localStorage.getItem(launchKey(runId))); } catch { return null; } };
+const keepLaunch = (runId: string, launch: Launch | null) => {
+  try { if (launch) localStorage.setItem(launchKey(runId), JSON.stringify(launch)); else localStorage.removeItem(launchKey(runId)); } catch { /* kept for this visit only */ }
+};
+
+// The proposed test is something to launch: two caps and one button. A launch is accepted and queued, and the card
+// holds only that: its caps and when it joined the queue. A full run with results is watched on a recorded study.
+function LaunchCard({ runId }: { runId: string }) {
+  const [queued, setQueued] = useState<Launch | null>(() => storedLaunch(runId));
+  const [form, setForm] = useState<LaunchForm>(() => launchForm(queued));
+  const [problem, setProblem] = useState<LaunchProblem | null>(null);
+  const budget = useRef<HTMLInputElement>(null), hours = useRef<HTMLInputElement>(null), title = useRef<HTMLHeadingElement>(null);
+  // After Launch or Withdraw the keyboard lands on what took the button's place: the queued card's title, or the first field.
+  const moved = useRef(false);
+  useEffect(() => { if (!moved.current) return; moved.current = false; (queued ? title : budget).current?.focus(); }, [queued]);
+
+  // A number field holding text that is not a number reports an empty value. It is checked as what it is: not a number.
+  const typed = (el: HTMLInputElement | null, value: string) => el?.validity.badInput ? "?" : value;
+  const check = (f: LaunchForm) => validateLaunch({ budget: typed(budget.current, f.budget), hours: typed(hours.current, f.hours) });
+  const edit = (field: keyof LaunchForm) => (e: ChangeEvent<HTMLInputElement>) => {
+    const next = { ...form, [field]: e.target.value };
+    setForm(next);
+    if (problem) { const again = check(next); setProblem(again.ok ? null : again); }
+  };
+  const launch = (e: FormEvent) => {
+    e.preventDefault();
+    const caps = check(form);
+    if (!caps.ok) { setProblem(caps); (caps.budget ? budget : hours).current?.focus(); return; }
+    const next = queueLaunch(caps, new Date());
+    keepLaunch(runId, next); moved.current = true; setProblem(null); setQueued(next);
+  };
+  const withdraw = () => { keepLaunch(runId, null); moved.current = true; setForm(launchForm(queued)); setQueued(null); };
+
+  if (queued) return (
+    <div className="launch" role="group" aria-labelledby="rp-launch" data-queued>
+      <h3 id="rp-launch" ref={title} tabIndex={-1}>Queued</h3>
+      <p className="say">This test is queued with the caps you approved.</p>
+      <dl className="nums launch-caps">
+        <div><dt>Budget</dt><dd>{dollars(queued.budget_usd)}</dd></div>
+        <div><dt>Compute hours</dt><dd>{queued.compute_hours.toLocaleString("en-US")}</dd></div>
+        <div><dt>Since</dt><dd><time dateTime={queued.queued_at}>{when(queued.queued_at)}</time></dd></div>
+      </dl>
+      <div className="launch-go">
+        <a className="shell-link" href={LAUNCH_STUDY.href}>{LAUNCH_STUDY.label}</a>
+        <button type="button" className="sbtn plain" onClick={withdraw}>Withdraw</button>
+      </div>
+    </div>
+  );
+  const says = problem ? "rp-launch-problem" : "rp-launch-hint";
+  return (
+    <div className="launch" role="group" aria-labelledby="rp-launch">
+      <form className="launch-form" noValidate onSubmit={launch}>
+        <h3 id="rp-launch">Launch this test</h3>
+        <p className="say">You approve a budget and compute hours. That is all Rabbithole asks.</p>
+        <div className="launch-fields">
+          <label className="launch-field">
+            <span className="launch-label">Budget<span className="sr"> in US dollars</span></span>
+            <span className="launch-input">
+              <i aria-hidden="true">$</i>
+              <input ref={budget} name="budget" type="number" inputMode="decimal" min="0.01" max={LAUNCH_MAX.budget_usd} step="any" autoComplete="off"
+                value={form.budget} onChange={edit("budget")} aria-invalid={problem?.budget || undefined} aria-describedby={says} />
+            </span>
+          </label>
+          <label className="launch-field">
+            <span className="launch-label">Compute hours<span className="sr">, in whole hours</span></span>
+            <span className="launch-input">
+              <input ref={hours} name="hours" type="number" inputMode="numeric" min="1" max={LAUNCH_MAX.compute_hours} step="1" autoComplete="off"
+                value={form.hours} onChange={edit("hours")} aria-invalid={problem?.hours || undefined} aria-describedby={says} />
+              <i aria-hidden="true">hours</i>
+            </span>
+          </label>
+        </div>
+        {/* The hint and a problem share one place, so the card keeps its height when one replaces the other. */}
+        <div className="launch-says">
+          <p id="rp-launch-hint" className="hint" data-off={problem ? true : undefined}>{LAUNCH_HINT}</p>
+          <p id="rp-launch-problem" className="launch-problem" role="alert">{problem?.message}</p>
+        </div>
+        <div className="launch-go"><button type="submit" className="sbtn">Launch</button></div>
+      </form>
+    </div>
   );
 }
 
@@ -205,7 +290,7 @@ function PriorWork({ candidate, report }: { candidate: Candidate; report: Report
   return (
     <dl className="prior-comparison">
       <div>
-        <dt>Closest prior work</dt>
+        <dt>Closest earlier work</dt>
         <dd>
           <a href={source.url} target="_blank" rel="noreferrer">{source.title}{source.year && ` (${source.year})`}</a>
           <small>{access}</small>
@@ -213,7 +298,7 @@ function PriorWork({ candidate, report }: { candidate: Candidate; report: Report
         </dd>
       </div>
       <div>
-        <dt>What this idea might add</dt>
+        <dt>What this adds</dt>
         <dd>{difference || (source.access === "metadata"
           ? "The lab only inspected the citation details. The difference still needs checking."
           : "The review did not record a specific difference.")}</dd>
@@ -239,11 +324,11 @@ function CandidateCard({ c, report, open, focused }: { c: Candidate; report: Rep
             </li>
           ))}
         </ul>
-      ) : <p className="none">Not reviewed: the run stopped before this candidate was reviewed.</p>}
+      ) : <p className="none">Not reviewed: the dig stopped before this candidate was reviewed.</p>}
       {!focused && <PriorWork candidate={c} report={report} />}
       {c.counterevidence.length > 0 && <div className="counter"><h4>Counterevidence and open questions</h4><ul>{c.counterevidence.map((x) => <li key={x}>{x}</li>)}</ul></div>}
       {c.supporting.length > 0 && <details className="links"><summary>Evidence linked to this candidate ({c.supporting.length})</summary><ul>{c.supporting.map((l) => <li key={l.source_id + l.reason}><Cite id={l.source_id} report={report} /> <em>{l.stance}</em> {l.reason}</li>)}</ul></details>}
-      {c.proposed_test && !rec && <details className="links"><summary>Its proposed test, not run</summary><TestBody t={c.proposed_test} report={report} /></details>}
+      {c.proposed_test && !rec && <details className="links"><summary>Its proposed test</summary><TestBody t={c.proposed_test} report={report} /></details>}
       {!focused && <IdeaActions candidate={c} report={report} />}
     </>
   );
@@ -272,17 +357,21 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   useEffect(() => setOverride(null), [polled]);
   const run = override ?? polled;
   const fixture = !!source?.fixture;
+  // The tab names the run by its question. The sample report is named by the page that shows it.
+  const question = run?.question;
+  useEffect(() => { if (!sample) document.title = runTitle({ question, missing }); }, [sample, question, missing]);
 
-  // The same bar as the homepage. A sample report links back to where it was opened from; a private run to the account's runs.
-  const toRuns = inPage(() => { onHome(); setTimeout(() => document.getElementById("runs")?.scrollIntoView(), 50); });
+  // The same bar as the homepage. A sample report links back to where it was opened from; a private dig to the account's digs,
+  // in the homepage's Your digs section, which is always there. The homepage lands on the section its address names.
+  const toRuns = inPage(() => { onHome(); history.replaceState(null, "", "/#digs"); });
   const toAsk = inPage(() => { onHome(); setTimeout(() => document.getElementById("topic")?.focus(), 80); });
-  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your runs", href: "/#runs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
+  const links: BarLink[] = [sample ? { label: "Back to the homepage", href: "/#get-title" } : { label: "Your digs", href: "/#digs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
   const header = <TopBar onHome={onHome} links={links} action={{ label: "Start a dig", href: "/", onClick: sample ? undefined : toAsk }} />;
 
   if (missing) return (
     <div className="shell">{header}
       <main className="runpage">
-        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This run is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Runs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to Rabbithole</button></div></div></section>
+        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This dig is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Digs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to the homepage</button></div></div></section>
       </main>
     </div>
   );
@@ -294,7 +383,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             <h1>Waiting to reconnect</h1>
             <p className="trouble" role="alert">{trouble}</p>
             <div className="actions"><button type="button" className="sbtn on-soil" onClick={kick}>Try again</button></div>
-          </> : <Working>Opening the run</Working>}
+          </> : <Working>Opening the dig</Working>}
         </div></section>
       </main>
     </div>
@@ -313,19 +402,20 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   return (
     <div className="shell">{header}
     <main className="runpage">
-      {sample && <p className="fixture-banner">Sample report adapted from the public earworm lab. Usage and costs are illustrative.</p>}
+      {sample && <p className="fixture-banner">Sample report adapted from the public earworm lab.</p>}
       {fixture && !sample && <p className="fixture-banner">Fixture data: a report derived from a legacy public demo lab, rendered without any network calls. Development only.</p>}
 
       {/* 1. Status and meaningful phase */}
       <section className={`rp-head ${run.status}`} aria-labelledby="rp-q">
         <div className="shell-in rp-in">
           {/* The words are unchanged; the first three are set as a bracketed label. */}
-          <p className="kicker">{sample ? <b>Public lab example</b> : <><b>Private research run</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
+          <p className="kicker">{sample ? <b>Sample report</b> : <><b>Private dig</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
           <h1 id="rp-q">{run.question}</h1>
           <p className="status-line" role="status" aria-live="polite"><span className={`pill-status ${run.status}`}>{STATUS_LABEL[run.status]}</span>{statusDetail(run)}</p>
           <Steps run={run} events={events} />
+          {/* The sample comes from a lab whose usage was never metered, so it shows no cost: only what was recorded. */}
           <p className="meta">
-            <span>{sample ? "Illustrative cost" : "Estimated cost"} {money(shownUsage.estimated_cost_usd)} of {money(run.limits.max_cost_usd)} cap</span>
+            {!sample && <span>Estimated cost {money(shownUsage.estimated_cost_usd)} of {money(run.limits.max_cost_usd)} cap</span>}
             <span>{shownUsage.searches} searches</span>
             <span>{active ? "Running for" : "Took"} {elapsed(start, run.finished_at ?? new Date().toISOString())}</span>
           </p>
@@ -356,14 +446,14 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
           </> : active ? <>
             <p className="stamp pending">No assessment yet</p>
             <h2 id="rp-assess" className="sr">Assessment</h2>
-            <p className="summary">{run.summary ?? "The lab is working. The report appears here when the run finishes."}</p>
+            <p className="summary">{run.summary ?? "The lab is working. The report appears here when the dig finishes."}</p>
             <ul className="sofar" aria-label="So far">
               <li><b>{so.searches}</b> searches{so.failed > 0 && `, ${so.failed} failed`}</li>
               <li><b>{so.proposed}</b> candidates proposed</li>
               <li><b>{so.reviewed}</b> reviewed, {so.passed} passed</li>
               <li><b>{so.revisions}</b> strategy revisions</li>
             </ul>
-            <p className="fine">It runs in the background. You can close this tab; the run stays under Your runs.</p>
+            <p className="fine">It runs in the background. You can close this tab; the dig stays under Your digs.</p>
           </> : <>
             <p className="stamp none">{run.report_completeness === "none" || noReport ? "No report" : trouble ? "Waiting to reconnect" : "Loading the report"}</p>
             <h2 id="rp-assess" className="sr">Assessment</h2>
@@ -384,40 +474,41 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             ))}
           </section>
 
-          {/* 4. Proposed test and unresolved uncertainty */}
+          {/* 4. Proposed test, its launch, and unresolved uncertainty */}
           <section className="test" aria-labelledby="rp-test">
-            <h2 id="rp-test">Proposed test <span className="notrun">Not run</span></h2>
+            <h2 id="rp-test">Proposed test</h2>
             {focus?.proposed_test ? <>
-              <p className="say">For {focus.name} ({focus.id}). This is a proposal: nothing in this run performed an experiment.</p>
+              <p className="say">For {focus.name} ({focus.id}).</p>
               <TestBody t={focus.proposed_test} report={report} />
+              <LaunchCard runId={run.run_id} />
             </> : <p className="say">No candidate passed review, so there is no recommended test. Each candidate's own proposal is in its full review above.</p>}
             {unc.length > 0 && <><h3>Unresolved uncertainty</h3><ul className="unc">{unc.map((u) => <li key={u}>{u}</li>)}</ul></>}
           </section>
 
-          {/* 5. Coverage, usage, limitations, stop reason */}
-          <section className="facts" aria-label="Coverage, usage, limitations and stop reason">
+          {/* 5. Coverage, usage, limitations, stop reason. The sample has no usage card: its lab was never metered. */}
+          <section className="facts" aria-label={sample ? "Coverage, limitations and stop reason" : "Coverage, usage, limitations and stop reason"}>
             <div className="fact">
               <h2>Coverage</h2>
               <p>Evidence depth: <b>Abstracts</b>. {report.coverage.sources_inspected} sources inspected.</p>
               <table className="prov"><thead><tr><th scope="col">Source</th><th scope="col">Searches</th><th scope="col">Failed</th><th scope="col">Results</th></tr></thead>
                 <tbody>{report.coverage.providers.map((p) => <tr key={p.provider}><th scope="row">{p.provider === "datacite" ? "DataCite" : SOURCE_LABEL[p.provider]}</th><td>{p.searches}</td><td className={p.failed ? "bad" : ""}>{p.failed}</td><td>{p.results}</td></tr>)}</tbody></table>
               {failed.length ? <><h3>Failed searches</h3><ul className="failed">{failed.map((q) => <li key={q.at + q.query}>{q.provider}: “{q.query}”</li>)}</ul><p className="fine">A failed search is different from a search that found nothing. Coverage is narrower than planned.</p></> : <p className="fine">No searches failed.</p>}
-              <details><summary>All {report.coverage.queries.length} queries</summary><ul className="queries">{report.coverage.queries.map((q) => <li key={q.at + q.query + q.provider}><em>{q.provider}</em> {q.query} <span>{q.ok ? `${q.results} results` : "failed"}</span></li>)}</ul></details>
+              <details><summary>All {report.coverage.queries.length} queries</summary><ul className="queries" tabIndex={0} aria-label="Search queries">{report.coverage.queries.map((q) => <li key={q.at + q.query + q.provider}><em>{q.provider}</em> {q.query} <span>{q.ok ? `${q.results} results` : "failed"}</span></li>)}</ul></details>
             </div>
-            <div className="fact">
-              <h2>{sample ? "Illustrative usage" : "Usage"}</h2>
+            {!sample && <div className="fact">
+              <h2>Usage</h2>
               <p className="big">{money(shownUsage.estimated_cost_usd)} <span>estimated, of a {money(run.limits.max_cost_usd)} cap</span></p>
               <p className="fine">An estimate from price table {shownUsage.price_version}, {shownUsage.reconciliation === "settled" ? "settled" : "still being reconciled"}. {Number(shownUsage.reserved_cost_usd) > 0 && `${money(shownUsage.reserved_cost_usd)} is reserved for calls whose final cost is not known yet.`}</p>
               <dl className="nums"><div><dt>Model calls</dt><dd>{shownUsage.model_calls}</dd></div><div><dt>Searches</dt><dd>{shownUsage.searches}</dd></div><div><dt>Tokens</dt><dd>{Math.round((shownUsage.input_tokens + shownUsage.output_tokens) / 1000)}k</dd></div></dl>
-            </div>
+            </div>}
             <div className="fact">
               <h2>Why it stopped</h2>
               <p>{stopReasonText(report.execution.stop_reason, report.execution.status)}</p>
-              <p className="fine">{report.execution.completeness === "full" ? "Full report: the requested, bounded assessment finished. That does not mean the literature search was exhaustive." : report.execution.completeness === "partial" ? "Partial report: what the run had established before it stopped." : "No report."} {report.execution.cycles_run} {report.execution.cycles_run === 1 ? "cycle" : "cycles"} ran.</p>
+              <p className="fine">{report.execution.completeness === "full" ? "Full report: the requested, bounded assessment finished. That does not mean the literature search was exhaustive." : report.execution.completeness === "partial" ? "Partial report: what the dig had established before it stopped." : "No report."} {report.execution.cycles_run} {report.execution.cycles_run === 1 ? "cycle" : "cycles"} ran.</p>
             </div>
             <div className="fact">
               <h2>Limitations</h2>
-              <ul className="lims">{report.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+              <ul className="lims">{shownLimitations(report.limitations).map((l) => <li key={l}>{l}</li>)}</ul>
             </div>
           </section>
 
@@ -435,7 +526,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
                 <h3>Version {v.version}</h3>
                 {v.reason && <p className="reason">{v.reason}</p>}
                 <ul className="team">{v.team.map((t) => <li key={t.title}><b>{t.title}</b> <em>{SOURCE_LABEL[t.source]}: “{t.query}”</em><span>{t.brief}</span></li>)}</ul>
-                {v.lessons.length > 0 && <><h4>Rules it wrote for itself</h4><ul className="rules">{v.lessons.map((l) => <li key={l}>{l}</li>)}</ul><p className="fine">Later candidates were reviewed under these rules; that does not show the rules caused their outcomes.</p></>}
+                {v.lessons.length > 0 && <><h4>What the lab learned</h4><ul className="rules">{v.lessons.map((l) => <li key={l}>{l}</li>)}</ul><p className="fine">Later candidates were proposed with these lessons in hand; that does not show the lessons caused their outcomes.</p></>}
               </div>
             ))}
           </details>
@@ -444,10 +535,11 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
         {/* 6. Activity */}
         <details className="activity" open={active}>
           <summary>Activity ({events.length} events)</summary>
-          {events.length ? <ol className="feed-list">{[...events].reverse().map((e) => <li key={e.id} className={e.type.replace(".", "-")}><time dateTime={e.at}>+{elapsed(start, e.at)}</time><span>{e.message}</span><em>{e.phase === "finished" ? "finished" : `${e.phase}, cycle ${e.cycle}`}</em></li>)}</ol> : <p className="fine">No activity yet.</p>}
+          {events.length ? <ol className="feed-list" tabIndex={0} aria-label="Activity, newest first">{[...events].reverse().map((e) => <li key={e.id} className={e.type.replace(".", "-")}><time dateTime={e.at}>+{elapsed(start, e.at)}</time><span>{e.message}</span><em>{e.phase === "finished" ? "finished" : `${e.phase}, cycle ${e.cycle}`}</em></li>)}</ol> : <p className="fine">No activity yet.</p>}
         </details>
 
-        {report && <footer className="prov-foot">Run {report.run_id}, report revision {report.revision}, {when(report.generated_at)}. {report.provenance.engine}, prompts {report.provenance.prompt_version}, review contract {report.provenance.contract_hash.slice(0, 12)}.</footer>}
+        {/* The sample was adapted from an earlier lab: it has a revision and a date, and no engine or contract of its own to name. */}
+        {report && <footer className="prov-foot">{sample ? <>Report revision {report.revision}, {when(report.generated_at)}.</> : <>Run {report.run_id}, report revision {report.revision}, {when(report.generated_at)}. {report.provenance.engine}, prompts {report.provenance.prompt_version}, review contract {report.provenance.contract_hash.slice(0, 12)}.</>}</footer>}
       </div>
     </main>
     </div>
