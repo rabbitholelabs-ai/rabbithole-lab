@@ -1,17 +1,30 @@
-import { StrictMode, useEffect, useState } from "react";
+import { lazy, StrictMode, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { checkName, countPapers, loadMine, loadNodes, loadRecent, loadRun, type Node, nudge, openLab, type Run, supabase } from "./data";
-import { Hole } from "./Hole";
+import { checkName, countPapers, loadMine, loadNodes, loadRun, type Node, nudge, openLab, type Run, supabase } from "./data";
 import { Home } from "./Home";
-import { RequestCard, RequestDraft, RequestHelp } from "./Request";
+import { COPY } from "./home/copy";
 import { YourRuns } from "./Runs";
-import { RunPage } from "./RunPage";
 import { type Card, cardFromPrepared, newCard } from "./runlogic";
 import { type BarLink, inPage, TopBar, Working } from "./shell/TopBar";
-import { Spec } from "./Spec";
-import { type Draft, Start } from "./Start";
-import { Feed, Stats, Trace } from "./Telemetry";
+import type { Draft } from "./Start";
 import "./style.css";
+
+// The homepage is all that most visitors open, so the screens past it are fetched when one is first on its way:
+// the run report on its own, and the request card, the guided start and the lab view together (src/inside.ts).
+const RunPage = lazy(() => import("./RunPage").then((m) => ({ default: m.RunPage })));
+const inside = () => import("./inside");
+const part = <K extends keyof Awaited<ReturnType<typeof inside>>>(name: K) => lazy(() => inside().then((m) => ({ default: m[name] })));
+const RequestCard = part("RequestCard"), RequestDraft = part("RequestDraft"), RequestHelp = part("RequestHelp");
+const Start = part("Start"), Spec = part("Spec"), Hole = part("Hole");
+const Feed = part("Feed"), Stats = part("Stats"), Trace = part("Trace");
+
+// index.html arrives with the homepage already drawn (src/static.tsx), and the live page takes its place in one step.
+// What the visitor did to the drawing is read first, so it can be carried across: the goal they began typing, and the cursor.
+const ROOT = document.getElementById("root")!;
+const CARRIED = (() => {
+  const box = ROOT.hasAttribute("data-static") ? ROOT.querySelector<HTMLTextAreaElement>("#topic") : null;
+  return { text: box?.value ?? "", focused: box !== null && document.activeElement === box, start: box?.selectionStart ?? 0, end: box?.selectionEnd ?? 0 };
+})();
 
 const STATUS = { draft: "Spec ready", survived: "Idea passed lab review", exhausted: "No idea passed lab review", failed: "Stopped" };
 
@@ -37,10 +50,15 @@ function LabPanel({ run, seen, version, note, onNew }: { run: Run; seen: Node[];
 const param = (k: string) => new URLSearchParams(location.search).get(k);
 // Words the inner screens add around the existing ones.
 const WORDS = {
-  surface: "Back to the surface", dig: "Start a dig", here: "{n} people here now",
-  request: "Your request", guided: "Guided start", lab: "Public demo lab",
+  surface: "Back to the surface", dig: "Start a dig",
+  request: "Your request", guided: "Guided start", lab: "Public lab", earlier: "Your earlier labs",
+  openingRun: "Opening the run", openingRequest: "Opening your request", openingGuide: "Opening the guided start", openingLab: "Opening the lab",
   down: "Could not open the lab", downWhy: "The lab did not answer. Check your connection and try again.", again: "Try again",
 };
+
+const SITE = "Rabbithole";
+// The tab says which screen is open. The report page names itself.
+const TITLES = { request: `Your request | ${SITE}`, guided: `Guided start | ${SITE}`, lab: `Lab | ${SITE}` };
 
 // The address says which screen is open, so Back and a reload land where the visitor was:
 // ?dig=<id> a lab, ?run=<id> a run, ?ask=1 the request card (its draft rides in the history entry), ?start=<topic> the guided start.
@@ -53,7 +71,7 @@ function route(): { dig: string | null; run: string | null; card: Composing | nu
   const topic = (param("start") ?? "").trim().slice(0, 120);
   return { dig, run, card, draft: inner && !card && topic.length >= 3 ? { crumbs: [topic], writing: false } : null };
 }
-const LEGACY_MINE = "Saved to this browser. Anyone with a lab's link can view these public demo labs.";
+const LEGACY_MINE = "Saved to this browser. Anyone with a lab's link can view these labs.";
 
 function App() {
   const [first] = useState(route);
@@ -62,19 +80,36 @@ function App() {
   const [card, setCard] = useState<Composing | null>(first.card); // the editable request
   const [run, setRun] = useState<Run | null>(null);
   const [nodes, setNodes] = useState<Node[]>([]);
-  const [allLabs, setAllLabs] = useState(false);
-  const [recent, setRecent] = useState<Run[]>([]);
   const [mine, setMine] = useState<Run[]>([]);
   const [draft, setDraft] = useState<Draft | null>(first.draft);
-  const [typed, setTyped] = useState({ text: "", note: "" }); // handed back to the homepage if the first question fails
+  const [typed, setTyped] = useState({ text: CARRIED.text, note: "" }); // handed back to the homepage if the first question fails
   const [opening, setOpening] = useState(false);
   const [line, setLine] = useState<string | null>(null); // waiting for a free spot
   const [note, setNote] = useState("");
   const [missing, setMissing] = useState(false);
-  const [here, setHere] = useState(0);
   const [fresh, setFresh] = useState(0);
   const [down, setDown] = useState(false); // the lab has not answered for a while
   const [retry, setRetry] = useState(0);
+
+  // The drawing is gone as soon as the first live screen is in the document: say so, and give the cursor back.
+  useLayoutEffect(() => {
+    if (!ROOT.hasAttribute("data-static")) return;
+    ROOT.removeAttribute("data-static");
+    if (!CARRIED.focused) return;
+    const box = ROOT.querySelector<HTMLTextAreaElement>("#topic");
+    box?.focus({ preventScroll: true });
+    box?.setSelectionRange(CARRIED.start, CARRIED.end);
+  }, []);
+
+  // The inner screens are asked for as soon as one is on its way: when the address names one, or at the visitor's first touch of the homepage.
+  const inner = Boolean(id || card || draft);
+  useEffect(() => {
+    if (inner) { void inside(); return; }
+    const warm = () => void inside();
+    addEventListener("pointerdown", warm, { once: true, passive: true });
+    addEventListener("keydown", warm, { once: true });
+    return () => { removeEventListener("pointerdown", warm); removeEventListener("keydown", warm); };
+  }, [inner]);
 
   // Load a lab, then follow it live.
   useEffect(() => {
@@ -108,22 +143,14 @@ function App() {
 
   useEffect(() => { loadMine().then(setMine); }, [id]);
 
-  // Everyone's digs, live, and who else is here.
+  // Back and Forward land on the screen the address names.
   useEffect(() => {
-    let due = 0;
-    const load = () => { due = 0; loadRecent().then(setRecent); loadMine().then(setMine); };
-    const refresh = () => { due ||= window.setTimeout(load, 2500); }; // many labs update at once
-    loadRecent().then(setRecent);
-    const ch = supabase.channel("field", { config: { presence: { key: crypto.randomUUID() } } });
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "runs" }, refresh)
-      .on("presence", { event: "sync" }, () => setHere(Object.keys(ch.presenceState()).length))
-      .subscribe((s) => { if (s === "SUBSCRIBED") ch.track({ at: Date.now() }); });
     const back = () => { const r = route(); setId(r.dig); setRunId(r.run); setCard(r.card); setDraft(r.draft); if (r.draft) setFresh((f) => f + 1); };
     addEventListener("popstate", back);
-    return () => { clearTimeout(due); supabase.removeChannel(ch); removeEventListener("popstate", back); };
+    return () => removeEventListener("popstate", back);
   }, []);
 
-  const go = (next: string | null) => { history.pushState(null, "", next ? `?dig=${next}` : location.pathname); setId(next); setRunId(null); setCard(null); setAllLabs(false); setNote(""); setDraft(null); setTyped({ text: "", note: "" }); setFresh((f) => f + 1); scrollTo(0, 0); };
+  const go = (next: string | null) => { history.pushState(null, "", next ? `?dig=${next}` : location.pathname); setId(next); setRunId(null); setCard(null); setNote(""); setDraft(null); setTyped({ text: "", note: "" }); setFresh((f) => f + 1); scrollTo(0, 0); };
   const goRun = (rid: string) => { history.pushState(null, "", `?run=${encodeURIComponent(rid)}`); setRunId(rid); setId(null); setCard(null); setDraft(null); scrollTo(0, 0); };
   // The guided start is one history entry and its draft takes its place; from anywhere else the request is a new entry.
   const compose = (c: Card, labName?: string) => {
@@ -157,11 +184,10 @@ function App() {
     return () => clearInterval(t);
   }, [spec, line, id]);
 
-  const room = recent.filter((r) => !mine.some((m) => m.id === r.id));
-  // The homepage shows three of each list. Only the room's list expands there.
-  const list = (title: string, runs: Run[], fine?: string, expands = false) => runs.length > 0 && <div className="field">
+  // The visitor's own saved labs. The homepage shows three.
+  const list = (title: string, runs: Run[], fine?: string) => runs.length > 0 && <div className="field">
     <h2>{title}</h2>
-    <ul id={expands ? "room-labs" : undefined}>{(id || (expands && allLabs) ? runs : runs.slice(0, 3)).map((r) => (
+    <ul>{(id ? runs : runs.slice(0, 3)).map((r) => (
       <li key={r.id}>
         <button className={r.id === id ? "on" : ""} onClick={() => go(r.id)}>
           <span>{r.question}</span>
@@ -169,20 +195,30 @@ function App() {
         </button>
       </li>
     ))}</ul>
-    {!id && expands && runs.length > 3 && <button className="list-toggle" aria-expanded={allLabs} aria-controls="room-labs" onClick={() => setAllLabs(!allLabs)}>{allLabs ? "Show fewer labs" : `View all ${runs.length} recent labs`}</button>}
     {fine && <p className="fine">{fine}</p>}
   </div>;
+
+  const screen = runId ? null : card ? TITLES.request : !id && !draft ? COPY.meta.title : !id ? TITLES.guided : run?.lab?.name ? `${run.lab.name} | ${SITE}` : TITLES.lab;
+  useEffect(() => { if (screen) document.title = screen; }, [screen]);
 
   const begin = (topic: string) => { history.pushState(null, "", `?start=${encodeURIComponent(topic)}`); setDraft({ crumbs: [topic], writing: false }); setFresh((f) => f + 1); scrollTo(0, 0); };
   const home = () => go(null);
   const surface: BarLink = { label: WORDS.surface, href: "/", onClick: inPage(home) };
   const startDig: BarLink = { label: WORDS.dig, href: "/", onClick: inPage(() => { home(); setTimeout(() => document.getElementById("topic")?.focus(), 80); }) };
-  if (runId) return <RunPage key={runId} id={runId} onHome={home} onNewRequest={direct} />;
+  // While the report's code arrives the page already looks like the report opening: the same bar, the same line.
+  if (runId) return (
+    <Suspense fallback={<div className="shell">
+      <TopBar onHome={home} links={[{ label: "Your runs", href: "/#runs" }, { label: "Connect your agent", href: "/#agents" }]} action={{ label: WORDS.dig, href: "/" }} />
+      <main className="runpage"><section className="rp-head"><div className="shell-in rp-in rp-state"><Working>{WORDS.openingRun}</Working></div></section></main>
+    </div>}>
+      <RunPage key={runId} id={runId} onHome={home} onNewRequest={direct} />
+    </Suspense>
+  );
   if (card) return (
     <div className="shell">
       <TopBar onHome={home} links={[surface]} />
       <main className="compose">
-        <div className="shell-in compose-in">
+        <div className="shell-in compose-in"><Suspense fallback={<section className="compose-intro"><Working>{WORDS.openingRequest}</Working></section>}>
           <section className="ask compose-intro">
             <p className="shell-depth"><b>[ 00 M ]</b><i>·</i>{WORDS.request}</p>
             <h1>{card.labName ? "Check your request" : "Ask it precisely"}</h1>
@@ -190,47 +226,44 @@ function App() {
             <RequestHelp onBack={home} />
           </section>
           <section className="compose-card"><RequestCard key={card.key} initial={card.card} labName={card.labName} onStarted={goRun} /></section>
-        </div>
+        </Suspense></div>
       </main>
     </div>
   );
   if (!id && !draft) return (
-    <Home key={fresh} here={here} typed={typed} onStart={begin} onDirect={direct}
-      labs={<><YourRuns onOpen={goRun} />{list("Your public demo labs (legacy)", mine, LEGACY_MINE)}{list("Public demo labs from the room", room, undefined, true)}</>} />
+    <Home key={fresh} typed={typed} onStart={begin} onDirect={direct}
+      labs={<><YourRuns onOpen={goRun} />{list(WORDS.earlier, mine, LEGACY_MINE)}</>} />
   );
   if (!id) return (
     <div className="shell">
       <TopBar onHome={home} links={[surface]} />
       <main className="compose">
-        <div className="shell-in compose-in">
+        <div className="shell-in compose-in"><Suspense fallback={<section className="compose-intro"><Working>{WORDS.openingGuide}</Working></section>}>
           <section className="compose-intro">
             <p className="shell-depth"><b>[ 00 M ]</b><i>·</i>{WORDS.guided}</p>
             <Start key={fresh} topic={draft!.crumbs[0]} onDraft={setDraft} onPrepared={(p) => compose(cardFromPrepared(p), p.lab_name || draft!.crumbs[0])} onDirect={direct} onBack={(text = "", note = "") => { if (location.search) history.pushState(null, "", location.pathname); setTyped({ text, note }); setDraft(null); setFresh((f) => f + 1); }} />
           </section>
           <section className="compose-card"><RequestDraft {...draft!} /></section>
-        </div>
+        </Suspense></div>
       </main>
     </div>
   );
   return (
     <div className="shell lab-shell">
-      <TopBar onHome={home} links={[surface]} action={startDig} end={here > 1 && <span className="shell-here">{WORDS.here.replace("{n}", String(here))}</span>} />
+      <TopBar onHome={home} links={[surface]} action={startDig} />
       <main className="inside">
         <section className="surface">
           <p className="shell-label bracket">{WORDS.lab}</p>
-          {spec ? <div className="ask"><h1>Your spec is ready</h1><p className="lede">This is the whole lab: what it looks for, who is on the team and what counts as a pass. Open it and the agents start digging.</p><div className="ask-acts"><button className="sbtn" disabled={opening} onClick={open}>{opening ? "Opening" : "Open the lab"}</button><button className="shell-link back soft" onClick={home}>Start over</button></div><p className="note" role="status">{note}</p></div>
+          <Suspense fallback={<div className="ask"><Working as="h1">{WORDS.openingLab}</Working></div>}>{spec ? <div className="ask"><h1>Your spec is ready</h1><p className="lede">This is the whole lab: what it looks for, who is on the team and what counts as a pass. Open it and the agents start digging.</p><div className="ask-acts"><button className="sbtn" disabled={opening} onClick={open}>{opening ? "Opening" : "Open the lab"}</button><button className="shell-link back soft" onClick={home}>Start over</button></div><p className="note" role="status">{note}</p></div>
             : run?.lab ? <LabPanel run={run} seen={seen} version={version} note={note} onNew={home} />
             : missing ? <div className="ask"><h1>This lab does not exist</h1><div className="ask-acts"><button className="sbtn" onClick={home}>Start another</button></div></div>
             : run ? <div className="ask">{run.status === "failed" ? <h1>No lab for this one</h1> : <Working as="h1">Opening the lab</Working>}{run.error && <p className="lede">{run.error}</p>}<div className="ask-acts"><button className="sbtn" onClick={home}>Start another</button></div></div>
             : down ? <div className="ask"><h1>{WORDS.down}</h1><p className="shell-error" role="alert">{WORDS.downWhy}</p><div className="ask-acts"><button className="sbtn" onClick={() => setRetry((n) => n + 1)}>{WORDS.again}</button><button className="shell-link back soft" onClick={home}>{WORDS.surface}</button></div></div>
-            : <div className="ask"><Working as="h1">Opening the lab</Working></div>}
-          {(!spec || line === id) && <>
-            {list("Your public demo labs (legacy)", mine, LEGACY_MINE)}
-            {list("Public demo labs from the room", room, undefined, true)}
-          </>}
+            : <div className="ask"><Working as="h1">{WORDS.openingLab}</Working></div>}</Suspense>
+          {(!spec || line === id) && list(WORDS.earlier, mine, LEGACY_MINE)}
         </section>
         <section className="under">
-          {spec ? <Spec lab={run.lab} crumbs={[]} cycles={run.max_cycles} />
+          <Suspense fallback={<div className="empty" />}>{spec ? <Spec lab={run.lab} crumbs={[]} cycles={run.max_cycles} />
             : run ? <>
               <div className="topsoil">
                 <div><p><b>{run.lab?.name ?? "Designing a lab"}</b><span className="v">version {version}</span></p><p className="count">{run.question}</p></div>
@@ -238,11 +271,11 @@ function App() {
               </div>
               <Hole key={run.id} run={run} nodes={seen} showFinding={finished} onFinding={share} />
               <Trace seen={seen} all={nodes} live={run.status === "running"} />
-            </> : <div className="empty" />}
+            </> : <div className="empty" />}</Suspense>
         </section>
       </main>
     </div>
   );
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+createRoot(ROOT).render(<StrictMode><App /></StrictMode>);

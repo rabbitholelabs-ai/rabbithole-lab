@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from browser_connector import check_connector
+from browser_frame import check_frame, open_live, reload_live
 from browser_guidance import check_guidance
 from browser_preview import check_preview
 from browser_sources import check_sources
@@ -60,8 +61,8 @@ def check_journey(browser, origin, width):
     failures = []
     page = make_page(context, origin, failures)
     try:
-        page.goto(origin)
-        topic = page.get_by_label("What are you curious about?")
+        open_live(page, origin)
+        topic = page.get_by_label("What is your goal?")
         expect(topic).to_be_visible()
         connector = page.get_by_role("link", name="Connect your agent", exact=True)
         connector.focus()
@@ -69,7 +70,7 @@ def check_journey(browser, origin, width):
         expect(page).to_have_url(origin + "/#agents")
         expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
         # A saved shortcut must reopen the same picker without creating a key.
-        page.reload()
+        reload_live(page)
         expect(page.locator("#connect")).to_be_focused()
         expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
         picker = page.get_by_role("group", name="Choose your app")
@@ -83,7 +84,7 @@ def check_journey(browser, origin, width):
             title = page.get_by_role("heading", name=app, exact=True)
             expect(title).to_be_visible()
             if app == "ChatGPT":
-                expect(page.get_by_text("ChatGPT setup is coming", exact=False)).to_be_visible()
+                expect(page.get_by_text("ChatGPT connects through OAuth sign-in", exact=False)).to_be_visible()
                 expect(page.get_by_label("Key name", exact=True)).to_be_hidden()
             elif app == "Claude":
                 expect(page.get_by_role("button", name="Copy the Claude connector URL")).to_be_visible()
@@ -107,7 +108,7 @@ def check_journey(browser, origin, width):
         sample.click()
         expect(page).to_have_url(origin + "/?example=earworms")
         expect(page.get_by_role("heading", name=QUESTION, exact=True)).to_be_visible()
-        expect(page.get_by_text("Usage and costs are illustrative.", exact=False)).to_be_visible()
+        expect(page.get_by_text("Sample report adapted from the public earworm lab.", exact=True)).to_be_visible()
         with page.expect_download() as pending:
             page.get_by_role("button", name="Download Markdown").click()
         download = pending.value
@@ -139,6 +140,7 @@ def main():
                 try:
                     origin = f"http://127.0.0.1:{server.server_port}"
                     for width in (390, 1440):
+                        check_frame(browser, origin, make_page, width)
                         check_journey(browser, origin, width)
                         check_connector(browser, origin, make_page, width)
                         check_guidance(browser, origin, make_page, width)

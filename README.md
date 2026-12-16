@@ -8,7 +8,7 @@
 
 Live: https://rabbitholelabs.dev · API base: `https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api` (also at `/api` on the website)
 
-Explore a finished example before starting a run. It uses a recorded public lab with illustrative usage figures and opens without an account. [Open the earworm report](https://rabbitholelabs.dev/?example=earworms)
+Explore a finished example before starting a run. It is adapted from a recorded public lab and opens without an account. [Open the earworm report](https://rabbitholelabs.dev/?example=earworms)
 
 ## Use it
 

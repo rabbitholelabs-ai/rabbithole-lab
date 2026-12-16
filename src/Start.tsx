@@ -11,7 +11,7 @@ const NO_ANSWER = "The lab did not answer. Check your connection and try again."
 export type Draft = { crumbs: [topic: string, ...answers: Turn[]]; writing: boolean; interrupted?: boolean };
 
 // The homepage hands over a topic. Up to two narrowing questions, both optional, then the
-// answers are compiled into a request the visitor can edit before launching the lab.
+// answers are compiled into a request the visitor can edit before starting the dig.
 export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
   topic: string; onDraft: (d: Draft) => void; onPrepared: (p: Prepared) => void; onDirect: (seed: string) => void; onBack: (text?: string, note?: string) => void;
 }) {
@@ -98,7 +98,7 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
       {!interrupted && <ol className="funnel" aria-label="Your topic so far">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i}><span>{c}</span></li>)}</ol>}
       <div aria-live="polite">
         {busy === "thinking" && <Working as="h1">Finding the interesting edges</Working>}
-        {busy === "writing" && <><Working as="h1">Drafting your request</Working><p className="lede">You can edit the question, scope and spending cap before launching the lab.</p></>}
+        {busy === "writing" && <><Working as="h1">Drafting your request</Working><p className="lede">You can edit the question, scope and spending cap before you start the dig.</p></>}
         {interrupted && <h1 ref={heading} tabIndex={-1}>Continue with your topic</h1>}
         {ask && <><p className="optional shell-label bracket">Optional question {turns.length + 1} of {ROUNDS}</p><h1 ref={heading} tabIndex={-1}>{ask.question}</h1></>}
       </div>

@@ -1,53 +1,41 @@
 // Shared building blocks for the homepage. Sections compose these and never restyle them.
+// Nothing here touches `window` while rendering, so the page can be rendered to HTML at build time.
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
-import { Rabbit } from "../Rabbit";
-import { Drift } from "./motion/Drift";
+import type { Heading, TwoTone } from "./copy";
 import "./primitives.css";
 
-/** A heading with exactly one carrot phrase. */
-export type Heading = { before: string; accent: string; after: string };
-/** A short bold claim followed by a softer continuation. */
-export type TwoTone = { bold: string; soft: string };
+export type { Heading, TwoTone };
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** `[ −03 M ] · THE NOTEBOOK`, with an optional second bracket such as PREVIEW. */
-export function DepthLabel({ depth, tag, children }: { depth: number; tag?: string; children: ReactNode }) {
-  return (
-    <p className="depth-label">
-      <span>[ <b>−{two(depth)}</b> M ]</span><i aria-hidden="true">·</i><span>{children}</span>
-      {tag && <span className="depth-tag">[ {tag} ]</span>}
-    </p>
-  );
+/** `[ −03 M ] · THE RECORD`: the monospace label that counts depth. */
+export function DepthLabel({ depth, children }: { depth: number; children: ReactNode }) {
+  return <p className="depth-label"><span>[ <b>−{two(depth)}</b> M ]</span><i aria-hidden="true">·</i><span>{children}</span></p>;
 }
 
 /** One framed band of the page. `soil` turns it into a dark underground band. */
-export function Section({ id, depth, label, tag, soil, className = "", children }: { id: string; depth?: number; label?: string; tag?: string; soil?: boolean; className?: string; children: ReactNode }) {
+export function Section({ id, depth, label, soil, className = "", children }: { id: string; depth?: number; label?: string; soil?: boolean; className?: string; children: ReactNode }) {
   return (
     <section id={id} className={`sec ${soil ? "soil" : ""} ${className}`} data-depth={depth} aria-label={label}>
       <div className="in">
-        {depth !== undefined && label && <DepthLabel depth={depth} tag={tag}>{label}</DepthLabel>}
+        {depth !== undefined && label && <DepthLabel depth={depth}>{label}</DepthLabel>}
         {children}
       </div>
     </section>
   );
 }
 
-/** The small `// rabbit Label \\` line that sits above a centred heading. */
-export const Kicker = ({ children }: { children: ReactNode }) => <p className="kicker"><i aria-hidden="true">//</i><Rabbit />{children}<i aria-hidden="true">\\</i></p>;
-
 export function Title({ text, as: As = "h2", id, className = "" }: { text: Heading; as?: "h1" | "h2" | "h3"; id?: string; className?: string }) {
   return <As id={id} className={`title ${className}`}>{text.before}<em>{text.accent}</em>{text.after}</As>;
 }
 
-export const Lede = ({ text, className = "" }: { text: TwoTone; className?: string }) => <p className={`two-tone ${className}`}><b>{text.bold}</b> {text.soft}</p>;
+/** A two-tone line: the sentence that leads, then the rest. A phone shows a section's leading sentence alone. */
+export const Lede = ({ text, className = "" }: { text: TwoTone; className?: string }) => <p className={`two-tone ${className}`}><b>{text.bold}</b> <span className="two-tone-rest">{text.soft}</span></p>;
 
-/** Heading block for a section: kicker, title and two-tone line, centred or left. */
-export function Head({ kicker, title, lede, id, align = "center", children }: { kicker?: ReactNode; title: Heading; lede?: TwoTone; id?: string; align?: "center" | "left" | "split"; children?: ReactNode }) {
+/** Heading block for a section: title and two-tone line. `split` puts the line beside the title on wide screens. */
+export function Head({ title, lede, id, align = "left", children }: { title: Heading; lede?: TwoTone; id?: string; align?: "center" | "left" | "split"; children?: ReactNode }) {
   return (
     <div className={`head ${align}`}>
-      <Drift />
-      {kicker && <Kicker>{kicker}</Kicker>}
       <Title text={title} id={id} />
       {lede && <Lede text={lede} />}
       {children}
@@ -55,18 +43,18 @@ export function Head({ kicker, title, lede, id, align = "center", children }: { 
   );
 }
 
-/** A grid of cells divided by hairlines. Bleeds to the rails. */
+/** A row of cells divided by hairlines. Bleeds to the rails. */
 export const Cells = ({ cols = 3, className = "", children }: { cols?: number; className?: string; children: ReactNode }) => <div className={`cells-grid ${className}`} style={{ ["--cols" as string]: cols }}>{children}</div>;
-export const Cell = ({ className = "", children }: { className?: string; children: ReactNode }) => <div className={`cell ${className}`}>{children}</div>;
+export const Cell = ({ title, children }: { title: string; children: ReactNode }) => <div className="cell"><h3>{title}</h3><p>{children}</p></div>;
 
 export const More = ({ href, onClick, children }: { href?: string; onClick?: () => void; children: ReactNode }) =>
   href ? <a className="more" href={href}>{children}<i aria-hidden="true">›</i></a> : <button type="button" className="more" onClick={onClick}>{children}<i aria-hidden="true">›</i></button>;
 
-/** A framed window with three lights, a title and a bracketed state. */
-export function Window({ title, state, className = "", children }: { title: ReactNode; state?: string; className?: string; children: ReactNode }) {
+/** A framed window with three lights, a title and a state. Product interface lives in these. */
+export function Window({ title, state, className = "", children }: { title: ReactNode; state?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <div className={`window ${className}`}>
-      <p className="window-bar"><span className="lights" aria-hidden="true"><i /><i /><i /></span><span className="window-title">{title}</span>{state && <span className="window-state">[ {state} ]</span>}</p>
+    <div className={`window ui ${className}`}>
+      <p className="window-bar"><span className="lights" aria-hidden="true"><i /><i /><i /></span><span className="window-title">{title}</span>{state && <span className="window-state">{state}</span>}</p>
       {children}
     </div>
   );
@@ -113,17 +101,19 @@ function tint(code: string) {
       last = m.index + m[0].length;
     }
     parts.push(line.slice(last));
-    return <span key={i} className="code-line">{parts}{"\n"}</span>;
+    return <span key={i} className={line.trim() ? "code-line" : "code-line code-gap"}>{parts}{"\n"}</span>;
   });
 }
 
-export type CodeTab<Id extends string = string> = { id: Id; label: string; code: string; note?: string };
-/** Tabbed code with a copy button. Arrow keys move between tabs. */
+export type CodeTab<Id extends string = string> = { id: Id; label: string; code: string; note?: string; answer?: { title: string; state?: string; code: string } };
+/** Tabbed code with a copy button, each example paired with what it answers with. Arrow keys move between tabs. The box keeps one height, so a tab never moves the page. */
 export function CodeTabs<Id extends string>({ tabs, label, selected, onSelect, idPrefix }: {
   tabs: CodeTab<Id>[]; label: string; selected: Id; onSelect: (id: Id) => void; idPrefix?: string;
 }) {
   const generated = useId(), uid = idPrefix ?? generated;
   const tab = tabs.find((t) => t.id === selected) ?? tabs[0];
+  // The open example keeps the plain `-panel` id, so a link or a check that names it finds only what is on show.
+  const panelId = (t: CodeTab<Id>) => (t.id === tab.id ? `${uid}-panel` : `${uid}-panel-${t.id}`);
   const move = (e: React.KeyboardEvent) => {
     const at = tabs.indexOf(tab);
     const to = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
@@ -134,32 +124,86 @@ export function CodeTabs<Id extends string>({ tabs, label, selected, onSelect, i
     document.getElementById(`${uid}-${next.id}`)?.focus();
   };
   return (
-    <div className="code-tabs">
+    <div className="code-tabs ui">
       <div className="code-bar">
         <div role="tablist" aria-label={label} onKeyDown={move}>
-          {tabs.map((t) => <button key={t.id} id={`${uid}-${t.id}`} role="tab" type="button" aria-selected={t.id === tab.id} aria-controls={`${uid}-panel`} tabIndex={t.id === tab.id ? 0 : -1} onClick={() => onSelect(t.id)}>{t.label}</button>)}
+          {tabs.map((t) => <button key={t.id} id={`${uid}-${t.id}`} role="tab" type="button" aria-selected={t.id === tab.id} aria-controls={panelId(t)} tabIndex={t.id === tab.id ? 0 : -1} onClick={() => onSelect(t.id)}>{t.label}</button>)}
         </div>
         <CopyButton text={tab.code} label={`Copy the ${tab.label} example`} />
       </div>
-      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-${tab.id}`}>
-        {tab.note && <p className="code-note">{tab.note}</p>}
-        <pre tabIndex={0}><code>{tint(tab.code)}</code></pre>
+      {/* Every example is laid out in the same cell, so the box keeps the height of the longest. */}
+      <div className="panes">
+        {tabs.map((t) => {
+          const on = t.id === tab.id;
+          return (
+            <div key={t.id} id={panelId(t)} className="code-panel" data-tab={t.id} role="tabpanel" aria-labelledby={`${uid}-${t.id}`} aria-hidden={on ? undefined : true} inert={!on}>
+              <div className="code-ask">
+                {t.note && <p className="code-note">{t.note}</p>}
+                <pre tabIndex={on ? 0 : -1}><code>{tint(t.code)}</code></pre>
+              </div>
+              {t.answer && (
+                <div className="code-answer">
+                  <p className="code-answer-head"><span>{t.answer.title}</span>{t.answer.state && <span>{t.answer.state}</span>}</p>
+                  <pre><code>{tint(t.answer.code)}</code></pre>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-/** Small verdict chip: survived, struck down, unknown. */
+/** Tabs over panes that share one cell: the page never changes height when another is chosen. */
+export function Panes<Id extends string>({ items, selected, onSelect, label, idPrefix, className = "" }: {
+  items: readonly { id: Id; label: ReactNode; pane: ReactNode }[]; selected: Id; onSelect: (id: Id) => void; label: string; idPrefix: string; className?: string;
+}) {
+  const at = Math.max(0, items.findIndex((item) => item.id === selected));
+  const move = (e: React.KeyboardEvent) => {
+    const to = e.key === "ArrowDown" || e.key === "ArrowRight" ? at + 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const next = items[(to + items.length) % items.length];
+    onSelect(next.id);
+    document.getElementById(`${idPrefix}-tab-${next.id}`)?.focus();
+  };
+  return (
+    <div className={`paned ${className}`}>
+      <div role="tablist" aria-label={label} className="paned-tabs" onKeyDown={move}>
+        {items.map((item, i) => <button key={item.id} id={`${idPrefix}-tab-${item.id}`} role="tab" type="button" aria-selected={i === at} aria-controls={`${idPrefix}-pane-${item.id}`} tabIndex={i === at ? 0 : -1} onClick={() => onSelect(item.id)}>{item.label}</button>)}
+      </div>
+      <div className="panes">
+        {items.map((item, i) => <div key={item.id} id={`${idPrefix}-pane-${item.id}`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-${item.id}`} aria-hidden={i === at ? undefined : true} inert={i !== at}>{item.pane}</div>)}
+      </div>
+    </div>
+  );
+}
+
+/** Small verdict chip: passes, fell short, unknown. */
 export const Chip = ({ kind, children }: { kind: "pass" | "fail" | "unknown" | "plain"; children: ReactNode }) => <span className={`chip ${kind}`}>{children}</span>;
 
 export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const q = matchMedia("(prefers-reduced-motion: reduce)"), on = () => setReduced(q.matches);
+    on();
     q.addEventListener("change", on);
     return () => q.removeEventListener("change", on);
   }, []);
   return reduced;
+}
+
+/** True while a media query matches. False on the server and on the first render, so both draw the same thing. */
+export function useMedia(query: string) {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const q = matchMedia(query), on = () => setMatches(q.matches);
+    on();
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, [query]);
+  return matches;
 }
 
 /** True while the element is on screen (or forever after the first time, with `once`). */
@@ -175,20 +219,16 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, { once = 
   return seen;
 }
 
-/** Counts up to a number the first time it scrolls into view. Shows the final value at once under reduced motion. */
-export function CountUp({ to, decimals = 0, prefix = "", suffix = "", ms = 900 }: { to: number; decimals?: number; prefix?: string; suffix?: string; ms?: number }) {
-  const ref = useRef<HTMLSpanElement>(null), seen = useInView(ref, { once: true }), reduced = usePrefersReducedMotion();
-  const [n, setN] = useState(0);
+/** True while the tab is in front. Timed motion waits while it is hidden. */
+export function useAwake() {
+  const [awake, setAwake] = useState(true);
   useEffect(() => {
-    if (!seen) return;
-    if (reduced) { setN(to); return; }
-    const began = performance.now();
-    let frame = 0;
-    const tick = (now: number) => { const t = Math.min(1, (now - began) / ms); setN(to * (1 - Math.pow(1 - t, 3))); if (t < 1) frame = requestAnimationFrame(tick); };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [seen, reduced, to, ms]);
-  return <span ref={ref} className="count-up">{prefix}{n.toFixed(decimals)}{suffix}</span>;
+    const on = () => setAwake(!document.hidden);
+    on();
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  return awake;
 }
 
 // Soil as type: sparse specks near the surface, packed ground further down. Fixed, so it never shifts between renders.

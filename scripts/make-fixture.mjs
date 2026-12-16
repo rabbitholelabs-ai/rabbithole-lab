@@ -113,7 +113,7 @@ const report = {
   ],
   coverage: { evidence_access: "abstracts", providers, queries, sources_inspected: found.size },
   sources,
-  limitations: [...LIMITS, "Fixture data: derived from a legacy public demo lab for the website's fixture mode. Not produced by the v1 research API; the cost figures are illustrative."],
+  limitations: [...LIMITS, "Adapted from a public demo lab that ran before the v1 research API. Its usage and cost were not metered."],
   provenance: { engine: "legacy-dig (fixture)", prompt_version: "legacy", models: [], contract_hash: "fixture0legacy0songs", price_version: "est-2026-12-10" },
   execution: {
     status: "completed", stop_reason: "objective_met", completeness: "full", cycles_run: 2,

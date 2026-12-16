@@ -1,0 +1,145 @@
+/* The replay: a cross-section of the ground. Above ground is the agent's chat, underground is the lab, deeper is its hardware.
+   On a wide screen the blocks sit in four columns over three bands. Below that they stack in the order they happen. */
+.cross .stage { border-top:0; }
+.cross .stage>.in { padding-bottom:var(--sp-f3); }
+.cross .stage>.in::before,.cross .stage>.in::after { content:none; }
+/* `clip`, not `hidden`: the caption bar sticks to the bottom of the screen while the cross-section scrolls past. */
+.cross .stage .window { overflow:clip; }
+
+.cross .stage-map { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:var(--sp-3); padding-inline:var(--sp-4); }
+.cross .stage .band { position:relative; grid-column:1 / -1; margin-inline:calc(-1*var(--sp-4)); overflow:hidden; }
+.cross .stage .band[data-band=surface] { grid-row:1 / 3; background:var(--paper); }
+.cross .stage .band[data-band=soil] { grid-row:3 / 5; background:linear-gradient(var(--s1),var(--s3)); border-top:3px solid var(--leaf-deep); }
+.cross .stage .band[data-band=deep] { grid-row:5 / 7; background:linear-gradient(var(--s4),var(--s6)); border-top:1px dashed var(--soil-tint-strong); }
+.cross .stage .band-label { position:relative; z-index:1; grid-column:1 / -1; justify-self:start; align-self:center; padding-block:var(--sp-3); }
+.cross .stage .band-label[data-band=surface] { grid-row:1; } .cross .stage .band-label[data-band=soil] { grid-row:3; } .cross .stage .band-label[data-band=deep] { grid-row:5; }
+
+/* A block: one beat of the story. */
+.cross .sb { position:relative; z-index:1; display:grid; align-content:start; gap:var(--sp-3); min-width:0; padding:var(--sp-4); border-radius:var(--r-2); background:var(--card); box-shadow:var(--shadow-card);
+  scroll-margin-block:calc(var(--bar-h) + var(--sp-4)) calc(var(--sp-10) + var(--sp-6)); transition:opacity var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease); }
+.cross .sb.on-soil { background:var(--soil-tint); box-shadow:var(--shadow-inset-rule); }
+.cross .sb-head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); font:500 var(--fs-1)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--p-label); }
+.cross .sb-head b { display:grid; place-items:center; width:var(--sp-5); height:var(--sp-5); border-radius:var(--r-round); background:var(--p-quiet); color:var(--p-ink); font-weight:600; letter-spacing:0; transition:background var(--t-med),color var(--t-med); }
+.cross .sb-head em { display:none; font-size:inherit; color:inherit; }
+.cross .b-goal { grid-area:2 / 1; } .cross .b-question { grid-area:2 / 2; } .cross .b-launch { grid-area:2 / 3; } .cross .b-result { grid-area:2 / 4; }
+.cross .b-goal,.cross .b-question,.cross .b-launch,.cross .b-result { margin-bottom:var(--sp-4); }
+.cross .b-dig { grid-area:4 / 1 / 5 / 3; margin-bottom:var(--sp-4); } .cross .stage-wait { grid-area:4 / 3 / 5 / 5; }
+.cross .b-methods { grid-area:6 / 1; } .cross .b-runs { grid-area:6 / 2 / 7 / 5; }
+.cross .b-methods,.cross .b-runs { margin-bottom:var(--sp-4); }
+.cross .s-goal { grid-area:3 / 1; } .cross .s-question { grid-area:3 / 2; } .cross .s-launch { grid-area:3 / 3 / 6 / 4; } .cross .s-result { grid-area:3 / 4 / 6 / 5; }
+
+/* Playing: what has not happened yet keeps its place and stays out of sight. */
+.cross .stage [data-on] { transition:opacity var(--t-med) var(--ease),transform var(--t-med) var(--ease); }
+.cross .stage [data-on=false] { opacity:0; visibility:hidden; transform:translateY(6px); }
+.cross .sb[data-state=later] { opacity:0; visibility:hidden; }
+.cross .sb[data-state=now] { box-shadow:var(--shadow-focus-field); } .cross .sb.on-soil[data-state=now] { box-shadow:var(--shadow-inset-carrot-lit); }
+.cross .sb[data-state=now] .sb-head b { background:var(--carrot); color:var(--on-carrot); }
+
+/* Shafts: what travels between the chat and the lab. */
+.cross .shaft { position:relative; z-index:1; display:flex; align-items:center; justify-content:flex-end; gap:var(--sp-2); min-height:var(--sp-7); padding-right:var(--sp-5); font:500 var(--fs-1)/1.2 var(--mono); letter-spacing:.04em; color:var(--carrot-on-soil); pointer-events:none; }
+.cross .shaft i { position:relative; align-self:stretch; width:0; border-left:1.5px dashed var(--label-soil); }
+.cross .shaft i::after { content:""; position:absolute; left:-4.500px; bottom:1px; width:7px; height:7px; border:solid var(--carrot-lit); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+.cross .shaft[data-up] i::after { bottom:auto; top:1px; transform:rotate(-135deg); }
+.cross .shaft i::before { content:""; position:absolute; left:-5px; top:0; width:8px; height:8px; border-radius:var(--r-round); background:var(--sun); opacity:0; }
+.cross .shaft[data-live] i::before { animation:shaft-down var(--t-step) var(--ease) both; } .cross .shaft[data-live][data-up] i::before { animation-name:shaft-up; }
+.cross .s-launch { flex-direction:row-reverse; align-items:flex-start; padding-right:0; padding-left:var(--sp-5); } .cross .s-result { align-items:flex-start; }
+.cross .s-launch span,.cross .s-result span { padding-top:var(--sp-4); }
+@keyframes shaft-down { from { top:0; opacity:1; } to { top:calc(100% - 8px); opacity:0; } }
+@keyframes shaft-up { from { top:calc(100% - 8px); opacity:1; } to { top:0; opacity:0; } }
+
+/* The dig */
+.cross .dig-team { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-4); color:var(--cream); }
+.cross .diggers { display:inline-flex; gap:var(--sp-3); } .cross .diggers>span { display:inline-flex; align-items:flex-end; gap:var(--sp-0); }
+.cross .diggers .rabbit { height:26px; } .cross .diggers .rabbit .dirt { fill:var(--tan); }
+.cross .diggers .instrument { width:20px; height:20px; fill:none; stroke:var(--tan); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .cross .diggers .instrument .glow { stroke:var(--carrot-lit); }
+.cross .dig-ideas { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); gap:var(--sp-3); align-items:stretch; }
+.cross .dig-ideas .idea { display:grid; align-content:start; justify-items:start; gap:var(--sp-1); padding:var(--sp-3); border-radius:var(--r-1); background:var(--soil-veil); box-shadow:var(--shadow-inset-rule); color:var(--cream); }
+.cross .dig-ideas .idea .rabbit { height:22px; } .cross .dig-ideas .idea b { font-weight:600; }
+.cross .dig-ideas .idea.struck { box-shadow:var(--shadow-inset-struck-lit-soft); } .cross .dig-ideas .idea.struck b { text-decoration:line-through; text-decoration-color:var(--struck-lit); color:var(--tan); } .cross .dig-ideas .idea.struck .rabbit { opacity:.6; }
+.cross .dig-ideas .idea.survived { box-shadow:var(--shadow-inset-leaf-strong); }
+.cross .dig-ideas .lesson { display:grid; align-content:start; gap:var(--sp-1); padding:var(--sp-3); border-radius:var(--r-0); background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); transform:rotate(-1deg); --p-label:var(--label); }
+.cross .dig-ideas .lesson p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; font-size:var(--fs-1); line-height:1.45; }
+.cross .dig-ideas .lesson[data-on=false] { transform:rotate(-1deg) translateY(6px); }
+
+/* Launch */
+.cross .proposed { display:grid; gap:var(--sp-1); } .cross .proposed p:not(.tag) { color:var(--p-ink); text-wrap:pretty; }
+.cross .caps { display:grid; border-top:1px solid var(--p-line); }
+.cross .caps li { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-1) 0; border-bottom:1px solid var(--p-line); color:var(--p-soft); }
+.cross .caps b { display:inline-flex; align-items:center; gap:var(--sp-1); font-weight:500; color:var(--leaf-ink); white-space:nowrap; } .cross .caps .icon { width:16px; height:16px; vertical-align:0; --icon-glow:var(--leaf-deep); }
+.cross .launcher { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); }
+.cross .launcher .btn { min-height:var(--sp-6); font-size:var(--fs-2); pointer-events:none; }
+.cross .launcher:not([data-launch=ready]) .btn { background:var(--quiet); color:var(--soft); box-shadow:var(--shadow-well); }
+.cross .launcher-state { display:inline-flex; align-items:center; gap:var(--sp-2); font-weight:500; color:var(--leaf-ink); white-space:nowrap; } .cross .launcher-state .icon { width:16px; height:16px; vertical-align:0; --icon-glow:var(--leaf-deep); }
+.cross .launcher[data-launch=running] .launcher-state { color:var(--carrot-ink); }
+.cross .launcher-state i { width:8px; height:8px; border-radius:var(--r-round); background:var(--carrot); }
+/* The dot breathes only while the replay is moving: held on a step, or out of view, it is still. */
+.cross .stage[data-moving] .launcher-state i { animation:breathe var(--t-step) ease-in-out infinite; }
+.cross .one-click { color:var(--p-soft); }
+
+/* Methods and runs, deeper */
+.cross .b-methods .methods-pair { grid-template-columns:minmax(0,1fr); gap:var(--sp-2); }
+.cross .b-methods .methods-pair::after { content:none; } .cross .b-methods .methods-pair::before { height:calc(var(--sp-3)*2); }
+.cross .b-methods .constant { display:grid; }
+.cross .b-runs .runs { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }
+.cross .b-runs .slip>div { grid-template-columns:4.800em minmax(0,1fr); }
+.cross .stops { display:inline-flex; align-items:center; gap:var(--sp-2); justify-self:end; font-weight:500; color:var(--leaf); } .cross .stops .icon { width:16px; height:16px; vertical-align:0; --icon-glow:var(--leaf); }
+.cross .stage-wait { position:relative; z-index:1; align-self:center; justify-self:center; display:grid; justify-items:center; gap:var(--sp-2); max-width:24em; padding:var(--sp-4) var(--sp-8); text-align:center; color:var(--tan); text-wrap:balance; }
+.cross .stage-wait .icon { width:28px; height:28px; color:var(--cream); --icon-glow:var(--carrot-lit); }
+
+/* The return */
+.cross .b-result .more { font-size:var(--fs-2); justify-self:start; }
+
+/* The caption and the controls. They stay on screen for as long as any of the cross-section does. */
+.cross .stage-bar { position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:var(--sp-3) var(--sp-5); align-items:center; padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--hair-strong); background:var(--card); }
+/* How far through the replay it is. */
+.cross .stage-bar::before { content:""; position:absolute; inset:-2px 0 auto; height:3px; background:var(--carrot); transform-origin:left; transform:scaleX(var(--done,0)); transition:transform var(--t-med) linear; }
+.cross .stage-caption { display:grid; align-content:center; gap:var(--sp-0); min-height:4.200em; font-size:var(--fs-3); line-height:1.4; color:var(--ink); text-wrap:pretty; }
+/* The caption belongs to the page, not to the drawing above it, so its label keeps the page's label size. */
+.cross .stage-bar .stage-caption .tag { font-size:var(--fs-2); color:var(--carrot-ink); }
+.cross .stage-play { display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--tap); min-width:10.5em; padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--ink); color:var(--cream); font-size:var(--fs-3); font-weight:600; white-space:nowrap; transition:background var(--t-fast),transform var(--t-press); }
+.cross .stage-play:hover { background:var(--s1); } .cross .stage-play:active { transform:scale(.985); }
+.cross .stage-play svg { width:14px; height:14px; fill:currentColor; } .cross .stage-play-short { display:none; }
+.cross .stage-beats { display:flex; gap:var(--sp-1); }
+/* The button is the target; the circle inside it is the dot. */
+.cross .stage-beats button { display:grid; place-items:center; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); }
+.cross .stage-beats b { display:grid; place-items:center; width:100%; aspect-ratio:1; border-radius:var(--r-round); background:var(--quiet); font:600 var(--fs-1)/1 var(--mono); color:var(--ink); transition:background var(--t-fast),color var(--t-fast),transform var(--t-press); }
+.cross .stage-beats button:hover b { background:var(--quiet-hover); } .cross .stage-beats button:active b { transform:scale(.92); }
+.cross .stage-beats button[aria-current] b { background:var(--carrot); color:var(--on-carrot); }
+
+/* One column, in the order it happens. Each block is its own band of paper or soil. */
+@media (max-width:1080px) {
+  .cross .stage-map { display:block; padding-inline:0; }
+  .cross .stage .band,.cross .stage .band-label { display:none; }
+  .cross .sb { margin:0; padding:var(--sp-4); border-radius:0; background:var(--paper); box-shadow:none; }
+  .cross .sb+.sb { border-top:1px solid var(--hair); }
+  .cross .sb.on-soil { background:var(--s2); box-shadow:none; } .cross .sb.on-soil+.sb.on-soil { border-top-color:var(--rule); }
+  .cross .b-methods,.cross .b-runs,.cross .stage-wait { background:var(--s4); }
+  .cross .sb>*,.cross .stage-wait>* { width:100%; max-width:var(--measure); margin-inline:auto; }
+  .cross .sb[data-state=now],.cross .sb.on-soil[data-state=now] { box-shadow:var(--shadow-edge-carrot); }
+  /* Where this step happens, at the end of its heading. */
+  .cross .sb-head em { display:inline; order:1; margin-left:auto; }
+  .cross .shaft { justify-content:center; padding:0; min-height:var(--sp-6); background:var(--s2); }
+  .cross .shaft span,.cross .s-launch span,.cross .s-result span { padding:0; }
+  .cross .s-launch { flex-direction:row; align-items:center; } .cross .s-result { align-items:center; }
+  .cross .s-launch,.cross .s-result { background:var(--s4); }
+  .cross .shaft[data-up] i::after { top:auto; bottom:1px; transform:rotate(45deg); } .cross .shaft[data-live][data-up] i::before { animation-name:shaft-down; }
+  .cross .stage-wait { display:grid; max-width:none; padding:var(--sp-3) var(--sp-4); }
+  .cross .stage-wait .icon { display:none; }
+  .cross .b-result .history ol { display:flex; flex-wrap:wrap; gap:0 var(--sp-5); } .cross .b-result .history li { gap:var(--sp-2); }
+  .cross .b-methods .methods-pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-3); } .cross .b-methods .methods-pair::after { content:""; } .cross .b-methods .methods-pair::before { height:var(--sp-3); }
+  .cross .b-methods .constant { display:flex; }
+  .cross .b-runs .runs { grid-template-columns:minmax(0,1fr); } .cross .b-runs .slip>div { grid-template-columns:5.5em minmax(0,1fr); }
+  .cross .stops { justify-self:start; }
+}
+@media (max-width:760px) {
+  .cross .stage>.in { padding-inline:calc(var(--gutter)/2); }
+  /* A phone keeps the two ideas and their verdicts. The arrow under the chat already shows the call, so its diagram goes too. */
+  .cross .dig-ideas { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .cross .dig-ideas .lesson,.cross .b-goal .call { display:none; }
+  .cross .sb { padding-block:var(--sp-3); } .cross .shaft { min-height:var(--sp-5); }
+  .cross .stage-bar { grid-template-columns:auto minmax(0,1fr); gap:var(--sp-2) var(--sp-3); padding:var(--sp-2) var(--sp-3) var(--sp-3); }
+  .cross .stage-caption { grid-column:1 / -1; grid-row:1; min-height:5.800em; font-size:var(--fs-2); }
+  .cross .stage-play { min-width:5.5em; padding-inline:var(--sp-2); } .cross .stage-play-long { display:none; } .cross .stage-play-short { display:inline; }
+  /* Seven steps beside the button: each keeps a full-height target and gives up width before it runs out of room. */
+  .cross .stage-beats { display:grid; grid-template-columns:repeat(7,minmax(0,var(--sp-6))); justify-content:end; gap:1px; }
+  .cross .stage-beats button { width:100%; height:var(--tap); border-radius:var(--r-1); }
+}

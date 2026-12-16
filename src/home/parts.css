@@ -1,0 +1,90 @@
+/* Parts shared by the replay, the launch step, the agent's side and the study reports. See parts.tsx.
+   They draw with the --p-* colours, so the same part sits on paper or on soil. */
+
+/* Chat */
+.cross .face { display:inline-grid; place-items:center; flex:none; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); background:var(--p-quiet); color:var(--p-ink); }
+.cross .face .icon { width:18px; height:18px; vertical-align:0; }
+.cross .face.by-agent { background:var(--carrot-soft); color:var(--carrot-ink); }
+.cross .face.by-lab { background:var(--s3); } .cross .face.by-lab .rabbit { height:20px; }
+.cross .say { display:grid; grid-template-columns:var(--sp-6) minmax(0,1fr); gap:var(--sp-3); align-items:start; }
+.cross .said { display:grid; gap:var(--sp-1); min-width:0; }
+.cross .said .tag span { letter-spacing:0; text-transform:none; }
+.cross .say.by-you .said>p:not(.tag) { justify-self:start; padding:var(--sp-2) var(--sp-3); border-radius:var(--r-0) var(--r-2) var(--r-2) var(--r-2); background:var(--p-quiet); color:var(--p-ink); text-wrap:pretty; }
+.cross .say.by-agent .said>p:not(.tag,.call) { color:var(--p-soft); text-wrap:pretty; }
+
+/* The call: two circles and a labelled arrow. */
+.cross .call { display:grid; grid-template-columns:auto minmax(var(--sp-7),1fr) auto; gap:var(--sp-2); align-items:start; }
+.cross .call-end { display:grid; justify-items:center; gap:var(--sp-1); font-size:var(--fs-1); line-height:1.2; color:var(--p-soft); white-space:nowrap; } .cross .call-end b { font-weight:500; }
+.cross .call-wire { display:grid; justify-items:center; align-content:center; gap:var(--sp-0); min-height:var(--sp-6); }
+.cross .call-wire i { font:500 var(--fs-1)/1.2 var(--mono); font-style:normal; color:var(--p-accent); }
+.cross .call-wire b { position:relative; justify-self:stretch; height:9px; }
+.cross .call-wire b::before { content:""; position:absolute; inset:4px 2px auto 0; border-top:1.5px dashed var(--p-line-strong); }
+.cross .call-wire b::after { content:""; position:absolute; top:1px; right:1px; width:6px; height:6px; border:solid var(--carrot); border-width:1.5px 1.5px 0 0; transform:rotate(45deg); }
+.cross .call.back .call-wire b::before { inset:4px 0 auto 2px; } .cross .call.back .call-wire b::after { right:auto; left:1px; transform:rotate(-135deg); }
+
+/* The question card */
+.cross .qcard { display:grid; gap:var(--sp-3); min-width:0; }
+.cross .qcard-q { font-family:var(--display); font-size:var(--fs-4); line-height:1.25; font-weight:500; letter-spacing:-.01em; color:var(--p-ink); text-wrap:pretty; }
+.cross .eg { display:grid; gap:var(--sp-1); }
+.cross .eg dl { display:grid; border:1px solid var(--p-line); border-radius:var(--r-1); background:var(--p-well); }
+.cross .eg dl>div { display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-2); padding:var(--sp-1) var(--sp-3); } .cross .eg dl>div+div { border-top:1px solid var(--p-line); }
+.cross .eg dt { color:var(--p-soft); } .cross .eg dd { font:400 var(--fs-1)/1.6 var(--mono); color:var(--p-ink); white-space:nowrap; }
+.cross .eg dl>div:last-child dt { color:var(--p-ink); font-weight:500; } .cross .eg dl>div:last-child dd { font-weight:600; color:var(--p-accent); }
+.cross .prechecks { display:grid; gap:var(--sp-1); min-width:0; }
+.cross .prechecks ul { display:flex; flex-wrap:wrap; gap:var(--sp-1); }
+.cross .prechecks li { display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-0) var(--sp-2); border:1px solid var(--p-line-strong); border-radius:var(--r-0); font-size:var(--fs-1); line-height:1.5; color:var(--p-ink); }
+.cross .prechecks li b { font-weight:500; }
+.cross .prechecks:is(.targets,.verdicts) ul { display:grid; gap:0; border-top:1px solid var(--p-line); }
+.cross .prechecks:is(.targets,.verdicts) li { display:flex; justify-content:space-between; padding:var(--sp-2) 0; border:0; border-bottom:1px solid var(--p-line); border-radius:0; font-size:var(--fs-2); }
+.cross .prechecks.targets li span { color:var(--p-soft); text-align:right; }
+
+/* Two methods on one input */
+.cross .methods { display:grid; gap:var(--sp-3); min-width:0; }
+.cross .methods-in { justify-self:center; display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) var(--sp-3); border-radius:var(--r-pill); border:1px solid var(--p-line-strong); background:var(--p-fill); color:var(--p-ink); font-weight:500; }
+.cross .methods-in .icon { width:16px; height:16px; vertical-align:0; }
+.cross .methods-pair { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-3); padding-top:var(--sp-3); }
+/* The fork: one line down from the input, branching to each method. */
+.cross .methods-pair::before { content:""; position:absolute; top:calc(-1*var(--sp-3)); left:50%; height:var(--sp-3); border-left:1.5px dashed var(--p-line-strong); }
+.cross .methods-pair::after { content:""; position:absolute; top:0; left:25%; right:25%; height:var(--sp-3); border:1.5px dashed var(--p-line-strong); border-bottom:0; border-radius:var(--r-1) var(--r-1) 0 0; }
+.cross .methods-pair li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--sp-3); align-items:start; padding:var(--sp-3); border-radius:var(--r-2); background:var(--p-fill); border:1px solid var(--p-line-strong); }
+.cross .methods-id { display:grid; place-items:center; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); background:var(--p-quiet); font:600 var(--fs-2)/1 var(--mono); color:var(--p-ink); }
+.cross .methods-pair li:last-child .methods-id { background:var(--carrot); color:var(--on-carrot); }
+.cross .methods-pair strong { display:block; font-weight:600; color:var(--p-ink); } .cross .methods-pair p { color:var(--p-soft); text-wrap:pretty; }
+.cross .constant { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-1) var(--sp-3); color:var(--p-ink); }
+.cross .constant-item { display:inline-flex; align-items:center; gap:var(--sp-1); white-space:nowrap; } .cross .constant-item .icon { width:16px; height:16px; vertical-align:0; color:var(--p-soft); --icon-glow:var(--leaf-line); }
+
+/* Runs and the slip between them */
+.cross .slip { display:grid; gap:var(--sp-0); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-0); background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); }
+.cross .slip>div { display:grid; grid-template-columns:5.5em minmax(0,1fr); gap:var(--sp-2); align-items:baseline; }
+.cross .slip dt { font:500 var(--fs-1)/1.5 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .slip dd { color:var(--ink); text-wrap:pretty; }
+.cross .runs { display:grid; gap:var(--sp-3); min-width:0; }
+.cross .run { display:grid; gap:var(--sp-2); min-width:0; }
+.cross .run-head { display:flex; align-items:center; gap:var(--sp-3); }
+.cross .run-head>b { font:600 var(--fs-2)/1.2 var(--mono); color:var(--p-ink); white-space:nowrap; }
+.cross .clock { display:inline-flex; align-items:center; gap:var(--sp-1); font:400 var(--fs-1)/1.2 var(--mono); color:var(--p-soft); white-space:nowrap; }
+.cross .clock .icon { width:14px; height:14px; vertical-align:0; }
+.cross .run-bar { flex:1; min-width:var(--sp-6); height:6px; border-radius:var(--r-pill); background:var(--p-quiet); overflow:hidden; }
+.cross .run-bar i { display:block; height:100%; border-radius:inherit; background:var(--carrot); transition:width var(--t-slow) var(--ease); }
+.cross .run[data-last] .run-bar i { background:var(--leaf); }
+
+/* The result card and the run history */
+.cross .result { display:grid; gap:var(--sp-0); min-width:0; }
+.cross .result-number { font-family:var(--display); font-size:var(--fs-6); line-height:1.1; font-weight:600; letter-spacing:-.02em; color:var(--p-ink); padding-top:var(--sp-1); }
+.cross .result-measure { font-weight:500; color:var(--p-ink); }
+.cross .result-target { color:var(--p-soft); }
+.cross .result-word { padding-top:var(--sp-2); }
+.cross .result-checks { display:grid; margin-top:var(--sp-3); border-top:1px solid var(--p-line); }
+.cross .result-checks li { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-1) 0; border-bottom:1px solid var(--p-line); color:var(--p-soft); }
+/* Wide: the checks sit beside the number. On a phone they go back under it. */
+.cross .result.wide { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); column-gap:var(--sp-5); align-items:start; }
+.cross .result.wide>* { grid-column:1; }
+.cross .result.wide .result-checks { grid-column:2; grid-row:1 / span 5; align-self:center; margin-top:0; }
+@media (max-width:760px) {
+  .cross .result.wide { grid-template-columns:minmax(0,1fr); }
+  .cross .result.wide .result-checks { grid-column:1; grid-row:auto; margin-top:var(--sp-3); }
+}
+.cross .history { display:grid; gap:var(--sp-1); min-width:0; }
+.cross .history ol { display:grid; }
+.cross .history li { display:flex; justify-content:space-between; gap:var(--sp-3); font:400 var(--fs-1)/1.7 var(--mono); color:var(--p-soft); } .cross .history li b { font-weight:500; color:var(--p-ink); }
+.cross .history-line { color:var(--p-soft); text-wrap:pretty; }

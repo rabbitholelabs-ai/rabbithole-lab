@@ -2,6 +2,7 @@
 
 from playwright.sync_api import expect
 
+from browser_frame import open_live
 from browser_guest import mock_guest
 
 
@@ -13,7 +14,7 @@ def check_agent_links(page, origin):
         expect(heading).to_be_focused()
         expect(heading).to_be_in_viewport()
         if slug == "chatgpt":
-            expect(page.get_by_text("ChatGPT setup is coming", exact=False)).to_be_visible()
+            expect(page.get_by_text("ChatGPT connects through OAuth sign-in", exact=False)).to_be_visible()
             expect(page.get_by_label("Key name", exact=True)).to_be_hidden()
         else:
             expect(page.get_by_label("Key name", exact=True)).to_be_visible()
@@ -88,7 +89,7 @@ def check_connector(browser, origin, make_page, width):
     try:
         check_agent_links(page, origin)
         assert not signups and not created and not discoveries, "Opening setup must not use a credential"
-        page.goto(origin + "/#agents")
+        open_live(page, origin + "/#agents")
         page.get_by_role("button", name="Claude", exact=True).click()
         create = page.get_by_role("button", name="Create key", exact=True)
         test = page.get_by_role("button", name="Test connection", exact=True)

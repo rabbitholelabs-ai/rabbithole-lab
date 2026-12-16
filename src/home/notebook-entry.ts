@@ -1,7 +1,23 @@
+// The notebook page and its Markdown copy. The page belongs to the study the whole site follows: the hypothesis
+// that survived its review, and the result of the experiment that tested it. The research text comes from the
+// saved review (specimens.ts) and the result from the recorded study (study.ts). Nothing else is stated.
 import { STANDARD_LIMITATIONS } from "../../packages/contracts/src/report.ts";
-import { SPECIMENS, type Specimen } from "./specimens.ts";
+import { COPY } from "./copy.ts";
+import type { Specimen } from "./specimens.ts";
+import { labWords } from "./study-markdown.ts";
+import { ENCRYPTED, reviewOf, runHoursLong, type Study, studyUrl, totalHours } from "./study.ts";
+import { count, fill } from "./words.ts";
 
-export const ENTRIES = ["ckks", "perovskite", "earworms"].flatMap((slug) => SPECIMENS.filter((s) => s.slug === slug));
+const C = COPY.record, F = C.fields, P = COPY.parts;
+// The review's limitations hold for the hypothesis on this page. The contract's line that no experiment was run
+// is true of a review on its own and false here, where the result is on the page, so it is left out.
+export const REVIEW_LIMITATIONS = STANDARD_LIMITATIONS.filter((line) => !/^No experiment was run/.test(line));
+
+export type Page = { study: Study; entry: Specimen };
+const featured = reviewOf(ENCRYPTED);
+if (!featured) throw new Error("The featured study has no recorded review.");
+/** The one page the site shows. */
+export const PAGE: Page = { study: ENCRYPTED, entry: featured };
 
 export function reviewTally(entry: Specimen) {
   const checks = entry.ideas.find((idea) => idea.id === entry.survivor.id)?.checks ?? [];
@@ -18,33 +34,48 @@ function signature(name: string) {
   return `${fence} ${text} ${fence}`;
 }
 
-/** A personal copy of the selected hypothesis. All research text comes from the saved run. */
-export function notebookMarkdown(entry: Specimen, name: string) {
-  const s = entry.survivor, prior = s.closest;
-  const { passed, total } = reviewTally(entry);
+/** A personal copy of the page: the question, the hypothesis and its review, the test, and how the experiment came out.
+    `origin` is where the full report lives, for the link under the result. */
+export function notebookMarkdown({ study, entry }: Page, name: string, origin = "https://rabbitholelabs.dev") {
+  const s = entry.survivor, prior = s.closest, r = study.result, runs = study.runs;
   const parts = [
     `# Rabbithole notebook · ${s.name}`,
     [
       `- **Sample signature** — ${signature(name)}`,
       `- **Candidate** — ${s.id} · ${entry.field}`,
-      `- **Run date** — ${entry.ranOn}`,
+      `- **${F.ran}** — ${entry.ranOn}`,
     ].join("\n"),
     "> A signature personalizes this sample only. It confers no authorship or discovery credit.",
-    "## Question",
-    entry.question,
-    "## Hypothesis",
-    `**Survived AI review** (${passed} of ${total} checks passed) · **Test not run**`,
+    `## ${F.question}`,
+    ...(study.question ? [study.question, labWords(entry)] : [entry.question]),
+    `## ${F.hypothesis}`,
+    `**${C.stamp.title}** (${fill(C.stamp.passed, reviewTally(entry))})`,
     s.claim,
   ];
   if (prior) {
     const title = prior.url ? `[${prior.title}](${prior.url})` : prior.title;
-    parts.push("## Closest earlier work", title + (prior.year ? ` (${prior.year})` : ""));
+    parts.push(`## ${F.closest}`, title + (prior.year ? ` (${prior.year})` : ""));
     if (s.shows) parts.push(s.shows);
   }
-  if (s.adds) parts.push("## What this adds", s.adds);
-  if (s.test) parts.push("## Proposed test (not run)", s.test);
-  if (s.baseline) parts.push("### Baseline", s.baseline);
-  if (s.proveWrong) parts.push("### How to prove it wrong", s.proveWrong);
-  parts.push("## Limitations", STANDARD_LIMITATIONS.map((line) => `- ${line}`).join("\n"));
+  if (s.adds) parts.push(`## ${F.adds}`, s.adds);
+  if (s.test) parts.push(`## ${P.proposed}`, s.test);
+  if (s.baseline) parts.push(`### ${F.baseline}`, s.baseline);
+  if (s.proveWrong) parts.push(`### ${F.falsify}`, s.proveWrong);
+  parts.push(
+    `## ${F.result}`,
+    `**${r.number}** · ${r.measure}`,
+    r.target,
+    `${F.verdict}: ${r.word}`,
+    study.checks.map((c) => `- ${c.name}: ${c.said}`).join("\n"),
+  );
+  if (runs.length) {
+    parts.push(
+      `### ${P.history}`,
+      runs.map((run) => `- ${fill(P.run, { n: run.n })}: ${runHoursLong(run)}`).join("\n"),
+      fill(P.historyLine, { runs: count(runs.length), hours: totalHours(study) }),
+    );
+  }
+  parts.push(`${F.report}: ${origin}${studyUrl(study)}`);
+  parts.push(`## ${F.limitations}`, REVIEW_LIMITATIONS.map((line) => `- ${line}`).join("\n"));
   return parts.join("\n\n") + "\n";
 }

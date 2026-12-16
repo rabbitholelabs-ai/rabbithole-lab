@@ -27,7 +27,7 @@ export function TopBar({ onHome, links = [], action, end }: { onHome?: () => voi
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    const wide = matchMedia("(min-width: 861px)"), grow = () => { if (wide.matches) setOpen(false); };
+    const wide = matchMedia("(min-width: 1081px)"), grow = () => { if (wide.matches) setOpen(false); };
     addEventListener("keydown", key); wide.addEventListener("change", grow);
     return () => { removeEventListener("keydown", key); wide.removeEventListener("change", grow); };
   }, [open]);
@@ -35,16 +35,18 @@ export function TopBar({ onHome, links = [], action, end }: { onHome?: () => voi
   const folded = [...links.slice(1), ...(action ? [action] : [])];
   return (
     <div className="shell-bar" data-scrolled={scrolled} data-open={open}>
-      <header className="shell-in">
-        <a className="shell-brand" href="/" aria-label={WORDS.home} onClick={onHome && inPage(onHome)}><Rabbit />{WORDS.brand}<small>{WORDS.stage}</small></a>
-        <nav aria-label={WORDS.nav}>{links.map((l) => link(l))}</nav>
-        <span className="shell-bar-end">
-          {end}
-          {action && link(action, "shell-bar-cta")}
-          {folded.length > 0 && <button type="button" className="shell-bar-menu" aria-expanded={open} aria-controls="shell-sheet" aria-label={open ? WORDS.close : WORDS.open} onClick={() => setOpen(!open)}><i /><i /></button>}
-        </span>
-      </header>
-      {folded.length > 0 && <nav id="shell-sheet" className="shell-bar-sheet" aria-label={WORDS.sheet} hidden={!open}>{folded.map((l) => link(l))}</nav>}
+      <div className="shell-bar-face">
+        <header className="shell-in">
+          <a className="shell-brand" href="/" title={WORDS.home} onClick={onHome && inPage(onHome)}><Rabbit />{WORDS.brand} <small>{WORDS.stage}</small></a>
+          <nav aria-label={WORDS.nav}>{links.map((l) => link(l))}</nav>
+          <span className="shell-bar-end">
+            {end}
+            {action && link(action, "shell-bar-cta")}
+            {folded.length > 0 && <button type="button" className="shell-bar-menu" aria-expanded={open} aria-controls="shell-sheet" aria-label={open ? WORDS.close : WORDS.open} onClick={() => setOpen(!open)}><i /><i /></button>}
+          </span>
+        </header>
+        {folded.length > 0 && <nav id="shell-sheet" className="shell-bar-sheet" aria-label={WORDS.sheet} hidden={!open}>{folded.map((l) => link(l))}</nav>}
+      </div>
     </div>
   );
 }

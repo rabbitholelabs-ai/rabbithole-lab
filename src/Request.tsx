@@ -65,7 +65,7 @@ function ConfirmedScope({ request }: { request: NormalizedRequest }) {
   );
 }
 
-// The request card: everything the run will be held to, editable before launch.
+// The request card: everything the run will be held to, editable before the dig starts.
 export function RequestCard({ initial, labName, onStarted }: { initial: Card; labName?: string; onStarted: (runId: string) => void }) {
   const [card, setCard] = useState(initial);
   const [key, setKey] = useState(() => crypto.randomUUID()); // one per card, reused on retry so a retry cannot start a second run
@@ -174,9 +174,9 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
 
       <div className="willwont"><p><b>What it will do.</b> {will}</p><p><b>What it won't.</b> {wont}</p></div>
 
-      <section className="request-preview" aria-label="Request preview">
+      <section className="request-preview" aria-label="Request check">
         <button type="button" className="sbtn plain" onClick={checkPreview} disabled={busy || preview.status === "pending"}>
-          {preview.status === "error" ? "Retry preview" : "Preview request"}
+          {preview.status === "error" ? "Check again" : "Check request"}
         </button>
         <p className="hint" role="status">
           {preview.status === "pending" ? "Checking your request…" : preview.status === "ready" ? "Rabbithole confirmed these settings. Your remaining allowance and available capacity are checked when you start." : "Check the scope and limits for free before starting your run."}

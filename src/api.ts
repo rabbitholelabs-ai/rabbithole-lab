@@ -5,14 +5,18 @@ import { type ApiKeyInfo, type CreatedKey, DEFAULT_BASE_URL, Rabbithole, Rabbith
 import { ensureUser, supabase } from "./data";
 import { type AgentAccess, apiBaseFrom } from "./runlogic";
 
-/** Flip to "soon" to hide key management and show the section as a preview again. */
+/** Flip to "soon" to hide key management: the section then describes the tools without issuing keys. */
 export const AGENT_ACCESS: AgentAccess = "alpha";
 
 export const API_BASE = apiBaseFrom({ VITE_RH_API_URL: import.meta.env.VITE_RH_API_URL, VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL });
 
-// Only documentation in the offline build should show the SDK's published endpoint.
-// Requests, including key management and MCP discovery, always use the configured API_BASE.
-export const DOCS_API_BASE = API_BASE === "https://placeholder.supabase.co/functions/v1/research-api" ? DEFAULT_BASE_URL : API_BASE;
+// Samples and links show the address people use: the website's own /api path, which the host
+// rewrites to the research API. That holds for the production function and for the offline build;
+// any other deployment shows its own address. Requests, including key management and MCP
+// discovery, always use the configured API_BASE.
+const PUBLIC_API_BASE = "https://rabbitholelabs.dev/api";
+const SHOWN_AS_PUBLIC = [DEFAULT_BASE_URL, "https://placeholder.supabase.co/functions/v1/research-api"];
+export const DOCS_API_BASE = SHOWN_AS_PUBLIC.includes(API_BASE) ? PUBLIC_API_BASE : API_BASE;
 
 export { RabbitholeError as ApiFailure };
 export type ApiKey = ApiKeyInfo;

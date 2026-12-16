@@ -32,8 +32,10 @@ h1 em { font-style:normal; color:var(--carrot); }
 .soil { position:absolute; left:0; right:0; bottom:0; height:130px; background:linear-gradient(var(--s0),var(--s2)); overflow:hidden; }
 .soil pre { position:absolute; inset:0; font:400 13px/15px var(--mono); letter-spacing:.2em; color:#fff; opacity:.11; white-space:pre; }
 .tunnel { position:absolute; left:0; top:-500px; width:1200px; height:630px; fill:none; stroke:var(--s6); stroke-width:46; }
-.steps { position:absolute; left:72px; bottom:50px; display:flex; gap:38px; font:400 17px/1 var(--mono); letter-spacing:.06em; color:var(--tan); white-space:pre; }
+/* The five steps, left of the tunnel, and the address, right of it. */
+.steps { position:absolute; left:72px; bottom:50px; display:flex; gap:22px; font:400 15px/1 var(--mono); letter-spacing:.06em; color:var(--tan); white-space:pre; }
 .steps b { font-weight:500; color:var(--carrot-lit); }
+.host { position:absolute; right:72px; bottom:50px; font:400 17px/1 var(--mono); letter-spacing:.04em; color:var(--cream); }
 
 /* The rabbit that survived, mid-leap. Same drawing as the leaping pose in src/Rabbit.tsx, without its ground shadow. */
 .leap { position:absolute; left:842px; top:262px; width:290px; overflow:visible; fill:var(--ink); transform:rotate(-7deg); }
@@ -45,7 +47,7 @@ h1 em { font-style:normal; color:var(--carrot); }
 <div class="cells"></div>
 <p class="brand"><svg viewBox="0 0 40 44" aria-hidden="true"><ellipse cx="13.5" cy="12" rx="4" ry="11" transform="rotate(-9 13.5 12)"/><ellipse cx="26.5" cy="12" rx="4" ry="11" transform="rotate(9 26.5 12)"/><circle cx="20" cy="30" r="12"/><circle cx="15.5" cy="29" r="1.8" class="cut"/><circle cx="24.5" cy="29" r="1.8" class="cut"/><ellipse cx="20" cy="34" rx="2" ry="1.4" class="cut"/></svg>Rabbithole</p>
 <p class="label">[ <b>00</b> M ] · THE SURFACE</p>
-<h1>Put your name on<br><em>something new</em>.</h1>
+<h1>Give your agent<br><em>a research lab</em>.</h1>
 
 <div class="soil">
   <pre id="specks" aria-hidden="true"></pre>
@@ -61,7 +63,8 @@ h1 em { font-style:normal; color:var(--carrot); }
   <ellipse cx="48.5" cy="26" rx="6.5" ry="2.4" transform="rotate(24 48.5 26)"/><ellipse cx="43.5" cy="29" rx="5.5" ry="2.2" transform="rotate(38 43.5 29)"/>
   <circle cx="44.2" cy="13.4" r="1.5" class="eye"/><ellipse cx="50.4" cy="16.6" rx="1.5" ry="1.2" class="nose"/>
 </svg>
-<p class="steps"><span>[ <b>01</b> ] GENERATE</span><span>[ <b>02</b> ] STRIKE DOWN</span><span>[ <b>03</b> ] LAUNCH</span></p>
+<p class="steps"><span>[ <b>01</b> ] GOAL</span><span>[ <b>02</b> ] QUESTION</span><span>[ <b>03</b> ] LAUNCH</span><span>[ <b>04</b> ] RUNS</span><span>[ <b>05</b> ] RESULTS</span></p>
+<p class="host">rabbitholelabs.dev</p>
 
 <script>
 // Soil as type: sparse specks near the surface, packed ground further down. Fixed, so every render is the same picture.

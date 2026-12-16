@@ -1,121 +1,68 @@
-/* Section 8 (Your turn) and the footer. Side padding everywhere is the page gutter, so one left edge runs down the page. */
+/* The closing section and the footer. See Closing.tsx. */
+.cross .closing-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--sp-5) var(--sp-f3); align-items:center; padding-block:var(--sp-5) var(--sp-f2); }
+.cross .closing-say { display:grid; gap:var(--sp-3); }
+.cross .closing-line { font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:pretty; }
+.cross .closing-agent { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-2); font-size:var(--fs-2); color:var(--soft); }
+.cross .closing-agent .icon { width:14px; height:14px; }
 
-/* The frame: quiet cells, the statement, quiet cells. It bleeds to the rails like every grid on the page. */
-.cross .closing-frame { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,680px) minmax(0,1fr); margin-inline:calc(-1*var(--gutter)); border-block:1px solid var(--hair); }
-.cross .closing-side { position:relative; overflow:hidden; }
-.cross .closing-side.left { border-right:1px solid var(--hair); } .cross .closing-side.right { border-left:1px solid var(--hair); }
-/* Cells draw their top and left lines; the first row and column push theirs out of sight under the frame's own. */
-.cross .closing-cells { position:absolute; inset:-1px 0 0 -1px; display:grid; grid-template-columns:repeat(var(--c),minmax(0,1fr)); grid-template-rows:repeat(var(--r),minmax(0,1fr)); }
-.cross .closing-cells i { position:relative; border-top:1px solid var(--hair); border-left:1px solid var(--hair); }
-.cross .closing-cells i::after { content:""; position:absolute; left:50%; top:50%; width:3px; height:3px; margin:-1.5px 0 0 -1.5px; border-radius:50%; background:var(--hair-strong); }
-.cross .closing-specks { position:absolute; inset:0; width:100%; height:100%; font-family:var(--mono); pointer-events:none; }
-.cross .closing-corner { position:absolute; padding:3px 7px; background:var(--paper); font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; color:var(--label); }
-.cross .closing-side.left .closing-corner { left:10px; } .cross .closing-side.right .closing-corner { right:10px; }
-.cross .closing-corner.a { top:10px; } .cross .closing-corner.b { bottom:10px; }
-
-/* The statement and the question box. The side cells are this heading's backdrop, so the shared drifting one is not drawn here:
-   it is sized for a heading that starts at the rail and would run past the frame. */
-.cross .closing-centre { min-width:0; padding:0 40px clamp(40px,5vw,60px); text-align:center; }
-.cross .closing .closing-centre .head>.mo-drift { display:none; }
-.cross .closing .closing-centre .head { padding-block:clamp(48px,6.4vw,88px) clamp(28px,3.2vw,44px); }
-.cross .closing .closing-centre .title { font-size:clamp(40px,4.6vw,64px); line-height:1.04; letter-spacing:-.035em; }
-.cross .closing-line { margin-top:18px; max-width:30em; font-size:clamp(16px,1.35vw,18px); line-height:1.5; color:var(--soft); text-wrap:balance; }
-.cross .closing .closing-centre .asker { max-width:640px; margin-inline:auto; }
-.cross .closing .closing-centre .asker .ask-ways { justify-content:center; }
-.cross .closing-agent { margin-top:16px; font-size:14px; line-height:20px; color:var(--soft); }
-.cross .closing .closing-agent .more { gap:6px; margin-left:2px; padding-block:12px; font-size:14px; }
-.cross .closing-agent .icon { width:16px; height:16px; }
-
-/* Your digs: the title keeps the first third, the lists take the other two. */
-.cross .closing-runs { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); margin:clamp(48px,6vw,80px) calc(-1*var(--gutter)) 0; border-block:1px solid var(--hair); scroll-margin-top:84px; }
-.cross .closing-runs-head { padding:24px var(--gutter) 28px; }
-.cross .closing-runs .closing-runs-title { font:500 28px/32px var(--display); letter-spacing:-.02em; color:var(--ink); }
-.cross .closing-runs-note { margin-top:10px; max-width:27em; font-size:14px; line-height:20px; color:var(--soft); text-wrap:pretty; }
-.cross .closing-runs-body { display:grid; min-width:0; border-left:1px solid var(--hair); }
-.cross .closing-runs-empty { display:flex; align-items:center; gap:12px; padding:24px var(--gutter); font-size:16px; line-height:24px; color:var(--soft); }
-.cross .closing-runs-empty .rabbit { flex:none; width:20px; fill:var(--ink); } .cross .closing-runs-empty .eye { fill:var(--paper); }
+/* Your digs: the title and its note on one side, the list (or the line that stands in for it) on the other. */
+.cross .closing-runs { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--sp-3) var(--sp-f3); align-items:start; padding-top:var(--sp-5); border-top:1px solid var(--hair); scroll-margin-top:calc(var(--bar-h) + var(--sp-4)); }
+.cross .closing-runs-head { display:grid; gap:var(--sp-1); }
+.cross .closing-runs-head h3 { font-size:var(--fs-5); line-height:1.2; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
+.cross .closing-runs-head p { max-width:30em; font-size:var(--fs-2); line-height:1.45; color:var(--soft); text-wrap:pretty; }
+.cross .closing-runs-body { min-width:0; }
 .cross .closing-runs-list { min-width:0; overflow-wrap:anywhere; }
 .cross .closing-runs-list:empty { display:none; } .cross .closing-runs-list:not(:empty)+.closing-runs-empty { display:none; }
-/* The page hands in its own lists with the old sidebar styles. Here they become mono headings over hairline rows, status on the right. */
-.cross .closing-runs .field { padding:0; border-top:0; } .cross .closing-runs .field+.field { border-top:1px solid var(--hair); }
-.cross .closing-runs .field h2 { margin:0; padding:22px var(--gutter) 12px; font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.cross .closing-runs .field ul { max-height:none; overflow:visible; }
-.cross .closing-runs .field li button { display:flex; align-items:center; justify-content:space-between; gap:8px 24px; width:100%; min-height:52px; padding:12px var(--gutter); border:0; border-top:1px solid var(--hair); font-size:16px; line-height:24px; color:var(--ink); outline-offset:-4px; transition:background-color var(--t-fast); }
-.cross .closing-runs .field li button span { min-width:0; font-weight:500; text-decoration:none; text-wrap:pretty; transition:color var(--t-fast); } .cross .closing-runs .field li .on span { color:var(--carrot-ink); text-decoration:none; }
-.cross .closing-runs .field em { flex:none; display:flex; align-items:baseline; gap:8px; max-width:46%; font:400 12px/16px var(--mono); letter-spacing:.04em; text-transform:uppercase; white-space:normal; text-align:left; color:var(--label); }
-.cross .closing-runs .field em::before { content:""; flex:none; width:6px; height:6px; border-radius:50%; background:var(--hair-strong); transform:translateY(-1px); }
-.cross .closing-runs .field em.survived { color:var(--leaf-ink); font-weight:400; } .cross .closing-runs .field em.survived::before { background:var(--leaf); box-shadow:0 0 0 1px var(--leaf-ink); }
-.cross .closing-runs .field em.running { color:var(--carrot-ink); font-weight:400; } .cross .closing-runs .field em.running::before { background:var(--carrot); }
-.cross .closing-runs .field .via { flex:none; align-self:center; margin-left:2px; padding:1px 6px; border:1px solid var(--hair-strong); border-radius:8px; font:inherit; color:var(--label); }
-.cross .closing-runs .field .list-toggle { display:flex; align-items:center; width:100%; min-height:48px; margin:0; padding:10px var(--gutter); border:0; border-top:1px solid var(--hair); outline-offset:-4px; font-size:14px; font-weight:500; color:var(--carrot-ink); text-decoration:none; transition:background-color var(--t-fast); }
-.cross .closing-runs .field .fine { padding:12px var(--gutter) 18px; border-top:1px solid var(--hair); font-size:14px; line-height:20px; color:var(--soft); }
-.cross .closing-runs #runs .fine { display:none; } /* the panel's own note already says it */
+.cross .closing-runs-empty { padding-block:var(--sp-1); font-size:var(--fs-3); line-height:1.5; color:var(--soft); }
+/* The lists are the app's own (src/Runs.tsx and main.tsx). Here they take the page's hairlines and type. */
+.cross .closing-runs .field { padding:0; border-top:0; } .cross .closing-runs .field+.field { margin-top:var(--sp-4); }
+.cross .closing-runs .field h2 { margin:0; padding-bottom:var(--sp-2); font:400 var(--fs-1)/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
+.cross .closing-runs #runs h2,.cross .closing-runs #runs .fine { display:none; } /* the title and note beside the list already say it */
+.cross .closing-runs .field li button { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-5); width:100%; min-height:var(--tap); padding:var(--sp-2) 0; border:0; border-top:1px solid var(--hair); font-size:var(--fs-3); line-height:1.4; color:var(--ink); transition:color var(--t-fast); }
+.cross .closing-runs .field li:last-child button { border-bottom:1px solid var(--hair); }
+.cross .closing-runs .field li button span { min-width:0; font-weight:500; text-decoration:none; text-wrap:pretty; }
+.cross .closing-runs .field li button:hover span,.cross .closing-runs .field li .on span { color:var(--carrot-ink); text-decoration:none; }
+.cross .closing-runs .field li button:active span { color:var(--carrot-hover); }
+.cross .closing-runs .field em { flex:none; display:flex; align-items:center; gap:var(--sp-2); max-width:46%; font:400 var(--fs-1)/1.4 var(--mono); letter-spacing:.04em; text-transform:uppercase; white-space:normal; text-align:left; color:var(--label); }
+.cross .closing-runs .field em.survived { color:var(--leaf-ink); } .cross .closing-runs .field em.running { color:var(--carrot-ink); }
+.cross .closing-runs .field .via { flex:none; padding:0 var(--sp-1); border:1px solid var(--hair-strong); border-radius:var(--r-0); font:inherit; color:var(--label); }
+.cross .closing-runs .field .fine { padding-top:var(--sp-2); font-size:var(--fs-2); line-height:1.45; color:var(--soft); }
 
-/* Footer: bedrock. The deepest soil on the page. Its label opens it, like every other band. */
-.cross .sec.soil.footer { background:linear-gradient(var(--s4),var(--s6) 78%); border-top-color:var(--s2); overflow:hidden; --icon-glow:var(--carrot-lit); }
-.cross .sec.footer>.in { padding-bottom:0; }
+/* Footer: bedrock, the darkest band. */
+.cross .sec.soil.footer { background:linear-gradient(var(--s4),var(--s6)); border-top-color:var(--s2); --icon-glow:var(--carrot-lit); }
+.cross .sec.footer>.in { padding-bottom:var(--sp-5); }
 .cross .footer :focus-visible { outline-color:var(--carrot-lit); }
-/* The packed ground is faint behind everything you read and gathers only under the wordmark at the very bottom. */
-.cross .footer { --giant:calc(min(1240px,100vw)*.17); } /* about the height of the wordmark */
-.cross .footer .strata { -webkit-mask-image:linear-gradient(to top,#000,#000 calc(var(--giant)*.6),#00000040 calc(var(--giant) + 40px)); mask-image:linear-gradient(to top,#000,#000 calc(var(--giant)*.6),#00000040 calc(var(--giant) + 40px)); }
-.cross .footer-top,.cross .footer-legal { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); margin-inline:calc(-1*var(--gutter)); border-bottom:1px solid var(--rule); }
-.cross .footer-top { border-top:1px solid var(--rule); }
-.cross .footer-brand { padding:clamp(36px,4.4vw,56px) var(--gutter) clamp(40px,5vw,60px); }
-.cross .footer-mark { display:flex; align-items:center; gap:9px; font:700 20px/24px var(--display); letter-spacing:-.01em; color:var(--cream); } .cross .footer-mark .rabbit { width:23px; }
-.cross .footer-tagline { margin-top:28px; max-width:13em; font:500 clamp(28px,3.1vw,40px)/1.08 var(--display); letter-spacing:-.03em; color:var(--cream); text-wrap:balance; }
-/* Where the struck-down ideas rest. The asleep pose keeps its one meaning. */
-.cross .footer-rest { display:flex; flex-direction:column; justify-content:flex-end; gap:16px; padding:clamp(32px,4vw,48px) var(--gutter) clamp(40px,5vw,60px); border-left:1px solid var(--rule); }
-.cross .footer-den { display:grid; place-items:end center; width:56px; height:56px; border-radius:50%; overflow:hidden; background:var(--s6); border:1px solid color-mix(in srgb,var(--struck) 60%,transparent); }
-.cross .footer-den .rabbit { width:34px; margin-bottom:-3px; opacity:.6; }
-.cross .footer-rest p { max-width:23em; font-size:14px; line-height:20px; color:var(--tan); text-wrap:pretty; } .cross .footer-rest b { font-weight:500; color:var(--cream); }
+.cross .footer-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,9fr); gap:var(--sp-6) var(--sp-f3); padding-block:var(--sp-5) var(--sp-6); }
+.cross .footer-brand { display:grid; align-content:start; gap:var(--sp-3); }
+.cross .footer-mark { display:flex; align-items:center; gap:var(--sp-2); font:700 var(--fs-5)/1.1 var(--display); letter-spacing:-.01em; color:var(--cream); } .cross .footer-mark .rabbit { width:26px; }
+.cross .footer-tagline { max-width:14em; font-size:var(--fs-4); line-height:1.4; color:var(--tan); text-wrap:balance; }
+.cross .footer-status { display:flex; align-items:center; gap:var(--sp-2); font:400 var(--fs-2)/1.4 var(--mono); letter-spacing:.06em; color:var(--tan); }
+.cross .footer-status i { width:6px; height:6px; border-radius:var(--r-round); background:var(--leaf-line); }
+.cross .footer-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-5); }
+.cross .footer-col h3 { padding-bottom:var(--sp-2); font:400 var(--fs-2)/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
+.cross .footer-col li a { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--sp-6); font-size:var(--fs-2); line-height:1.4; color:var(--tan); text-decoration:none; transition:color var(--t-fast); }
+.cross .footer-col li a:hover { color:var(--carrot-lit); } .cross .footer-col li a:active { color:var(--cream); }
+.cross .footer-col li a .icon { width:14px; height:14px; opacity:.7; }
+.cross .footer-legal { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-6); padding-top:var(--sp-4); border-top:1px solid var(--rule); }
+.cross .footer-legal p { flex:1 1 20em; max-width:46em; font-size:var(--fs-2); line-height:1.45; color:var(--label-soil); text-wrap:pretty; }
+.cross .footer-up { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--control); font-size:var(--fs-2); font-weight:500; color:var(--cream); text-decoration:none; transition:color var(--t-fast); }
+.cross .footer-up:hover { color:var(--carrot-lit); } .cross .footer-up:active { color:var(--tan); }
+.cross .footer-up i { font-style:normal; transition:transform var(--t-fast) var(--ease); } .cross .footer-up:hover i { transform:translateY(calc(-1*var(--sp-0))); }
 
-/* Link columns on the page's thirds: a mono head, then 44px rows divided by hairlines. */
-.cross .footer-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-inline:calc(-1*var(--gutter)); border-bottom:1px solid var(--rule); }
-.cross .footer-col+.footer-col { border-left:1px solid var(--rule); }
-.cross .footer-col .footer-col-title { display:flex; align-items:center; min-height:52px; padding:0 var(--gutter); font:400 12px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label-soil); }
-.cross .footer-col li { display:grid; border-top:1px solid var(--rule); }
-.cross .footer-col li a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px var(--gutter); font-size:14px; line-height:20px; letter-spacing:.005em; color:var(--tan); text-decoration:none; outline-offset:-4px; transition:color 200ms,background-color 200ms; }
-.cross .footer-col li a i { font-style:normal; opacity:0; transform:translateX(-4px); transition:opacity 200ms,transform 200ms var(--ease); } .cross .footer-col li a:focus-visible i { opacity:1; transform:none; }
-.cross .footer-col li a .icon { width:16px; height:16px; opacity:.7; }
-
-.cross .footer-legal p { padding:16px var(--gutter); max-width:62em; font-size:14px; line-height:20px; color:var(--label-soil); text-wrap:pretty; }
-.cross .footer-up { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:10px var(--gutter); border-left:1px solid var(--rule); font-size:14px; font-weight:500; color:var(--cream); text-decoration:none; outline-offset:-4px; transition:color 200ms,background-color 200ms; }
-.cross .footer-up i { font-style:normal; transition:transform 200ms var(--ease); }
-.cross .footer-status { display:flex; align-items:center; gap:10px; margin:0 calc(-1*var(--gutter)); padding:18px var(--gutter); font:400 12px/16px var(--mono); letter-spacing:.06em; color:var(--tan); }
-.cross .footer-status i { width:6px; height:6px; border-radius:50%; background:var(--leaf); box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 20%,transparent); }
-/* The wordmark, very large and faint. The page ends on its baseline: the line box is cut just under the letters, which have no descenders. */
-.cross .footer-giant { container-type:inline-size; margin:clamp(8px,2vw,28px) calc(-1*var(--gutter)) 0; text-align:center; user-select:none; pointer-events:none; }
-.cross .footer-giant span { display:block; margin-bottom:-.045em; font:700 21cqw/.8 var(--display); letter-spacing:-.03em; white-space:nowrap; color:color-mix(in srgb,var(--cream) 9%,transparent); }
-
-/* Hover belongs to devices that hover. */
-@media (hover:hover) {
-  .cross .closing-runs .field li button:hover,.cross .closing-runs .field .list-toggle:hover { background-color:#24170f08; } /* the house hover fill on paper: ink at 3% */
-  .cross .closing-runs .field li button:hover span { color:var(--carrot-ink); text-decoration:none; }
-  .cross .footer-col li a:hover,.cross .footer-up:hover { color:var(--carrot-lit); background-color:color-mix(in srgb,var(--cream) 3%,transparent); }
-  .cross .footer-col li a:hover i { opacity:1; transform:none; } .cross .footer-up:hover i { transform:translateY(-3px); }
+@media (max-width:1080px) {
+  .cross .closing-grid,.cross .closing-runs { grid-template-columns:minmax(0,1fr); }
+  .cross .footer-grid { grid-template-columns:minmax(0,1fr); gap:var(--sp-5); }
 }
-
-@media (max-width:999px) {
-  /* The side cells become one band under the question box. The label row is not closed by a second rule, and the
-     heading keeps the shared distance from it, as in every other section. */
-  .cross .closing-frame { grid-template-columns:minmax(0,1fr); border-top:0; }
-  .cross .closing .closing-centre .head { padding-top:clamp(28px,6vw,96px); }
-  .cross .closing-side.left { display:none; } .cross .closing-side.right { height:120px; border-left:0; border-top:1px solid var(--hair); }
-  .cross .closing-side.right .closing-corner.a { display:none; } .cross .closing-side.right .closing-corner.b { top:10px; bottom:auto; }
-  .cross .closing-centre { padding-inline:var(--gutter); }
-}
-@media (max-width:899px) {
-  .cross .closing-runs { grid-template-columns:minmax(0,1fr); } .cross .closing-runs-body { border-left:0; border-top:1px solid var(--hair); }
-  .cross .closing-runs-head { padding-bottom:22px; }
+@media (max-width:760px) {
+  .cross .closing-grid { gap:var(--sp-4); padding-block:var(--sp-4) var(--sp-5); }
+  /* Until there is a dig, one line says so. */
+  .cross .closing-runs { padding-top:var(--sp-4); } .cross .closing-runs:has(.closing-runs-list:empty) .closing-runs-head { display:none; }
+  .cross .closing-line { font-size:var(--fs-3); }
   .cross .closing-runs .field li button { flex-direction:column; align-items:flex-start; } .cross .closing-runs .field em { max-width:none; }
-  .cross .footer-top,.cross .footer-legal { grid-template-columns:minmax(0,1fr); }
-  .cross .footer-rest { flex-direction:row; justify-content:flex-start; align-items:center; border-left:0; border-top:1px solid var(--rule); padding-block:24px; } .cross .footer-den { flex:none; }
-  .cross .footer-up { border-left:0; border-top:1px solid var(--rule); }
-  /* Each group keeps its head; its links sit two to a row. */
-  .cross .footer-links { grid-template-columns:minmax(0,1fr); } .cross .footer-col+.footer-col { border-left:0; border-top:1px solid var(--rule); }
-  .cross .footer-col ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .cross .footer-col li:nth-child(even) { border-left:1px solid var(--rule); }
-  .cross .footer-col .footer-col-title { min-height:48px; }
-  .cross .footer-col li a { gap:6px; min-width:0; text-wrap:balance; }
-  .cross .footer-col li a i { opacity:1; transform:none; color:var(--label-soil); }
+  .cross .footer-grid { padding-block:var(--sp-4) var(--sp-5); }
+  .cross .footer-brand { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--sp-2) var(--sp-4); } .cross .footer-tagline { grid-area:2 / 1 / auto / -1; font-size:var(--fs-3); }
+  .cross .footer-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-4) var(--sp-5); }
+  .cross .footer-col:last-child { grid-column:1 / -1; } .cross .footer-col:last-child ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--sp-5); }
+  .cross .footer-col li a { min-height:var(--tap); }
+  .cross .footer-up { min-height:var(--tap); }
 }
-@media (prefers-reduced-motion:reduce) { .cross .footer-col li a i,.cross .footer-up i { transition:none; } }

@@ -2,6 +2,8 @@
 
 from playwright.sync_api import expect
 
+from browser_frame import open_live
+
 
 def check_guidance(browser, origin, make_page, width):
     context = browser.new_context(viewport={"width": width, "height": 900},
@@ -34,8 +36,8 @@ def check_guidance(browser, origin, make_page, width):
 
     context.route(endpoint, guide)
     try:
-        page.goto(origin)
-        field = page.get_by_label("What are you curious about?")
+        open_live(page, origin)
+        field = page.get_by_label("What is your goal?")
         field.fill(topic)
         field.press("Enter")
         retry = page.get_by_role("button", name="Try again", exact=True)

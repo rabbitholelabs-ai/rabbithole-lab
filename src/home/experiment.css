@@ -1,0 +1,66 @@
+/* The launch step: the proposed test and the run it starts, side by side. On a phone they share one place and a switch. */
+.cross .exp-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:var(--sp-5); align-items:stretch; }
+.cross .exp-switch { display:none; }
+.cross .exp-pane { display:grid; min-width:0; border-radius:var(--r-3); }
+.cross .exp-pane>.window { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); min-width:0; }
+.cross .exp-body { display:grid; align-content:start; gap:var(--sp-4); min-width:0; padding:var(--sp-4) var(--sp-5) var(--sp-5); }
+.cross .exp [data-on] { transition:opacity var(--t-med) var(--ease),transform var(--t-med) var(--ease); }
+.cross .exp [data-on=false] { opacity:0; visibility:hidden; transform:translateY(6px); }
+
+/* The proposed test */
+.cross .exp-plan { font-size:var(--fs-3); font-weight:500; line-height:1.4; color:var(--ink); text-wrap:pretty; }
+.cross .exp-form { display:grid; gap:var(--sp-2); padding:var(--sp-4) 0 0; border:0; border-top:1px solid var(--hair); border-radius:0; background:none; box-shadow:none; }
+.cross .exp-pane.plan .exp-body { align-content:space-between; }
+.cross .exp-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-3); }
+.cross .exp-field { display:grid; gap:var(--sp-1); min-width:0; }
+.cross .exp-label { font-weight:500; color:var(--ink); }
+.cross .exp-input { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-3); border:1px solid var(--hair-strong); border-radius:var(--r-1); background:var(--paper); box-shadow:var(--shadow-well); cursor:text; transition:border-color var(--t-fast),box-shadow var(--t-fast); }
+.cross .exp-input:hover { border-color:var(--label); }
+.cross .exp-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); }
+.cross .exp-input:has([aria-invalid=true]) { border-color:var(--struck); }
+.cross .exp-input input { flex:1; width:100%; min-width:0; height:var(--control); padding:0; border:0; outline:0; background:none; font:500 var(--fs-3)/1.2 var(--mono); color:var(--ink); }
+.cross .exp-input i { font:400 var(--fs-2)/1.2 var(--mono); color:var(--soft); white-space:nowrap; }
+.cross .exp-note { min-height:2.9em; color:var(--soft); text-wrap:pretty; }
+.cross .exp-note[data-wrong] { color:var(--struck-ink); font-weight:500; }
+.cross .exp-form .btn { justify-self:stretch; }
+.cross .exp-form .btn .icon { width:18px; height:18px; vertical-align:0; --icon-glow:var(--on-carrot); }
+
+/* The run */
+.cross .exp-pane.run:focus-visible { outline:2px solid var(--carrot); outline-offset:3px; }
+.cross .exp .window-state [data-live] { display:inline-flex; align-items:center; gap:var(--sp-2); }
+.cross .exp .window-state [data-live]::before { content:""; width:8px; height:8px; border-radius:var(--r-round); background:var(--carrot); }
+/* The dot breathes while the run is moving, and is still while the run waits out of view. */
+.cross .exp .window-state [data-live=moving]::before { animation:breathe var(--t-step) ease-in-out infinite; }
+.cross .exp-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-1) var(--sp-4); }
+.cross .exp-top .clock { font-size:var(--fs-2); color:var(--ink); }
+.cross .exp-caps { font:400 var(--fs-1)/1.4 var(--mono); color:var(--soft); }
+.cross .exp .slip { background:var(--paper); box-shadow:var(--shadow-inset-line); }
+/* "The lab stops." and "Skip to the result" take the same line at different times. */
+.cross .exp-end { display:grid; align-items:center; min-height:var(--sp-6); } .cross .exp-end>* { grid-area:1 / 1; }
+.cross .exp-stops { display:inline-flex; align-items:center; gap:var(--sp-2); font-weight:500; color:var(--leaf-ink); }
+.cross .exp-stops .icon { width:16px; height:16px; vertical-align:0; --icon-glow:var(--leaf-deep); }
+/* On the leaf tint a label takes the secondary text colour: the label colour does not reach 4.5 there. */
+.cross .exp-result { --p-label:var(--soft); padding:var(--sp-4); border-radius:var(--r-2); background:var(--leaf-soft); box-shadow:var(--shadow-inset-line); }
+.cross .exp-result .result-checks { --p-line:var(--leaf-line); }
+.cross .exp-result .result-checks li { color:var(--ink); }
+/* On the green card a green chip would vanish, so here the verdict sits on the card colour with a leaf outline. */
+.cross .exp-result .chip.pass { background:var(--card); box-shadow:var(--shadow-inset-leaf); }
+.cross .exp-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-1) var(--sp-5); padding-top:var(--sp-4); }
+.cross .exp-foot>p { color:var(--soft); text-wrap:pretty; }
+.cross .exp-skip { justify-self:end; min-height:var(--sp-6); padding:0 var(--sp-3); border-radius:var(--r-1); background:var(--quiet); font-weight:500; color:var(--ink); transition:background var(--t-fast),opacity var(--t-med) var(--ease),transform var(--t-press); }
+.cross .exp-skip:hover { background:var(--quiet-hover); } .cross .exp-skip:active { transform:scale(.97); }
+
+@media (max-width:1080px) {
+  .cross .exp-grid { grid-template-columns:minmax(0,1fr); gap:var(--sp-3); }
+  .cross .exp-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-1); padding:var(--sp-1); border-radius:var(--r-2); background:var(--quiet); }
+  .cross .exp-switch button { min-height:var(--control); border-radius:var(--r-1); font-size:var(--fs-3); font-weight:500; text-align:center; color:var(--soft); transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast); }
+  .cross .exp-switch button:hover { color:var(--ink); } .cross .exp-switch button:active { background:var(--tint-strong); }
+  .cross .exp-switch button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:var(--shadow-chip); }
+  .cross .exp-pane { grid-area:2 / 1; }
+  .cross .exp-grid[data-view=plan] .exp-pane.run,.cross .exp-grid[data-view=run] .exp-pane.plan { visibility:hidden; }
+}
+@media (max-width:760px) {
+  .cross .exp-body { padding:var(--sp-4); }
+  /* The replay above already says how long the three runs took. */
+  .cross .exp-foot>p { display:none; }
+}

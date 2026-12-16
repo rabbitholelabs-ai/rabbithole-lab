@@ -1,0 +1,29 @@
+/* The FAQ: a list of questions beside one answer card. See Faq.tsx. */
+.cross .faq-panes { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:var(--sp-4) var(--sp-f3); align-items:stretch; }
+.cross .faq-panes .paned-tabs { gap:var(--sp-0); }
+.cross .faq-short { display:none; }
+.cross .faq-panes [role=tab] i { font-style:normal; color:var(--label); opacity:0; transform:translateX(calc(-1*var(--sp-1))); transition:opacity var(--t-fast),transform var(--t-fast); }
+.cross .faq-panes [role=tab]:hover i,.cross .faq-panes [role=tab][aria-selected=true] i { opacity:1; transform:none; }
+.cross .faq-panes [role=tab][aria-selected=true] i { color:var(--carrot-ink); }
+.cross .faq-panes [role=tabpanel] { display:grid; scroll-margin-block:calc(var(--bar-h) + var(--sp-3)) var(--sp-3); }
+.cross .faq-a { display:grid; align-content:start; grid-template-rows:auto auto minmax(0,1fr); gap:var(--sp-3); padding:var(--sp-5) var(--sp-6); border:1px solid var(--hair-strong); border-radius:var(--r-3); background:var(--card); box-shadow:var(--lift-1); }
+.cross .faq-a h3 { font-size:var(--fs-5); line-height:1.2; font-weight:600; letter-spacing:-.01em; color:var(--ink); text-wrap:balance; }
+.cross .faq-a p { max-width:34em; font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:pretty; }
+.cross .faq-a .faq-n { align-self:end; font-size:var(--fs-2); line-height:1.4; color:var(--label); }
+
+@media (max-width:1080px) {
+  .cross .faq-panes { grid-template-columns:minmax(0,1fr); }
+  .cross .faq-a { padding:var(--sp-4) var(--sp-5); }
+  .cross .faq-a .faq-n { display:none; }
+}
+@media (max-width:760px) {
+  /* A phone shows the questions as six short names, two to a row. */
+  .cross .faq-panes { gap:var(--sp-3); }
+  .cross .faq-panes .paned-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-1); }
+  .cross .faq-panes [role=tab] { justify-content:center; padding-inline:var(--sp-2); font-size:var(--fs-2); text-align:center; box-shadow:var(--shadow-inset-line); }
+  .cross .faq-panes [role=tab][aria-selected=true] { box-shadow:none; }
+  .cross .faq-panes [role=tab] i,.cross .faq-long { display:none; } .cross .faq-short { display:inline; }
+  .cross .faq-a { padding:var(--sp-4); border-radius:var(--r-2); }
+  .cross .faq-a h3 { font-size:var(--fs-4); }
+  .cross .faq-a p { font-size:var(--fs-3); }
+}

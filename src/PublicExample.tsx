@@ -1,15 +1,26 @@
 import { createRoot } from "react-dom/client";
-import type { ExampleRoute } from "./example-route";
-import { RunPage } from "./RunPage";
+import { type ExampleRoute, STUDY_EXAMPLES } from "./example-route";
 import { TopBar } from "./shell/TopBar";
 import "./style.css";
 
-export function renderExample(route: ExampleRoute) {
+/** A public example is a named document: the earworm sample report, or the report of a recorded study.
+    Each kind of report loads on its own, so one never waits for the other's code or its data. */
+export async function renderExample(route: ExampleRoute) {
   const root = createRoot(document.getElementById("root")!);
   if (route === "earworms") {
+    const { RunPage } = await import("./RunPage");
     document.title = "Earworm sample report | Rabbithole";
     root.render(<RunPage id="example-earworms" sample onHome={() => location.assign("/#get-title")} />);
     return;
+  }
+  if (STUDY_EXAMPLES.some((slug) => slug === route)) {
+    const [{ STUDIES }, { StudyReport, studyTitle }] = await Promise.all([import("./home/study"), import("./home/StudyReport")]);
+    const study = STUDIES.find((s) => s.slug === route);
+    if (study) {
+      document.title = studyTitle(study);
+      root.render(<StudyReport study={study} />);
+      return;
+    }
   }
   document.title = "Example unavailable | Rabbithole";
   root.render(<div className="shell"><TopBar links={[{ label: "Back to homepage", href: "/" }]} action={{ label: "Start a dig", href: "/" }} /><main className="runpage"><section className="rp-head"><div className="shell-in rp-in rp-state">

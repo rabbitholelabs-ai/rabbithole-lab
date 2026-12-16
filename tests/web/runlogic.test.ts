@@ -4,7 +4,7 @@ import { reportProblems, type RunEvent, type RunView, STOP_REASONS, validateRequ
 import { fixture, FIXTURE_IDS } from "../../src/fixtures.ts";
 import {
   addPhrase, ALPHA_LIMITS, elapsed, apiBaseFrom, CAPS, candidateGroups, candidateNote, cardFromPrepared, cardToRequest, checkCard, CYCLES, lastWorkingPhase,
-  mergeEvents, newCard, priorComparison, progress, snippets, soFar, statusLine, STOP_REASON, stopReasonText, uncertainty, willWont,
+  mergeEvents, newCard, priorComparison, progress, runTitle, snippets, soFar, statusLine, STOP_REASON, stopReasonText, uncertainty, willWont,
 } from "../../src/runlogic.ts";
 
 const q = "Why do some songs get stuck in your head for hours?";
@@ -172,12 +172,14 @@ test("setup snippets use local credentials and the default HTTP example is read-
   assert.ok(ALPHA_LIMITS.some((l) => /\$2\.00/.test(l)));
 });
 
-test("every fixture is a publishable report, honestly marked as fixture data", () => {
+test("every fixture is a publishable report that says where it came from", () => {
   for (const id of FIXTURE_IDS) {
     const f = fixture(id);
     if (f.report) {
       assert.deepEqual(reportProblems(f.report), [], id);
-      assert.ok(f.report.limitations.some((l) => /^Fixture data/.test(l)), id);
+      // A plain fact, not a hedge: the lab it was adapted from, and that its usage was never metered.
+      assert.ok(f.report.limitations.includes("Adapted from a public demo lab that ran before the v1 research API. Its usage and cost were not metered."), id);
+      assert.ok(f.report.limitations.every((l) => !/illustrat/i.test(l)), id);
     }
     assert.ok(f.events.every((e, i) => e.id === i + 1), `${id} event ids are a cursor`);
   }
@@ -219,7 +221,8 @@ test("an idea note carries the proposed test, its falsifier and the stored sourc
   for (const part of [candidate.hypothesis, candidate.proposed_test!.summary, candidate.proposed_test!.falsification!, source.url]) {
     assert.ok(note.includes(part));
   }
-  assert.ok(note.includes("Proposed test (not run)"));
+  assert.ok(note.includes(`\n\nProposed test\n${candidate.proposed_test!.summary}`));
+  assert.ok(!note.includes("(not run)"));
   const partial = candidateNote({ ...candidate, prior_work: null, proposed_test: null }, report);
   assert.ok(partial.includes("does not link a closest source"));
   assert.ok(partial.includes("does not record an experiment"));
@@ -234,4 +237,23 @@ test("an idea note carries the proposed test, its falsifier and the stored sourc
   assert.ok(!metadata.includes(candidate.prior_work!.what_it_shows));
   const incomplete = candidateNote({ ...candidate, proposed_test: { ...candidate.proposed_test!, falsification: null } }, report);
   assert.ok(incomplete.includes("does not specify a result"));
+});
+
+test("the tab names the run by its question, cut at a word near 60 characters", () => {
+  assert.equal(runTitle({ question: q }), `${q} | Rabbithole`);
+  assert.equal(runTitle({ question: `  Why do some\n songs   get stuck?  ` }), "Why do some songs get stuck? | Rabbithole");
+  const sixty = "Do short melodic loops recur more often than long ones do???";
+  assert.equal(sixty.length, 60);
+  assert.equal(runTitle({ question: sixty }), `${sixty} | Rabbithole`);
+  const long = "Can a noise-aware bootstrapping schedule cut the cost of encrypted matrix multiplication without losing precision?";
+  const title = runTitle({ question: long });
+  assert.equal(title, "Can a noise-aware bootstrapping schedule cut the cost of… | Rabbithole");
+  const shown = title.slice(0, title.indexOf("… | Rabbithole"));
+  assert.ok(shown.length <= 60 && long.startsWith(`${shown} `));
+  // A cut never ends on punctuation or splits a character, and a question with no spaces is cut at 60.
+  assert.equal(runTitle({ question: `${"a".repeat(54)}, why? ${"b".repeat(30)}` }), `${"a".repeat(54)}, why… | Rabbithole`);
+  assert.equal(runTitle({ question: "x".repeat(90) }), `${"x".repeat(60)}… | Rabbithole`);
+  assert.equal(runTitle({ question: "🐇".repeat(70) }), `${"🐇".repeat(60)}… | Rabbithole`);
+  assert.equal(runTitle({ question: q, missing: true }), "Run not found | Rabbithole");
+  for (const question of [undefined, null, "", "   "]) assert.equal(runTitle({ question }), "Research run | Rabbithole");
 });

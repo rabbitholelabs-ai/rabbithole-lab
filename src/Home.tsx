@@ -1,44 +1,55 @@
-// The homepage: one descent from a question at the surface to an entry in the record.
-// Each section lives in src/home/ and owns its own styles. Words are in src/home/copy.ts.
-import { type ReactNode, useState } from "react";
-import { EARWORM_EXAMPLE_URL } from "./example-route";
-import { Access } from "./home/Access";
+// The homepage. It follows one investigation from a goal to its result: the replay under the hero tells it whole,
+// and each section below is one step of the same study. Every word is in home/copy.ts; the study's facts are in home/study.ts.
+import { type ReactNode, useEffect, useState } from "react";
 import { Agents } from "./home/Agents";
 import type { Typed } from "./home/Ask";
 import { Closing, Footer } from "./home/Closing";
-import { COPY } from "./home/copy";
-import { Descent } from "./home/Descent";
+import { Experiment } from "./home/Experiment";
+import { Faq } from "./home/Faq";
 import { Bar, Hero } from "./home/Hero";
-import { Launch } from "./home/Launch";
-import { DepthGauge } from "./home/motion/DepthGauge";
-import { Notebook } from "./home/Notebook";
 import { Proof } from "./home/Proof";
-import { Replay } from "./home/Replay";
-import { Specimens } from "./home/Wall";
-import { Why } from "./home/Why";
+import { Question } from "./home/Question";
+import { Record } from "./home/Record";
+import { Stage } from "./home/Stage";
+import { Trails } from "./home/Trails";
 
-export function Home({ here, typed, labs, onStart, onDirect }: { here: number; typed: Typed; labs: ReactNode; onStart: (topic: string) => void; onDirect: (question: string) => void }) {
-  const [replay, setReplay] = useState(0);
+export function Home({ typed, labs, onStart, onDirect }: { typed: Typed; labs: ReactNode; onStart: (topic: string) => void; onDirect: (question: string) => void }) {
+  // Each press of "Watch one investigation" plays the replay from the start.
+  const [watch, setWatch] = useState(0);
+  const play = () => {
+    setWatch((n) => n + 1);
+    document.getElementById("replay")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  // A link from a report arrives with a section's name. The sections are drawn by script, so the browser's own jump
+  // can find nothing: land there once they exist, and once more when the fonts settle, unless the visitor has moved.
+  useEffect(() => {
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    let at = -1, live = true;
+    const land = () => {
+      if (!live || (at >= 0 && Math.abs(scrollY - at) > 1)) return;
+      target.scrollIntoView({ block: "start" });
+      at = scrollY;
+    };
+    const frame = requestAnimationFrame(land);
+    void document.fonts?.ready.then(land);
+    return () => { live = false; cancelAnimationFrame(frame); };
+  }, []);
   return (
     <div className="cross">
-      <Bar here={here} />
+      <Bar />
       <main>
-        <DepthGauge />
-        <Hero typed={typed} onStart={onStart} onDirect={onDirect} onWatch={() => setReplay(n => n + 1)} />
-        <section id="replay" tabIndex={-1} className="stage" aria-label="Replay of a real lab run">
-          <div className="in">
-            <Replay key={replay} title={COPY.replay.titlePrefix} states={COPY.replay.states} />
-            <p className="stage-caption">{COPY.replay.caption} <a className="more" href={EARWORM_EXAMPLE_URL}>Read this run’s report<i aria-hidden="true">›</i></a></p>
-          </div>
-          <Proof />
-        </section>
-        <Why onDirect={onDirect} />
-        <Descent />
-        <Notebook />
-        <Launch />
+        <Hero typed={typed} onStart={onStart} onDirect={onDirect} onWatch={play} />
+        <Stage watch={watch} />
+        <Proof />
+        <Question />
+        <Experiment />
         <Agents />
-        <Specimens onDirect={onDirect} />
-        <Access />
+        <Trails />
+        <Record />
+        <Faq />
         <Closing labs={labs} onStart={onStart} onDirect={onDirect} />
       </main>
       <Footer />
