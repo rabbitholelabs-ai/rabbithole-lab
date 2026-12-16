@@ -12,7 +12,7 @@
 
 /* The result, then the question the evidence points to. */
 .cross .tr-out { display:grid; gap:var(--sp-5); min-width:0; }
-.cross .tr-card { padding:var(--sp-5); border-radius:var(--r-3); background:var(--card); box-shadow:var(--lift-2); }
+.cross .tr-card { padding:var(--sp-5); border-radius:var(--r-3); background:var(--card); }
 .cross .tr-foot { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:var(--sp-3) var(--sp-5); }
 .cross .tr-next { display:grid; gap:var(--sp-1); min-width:0; }
 .cross .tr-q { font-family:var(--display); font-size:var(--fs-5); line-height:1.2; font-weight:500; letter-spacing:-.01em; color:var(--p-ink); text-wrap:balance; }

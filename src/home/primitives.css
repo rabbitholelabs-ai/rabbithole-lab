@@ -73,6 +73,8 @@
 .cross .btn.big { min-height:var(--tap); padding-inline:var(--sp-5); }
 .cross .btn.quiet { background:var(--quiet); color:var(--ink); box-shadow:none; } .cross .btn.quiet:hover { background:var(--quiet-hover); box-shadow:none; }
 .cross .sec.soil .btn.quiet { background:var(--soil-tint-strong); color:var(--cream); } .cross .sec.soil .btn.quiet:hover { background:color-mix(in srgb,var(--white) 20%,transparent); }
+/* On soil a button keeps its edge but casts no glow. */
+.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet),.cross :is(.sec.soil,.ag-terminal) .btn:not(.quiet):hover { box-shadow:var(--shadow-btn-flat); }
 /* A label that changes its words in place: both sit in one cell, so the control keeps its width. */
 .cross .swap { display:grid; justify-items:start; } .cross .swap>span { grid-area:1/1; } .cross .swap>[data-on=false] { visibility:hidden; }
 .cross .more { display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) 0; font-size:var(--fs-3); font-weight:500; color:var(--carrot-ink); text-decoration:none; }

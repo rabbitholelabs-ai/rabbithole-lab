@@ -16,7 +16,7 @@
 .cross .study-keep .btn { min-height:var(--tap); } .cross .study-keep .icon { width:18px; height:18px; }
 .cross .study-keep-note { font-size:var(--fs-2); line-height:1.4; color:var(--carrot-on-soil); }
 .cross .study-top :focus-visible { outline-color:var(--carrot-lit); }
-.cross .study-sum { padding:var(--sp-5); border-radius:var(--r-3); background:var(--card); box-shadow:var(--lift-2); }
+.cross .study-sum { padding:var(--sp-5); border-radius:var(--r-3); background:var(--card); }
 .cross .study-sum .result-number { font-size:var(--fs-7); }
 
 /* The body: a list of the parts that stays in view, and the parts. */
