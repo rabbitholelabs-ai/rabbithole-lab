@@ -32,10 +32,11 @@ export function Say({ who, name, note, children, className = "" }: { who: Speake
 
 /** The agent and the lab as two circles joined by an arrow, labelled with what travels. `back` points the arrow at the agent. */
 export function Call({ carries, back, agent = P.agent }: { carries: string; back?: boolean; agent?: string }) {
+  const [before, after = ""] = (back ? P.getsFrom : P.sendsTo).split("{what}");
   return (
     <p className={`call ${back ? "back" : ""}`}>
       <span className="call-end"><Face who="agent" /><b>{agent}</b></span>
-      <span className="call-wire"><span className="sr">{back ? P.getsFrom : P.sendsTo}</span><i>{carries}</i><b aria-hidden="true" /></span>
+      <span className="call-wire"><span className="sr"> {before.trim()} </span><i>{carries}</i><span className="sr"> {after.trim()} </span><b aria-hidden="true" /></span>
       <span className="call-end"><Face who="lab" /><b>{P.lab}</b></span>
     </p>
   );

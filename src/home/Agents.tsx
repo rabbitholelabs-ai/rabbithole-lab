@@ -67,7 +67,7 @@ const CHECKED = checked.ok ? [
 ].join("\n") : "";
 const ANSWER: Record<TabId, string> = { prompt: CHECKED, mcp: MCP_TOOLS.map((tool) => tool.name).join("\n"), sdk: CHECKED, curl: CHECKED };
 const TABS: CodeTab<TabId>[] = TAB_IDS.map((id) => ({
-  id, label: C.tabs[id], code: CODE[id], note: C.notes[id],
+  id, label: C.tabs[id], code: CODE[id], copy: C.copy[id], note: C.notes[id],
   answer: { title: C.answers[id].title, state: fill(C.answers[id].state, { n: MCP_TOOLS.length }), code: ANSWER[id] },
 }));
 

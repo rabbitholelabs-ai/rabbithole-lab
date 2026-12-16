@@ -105,7 +105,7 @@ function tint(code: string) {
   });
 }
 
-export type CodeTab<Id extends string = string> = { id: Id; label: string; code: string; note?: string; answer?: { title: string; state?: string; code: string } };
+export type CodeTab<Id extends string = string> = { id: Id; label: string; code: string; copy?: string; note?: string; answer?: { title: string; state?: string; code: string } };
 /** Tabbed code with a copy button, each example paired with what it answers with. Arrow keys move between tabs. The box keeps one height, so a tab never moves the page. */
 export function CodeTabs<Id extends string>({ tabs, label, selected, onSelect, idPrefix }: {
   tabs: CodeTab<Id>[]; label: string; selected: Id; onSelect: (id: Id) => void; idPrefix?: string;
@@ -129,7 +129,7 @@ export function CodeTabs<Id extends string>({ tabs, label, selected, onSelect, i
         <div role="tablist" aria-label={label} onKeyDown={move}>
           {tabs.map((t) => <button key={t.id} id={`${uid}-${t.id}`} role="tab" type="button" aria-selected={t.id === tab.id} aria-controls={panelId(t)} tabIndex={t.id === tab.id ? 0 : -1} onClick={() => onSelect(t.id)}>{t.label}</button>)}
         </div>
-        <CopyButton text={tab.code} label={`Copy the ${tab.label} example`} />
+        <CopyButton text={tab.code} label={tab.copy ?? `Copy the ${tab.label} example`} />
       </div>
       {/* Every example is laid out in the same cell, so the box keeps the height of the longest. */}
       <div className="panes">

@@ -79,8 +79,8 @@ export const COPY = {
     anyAgent: "Any MCP agent",
     calls: "Calls Rabbithole with the goal.",
     sends: { goal: "goal", question: "question", launch: "launch", result: "result" },
-    sendsTo: "sends to",
-    getsFrom: "receives from",
+    sendsTo: "sends the {what} to", // read aloud around the word on the wire: "Your agent sends the goal to Rabbithole"
+    getsFrom: "receives the {what} from",
     proposed: "Proposed test",
     struck: "Struck down",
     survived: "Survived",
@@ -194,12 +194,13 @@ export const COPY = {
     states: { result: "Result back", ready: "Question ready" },
     steps: { runs: "Run {n} of {n}", experiment: "{name} · {sample}", review: "Review finished" },
     times: { hours: "{hours} of compute", seconds: "{seconds} seconds of review" },
-    viewsLabel: "Show",
+    viewsLabel: "Choose a view",
     views: { chat: "Chat", list: "Investigations", connect: "Connect" },
     howTitle: "How to connect",
     choose: "Choose your app", // fixed, in scripts/browser_connector.py
     interfaces: "MCP · HTTP API · SDK",
     tabs: { prompt: "Prompt", mcp: "MCP", sdk: "SDK", curl: "cURL" }, // fixed, in scripts/browser_connector.py
+    copy: { prompt: "Copy the prompt", mcp: "Copy the MCP example", sdk: "Copy the SDK example", curl: "Copy the cURL example" },
     examplesLabel: "Ways to call Rabbithole",
     notes: {
       prompt: "Paste this into your agent once it is connected.",
@@ -380,7 +381,7 @@ type Shape = {
     columns: Record<"name" | "state" | "step", string>;
     states: Record<"result" | "ready", string>; steps: Record<"runs" | "experiment" | "review", string>; times: Record<"hours" | "seconds", string>;
     viewsLabel: string; views: Record<"chat" | "list" | "connect", string>; howTitle: string; choose: string; interfaces: string;
-    tabs: Record<"prompt" | "mcp" | "sdk" | "curl", string>; examplesLabel: string; prompt: string; notes: Record<"prompt" | "mcp" | "sdk" | "curl", string>;
+    tabs: Record<"prompt" | "mcp" | "sdk" | "curl", string>; copy: Record<"prompt" | "mcp" | "sdk" | "curl", string>; examplesLabel: string; prompt: string; notes: Record<"prompt" | "mcp" | "sdk" | "curl", string>;
     answers: Record<"prompt" | "mcp" | "sdk" | "curl", { title: string; state: string }>;
     agentBlock: { title: string; body: string; action: string };
   };

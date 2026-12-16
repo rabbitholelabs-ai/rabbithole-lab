@@ -84,7 +84,7 @@ function Review({ study, review }: { study: Study; review: Specimen | undefined 
       <p className="study-p">{lead} {ideaTally(review)} {fill(DOC.same, { checks: count(review.criteria.length) })}</p>
       {roundsOf(review).map((round) => (
         <div key={round.n} className="study-round">
-          <p className="study-round-head"><b>{fill(DOC.round, { n: round.n })}</b>{round.team.length > 0 && <span><i>{DOC.team}</i>{round.team.join(", ")}</span>}</p>
+          <p className="study-round-head"><b>{fill(DOC.round, { n: round.n })}</b>{round.team.length > 0 && <span><i>{DOC.team}</i><span className="sr">: </span>{round.team.join(", ")}</span>}</p>
           {round.ideas.map((idea) => <IdeaCard key={idea.id} idea={idea} review={review} />)}
           {round.n === after && (
             <div className="study-lessons">

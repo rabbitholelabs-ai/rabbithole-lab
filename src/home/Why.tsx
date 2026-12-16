@@ -87,7 +87,7 @@ function IdeaPane({ run, idea }: { run: Specimen; idea: Idea }) {
           {idea.why?.check === c.name && <p className="q-note">{idea.why.note}</p>}
         </div>
       ))}
-      {lesson && <p className="q-lesson"><span className="tag">{P.lesson}</span>{lesson}</p>}
+      {lesson && <p className="q-lesson"><span className="tag">{P.lesson}</span><span className="sr">: </span>{lesson}</p>}
       {won && (
         <dl className="q-prior">
           {prior && (
