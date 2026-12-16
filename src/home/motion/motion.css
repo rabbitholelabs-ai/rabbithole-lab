@@ -23,3 +23,12 @@
   98.4% { transform:translate(24.8px,22.9px) rotate(-4deg) translate(-24.8px,-22.9px) translate(26.5px,12px) rotate(9deg) translate(-26.5px,-12px); }
 }
 @keyframes mo-blink { 0%,95.5%,100% { transform:scaleY(1); } 97.7% { transform:scaleY(.12); } }
+/* Wherever the product is working, the digging rabbit digs: two strokes a second, soil flying out behind. In the replay
+   that is while it plays the dig (Stage.tsx marks the section moving only while it plays, on screen, in a visible tab).
+   At rest, paused and under reduced motion the diggers keep their still pose. A second is 5/12 of a loop. */
+.cross :where(.stage[data-moving] .b-dig[data-state=now] .rabbit[data-pose=digging]) { --dig:calc(var(--t-loop)*5/12); transform-origin:32% 92%; animation:mo-dig var(--dig) ease-in-out infinite; }
+.cross :where(.stage[data-moving] .b-dig[data-state=now] .rabbit[data-pose=digging] .dirt circle) { transform-box:fill-box; transform-origin:center; animation:mo-dirt var(--dig) ease-out infinite; }
+.cross :where(.stage[data-moving] .b-dig[data-state=now] .rabbit[data-pose=digging] .dirt circle:nth-child(2)) { animation-delay:calc(-.34*var(--dig)); }
+.cross :where(.stage[data-moving] .b-dig[data-state=now] .rabbit[data-pose=digging] .dirt circle:nth-child(3)) { animation-delay:calc(-.67*var(--dig)); }
+@keyframes mo-dig { 0%,50%,100% { transform:rotate(-2.5deg); } 25%,75% { transform:rotate(3deg) translateY(.5px); } }
+@keyframes mo-dirt { 0% { transform:translate(5px,3px) scale(.4); opacity:0; } 25% { opacity:1; } 100% { transform:translate(-3px,-6px) scale(1); opacity:0; } }
