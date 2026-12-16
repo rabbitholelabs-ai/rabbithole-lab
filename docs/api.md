@@ -193,7 +193,7 @@ The API also answers under `/api/v1/...` when reached through a proxy that forwa
 
 ### Replace a rejected connector key
 
-In **Connect your agent**, pick Claude, Cursor, Another app, or API & SDK. Claude has separate chat and CLI instructions. ChatGPT setup requires OAuth and is pending. The icons identify the client; choosing one does not sign you in. **Test connection** sends an authenticated MCP `tools/list` request. If the server rejects the credential, the page hides the displayed secret. Choose **Set up a replacement**, enter a key name and select **Create key**. Copy the new key to your agent’s private configuration and test it. Replacing the displayed key leaves any existing keys in your workspace under your control. Revoke the old key explicitly if it is still active. If the connection was interrupted, retry discovery with the displayed key.
+In **Connect your agent**, pick Claude, Cursor, Any MCP app, or API & SDK. Claude has separate chat and CLI instructions. ChatGPT setup requires OAuth and is pending. The icons identify the client; choosing one does not sign you in. **Test connection** sends an authenticated MCP `tools/list` request. If the server rejects the credential, the page hides the displayed secret. Choose **Set up a replacement**, enter a key name and select **Create key**. Copy the new key to your agent’s private configuration and test it. Replacing the displayed key leaves any existing keys in your workspace under your control. Revoke the old key explicitly if it is still active. If the connection was interrupted, retry discovery with the displayed key.
 
 ## Lifecycle
 
