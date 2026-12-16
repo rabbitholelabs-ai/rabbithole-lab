@@ -218,7 +218,7 @@ export function candidateGroups(r: Report): CandidateGroup[] {
 
 export const MARK = {
   pass: { symbol: "✓", word: "pass" },
-  fail: { symbol: "✕", word: "FAIL" },
+  fail: { symbol: "✕", word: "fail" },
   unknown: { symbol: "?", word: "unknown" },
 } as const;
 
@@ -262,19 +262,19 @@ export function candidateNote(candidate: Candidate, report: Report): string {
     `Hypothesis\n${candidate.hypothesis}`,
   ];
   if (prior.source) {
-    sections.push(`Closest prior work\n${prior.source.title}\n${prior.source.url}\n${prior.access}`);
+    sections.push(`Closest earlier work\n${prior.source.title}\n${prior.source.url}\n${prior.access}`);
     if (prior.finding) sections.push(`What the lab found in this source\n${prior.finding}`);
-    if (prior.difference) sections.push(`What this idea might add\n${prior.difference}`);
+    if (prior.difference) sections.push(`What this adds\n${prior.difference}`);
     if (prior.source.access === "metadata") sections.push("The difference still needs checking against the paper.");
   } else {
-    sections.push("Closest prior work\nThe report does not link a closest source.");
+    sections.push("Closest earlier work\nThe report does not link a closest source.");
   }
   if (test) {
     sections.push(`Proposed test\n${test.summary}`);
     if (test.setup && test.setup !== test.summary) sections.push(`Setup\n${test.setup}`);
-    if (test.baseline) sections.push(`Baseline\n${test.baseline}`);
+    if (test.baseline) sections.push(`Compared against\n${test.baseline}`);
     if (test.measurements.length) sections.push(`Measurements\n${test.measurements.join("\n")}`);
-    sections.push(`What would count against it\n${test.falsification || "The report does not specify a result."}`);
+    sections.push(`How to prove it wrong\n${test.falsification || "The report does not specify a result."}`);
   } else {
     sections.push("Proposed test\nThe report does not record an experiment for this idea.");
   }

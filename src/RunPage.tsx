@@ -185,10 +185,10 @@ function TestBody({ t, report }: { t: ProposedTest; report: Report }) {
     <>
       <p className="test-summary">{t.summary}</p>
       <dl className="test-grid">
-        <div><dt>Baseline or control</dt><dd>{t.baseline ?? <span className="none">Not specified</span>}</dd></div>
+        <div><dt>Compared against</dt><dd>{t.baseline ?? <span className="none">Not specified</span>}</dd></div>
         <div><dt>What to measure</dt><dd>{items(t.measurements, "Not specified")}</dd></div>
         <div><dt>Confounds to rule out</dt><dd>{items(t.confounds, "None listed")}</dd></div>
-        <div><dt>It would be wrong if</dt><dd>{t.falsification ?? <span className="none">Not specified</span>}</dd></div>
+        <div><dt>How to prove it wrong</dt><dd>{t.falsification ?? <span className="none">Not specified</span>}</dd></div>
         {t.missing.length > 0 && <div className="missing"><dt>Could not be specified</dt><dd>{items(t.missing, "")}</dd></div>}
         {t.datasets.length > 0 && <div><dt>Possible open data</dt><dd>{t.datasets.map((d) => <Cite key={d} id={d} report={report} />)}</dd></div>}
       </dl>
@@ -290,7 +290,7 @@ function PriorWork({ candidate, report }: { candidate: Candidate; report: Report
   return (
     <dl className="prior-comparison">
       <div>
-        <dt>Closest prior work</dt>
+        <dt>Closest earlier work</dt>
         <dd>
           <a href={source.url} target="_blank" rel="noreferrer">{source.title}{source.year && ` (${source.year})`}</a>
           <small>{access}</small>
@@ -298,7 +298,7 @@ function PriorWork({ candidate, report }: { candidate: Candidate; report: Report
         </dd>
       </div>
       <div>
-        <dt>What this idea might add</dt>
+        <dt>What this adds</dt>
         <dd>{difference || (source.access === "metadata"
           ? "The lab only inspected the citation details. The difference still needs checking."
           : "The review did not record a specific difference.")}</dd>
@@ -526,7 +526,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
                 <h3>Version {v.version}</h3>
                 {v.reason && <p className="reason">{v.reason}</p>}
                 <ul className="team">{v.team.map((t) => <li key={t.title}><b>{t.title}</b> <em>{SOURCE_LABEL[t.source]}: “{t.query}”</em><span>{t.brief}</span></li>)}</ul>
-                {v.lessons.length > 0 && <><h4>Rules it wrote for itself</h4><ul className="rules">{v.lessons.map((l) => <li key={l}>{l}</li>)}</ul><p className="fine">Later candidates were reviewed under these rules; that does not show the rules caused their outcomes.</p></>}
+                {v.lessons.length > 0 && <><h4>What the lab learned</h4><ul className="rules">{v.lessons.map((l) => <li key={l}>{l}</li>)}</ul><p className="fine">Later candidates were proposed with these lessons in hand; that does not show the lessons caused their outcomes.</p></>}
               </div>
             ))}
           </details>

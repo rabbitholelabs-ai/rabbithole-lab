@@ -258,7 +258,7 @@ export const COPY = {
       hypothesis: "Hypothesis",
       closest: "Closest earlier work",
       adds: "What this adds",
-      baseline: "Baseline",
+      baseline: "Compared against",
       falsify: "How to prove it wrong",
       result: "Experiment result",
       verdict: "Verdict",
