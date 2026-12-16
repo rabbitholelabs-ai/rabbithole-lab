@@ -1,5 +1,5 @@
 // The last section and the footer. The page closes the way it opens, with the goal box. Under it sit the visitor's own digs.
-import type { MouseEvent, ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { DOCS_API_BASE } from "../api";
 import { Icon } from "../brand/icons";
 import { EARWORM_EXAMPLE_URL } from "../example-route";
@@ -58,6 +58,26 @@ const TARGETS: Record<FooterLink, { href: string; out?: boolean }> = {
   "Your digs": { href: "#digs" },
 };
 
+/** The name, very large and faint, from rail to rail. In ems of the letters, which are 21% of the width: tracked −.03,
+ *  the baseline .728 down, and the box cut at .755, just under them, so the page ends there. Until its width is measured
+ *  it is drawn 1000 wide, the same shape; then in its own pixels, so the letters take the optical size of their real size. */
+function Wordmark() {
+  const ref = useRef<HTMLDivElement>(null), [wide, setWide] = useState(1000);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const sizes = new ResizeObserver(() => { const w = box.getBoundingClientRect().width; if (w) setWide(w); });
+    sizes.observe(box);
+    return () => sizes.disconnect();
+  }, []);
+  const em = wide * .21;
+  return (
+    <div ref={ref} className="footer-giant bleed" aria-hidden="true">
+      <svg viewBox={`0 0 ${wide} ${em * .755}`}><text x={wide / 2} y={em * .728} textAnchor="middle" fontSize={em} letterSpacing={em * -.03}>{COPY.nav.brand}</text></svg>
+    </div>
+  );
+}
+
 export function Footer() {
   // Back to the top of the page, with the address cleaned and the keyboard back on the brand.
   const toSurface = (e: MouseEvent) => {
@@ -92,6 +112,7 @@ export function Footer() {
           <p>{F.smallPrint}</p>
           <a className="footer-up" href="#top" onClick={toSurface}>{F.backToTop}<i aria-hidden="true">↑</i></a>
         </div>
+        <Wordmark />
       </div>
     </footer>
   );

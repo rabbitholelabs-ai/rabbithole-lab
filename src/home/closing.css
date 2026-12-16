@@ -28,9 +28,13 @@
 .cross .closing-runs .field .via { flex:none; padding:0 var(--sp-1); border:1px solid var(--hair-strong); border-radius:var(--r-0); font:inherit; color:var(--label); }
 .cross .closing-runs .field .fine { padding-top:var(--sp-2); font-size:var(--fs-2); line-height:1.45; color:var(--soft); }
 
-/* Footer: bedrock, the darkest band. */
-.cross .sec.soil.footer { background:linear-gradient(var(--s4),var(--s6)); border-top-color:var(--s2); --icon-glow:var(--carrot-lit); }
-.cross .sec.footer>.in { padding-bottom:var(--sp-5); }
+/* Footer: bedrock, the darkest band. The page ends on the wordmark's last line, so the band has no padding below it. */
+.cross .sec.soil.footer { background:linear-gradient(var(--s4),var(--s6) 78%); border-top-color:var(--s2); --icon-glow:var(--carrot-lit); }
+.cross .sec.footer>.in { padding-bottom:0; }
+/* The wordmark, very large and faint, from rail to rail. */
+.cross .footer-giant { margin-top:var(--sp-f1); pointer-events:none; user-select:none; }
+.cross .footer-giant svg { display:block; width:100%; height:auto; }
+.cross .footer-giant text { font-family:var(--display); font-weight:700; fill:color-mix(in srgb,var(--cream) 9%,transparent); }
 .cross .footer :focus-visible { outline-color:var(--carrot-lit); }
 .cross .footer-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,9fr); gap:var(--sp-6) var(--sp-f3); padding-block:var(--sp-5) var(--sp-6); }
 .cross .footer-brand { display:grid; align-content:start; gap:var(--sp-3); }
