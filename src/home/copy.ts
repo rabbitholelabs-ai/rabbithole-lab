@@ -161,7 +161,11 @@ export const COPY = {
     launch: "Launch the experiment",
     relaunch: "Launch again",
     needBudget: "Set a budget before you launch.",
+    budgetNumber: "Enter the budget as a number of dollars.",
+    budgetAbove: "Set a budget above $0.",
+    budgetCents: "Enter the budget in dollars and cents.",
     needHours: "This study needs at least {n} compute hours.",
+    hoursWhole: "Enter the compute hours as a whole number.",
     viewsLabel: "The launch step",
     planTab: "Proposed test",
     runTab: "The run",
@@ -367,7 +371,8 @@ type Shape = {
     closest: string; adds: string; realRuns: string;
   };
   experiment: Section & Record<
-    | "budgetLabel" | "budgetUnit" | "budgetHint" | "hoursLabel" | "hoursUnit" | "hoursHint" | "launch" | "relaunch" | "needBudget" | "needHours"
+    | "budgetLabel" | "budgetUnit" | "budgetHint" | "hoursLabel" | "hoursUnit" | "hoursHint" | "launch" | "relaunch"
+    | "needBudget" | "budgetNumber" | "budgetAbove" | "budgetCents" | "needHours" | "hoursWhole"
     | "viewsLabel" | "planTab" | "runTab" | "planWindow" | "runWindow" | "idle" | "live" | "done" | "elapsed" | "hoursShort" | "caps" | "skip", string
   >;
   agents: Section & {

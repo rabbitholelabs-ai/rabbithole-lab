@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "../brand/icons";
 import { COPY } from "./copy";
+import { type CapsProblem, readCaps } from "./caps";
 import { Checks, Clock, fill, historyLine, Methods, ResultCard, RunItem } from "./parts";
 import { Head, Section, useAwake, useInView, useMedia, usePrefersReducedMotion, Window } from "./primitives";
 import { ENCRYPTED, hoursNeeded, studyUrl, totalHours, totalHoursShort } from "./study";
@@ -25,13 +26,11 @@ const clock = (tick: number) => Math.round(study.runs.reduce((sum, run, k) => su
 
 type View = "plan" | "run";
 type Caps = { budget: string; hours: string };
-type Problem = { field: "budget" | "hours"; text: string };
-const amount = (text: string) => Number(text.replace(/,/g, "").trim() || NaN);
 
 export function Experiment() {
   const [budget, setBudget] = useState("");
   const [hours, setHours] = useState(String(NEED));
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<CapsProblem | null>(null);
   const [caps, setCaps] = useState<Caps | null>(null);
   const [tick, setTick] = useState<number | null>(null); // null is the finished run
   const [view, setView] = useState<View>("plan");
@@ -52,11 +51,10 @@ export function Experiment() {
   const on = (at: number) => tick === null || tick >= at;
   const launch = (event: FormEvent) => {
     event.preventDefault();
-    const spend = amount(budget), time = amount(hours);
-    const wrong: Problem | null = !(spend > 0) ? { field: "budget", text: C.needBudget } : !(time >= NEED) ? { field: "hours", text: fill(C.needHours, { n: NEED }) } : null;
-    setProblem(wrong);
-    if (wrong) { (wrong.field === "budget" ? budgetField : hoursField).current?.focus(); return; }
-    setCaps({ budget: spend.toLocaleString("en-US"), hours: time.toLocaleString("en-US") });
+    const read = readCaps(budget, hours, NEED);
+    if ("field" in read) { setProblem(read); (read.field === "budget" ? budgetField : hoursField).current?.focus(); return; }
+    setProblem(null);
+    setCaps({ budget: read.budget.toLocaleString("en-US"), hours: read.hours.toLocaleString("en-US") });
     setTick(reduced ? null : 0);
     setView("run");
     if (narrow) requestAnimationFrame(() => runPane.current?.focus());
@@ -93,7 +91,7 @@ export function Experiment() {
                     <span className="exp-label">{C.hoursLabel}</span>
                     <span className="exp-input">
                       <input ref={hoursField} name="hours" inputMode="numeric" autoComplete="off" value={hours} aria-invalid={problem?.field === "hours" || undefined} aria-describedby={note}
-                        onChange={(e) => { setHours(e.target.value.replace(/[^\d]/g, "")); setProblem(null); }} />
+                        onChange={(e) => { setHours(e.target.value.replace(/[^\d.,]/g, "")); setProblem(null); }} />
                       <i aria-hidden="true">{C.hoursUnit}</i>
                     </span>
                   </label>
