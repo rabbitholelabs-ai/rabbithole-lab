@@ -143,3 +143,17 @@
   .cross .stage-beats { display:grid; grid-template-columns:repeat(7,minmax(0,var(--sp-6))); justify-content:end; gap:1px; }
   .cross .stage-beats button { width:100%; height:var(--tap); border-radius:var(--r-1); }
 }
+/* A tablet held upright gives the caption its own line, as a phone does, so the bar keeps one height through the replay. */
+@media (min-width:761px) and (max-width:1080px) and (orientation:portrait) {
+  .cross .stage-bar { grid-template-columns:auto minmax(0,1fr); }
+  .cross .stage-caption { grid-column:1 / -1; grid-row:1; }
+  .cross .stage-beats { justify-self:end; }
+}
+/* A short screen keeps the bar small so the replay has room above it: a phone on its side, or a phone upright once its
+   browser bars are counted. The step's name stays in the dots and for screen readers; the caption is two lines. */
+@media (max-width:1080px) and (max-height:680px) {
+  .cross .stage-bar { padding-block:var(--sp-2); }
+  .cross .stage-caption { min-height:2.800em; font-size:var(--fs-2); }
+  .cross .stage-bar .stage-caption .tag { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .cross .stage-play { min-width:5.5em; padding-inline:var(--sp-2); } .cross .stage-play-long { display:none; } .cross .stage-play-short { display:inline; }
+}
