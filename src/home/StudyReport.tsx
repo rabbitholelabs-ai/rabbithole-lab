@@ -2,7 +2,7 @@
 // same order and the same words: the goal, the review, the question, the experiment, each run, the result, the run
 // history and what went back to the agent. Every fact comes from study.ts and the study's recorded review
 // (specimens.ts). A part the record does not hold is left out, so a shorter record makes a shorter report.
-import { type ReactNode, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../brand/icons";
 import { EARWORM_EXAMPLE_URL } from "../example-route";
 import { TopBar } from "../shell/TopBar";
@@ -189,15 +189,22 @@ function partsOf(study: Study): Part[] {
   return parts.filter((part): part is Part => Boolean(part));
 }
 
-/** The part being read: the last one whose heading has passed the upper third of the screen. */
+/** The part being read: the last one whose heading has passed the upper third of the screen. A part chosen in the
+ *  contents stays marked until the reader scrolls on from where it landed: a short part's heading can land above that
+ *  line together with the next one's, which would otherwise be marked instead. */
+const LEAVE = 48; // px of scrolling, from where a chosen part landed, that hands the mark back to the reading line
 function useCurrent(ids: string[]) {
   const [at, setAt] = useState(ids[0]);
+  const chosen = useRef<{ id: string; y: number } | null>(null);
   const key = ids.join(" ");
   useEffect(() => {
     const all = key.split(" ");
     let frame = 0;
     const read = () => {
       frame = 0;
+      const pick = chosen.current;
+      if (pick && (Number.isNaN(pick.y) || Math.abs(scrollY - pick.y) < LEAVE)) return setAt(pick.id);
+      chosen.current = null;
       const line = innerHeight * .34;
       let now = all[0];
       for (const id of all) if ((document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line) now = id;
@@ -211,7 +218,14 @@ function useCurrent(ids: string[]) {
     addEventListener("resize", on);
     return () => { cancelAnimationFrame(frame); removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, [key]);
-  return at;
+  // A link in the contents marks its part at once. The page lands there on the next frame, and the mark holds from that spot.
+  const choose = useCallback((id: string) => (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    chosen.current = { id, y: NaN };
+    setAt(id);
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (chosen.current?.id === id) chosen.current.y = scrollY; }));
+  }, []);
+  return [at, choose] as const;
 }
 
 /** The copy to keep. The button says when the download has started and keeps its width while it does. */
@@ -287,7 +301,7 @@ function Others({ study }: { study: Study }) {
 
 export function StudyReport({ study }: { study: Study }) {
   const parts = partsOf(study);
-  const at = useCurrent(parts.map((part) => part.id));
+  const [at, choose] = useCurrent(parts.map((part) => part.id));
   return (
     <div className="cross study">
       <TopBar links={[{ label: W.back, href: "/#record" }, { label: W.connect, href: "/#agents" }]} action={{ label: W.start, href: "/" }} />
@@ -310,7 +324,7 @@ export function StudyReport({ study }: { study: Study }) {
               <p className="tag">{W.contents}</p>
               <ol>
                 {parts.map((part, k) => (
-                  <li key={part.id}><a href={`#${part.id}`} aria-current={at === part.id ? "true" : undefined}><i aria-hidden="true">{two(k + 1)}</i>{part.title}</a></li>
+                  <li key={part.id}><a href={`#${part.id}`} aria-current={at === part.id ? "true" : undefined} onClick={choose(part.id)}><i aria-hidden="true">{two(k + 1)}</i>{part.title}</a></li>
                 ))}
               </ol>
             </nav>
