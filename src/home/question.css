@@ -21,7 +21,7 @@
   .cross .q-real { padding-top:0; border-top:0; }
   .cross .q-asked { font-size:var(--fs-4); line-height:1.25; }
 }
-/* A phone keeps the two steps and leaves the worked example to the replay and the report. */
+/* A phone keeps the two steps, with the worked example under the derived question as on a laptop. */
 @media (max-width:760px) {
   .cross .q-body { gap:var(--sp-3); }
   .cross .q-derive { gap:var(--sp-2); }
@@ -29,5 +29,4 @@
   .cross .q-said { gap:var(--sp-0); }
   .cross .q-goal { padding:var(--sp-1) var(--sp-3); }
   .cross .q-asked { font-size:var(--fs-3); font-weight:600; letter-spacing:0; }
-  .cross .q-eg { display:none; }
 }
