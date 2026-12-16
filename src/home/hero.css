@@ -71,7 +71,7 @@
 .cross .asker .go-dig:hover { background:var(--carrot-hover); } .cross .asker .go-dig:active { transform:scale(.985); } .cross .go-dig i { font-style:normal; }
 .cross .go-dig span { display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width var(--t-fast) var(--ease),opacity var(--t-fast),margin var(--t-fast) var(--ease); }
 .cross .go-dig[data-ready=true] span { max-width:5em; opacity:1; margin-right:var(--sp-2); }
-.cross .asker .note { min-height:calc(var(--sp-2) + 1.5em); margin:0; padding-top:var(--sp-2); text-align:center; font-size:var(--fs-2); line-height:1.5; color:var(--struck-ink); }
+.cross .asker .note { min-height:calc(var(--sp-2) + 1.5em); margin:0; padding-top:var(--sp-2); text-align:center; font-size:var(--fs-2); line-height:1.5; color:var(--carrot-ink); }
 /* Quiet ways in under the box. */
 .cross .ask-ways { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--sp-1) var(--sp-5); } .cross .asker:not(.big) .ask-ways { justify-content:flex-start; }
 .cross .ask-ways .more { font-size:var(--fs-2); color:var(--soft); } .cross .ask-ways .more:hover { color:var(--carrot-ink); } .cross .ask-ways .more:active { color:var(--ink); }

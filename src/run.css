@@ -154,10 +154,10 @@
 .launch-input input { appearance:textfield; } .launch-input input::-webkit-inner-spin-button,.launch-input input::-webkit-outer-spin-button { appearance:none; margin:0; }
 .launch-input i { font:400 var(--fs-2)/1.2 var(--mono); color:var(--soft); white-space:nowrap; }
 @media (hover:hover) { .launch-input:hover { border-color:var(--label); } }
-.launch-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); } .launch-input:has([aria-invalid=true]) { border-color:var(--struck); }
+.launch-input:focus-within { border-color:var(--carrot); box-shadow:var(--shadow-focus-field); } .launch-input:has([aria-invalid=true]) { border-color:var(--carrot-ink); }
 /* The hint and a problem take the same place, so the card keeps its height when one replaces the other. */
 .launch-says { display:grid; margin-top:var(--sp-3); } .launch-says>* { grid-area:1 / 1; } .launch-says [data-off] { visibility:hidden; }
-.launch-problem { font-size:var(--fs-2); line-height:1.45; font-weight:500; color:var(--struck-ink); }
+.launch-problem { font-size:var(--fs-2); line-height:1.45; font-weight:500; color:var(--carrot-ink); }
 .launch-go { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-5); margin-top:var(--sp-5); }
 .launch-caps { flex-wrap:wrap; gap:var(--sp-4) var(--sp-6); margin-top:var(--sp-5); } .launch .shell-link { text-wrap:balance; } .launch .shell-link:active { color:var(--ink); }
 
