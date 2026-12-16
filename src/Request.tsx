@@ -121,6 +121,8 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
     } finally { setBusy(false); }
   };
   const { will, wont } = willWont(card);
+  // The longest the first sentence can get: the card keeps room for it, so ticking a source never moves the buttons under it.
+  const room = willWont({ ...card, sources: [...SOURCES], max_cycles: CYCLES[CYCLES.length - 1], include_datasets: true }).will;
   const len = card.question.trim().length;
 
   return (
@@ -172,7 +174,7 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
       </div>
 
 
-      <div className="willwont"><p><b>What it will do.</b> {will}</p><p><b>What it won't.</b> {wont}</p></div>
+      <div className="willwont"><p><span><b>What it will do.</b> {will}</span><span className="willwont-room" aria-hidden="true"><b>What it will do.</b> {room}</span></p><p><b>What it won't.</b> {wont}</p></div>
 
       <section className="request-preview" aria-label="Request check">
         <button type="button" className="sbtn plain" onClick={checkPreview} disabled={busy || preview.status === "pending"}>

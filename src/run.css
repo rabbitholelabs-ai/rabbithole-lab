@@ -38,6 +38,8 @@
 @media (hover:hover) { .request .source-preset:hover { border-color:var(--carrot); color:var(--carrot-ink); } } .request .source-preset:active { transform:scale(.985); }
 /* What it will and will not do: two cells divided by a hairline */
 .willwont { display:grid; grid-template-columns:1fr 1fr; margin:var(--sp-6) 0 0; border:1px solid var(--hair); border-radius:var(--r-2); background:var(--paper); font-size:var(--fs-2); line-height:1.5; color:var(--soft); } .willwont p { padding:var(--sp-4) var(--sp-4); text-wrap:pretty; } .willwont p+p { border-left:1px solid var(--hair); } .willwont b { color:var(--ink); font-weight:600; }
+/* The first sentence changes with the choices above. Its cell keeps the room its longest wording needs, so the buttons under it stay put. */
+.willwont p:first-child { display:grid; } .willwont p:first-child>span { grid-area:1/1; } .willwont-room { visibility:hidden; }
 .problems { margin:var(--sp-5) 0 0; padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-6); border-radius:var(--r-2); background:var(--carrot-soft); color:var(--carrot-ink); font-size:var(--fs-3); line-height:1.5; } div.problems { padding-left:var(--sp-4); } .problems li { list-style:disc; } .problems p+p { margin-top:var(--sp-2); }
 .problems .inline { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .request-preview { margin-top:var(--sp-6); padding-top:var(--sp-5); border-top:1px solid var(--hair); } .request-preview .hint { margin-top:var(--sp-3); }
