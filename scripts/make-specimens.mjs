@@ -40,7 +40,9 @@ function specimen({ slug, field, curiosity, report: r, started, finished }) {
   return {
     slug, field, curiosity, question: r.question.original, ranOn: started.slice(0, 10),
     seconds: Math.round((Date.parse(finished) - Date.parse(started)) / 1000), costUsd: usage.estimated_cost_usd,
-    searches: usage.searches, sources: r.sources.length, cycles: r.execution.cycles_run,
+    // The sources the report says it inspected. A v1 report stores every source it inspected, so this equals
+    // r.sources.length there; the earworm sample stores only the 13 it cites but inspected 101, as its report says.
+    searches: usage.searches, sources: r.coverage.sources_inspected, cycles: r.execution.cycles_run,
     criteria: r.review_contract.criteria.map((k) => ({ id: k.id, name: k.name, question: k.question })),
     team: r.strategy_history.map((s) => s.team.map((t) => t.title)), lessons: r.strategy_history.flatMap((s) => s.lessons ?? []),
     ideas,
