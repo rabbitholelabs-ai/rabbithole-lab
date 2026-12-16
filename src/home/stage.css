@@ -96,9 +96,9 @@
 .cross .stage-caption { display:grid; align-content:center; gap:var(--sp-0); min-height:4.200em; font-size:var(--fs-3); line-height:1.4; color:var(--ink); text-wrap:pretty; }
 /* The caption belongs to the page, not to the drawing above it, so its label keeps the page's label size. */
 .cross .stage-bar .stage-caption .tag { font-size:var(--fs-2); color:var(--carrot-ink); }
-.cross .stage-play { display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--tap); min-width:10.5em; padding:0 var(--sp-4); border-radius:var(--r-2); background:var(--ink); color:var(--cream); font-size:var(--fs-3); font-weight:600; white-space:nowrap; transition:background var(--t-fast),transform var(--t-press); }
+.cross .stage-play { display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--tap); min-width:10.5em; padding:0 var(--sp-5); border-radius:var(--r-2); background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); font-size:var(--fs-3); font-weight:600; white-space:nowrap; transition:background var(--t-fast),transform var(--t-press); }
 .cross .stage-play:hover { background:var(--s1); } .cross .stage-play:active { transform:scale(.985); }
-.cross .stage-play svg { width:14px; height:14px; fill:currentColor; } .cross .stage-play-short { display:none; }
+.cross .stage-play svg { width:16px; height:16px; fill:currentColor; } .cross .stage-play-short { display:none; }
 .cross .stage-beats { display:flex; gap:var(--sp-1); }
 /* The button is the target; the circle inside it is the dot. */
 .cross .stage-beats button { display:grid; place-items:center; width:var(--sp-6); height:var(--sp-6); border-radius:var(--r-round); }
