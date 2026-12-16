@@ -157,6 +157,11 @@
   .cross .stage-bar .stage-caption .tag { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .cross .stage-play { min-width:5.5em; padding-inline:var(--sp-2); } .cross .stage-play-long { display:none; } .cross .stage-play-short { display:inline; }
 }
+/* Below 375px a caption can take a third line, so the narrowest phones keep room for it and close the rows up instead. */
+@media (max-width:480px) and (max-height:680px) {
+  .cross .stage-bar { row-gap:var(--sp-1); }
+  .cross .stage-caption { min-height:4.200em; }
+}
 /* On a touch screen every step is a full-height target at any width. */
 @media (pointer:coarse) {
   .cross .stage-beats button { height:var(--tap); }
