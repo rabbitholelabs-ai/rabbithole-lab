@@ -36,7 +36,7 @@ export const COPY = {
     secondary: "Connect your agent", // fixed, and the only link on the page with this name
     ask: {
       label: "What is your goal?", // fixed
-      modes: { guided: "Guided dig", direct: "I already have a precise question" }, // direct is fixed
+      modes: { direct: "I already have a precise question" }, // fixed
       submit: "Dig in",
       tooShort: "Enter at least three characters to start.",
     },
@@ -76,7 +76,6 @@ export const COPY = {
     you: "You",
     agent: "Your agent",
     lab: "Rabbithole",
-    anyAgent: "Any MCP agent",
     calls: "Calls Rabbithole with the goal.",
     sends: { goal: "goal", question: "question", launch: "launch", result: "result" },
     sendsTo: "sends the {what} to", // read aloud around the word on the wire: "Your agent sends the goal to Rabbithole"
@@ -109,7 +108,6 @@ export const COPY = {
     resultLabel: "Result",
     history: "Run history",
     historyLine: "One launch, {runs} runs, {hours} of compute. No new prompts, no manual restarts.",
-    verdict: { pass: "Passes", fail: "Fell short", unclear: "Unclear" },
     report: "Open the full report",
     hardware: "Rabbithole’s own hardware",
     input: "One encrypted input",
@@ -351,17 +349,17 @@ type Shape = {
   nav: { brand: string; stage: string; label: string; links: Of<{ id: NavId; label: string }, 5>; cta: string; menu: Record<"title" | "open" | "close" | "setup" | "skip" | "top", string> };
   hero: {
     h1: Heading; lead: string; watch: string; secondary: string;
-    ask: { label: string; modes: { guided: string; direct: string }; submit: string; tooShort: string };
+    ask: { label: string; modes: { direct: string }; submit: string; tooShort: string };
   };
   stage: {
     label: string; window: string; rest: string; play: string; playShort: string; pause: string; again: string; next: string; nextShort: string; beatsLabel: string; beat: string;
     step: string; whole: string; surface: string; soil: string; deep: string; beats: Of<{ id: BeatId; name: string; caption: string }, 7>;
   };
   parts: Record<
-    | "you" | "agent" | "lab" | "anyAgent" | "calls" | "reviewed" | "reviewedSources" | "derived" | "questionLabel" | "checksLabel" | "methodsLabel" | "constantLabel" | "exampleLabel"
+    | "you" | "agent" | "lab" | "calls" | "reviewed" | "reviewedSources" | "derived" | "questionLabel" | "checksLabel" | "methodsLabel" | "constantLabel" | "exampleLabel"
     | "budget" | "hours" | "approved" | "launch" | "launched" | "running" | "oneClick" | "waiting" | "run" | "hoursEach" | "saw" | "changed" | "because" | "resultLabel"
     | "history" | "historyLine" | "report" | "hardware" | "input" | "stops" | "next" | "sendsTo" | "getsFrom" | "proposed" | "struck" | "survived" | "lesson", string
-  > & { sends: Record<"goal" | "question" | "launch" | "result", string>; verdict: Record<"pass" | "fail" | "unclear", string> };
+  > & { sends: Record<"goal" | "question" | "launch" | "result", string> };
   proof: Record<"indexes" | "sources" | "apps" | "connections", string>;
   question: Section & {
     from: string; to: string; lab: string; listHeading: string; ideasLabel: string;

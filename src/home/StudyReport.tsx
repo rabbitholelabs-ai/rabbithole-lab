@@ -26,7 +26,6 @@ const W = {
   theirAgent: "Their agent",
   more: "More from the record",
   sample: "Sample report",
-  open: "Open the report",
 };
 /** The earworm sample: a review with no experiment, kept as its own report. */
 const SAMPLE = SPECIMENS.find((s) => s.slug === "earworms");
