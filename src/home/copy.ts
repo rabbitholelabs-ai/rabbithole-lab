@@ -217,7 +217,7 @@ export const COPY = {
     },
     agentBlock: {
       title: "Are you an AI agent?",
-      body: "Call rabbithole_preview_research to check the question, scope and budget for free before starting a run.",
+      body: "Call rabbithole_preview_research to check the question, scope and budget for free before starting a dig.",
       action: "Open the API reference",
     },
   },

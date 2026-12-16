@@ -55,8 +55,8 @@ const param = (k: string) => new URLSearchParams(location.search).get(k);
 // Words the inner screens add around the existing ones.
 const WORDS = {
   surface: "Back to the surface", dig: "Start a dig",
-  request: "Your request", guided: "Guided start", lab: "Public lab", earlier: "Your earlier labs",
-  openingRun: "Opening the run", openingRequest: "Opening your request", openingGuide: "Opening the guided start", openingLab: "Opening the lab",
+  request: "Your request", guided: "Guided start", lab: "Public lab", earlier: "Your earlier digs",
+  openingRun: "Opening the dig", openingRequest: "Opening your request", openingGuide: "Opening the guided start", openingLab: "Opening the lab",
   down: "Could not open the lab", downWhy: "The lab did not answer. Check your connection and try again.", again: "Try again",
 };
 
@@ -75,7 +75,7 @@ function route(): { dig: string | null; run: string | null; card: Composing | nu
   const topic = (param("start") ?? "").trim().slice(0, 120);
   return { dig, run, card, draft: inner && !card && topic.length >= 3 ? { crumbs: [topic], writing: false } : null };
 }
-const LEGACY_MINE = "Saved to this browser. Anyone with a lab's link can view these labs.";
+const LEGACY_MINE = "Saved to this browser. Anyone with a dig's link can view these digs.";
 
 function App() {
   const [first] = useState(route);
@@ -214,8 +214,8 @@ function App() {
   const home = () => go(null);
   const surface: BarLink = { label: WORDS.surface, href: "/", onClick: inPage(home) };
   const startDig: BarLink = { label: WORDS.dig, href: "/", onClick: inPage(() => { home(); setTimeout(() => document.getElementById("topic")?.focus(), 80); }) };
-  // The visitor's runs are listed in the homepage's Your digs section, which is always there; the homepage lands on it.
-  const yourRuns: BarLink = { label: "Your runs", href: "/#digs", onClick: inPage(() => { home(); history.replaceState(null, "", "/#digs"); }) };
+  // The visitor's digs are listed in the homepage's Your digs section, which is always there; the homepage lands on it.
+  const yourRuns: BarLink = { label: "Your digs", href: "/#digs", onClick: inPage(() => { home(); history.replaceState(null, "", "/#digs"); }) };
   // While the report's code arrives the page already looks like the report opening: the same bar, the same line.
   // Each screen past the homepage is guarded: if its code does not arrive, it says so rather than leaving the page blank.
   const at = location.search;
@@ -235,7 +235,7 @@ function App() {
           <section className="ask compose-intro">
             <p className="shell-depth"><b>[ 00 M ]</b><i>·</i>{WORDS.request}</p>
             <h1 ref={(title) => { if (title && toTitle.current) { toTitle.current = false; moveFocus(title); } }} tabIndex={-1}>{card.labName ? "Check your request" : "Ask it precisely"}</h1>
-            <p className="lede">{card.labName ? "Edit the question, scope, sources and limits before you start the run." : "Write your question, choose what to include or leave out, then set your spending cap."}</p>
+            <p className="lede">{card.labName ? "Edit the question, scope, sources and limits before you start the dig." : "Write your question, choose what to include or leave out, then set your spending cap."}</p>
             <RequestHelp onBack={home} />
           </section>
           <section className="compose-card"><RequestCard key={card.key} initial={card.card} labName={card.labName} onStarted={goRun} /></section>

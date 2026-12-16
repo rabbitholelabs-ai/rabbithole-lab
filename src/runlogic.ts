@@ -103,7 +103,7 @@ export function willWont(c: Card): { will: string; wont: string } {
   const cycles = c.max_cycles === 1 ? "one cycle" : `up to ${c.max_cycles} cycles`;
   return {
     will: `It will search ${sources} for titles and abstracts, propose competing hypotheses, try to knock each one down against fixed review criteria, and propose a test, over ${cycles}${c.include_datasets ? ", and look for datasets on DataCite for proposed tests" : ""}. It stops at an estimated ${money(c.max_cost_usd)}.`,
-    wont: "It won't read full texts or show the run to anyone else, and it won't run a proposed test until you approve its budget and compute hours on the report. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
+    wont: "It won't read full texts or show the dig to anyone else, and it won't run a proposed test until you approve its budget and compute hours on the report. A candidate that passes has cleared AI review checks against the abstracts found, nothing more.",
   };
 }
 
@@ -163,10 +163,10 @@ const PHASE_TEXT: Record<Phase, string> = {
 export const STOP_REASON: Record<StopReason, string> = {
   objective_met: "A candidate passed every review check, so the lab stopped.",
   cycle_limit: "Every planned cycle ran and no candidate passed every review check.",
-  budget_limit: "The run reached its spending or search cap.",
-  deadline: "The run reached its time limit.",
-  user_cancelled: "The run was cancelled from this account.",
-  needs_clarification: "The question was too ambiguous to plan. Answer the questions below and start a new run.",
+  budget_limit: "The dig reached its spending or search cap.",
+  deadline: "The dig reached its time limit.",
+  user_cancelled: "The dig was cancelled from this account.",
+  needs_clarification: "The question was too ambiguous to plan. Answer the questions below and start a new dig.",
   policy_refusal: "The lab does not research this kind of request.",
   insufficient_evidence: "The searches worked, but too little relevant evidence came back to judge.",
   provider_failure: "Essential search or model providers stayed unavailable.",
@@ -381,9 +381,9 @@ const SITE = "Rabbithole", TITLE_LENGTH = 60;
 
 /** What the tab says for a run: its question once it has loaded, cut at a word near 60 characters. */
 export function runTitle(state: { question?: string | null; missing?: boolean }): string {
-  if (state.missing) return `Run not found | ${SITE}`;
+  if (state.missing) return `Dig not found | ${SITE}`;
   const chars = Array.from((state.question ?? "").replace(/\s+/g, " ").trim());
-  if (!chars.length) return `Research run | ${SITE}`;
+  if (!chars.length) return `Dig | ${SITE}`;
   if (chars.length <= TITLE_LENGTH) return `${chars.join("")} | ${SITE}`;
   const head = chars.slice(0, TITLE_LENGTH + 1).join(""), space = head.lastIndexOf(" ");
   const kept = space >= TITLE_LENGTH / 2 ? head.slice(0, space) : chars.slice(0, TITLE_LENGTH).join("");
@@ -468,7 +468,7 @@ export function snippets(apiBase: string) {
 
 /** The alpha's limits, stated from the contract so the page cannot drift from the service. */
 export const ALPHA_LIMITS = [
-  `Each run is capped at ${money(LIMITS.max_cost_usd.max)} (default ${money(LIMITS.max_cost_usd.default)}) and ${LIMITS.max_cycles.max} cycles; an account can spend ${money(SERVICE_DEFAULTS.workspace_daily_usd)} a day and run ${SERVICE_DEFAULTS.max_active_runs_per_workspace} at once.`,
-  "Runs are private to the account that started them. Runs your agent starts appear under Your runs here.",
+  `Each dig is capped at ${money(LIMITS.max_cost_usd.max)} (default ${money(LIMITS.max_cost_usd.default)}) and ${LIMITS.max_cycles.max} cycles; an account can spend ${money(SERVICE_DEFAULTS.workspace_daily_usd)} a day and run ${SERVICE_DEFAULTS.max_active_runs_per_workspace} at once.`,
+  "Digs are private to the account that started them. Digs your agent starts appear under Your digs here.",
   "Evidence is titles and abstracts only, and every cost shown is an estimate.",
 ];

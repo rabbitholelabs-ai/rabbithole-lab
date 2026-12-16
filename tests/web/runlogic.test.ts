@@ -65,7 +65,7 @@ test("the will and won't line reflects the card", () => {
   assert.match(w.will, /one cycle/);
   assert.match(w.will, /datasets on DataCite/);
   assert.match(w.will, /\$0\.25/);
-  assert.match(w.wont, /won't read full texts or show the run to anyone else/);
+  assert.match(w.wont, /won't read full texts or show the dig to anyone else/);
   // The experiment is part of the product: it waits for the person's approval, and the card says so plainly.
   assert.match(w.wont, /won't run a proposed test until you approve its budget and compute hours/);
   assert.doesNotMatch(w.wont, /run experiments|not run|preview|simulated/i);
@@ -111,7 +111,7 @@ test("every stop reason has a plain sentence, and the status line uses it", () =
   for (const r of STOP_REASONS) assert.ok(STOP_REASON[r].length > 10, r);
   assert.equal(stopReasonText(null, "cancelled"), STOP_REASON.user_cancelled);
   assert.equal(stopReasonText(null, "completed"), "");
-  assert.equal(statusLine(run({ status: "stopped", stop_reason: "budget_limit" })), "Stopped. The run reached its spending or search cap.");
+  assert.equal(statusLine(run({ status: "stopped", stop_reason: "budget_limit" })), "Stopped. The dig reached its spending or search cap.");
   assert.match(statusLine(run({ status: "running", phase: "reviewing", cycle: 2 })), /Reviewing each candidate.*cycle 2 of 3/);
   assert.match(statusLine(run({ status: "cancelling" })), /No new paid work/);
 });
@@ -266,6 +266,6 @@ test("the tab names the run by its question, cut at a word near 60 characters", 
   assert.equal(runTitle({ question: `${"a".repeat(54)}, why? ${"b".repeat(30)}` }), `${"a".repeat(54)}, why… | Rabbithole`);
   assert.equal(runTitle({ question: "x".repeat(90) }), `${"x".repeat(60)}… | Rabbithole`);
   assert.equal(runTitle({ question: "🐇".repeat(70) }), `${"🐇".repeat(60)}… | Rabbithole`);
-  assert.equal(runTitle({ question: q, missing: true }), "Run not found | Rabbithole");
-  for (const question of [undefined, null, "", "   "]) assert.equal(runTitle({ question }), "Research run | Rabbithole");
+  assert.equal(runTitle({ question: q, missing: true }), "Dig not found | Rabbithole");
+  for (const question of [undefined, null, "", "   "]) assert.equal(runTitle({ question }), "Dig | Rabbithole");
 });

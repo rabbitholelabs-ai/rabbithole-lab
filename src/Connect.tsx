@@ -16,10 +16,10 @@ import { checkAgentConnection, type ConnectionResult } from "./agentConnection";
 
 const TOOL_SAYS: Record<string, string> = {
   rabbithole_preview_research: "Check a request for free",
-  rabbithole_start_research: "Start a bounded investigation",
+  rabbithole_start_research: "Start a dig",
   rabbithole_get_run: "Check progress, limits and spend",
   rabbithole_get_result: "Get the report and its sources",
-  rabbithole_cancel_run: "Stop a run",
+  rabbithole_cancel_run: "Stop a dig",
 };
 
 const APPS = [

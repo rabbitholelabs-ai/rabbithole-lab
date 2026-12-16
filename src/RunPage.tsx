@@ -165,15 +165,15 @@ function Cancel({ run, source, onDone }: { run: RunView; source: Source; onDone:
   const yes = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (asking) yes.current?.focus(); }, [asking]);
   if (run.status === "cancelling") return <p className="cancel-note">Cancelling. No new paid work will start.</p>;
-  if (!asking) return <button type="button" className="sbtn on-soil danger" onClick={() => setAsking(true)}>Cancel run</button>;
+  if (!asking) return <button type="button" className="sbtn on-soil danger" onClick={() => setAsking(true)}>Cancel dig</button>;
   const go = async () => {
     setBusy(true); setErr("");
     try { onDone(await source.cancel()); setAsking(false); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
     <div className="confirm" role="group" aria-label="Confirm cancellation">
-      <p>Stop this run? No new paid work starts after this; calls already in flight may still be charged. A partial report is kept if there is useful evidence.</p>
-      <div><button ref={yes} type="button" className="sbtn danger-solid" onClick={go} disabled={busy}>{busy ? "Cancelling" : "Yes, cancel the run"}</button><button type="button" className="sbtn on-soil" onClick={() => setAsking(false)}>Keep it running</button></div>
+      <p>Stop this dig? No new paid work starts after this; calls already in flight may still be charged. A partial report is kept if there is useful evidence.</p>
+      <div><button ref={yes} type="button" className="sbtn danger-solid" onClick={go} disabled={busy}>{busy ? "Cancelling" : "Yes, cancel the dig"}</button><button type="button" className="sbtn on-soil" onClick={() => setAsking(false)}>Keep it running</button></div>
       {err && <p className="field-error" role="alert">{err}</p>}
     </div>
   );
@@ -324,7 +324,7 @@ function CandidateCard({ c, report, open, focused }: { c: Candidate; report: Rep
             </li>
           ))}
         </ul>
-      ) : <p className="none">Not reviewed: the run stopped before this candidate was reviewed.</p>}
+      ) : <p className="none">Not reviewed: the dig stopped before this candidate was reviewed.</p>}
       {!focused && <PriorWork candidate={c} report={report} />}
       {c.counterevidence.length > 0 && <div className="counter"><h4>Counterevidence and open questions</h4><ul>{c.counterevidence.map((x) => <li key={x}>{x}</li>)}</ul></div>}
       {c.supporting.length > 0 && <details className="links"><summary>Evidence linked to this candidate ({c.supporting.length})</summary><ul>{c.supporting.map((l) => <li key={l.source_id + l.reason}><Cite id={l.source_id} report={report} /> <em>{l.stance}</em> {l.reason}</li>)}</ul></details>}
@@ -361,17 +361,17 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
   const question = run?.question;
   useEffect(() => { if (!sample) document.title = runTitle({ question, missing }); }, [sample, question, missing]);
 
-  // The same bar as the homepage. A sample report links back to where it was opened from; a private run to the account's runs,
+  // The same bar as the homepage. A sample report links back to where it was opened from; a private dig to the account's digs,
   // in the homepage's Your digs section, which is always there. The homepage lands on the section its address names.
   const toRuns = inPage(() => { onHome(); history.replaceState(null, "", "/#digs"); });
   const toAsk = inPage(() => { onHome(); setTimeout(() => document.getElementById("topic")?.focus(), 80); });
-  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your runs", href: "/#digs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
+  const links: BarLink[] = [sample ? { label: "Back to homepage", href: "/#get-title" } : { label: "Your digs", href: "/#digs", onClick: toRuns }, { label: "Connect your agent", href: "/#agents" }];
   const header = <TopBar onHome={onHome} links={links} action={{ label: "Start a dig", href: "/", onClick: sample ? undefined : toAsk }} />;
 
   if (missing) return (
     <div className="shell">{header}
       <main className="runpage">
-        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This run is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Runs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to Rabbithole</button></div></div></section>
+        <section className="rp-head"><div className="shell-in rp-in rp-state"><h1>This dig is private to the account that started it.</h1><p className="lede">If you started it, open it in the browser you used, or through the API key of that account. Digs are never public.</p><div className="actions"><button className="sbtn" onClick={onHome}>Back to Rabbithole</button></div></div></section>
       </main>
     </div>
   );
@@ -383,7 +383,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             <h1>Waiting to reconnect</h1>
             <p className="trouble" role="alert">{trouble}</p>
             <div className="actions"><button type="button" className="sbtn on-soil" onClick={kick}>Try again</button></div>
-          </> : <Working>Opening the run</Working>}
+          </> : <Working>Opening the dig</Working>}
         </div></section>
       </main>
     </div>
@@ -409,7 +409,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
       <section className={`rp-head ${run.status}`} aria-labelledby="rp-q">
         <div className="shell-in rp-in">
           {/* The words are unchanged; the first three are set as a bracketed label. */}
-          <p className="kicker">{sample ? <b>Public lab example</b> : <><b>Private research run</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
+          <p className="kicker">{sample ? <b>Public lab example</b> : <><b>Private dig</b><span className="sr">, </span><span>started {CLIENT[run.client] ?? `from ${run.client}`} on {when(run.created_at)}</span></>}</p>
           <h1 id="rp-q">{run.question}</h1>
           <p className="status-line" role="status" aria-live="polite"><span className={`pill-status ${run.status}`}>{STATUS_LABEL[run.status]}</span>{statusDetail(run)}</p>
           <Steps run={run} events={events} />
@@ -446,14 +446,14 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
           </> : active ? <>
             <p className="stamp pending">No assessment yet</p>
             <h2 id="rp-assess" className="sr">Assessment</h2>
-            <p className="summary">{run.summary ?? "The lab is working. The report appears here when the run finishes."}</p>
+            <p className="summary">{run.summary ?? "The lab is working. The report appears here when the dig finishes."}</p>
             <ul className="sofar" aria-label="So far">
               <li><b>{so.searches}</b> searches{so.failed > 0 && `, ${so.failed} failed`}</li>
               <li><b>{so.proposed}</b> candidates proposed</li>
               <li><b>{so.reviewed}</b> reviewed, {so.passed} passed</li>
               <li><b>{so.revisions}</b> strategy revisions</li>
             </ul>
-            <p className="fine">It runs in the background. You can close this tab; the run stays under Your runs.</p>
+            <p className="fine">It runs in the background. You can close this tab; the dig stays under Your digs.</p>
           </> : <>
             <p className="stamp none">{run.report_completeness === "none" || noReport ? "No report" : trouble ? "Waiting to reconnect" : "Loading the report"}</p>
             <h2 id="rp-assess" className="sr">Assessment</h2>
@@ -504,7 +504,7 @@ export function RunPage({ id, onHome, onNewRequest, sample = false }: { id: stri
             <div className="fact">
               <h2>Why it stopped</h2>
               <p>{stopReasonText(report.execution.stop_reason, report.execution.status)}</p>
-              <p className="fine">{report.execution.completeness === "full" ? "Full report: the requested, bounded assessment finished. That does not mean the literature search was exhaustive." : report.execution.completeness === "partial" ? "Partial report: what the run had established before it stopped." : "No report."} {report.execution.cycles_run} {report.execution.cycles_run === 1 ? "cycle" : "cycles"} ran.</p>
+              <p className="fine">{report.execution.completeness === "full" ? "Full report: the requested, bounded assessment finished. That does not mean the literature search was exhaustive." : report.execution.completeness === "partial" ? "Partial report: what the dig had established before it stopped." : "No report."} {report.execution.cycles_run} {report.execution.cycles_run === 1 ? "cycle" : "cycles"} ran.</p>
             </div>
             <div className="fact">
               <h2>Limitations</h2>
