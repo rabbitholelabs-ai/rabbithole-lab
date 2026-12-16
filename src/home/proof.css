@@ -29,3 +29,6 @@
   .cross a.proof-name b { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .cross a.proof-name img { width:24px; height:24px; }
 }
+@media (pointer:coarse) {
+  .cross a.proof-name { min-height:var(--tap); }
+}

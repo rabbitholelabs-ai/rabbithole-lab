@@ -76,3 +76,8 @@
   .cross .footer-col li a { min-height:var(--tap); }
   .cross .footer-up { min-height:var(--tap); }
 }
+/* On a touch screen the footer's links are thumb-sized at any width, the short ones too. */
+@media (pointer:coarse) {
+  .cross .footer-col li a { min-height:var(--tap); min-width:var(--tap); }
+  .cross .footer-up { min-height:var(--tap); }
+}

@@ -64,3 +64,8 @@
   /* The replay above already says how long the three runs took. */
   .cross .exp-foot>p { display:none; }
 }
+/* On a touch screen the switch and the two fields are thumb-sized at any width. */
+@media (pointer:coarse) {
+  .cross .exp-switch button { min-height:var(--tap); }
+  .cross .exp-input input { height:var(--tap); }
+}

@@ -157,3 +157,7 @@
   .cross .stage-bar .stage-caption .tag { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .cross .stage-play { min-width:5.5em; padding-inline:var(--sp-2); } .cross .stage-play-long { display:none; } .cross .stage-play-short { display:inline; }
 }
+/* On a touch screen every step is a full-height target at any width. */
+@media (pointer:coarse) {
+  .cross .stage-beats button { height:var(--tap); }
+}

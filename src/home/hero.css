@@ -97,3 +97,7 @@
   .cross .bar .brand small { display:none; }
   .cross .bar-cta { padding-inline:var(--sp-3); }
 }
+/* On a touch screen the bar's brand and start button are thumb-sized at any width. */
+@media (pointer:coarse) {
+  .cross .bar .brand,.cross .bar-cta { min-height:var(--tap); }
+}

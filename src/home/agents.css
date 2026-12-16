@@ -183,3 +183,7 @@
   .cross .ag-key-form { padding:var(--sp-3) var(--sp-2) var(--sp-2) var(--sp-4); gap:var(--sp-0) var(--sp-3); } .cross .ag-key-form label { flex-basis:100%; } .cross .ag-key-form input { min-width:0; }
   .cross .ag-closed { grid-template-columns:minmax(0,1fr); }
 }
+/* On a touch screen the view switch and the setup's controls are thumb-sized at any width. */
+@media (pointer:coarse) {
+  .cross .ag-switch [role=tab],.cross .ag-copy,.cross .ag-format select,.cross .ag-terminal .btn { min-height:var(--tap); }
+}

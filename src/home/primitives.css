@@ -147,3 +147,7 @@
 @media (max-width:480px) { .cross .code-bar { gap:var(--sp-1); padding-inline:var(--sp-1); } .cross .code-bar [role=tab],.cross .code-bar .copy-btn { padding-inline:var(--sp-2); }
   /* A window's title is whole on a phone: the three lights make room for it, and the bar takes the narrower inset of what is under it. */
   .cross .window-bar { padding-inline:var(--sp-3); } .cross .window-bar .lights { display:none; } }
+/* A touch screen gets the phone's thumb-sized targets at any width: a tablet, or a phone on its side. */
+@media (pointer:coarse) {
+  .cross .more,.cross .copy-btn,.cross .code-bar [role=tab],.cross .btn { min-height:var(--tap); }
+}
