@@ -206,10 +206,10 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
 export function RequestDraft({ crumbs: [topic, ...answers], writing, interrupted }: Draft) {
   if (interrupted) return (
     <article className="spec guide-notes" aria-labelledby="guide-topic">
-      <p className="spec-tag shell-label bracket">Your topic</p>
+      <p className="spec-tag shell-label bracket">Your goal</p>
       <h2 id="guide-topic">{topic}</h2>
       {answers.length > 0 && <dl>{answers.map(({ q, a }, i) => <div key={i}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>}
-      <p className="guide-handoff"><Icon name="pen" /><span>No dig has started. If you write the request yourself, the question field will include your topic{answers.length > 0 && " and answers"}.</span></p>
+      <p className="guide-handoff"><Icon name="pen" /><span>No dig has started. If you write the request yourself, the question field will include your goal{answers.length > 0 && " and answers"}.</span></p>
     </article>
   );
   return (

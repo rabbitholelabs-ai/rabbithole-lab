@@ -96,11 +96,11 @@ export function Start({ topic, onDraft, onPrepared, onDirect, onBack }: {
 
   return (
     <div className="ask narrowing">
-      {!interrupted && <ol className="funnel" aria-label="Your topic so far">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i}><span>{c}</span></li>)}</ol>}
+      {!interrupted && <ol className="funnel" aria-label="Your goal so far">{[area, ...turns.map((t) => t.a)].map((c, i) => <li key={i}><span>{c}</span></li>)}</ol>}
       <div aria-live="polite">
         {busy === "thinking" && <Working as="h1">Finding the interesting edges</Working>}
         {busy === "writing" && <><Working as="h1">Drafting your request</Working><p className="lede">You can edit the question, scope and spending cap before you start the dig.</p></>}
-        {interrupted && <h1 ref={heading} tabIndex={-1}>Continue with your topic</h1>}
+        {interrupted && <h1 ref={heading} tabIndex={-1}>Continue with your goal</h1>}
         {ask && <><p className="optional shell-label bracket">Optional question {turns.length + 1} of {ROUNDS}</p><h1 ref={heading} tabIndex={-1}>{ask.question}</h1></>}
       </div>
       {ask && <>
