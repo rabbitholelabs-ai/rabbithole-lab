@@ -5,21 +5,20 @@ import { PAGE } from "../content/copy.docs";
 import { STUDIES } from "../content/study";
 import { StudyReport } from "../docs/StudyReport";
 import { screenCode } from "../lib/screen-code";
-import { go } from "../nav";
 import { Footer } from "../ui/Footer";
 import { NotFound } from "../ui/NotFound";
 import { TopBar } from "../ui/TopBar";
 import "../styles/docs.css";
 
 /** The run page's props, as the earworm sample used them. */
-type RunProps = { id: string; onHome: () => void; onNewRequest?: (seed: string) => void; sample?: boolean };
+type RunProps = { id: string; onNewRequest?: (seed: string) => void; sample?: boolean };
 
 /** While the run page's code arrives: the bar, one plain line, the footer. */
 function Opening() {
   return (
     <>
       <TopBar />
-      <main className="page read doc"><p className="muted" role="status">{PAGE.opening}</p></main>
+      <main id="main" className="page read doc"><p className="muted" role="status">{PAGE.opening}</p></main>
       <Footer />
     </>
   );
@@ -41,7 +40,7 @@ function Sample() {
   useEffect(() => { document.title = PAGE.earworm; }, []);
   return (
     <Suspense fallback={<Opening />}>
-      <RunView id="example-earworms" sample onHome={() => go("/reports")} />
+      <RunView id="example-earworms" sample />
     </Suspense>
   );
 }

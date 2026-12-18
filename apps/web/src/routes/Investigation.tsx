@@ -84,7 +84,7 @@ export function Investigation() {
   return (
     <>
       <TopBar />
-      <main className="page read doc">
+      <main id="main" className="page read doc">
         <header className="doc-head">
           <p className="doc-kicker">{fill(STAGE.kicker, { name: study.name, field: study.field })}</p>
           <h1 className="display">{STAGE.title}</h1>
@@ -93,7 +93,7 @@ export function Investigation() {
 
         <ol className="doc-steps" aria-label={STAGE.stepsLabel}>
           {STAGE.steps.map((step, i) => (
-            <li key={step.id} id={step.id} className="doc-section">
+            <li key={step.id} id={step.id} className="doc-section" aria-labelledby={`${step.id}-title`}>
               <div className="doc-heading">
                 <h2 id={`${step.id}-title`} className="doc-h2"><span className="doc-num" aria-hidden="true">{i + 1}</span> {fill(step.name, COUNTS)}</h2>
                 {step.place && <p className="doc-place">{step.place}</p>}

@@ -23,10 +23,10 @@ const EARWORM_EXAMPLE_URL = "/reports/earworms";
 const CLIENT: Record<string, string> = { web: "on the web", api: "through the API", sdk: "through the SDK", mcp: "by an agent over MCP" };
 
 export function Run({ id }: { id: string }) {
-  return <RunView key={id} id={id} onHome={() => go("/")} onNewRequest={(seed) => go("/start/request", { state: { card: newCard({ question: seed }) } })} />;
+  return <RunView key={id} id={id} onNewRequest={(seed) => go("/start/request", { state: { card: newCard({ question: seed }) } })} />;
 }
 
-export function RunView({ id, onHome, onNewRequest, sample = false }: { id: string; onHome: () => void; onNewRequest?: (seed: string) => void; sample?: boolean }) {
+export function RunView({ id, onNewRequest, sample = false }: { id: string; onNewRequest?: (seed: string) => void; sample?: boolean }) {
   const { run: polled, report, usage, events, missing, noReport, trouble, source, kick } = useRun(id, sample);
   const [override, setOverride] = useState<RunState | null>(null);
   const [copied, setCopied] = useState("");
@@ -40,7 +40,7 @@ export function RunView({ id, onHome, onNewRequest, sample = false }: { id: stri
   const shell = (body: ReactNode) => (
     <>
       <TopBar />
-      <main className="page run">{body}</main>
+      <main id="main" className="page run">{body}</main>
       <Footer />
     </>
   );
@@ -51,7 +51,7 @@ export function RunView({ id, onHome, onNewRequest, sample = false }: { id: stri
         <h1 className="title">This dig is private to the account that started it.</h1>
         <p className="lead">If you started it, open it in the browser you used, or through the API key of that account. Digs are never public.</p>
       </div>
-      <p><button type="button" className="btn-quiet" onClick={onHome}>Back to the homepage</button></p>
+      <p><A className="btn-quiet" href="/">Back to the homepage</A></p>
     </div>,
   );
   if (!run) return shell(
@@ -160,7 +160,7 @@ export function RunView({ id, onHome, onNewRequest, sample = false }: { id: stri
       {/* The sample was adapted from an earlier lab: it has a revision and a date, and no engine or contract of its own to name. */}
       <footer className="read stack-3 run-foot">
         {report && <p className="muted small">{sample ? <>Report revision {report.revision}, {when(report.generated_at)}.</> : <>Run {report.run_id}, report revision {report.revision}, {when(report.generated_at)}. {report.provenance.engine}, prompts {report.provenance.prompt_version}, review contract {report.provenance.contract_hash.slice(0, 12)}.</>}</p>}
-        <p>{sample ? <A className="link" href="/" onClick={(e) => { e.preventDefault(); onHome(); }}>Back to the homepage</A> : <A className="link" href="/digs">Your digs</A>}</p>
+        <p>{sample ? <A className="link" href="/">Back to the homepage</A> : <A className="link" href="/digs">Your digs</A>}</p>
       </footer>
     </div>,
   );

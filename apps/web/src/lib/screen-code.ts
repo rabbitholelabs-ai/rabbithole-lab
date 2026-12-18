@@ -67,6 +67,7 @@ export function entryFailed(words: typeof NOT_LOADED): void {
     return node;
   };
   const column = el("div", "read stack-4", ""), main = el("main", "page", "");
+  main.id = "main";
   if (again) {
     const line = el("p", "lead", words.reloading);
     line.setAttribute("role", "status");

@@ -189,7 +189,7 @@ export function StudyReport({ study }: { study: Study }) {
   const parts = partsOf(study);
   useEffect(() => { document.title = studyTitle(study); }, [study]);
   return (
-    <main className="page read doc">
+    <main id="main" className="page read doc">
       <header className="doc-head">
         <p className="doc-kicker">{DOC.kind} · {study.field}</p>
         <h1 className="title">{study.question ?? study.goal}</h1>

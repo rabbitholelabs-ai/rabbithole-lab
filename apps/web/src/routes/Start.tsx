@@ -28,7 +28,7 @@ export function Start({ goal }: { goal: string }) {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         {topic.length >= 3 ? <Guide key={topic} topic={topic} /> : <GoalForm />}
       </main>
       <Footer />

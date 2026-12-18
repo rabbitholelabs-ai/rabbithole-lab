@@ -87,7 +87,7 @@ export function Connect() {
   return (
     <>
       <TopBar />
-      <main className="page connect">
+      <main id="main" className="page connect">
         <div className="stack-6">
           <header className="read stack-3">
             <h1 className="title">{AGENTS.title}</h1>

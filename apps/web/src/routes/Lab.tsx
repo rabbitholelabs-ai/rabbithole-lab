@@ -6,7 +6,7 @@ import { checkName, failName, type Finding, loadNodes, loadRun, type Node, type 
 import { Working } from "../app/Working";
 import { useAwake } from "../lib/hooks";
 import { LAB, labStatus } from "../content/copy.app";
-import { A, go } from "../nav";
+import { A } from "../nav";
 import { Footer } from "../ui/Footer";
 import { NotFound } from "../ui/NotFound";
 import { TopBar } from "../ui/TopBar";
@@ -44,13 +44,13 @@ export function Lab({ id }: { id: string }) {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="read stack-6">
           {state === null && <Working as="h1" announce>{LAB.opening}</Working>}
           {state === "down" && <div className="stack-4">
             <h1 className="title">{LAB.down}</h1>
             <p className="problem" role="alert">{LAB.downWhy}</p>
-            <p className="ways"><button type="button" className="btn-quiet" onClick={() => setAttempt((n) => n + 1)}>{LAB.again}</button><button type="button" className="textbtn muted" onClick={() => go("/")}>{LAB.surface}</button></p>
+            <p className="ways"><button type="button" className="btn-quiet" onClick={() => setAttempt((n) => n + 1)}>{LAB.again}</button><A className="textbtn muted" href="/">{LAB.home}</A></p>
           </div>}
           {state && typeof state === "object" && <Record run={state.run} nodes={state.nodes} />}
         </div>

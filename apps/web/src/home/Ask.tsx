@@ -58,7 +58,8 @@ export function Ask() {
     const question = text.trim();
     if (!question || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    go(`/start/request?question=${encodeURIComponent(question)}`);
+    // In the history entry, never the address: typed text stays out of host logs and the browser's history list.
+    go("/start/request", { state: { question } });
   };
 
   return (
@@ -93,7 +94,7 @@ export function Ask() {
       </form>
       {/* Always in the page, so a message never moves what is under it. */}
       <p id={noteId} className="ask-note" role="status">{note}</p>
-      {/* A plain link without script; with it, what is typed in the box goes along, to start the request card. */}
+      {/* A plain link without script; with it, what is typed in the box goes along in the history entry, to start the request card. */}
       <A className="ask-direct" href="/start/request" onClick={direct}>{C.direct}</A>
     </div>
   );

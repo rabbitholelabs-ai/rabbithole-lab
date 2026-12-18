@@ -9,7 +9,7 @@ export function Reports() {
   return (
     <>
       <TopBar />
-      <main className="page read doc">
+      <main id="main" className="page read doc">
         <header className="doc-head">
           <h1 className="display">{REPORTS.title}</h1>
           <p className="lead">{REPORTS.lead}</p>

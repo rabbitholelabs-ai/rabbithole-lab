@@ -333,6 +333,7 @@ html[data-screen] #root[data-static] {
   text-decoration: none;
   transition: transform var(--t-fast) var(--ease);
 }
+  content: "→" / "";
 
 .link:hover {
   text-decoration-color: var(--text);

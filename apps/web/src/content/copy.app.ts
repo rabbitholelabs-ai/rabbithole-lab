@@ -78,5 +78,5 @@ export const LAB = {
   down: "Could not open the lab",
   downWhy: "The lab did not answer. Check your connection and try again.",
   again: "Try again",
-  surface: "Back to the surface",
+  home: "Back to the homepage",
 };

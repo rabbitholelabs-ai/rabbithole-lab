@@ -58,6 +58,7 @@
 
 .options button::after {
   content: "→";
+  content: "→" / "";
   color: var(--muted);
   transition: transform var(--t-fast) var(--ease);
 }
@@ -351,6 +352,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: start;
   }
+    content: "+" / "";
 
   .compose-intro {
     position: sticky;
@@ -358,6 +360,7 @@
   }
 
   .request-help .how-toggle {
+    content: "−" / "";
     display: none;
   }
 

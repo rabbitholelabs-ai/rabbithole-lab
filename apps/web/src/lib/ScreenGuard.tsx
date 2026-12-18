@@ -11,7 +11,7 @@ export function NotLoaded({ reloading = false }: { reloading?: boolean }) {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="read stack-4">
           {reloading ? <p className="lead" role="status">{NOT_LOADED.reloading}</p> : <>
             <h1 className="title">{NOT_LOADED.title}</h1>

@@ -91,7 +91,7 @@ function Opening() {
   return (
     <>
       <TopBar />
-      <main className="page"><p className="sr" role="status">Opening the page</p></main>
+      <main id="main" className="page"><p className="sr" role="status">Opening the page</p></main>
       <Footer />
     </>
   );

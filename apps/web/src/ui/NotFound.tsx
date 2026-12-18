@@ -21,7 +21,7 @@ export function NotFound({ what = "page" }: { what?: string }) {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="read stack-5">
           <div className="stack-3">
             <h1 className="display">This {what} does not exist.</h1>

@@ -13,7 +13,7 @@ export function Home() {
   return (
     <>
       <TopBar />
-      <main className="home">
+      <main id="main" className="home">
         <Hero />
         <Investigation />
         <Clients />

@@ -44,7 +44,7 @@ export function Digs() {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="read stack-6">
           <h1 className="title">{DIGS.title}</h1>
           {!lists && <Working>{DIGS.opening}</Working>}

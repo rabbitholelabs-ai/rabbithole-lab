@@ -1,6 +1,6 @@
 // /start/request: the request card. Its draft rides in the history entry (the guided start puts it there), so Back
 // and a reload land on the same card. With no draft it is the "write the request myself" form, empty or with the
-// question the homepage sent along (`?question=`).
+// question the homepage sent along, also in the history entry (`{ question }`), never in the address.
 import { useState } from "react";
 import { newCard } from "../api/runlogic";
 import { RequestCard } from "../app/request/RequestCard";
@@ -11,11 +11,13 @@ import type { Composing } from "./Start";
 import "../app/app.css";
 import "../styles/start.css";
 
+/** What the homepage's "I already have a precise question" puts in the history entry: what the visitor had typed. */
+type Asked = { question: string };
+
 function saved(): Composing {
-  const entry = (history.state ?? {}) as Partial<Composing>;
+  const entry = (history.state ?? {}) as Partial<Composing & Asked>;
   if (entry.card) return { card: entry.card, labName: entry.labName };
-  // The homepage's "I already have a precise question" carries what the visitor had typed, when there is any.
-  const question = (new URLSearchParams(location.search).get("question") ?? "").trim().slice(0, 400);
+  const question = typeof entry.question === "string" ? entry.question.trim().slice(0, 400) : "";
   return { card: newCard({ question }) };
 }
 
@@ -25,7 +27,7 @@ export function Request() {
   return (
     <>
       <TopBar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="compose">
           <section className="compose-intro stack-4">
             <h1 className="title">{labName ? "Check your request" : "Ask it precisely"}</h1>
