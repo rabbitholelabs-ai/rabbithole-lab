@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import expect
 
 from browser_guest import mock_guest
-from browser_kit import API, journey, open_live, reload_live
+from browser_kit import API, assert_no_sideways, journey, open_live, reload_live
 
 # The picker's buttons in the order the page draws them (app/connect/Setup.tsx APPS, then the developer choice).
 APPS = [("claude", "Claude"), ("cursor", "Cursor"), ("copilot", "GitHub Copilot"), ("gemini", "Gemini CLI"),
@@ -21,8 +21,37 @@ def setup_region(page, name):
     return page.get_by_role("region", name=name, exact=True)
 
 
+# A choice is in view within the row: its box lies inside the row's box.
+IN_ROW = """(el) => { const r = el.parentElement.getBoundingClientRect(), b = el.getBoundingClientRect();
+  return b.left >= r.left - 1 && b.right <= r.right + 1; }"""
+
+
+def check_phone_row(page, picker):
+    """On a phone the picker never hides: the seven choices sit in one row that scrolls sideways (the page itself does
+    not), each one at least 44px tall, and the last one is reachable and scrolled into view when chosen."""
+    sizes = picker.evaluate("el => ({ scroll: el.scrollWidth, client: el.clientWidth })")
+    assert sizes["scroll"] > sizes["client"], f"The picker row does not scroll sideways at a phone width: {sizes}"
+    assert_no_sideways(page, "Connect")
+    short = picker.get_by_role("button").evaluate_all(
+        "els => els.filter(el => el.getBoundingClientRect().height < 44).map(el => el.textContent)")
+    assert not short, f"Picker choices shorter than 44px: {short}"
+    first = picker.get_by_role("button").first
+    first.focus()
+    first.press("Enter")
+    expect(first).to_be_in_viewport()
+    assert first.evaluate(IN_ROW), "The first choice is not in view within the row"
+    last = picker.get_by_role("button", name="API & SDK", exact=True)
+    last.focus()
+    last.press("Enter")
+    expect(last).to_have_attribute("aria-pressed", "true")
+    expect(setup_region(page, "API & SDK").get_by_role("heading", name="API & SDK", exact=True)).to_be_visible()
+    page.wait_for_function(IN_ROW, arg=last.element_handle())
+    assert_no_sideways(page, "Connect, the last choice made")
+
+
 def check_connect_picker(browser, origin, width):
-    """Each app opens its own steps; reloading the page creates nothing; on a phone the keyboard can go back."""
+    """Each app opens its own steps; reloading the page creates nothing; on a phone the picker is one row that scrolls
+    sideways and keeps every choice in reach."""
     with journey(browser, origin, width) as (context, page):
         _, signups = mock_guest(context)
         open_live(page, origin + "/connect")
@@ -60,12 +89,14 @@ def check_connect_picker(browser, origin, width):
                 expect(region.get_by_role("button", name="Copy the MCP configuration")).to_be_visible()
             if name != "ChatGPT":
                 expect(region).not_to_contain_text("placeholder.supabase.co")
-            back = page.get_by_role("button", name="Choose another app")
-            if width < 640:
-                back.click()
-                expect(choice).to_be_focused()
-            else:
-                expect(back).to_have_count(0)
+        if width < 640:
+            check_phone_row(page, picker)
+            # A deep link to an app further along the row opens with that choice in view within the row.
+            open_live(page, origin + "/connect#gemini")
+            gemini = page.locator("#connect-gemini")
+            expect(gemini).to_have_attribute("aria-pressed", "true")
+            page.wait_for_function(IN_ROW, arg=gemini.element_handle())
+            assert_no_sideways(page, "Connect, opened at #gemini")
         assert not signups, "Opening the picker made a guest account"
     print(f"PASS {width}px connect picker: seven choices, each its own steps, no key on reload, no account made")
 

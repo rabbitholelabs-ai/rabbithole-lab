@@ -296,9 +296,30 @@
   box-shadow: inset 0 0 0 3px var(--bg);
 }
 
+/* The site's focus ring, drawn round the box itself. */
+.check input:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* A choice that cannot be made: faded, with no hover. */
+.check input:disabled,
+.check:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.check:hover input:disabled {
+  border-color: var(--line-4);
+}
+
+/* High-contrast modes: the system draws its own boxes. */
 @media (forced-colors: active) {
   .check input {
     appearance: auto;
+    border: 0;
+    background: none;
+    box-shadow: none;
   }
 }
 
