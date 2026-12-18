@@ -78,13 +78,19 @@ coloured pills.
 - Text is there on first paint: no fade-in on load or on scroll, nothing hidden waiting for an animation.
 - All motion stops under `prefers-reduced-motion: reduce` and pauses off screen or in a hidden tab.
 
-### The two kept animations
+### The animations
 
 - **Burrow** (`motion/Burrow.tsx`): the hero's living background. A cell grid where small pixel figures build and
   clear, tunnels dig down like roots, dust drifts. Drawn in the hairline greys, never in orange, and never across a
   word or a control.
 - **Ground** (`motion/Ground.tsx`): soil written as monospace type, a few grains changing while on screen. It lies
   faintly behind the end card.
+
+- **The lab** (`home/LabFigure.tsx`, `home/lab-scene.ts`): the homepage's research lab as a shaft of levels seen at
+  an angle, each a ring with a team of agents round one question and a dotted ring of checks. Ideas are struck at
+  the checks, the team changes, one orange thread spirals down to the next level and the shaft sinks, a 14-second
+  turn; slower under it the shaft turns. Hairlines, dots and one orange, nothing else; its still is drawn into the
+  HTML and is what reduced motion shows.
 
 The end card (`home/EndCard.tsx`) is complete on first paint; its one motion is the film's last: each ribbon's free
 end creeps its final 11 degrees, once, linear, over 2 seconds, when the card is first seen.
