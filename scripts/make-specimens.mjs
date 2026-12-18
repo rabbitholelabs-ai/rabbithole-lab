@@ -1,24 +1,19 @@
-// Builds src/home/specimens.ts: compact extracts of real research reports for the homepage demos.
+// Builds apps/web/src/content/specimens.ts: compact extracts of the real research reports the website shows
+// (the encrypted-math review and the earworm sample).
 // Usage: node scripts/make-specimens.mjs <dir-with-saved-reports>
-// The saved reports stay outside the repository. Only the fields the homepage shows are kept.
+// The saved reports stay outside the repository. Only the fields the website shows are kept.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { FIXTURE_REPORT, FIXTURE_STARTED_AT } from "../src/fixture-data.ts";
+import { FIXTURE_REPORT, FIXTURE_STARTED_AT } from "../packages/fixtures/src/fixture-data.ts";
 
 const dir = process.argv[2];
 if (!dir) throw new Error("Usage: node scripts/make-specimens.mjs <dir>");
 const load = (file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
 const api = (name) => { const run = load(`${name}.run.json`); return { report: load(`${name}.result.json`).report, started: run.created_at, finished: run.finished_at }; };
-const row = (name) => { const r = load(`${name}.json`); return { report: r.report, started: r.created_at.replace(" ", "T").replace("+00", "Z"), finished: r.finished_at.replace(" ", "T").replace("+00", "Z") }; };
 
-// Order matters: the first four appear in "Pick a curiosity".
 const RUNS = [
   { slug: "earworms", field: "Music cognition", curiosity: "Why songs get stuck in your head", report: FIXTURE_REPORT, started: FIXTURE_STARTED_AT, finished: FIXTURE_REPORT.generated_at },
   { slug: "ckks", field: "Cryptography", curiosity: "Keeping encrypted math precise", ...api("ckks") },
-  { slug: "perovskite", field: "Materials science", curiosity: "Solar cells that heal overnight", ...api("perovskite") },
-  { slug: "cats", field: "Animal behavior", curiosity: "Why cats knock things off tables", ...row("7a40bcd8") },
-  { slug: "daylight", field: "Medicine", curiosity: "Clock changes and heart attacks", ...row("83e18af0") },
-  { slug: "exoplanets", field: "Astronomy", curiosity: "Telling planets from binary stars", ...row("1a2fe9a6") },
 ];
 
 function specimen({ slug, field, curiosity, report: r, started, finished }) {
@@ -78,5 +73,5 @@ export type Specimen = {
 };
 export const SPECIMENS: Specimen[] = ${JSON.stringify(data, null, 2)};
 `;
-writeFileSync(new URL("../src/home/specimens.ts", import.meta.url), out);
+writeFileSync(new URL("../apps/web/src/content/specimens.ts", import.meta.url), out);
 for (const s of data) console.log(s.slug.padEnd(11), `${s.ideas.length} ideas, ${s.ideas.filter((i) => i.status === "struck").length} struck, $${s.costUsd}, ${s.seconds}s, ${s.sources} sources, closest: ${s.survivor.closest?.title?.slice(0, 50) ?? "none"}`);

@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { auditReport, main } from "../../evals/offline.ts";
-import { fixture } from "../../src/fixtures.ts";
+import { fixture } from "../../packages/fixtures/src/fixtures.ts";
 
 test("offline demo audit is repeatable, reports both terminal outcomes and marks fixture costs as illustrative", () => {
   const output = main([]);

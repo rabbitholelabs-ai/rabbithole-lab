@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { z } from "zod";
 import { COMPLETENESS, EVENT_TYPES, EXECUTION_STATUSES, RESEARCH_OUTCOMES, STOP_REASONS } from "../packages/contracts/src/run.ts";
 import { REPORT_SCHEMA_VERSION } from "../packages/contracts/src/report.ts";
-import { fixture } from "../src/fixtures.ts";
+import { fixture } from "../packages/fixtures/src/fixtures.ts";
 import { hasLocator } from "./score.ts";
 
 const count = z.number().int().nonnegative();
