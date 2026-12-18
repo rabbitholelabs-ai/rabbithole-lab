@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { APP_PATHS, href, legacy, parse } from "../../apps/web/src/route.ts";
+import { APP_PATHS, href, legacy, parse, step } from "../../apps/web/src/route.ts";
 
 // The address names the screen. Old addresses (the query and hash scheme) are turned into new ones before the
 // first render, and the host sends exactly the app's paths to the app.
@@ -45,4 +45,16 @@ test("vercel.json rewrites exactly the app paths, and never has a catch-all", ()
   const rewrites: string[] = JSON.parse(read("vercel.json")).rewrites.map((r: { source: string }) => r.source);
   for (const p of APP_PATHS) ok(rewrites.includes(p), p);
   ok(!rewrites.some((s) => s === "/(.*)" || s === "/:path*"));
+});
+
+test("going to the address already open adds no history entry and opens no new screen", () => {
+  eq(step("/reports", "/reports"), "same");
+  eq(step("/", "/"), "same");
+  eq(step("/connect#x", "/connect#x"), "same");
+  eq(step("/connect", "/connect#x"), "anchor");
+  eq(step("/connect#x", "/connect#y"), "anchor");
+  eq(step("/connect#x", "/connect"), "anchor");
+  eq(step("/run/a", "/run/b"), "screen");
+  eq(step("/start?goal=a", "/start?goal=b"), "screen");
+  eq(step("/connect", "/"), "screen");
 });

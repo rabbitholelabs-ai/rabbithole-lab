@@ -9,7 +9,7 @@ import { createRoot } from "react-dom/client";
 import { moveFocus } from "./lib/focus";
 import { ScreenGuard } from "./lib/ScreenGuard";
 import { screenCode } from "./lib/screen-code";
-import { takeArrival, useRoute } from "./nav";
+import { takeArrival, toAnchor, useRoute } from "./nav";
 import { legacy, parse, type Route } from "./route";
 import { Footer } from "./ui/Footer";
 import { NotFound } from "./ui/NotFound";
@@ -22,15 +22,20 @@ if (location.pathname === "/") {
   if (moved) history.replaceState(history.state, "", moved);
 }
 
-/** A screen's code, fetched once. `View` draws it at once when it has arrived, and waits for it otherwise. */
+/** A screen's code, kept once it has arrived. `View` draws it at once when it has arrived, and waits for it otherwise.
+    A failed fetch is forgotten, so the next try (the guard's, at the next address) asks for the code again. */
 function screen<P extends object>(load: () => Promise<ComponentType<P>>) {
   let ready: ComponentType<P> | null = null;
   let pending: Promise<ComponentType<P>> | null = null;
-  const fetch = () => (pending ??= screenCode(load()).then((code) => (ready = code)));
-  const Later = lazy(() => fetch().then((code) => ({ default: code })));
+  const later = () => lazy(() => fetch().then((code) => ({ default: code })));
+  const fetch = (): Promise<ComponentType<P>> => (pending ??= screenCode(load()).then(
+    (code) => (ready = code),
+    (error: unknown) => { pending = null; Later = later(); throw error; },
+  ));
+  let Later = later();
   function View(props: P) {
-    const Ready = ready;
-    return Ready ? <Ready {...props} /> : <Later {...props} />;
+    const Ready = ready, Waiting = Later;
+    return Ready ? <Ready {...props} /> : <Waiting {...props} />;
   }
   return { View, fetch };
 }
@@ -97,16 +102,19 @@ function Opening() {
 function Arrive({ at }: { at: string }) {
   useEffect(() => {
     const moved = takeArrival();
-    const name = location.hash.slice(1);
+    if (moved) {
+      if (toAnchor(location.hash)) return;
+      scrollTo(0, 0);
+      const heading = document.querySelector<HTMLElement>("main h1");
+      if (!heading) return;
+      if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+      moveFocus(heading);
+      return;
+    }
+    // A page opened at an anchor (or Back to one): the anchor is drawn only now, so the browser could not go to it.
     let target: HTMLElement | null = null;
-    try { target = name ? document.getElementById(decodeURIComponent(name)) : null; } catch { target = null; }
-    if (target) { target.scrollIntoView(); return; }
-    if (!moved) return;
-    scrollTo(0, 0);
-    const heading = document.querySelector<HTMLElement>("main h1");
-    if (!heading) return;
-    if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
-    moveFocus(heading);
+    try { target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch { target = null; }
+    target?.scrollIntoView();
   }, [at]);
   return null;
 }

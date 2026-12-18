@@ -50,7 +50,8 @@ export const reloadOnce = (store: Store | null, address: string) => mayReload(st
 
 /** The app's own script did not arrive, on a screen other than the homepage. The build writes this function into the
  *  page's head as text (vite.config.ts), since the app's code is what is missing, so it names nothing outside itself.
- *  It keeps the same count as `reloadOnce`: it reloads once per address in a tab, then says so with a reload button. */
+ *  It keeps the same count as `reloadOnce`: it reloads once per address in a tab, then says so with a reload button.
+ *  It draws the same classes as NotLoaded (lib/ScreenGuard.tsx). */
 export function entryFailed(words: typeof NOT_LOADED): void {
   const address = location.pathname + location.search, key = "rabbithole:reloaded:" + address;
   let again = false;
@@ -71,13 +72,10 @@ export function entryFailed(words: typeof NOT_LOADED): void {
     line.setAttribute("role", "status");
     column.append(line);
   } else {
-    const reload = el("button", "btn", words.reload), home = el("a", "btn-quiet", words.home), actions = el("p", "", "");
+    const reload = el("button", "btn-quiet", words.reload), home = el("a", "link", words.home), actions = el("p", "notfound-ways", "");
     reload.setAttribute("type", "button");
     reload.addEventListener("click", () => location.reload());
     home.setAttribute("href", "/");
-    actions.style.display = "flex";
-    actions.style.flexWrap = "wrap";
-    actions.style.gap = "var(--s-3)";
     actions.append(reload, home);
     column.append(el("h1", "title", words.title), el("p", "lead", words.why), actions);
   }

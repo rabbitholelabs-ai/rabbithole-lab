@@ -1,6 +1,6 @@
 // The app's own not-found screen, for an address the app holds but cannot fill: an unknown report, run or lab, or
 // a malformed path under a known prefix. It says what the static 404 page says (404.html), in the same words.
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { A } from "../nav";
 import { Footer } from "./Footer";
 import { TopBar } from "./TopBar";
@@ -9,6 +9,15 @@ import "./ui.css";
 /** `what` names the missing thing ("report", "run", "lab"); a page, when left out. */
 export function NotFound({ what = "page" }: { what?: string }) {
   useEffect(() => { document.title = "Page not found | Rabbithole"; }, []);
+  // The address is served with status 200 (it is under a path the app holds), so search engines are told not to keep it.
+  // A layout effect, so the tag also goes when a Suspense boundary hides this screen while the next one loads.
+  useLayoutEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.append(meta);
+    return () => meta.remove();
+  }, []);
   return (
     <>
       <TopBar />

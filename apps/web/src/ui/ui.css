@@ -20,6 +20,23 @@
   letter-spacing: -0.012em;
 }
 
+/* ---- Skip link ---- */
+
+/* Off screen until the keyboard reaches it, then over the bar's top left corner. */
+.skip {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  z-index: 10;
+  background: var(--bg);
+  transform: translateY(-200%);
+}
+
+.skip:focus,
+.skip:focus-visible {
+  transform: none;
+}
+
 /* ---- Top bar ---- */
 
 .topbar-in,

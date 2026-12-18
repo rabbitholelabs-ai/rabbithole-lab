@@ -105,6 +105,20 @@ export function legacy(search: string, hash: string): string | null {
   return "/reports"; // #record and #get-title
 }
 
+/** What moving from one address to another does (both as path + query + hash):
+    `screen` when the path or the query changes (a new screen, a new history entry);
+    `anchor` when only the hash changes (the same screen, a new entry, scrolled to the anchor);
+    `same` when nothing changes (no new entry, and the screen stays where it is, or goes to its anchor). */
+export function step(from: string, to: string): "screen" | "anchor" | "same" {
+  const split = (at: string) => {
+    const i = at.indexOf("#");
+    return i < 0 ? [at, ""] : [at.slice(0, i), at.slice(i)];
+  };
+  const [fromPage, fromHash] = split(from), [toPage, toHash] = split(to);
+  if (fromPage !== toPage) return "screen";
+  return fromHash === toHash ? "same" : "anchor";
+}
+
 /** The address of a screen. */
 export function href(route: Route): string {
   switch (route.name) {

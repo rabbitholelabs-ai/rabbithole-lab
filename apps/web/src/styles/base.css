@@ -101,6 +101,11 @@ button {
   border-radius: var(--r);
 }
 
+/* The main landmark takes the keyboard from the skip link; a ring around the whole screen would say nothing. */
+main:focus-visible {
+  outline: none;
+}
+
 /* The homepage drawn into index.html is never shown for another screen (vite.config.ts marks those). */
 html[data-screen] #root[data-static] {
   display: none;

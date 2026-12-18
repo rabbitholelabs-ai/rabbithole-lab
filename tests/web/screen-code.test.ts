@@ -57,3 +57,12 @@ test("the page's own script, if it does not arrive, is reported by words written
   assert.match(config, /\$\{entryFailed\.toString\(\)\}/);
   assert.match(config, /JSON\.stringify\(NOT_LOADED\)/);
 });
+
+test("both screens that say the page did not load draw the same quiet controls", () => {
+  const head = read("apps/web/src/lib/screen-code.ts"), app = read("apps/web/src/lib/ScreenGuard.tsx");
+  assert.match(head, /el\("button", "btn-quiet", words\.reload\)/);
+  assert.match(head, /el\("a", "link", words\.home\)/);
+  assert.match(head, /el\("p", "notfound-ways", ""\)/);
+  assert.match(app, /className="notfound-ways"[\s\S]*className="btn-quiet"[\s\S]*className="link"/);
+  for (const text of [head, app]) assert.doesNotMatch(text, /"btn"|className="btn"/);
+});
