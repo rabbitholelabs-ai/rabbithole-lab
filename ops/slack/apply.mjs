@@ -28,6 +28,10 @@ if (!token.startsWith("xoxb-")) {
   process.exit(1);
 }
 
+// Slack returns links as <https://…> and escapes &, < and >; compare without that.
+const plain = (text) =>
+  text.replace(/<(https?:[^>|]+)(\|[^>]*)?>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
 const warnings = [];
 const warn = (message) => {
   warnings.push(message);
@@ -149,7 +153,7 @@ for (const want of spec.channels) {
         if (!posted.dry) await slack("pins.add", { channel: channel.id, timestamp: posted.ts }, { write: true });
         console.log("  pinned post added");
       }
-    } else if (mine.message.text !== want.pin) {
+    } else if (plain(mine.message.text) !== plain(want.pin)) {
       const r = await slack("chat.update", { channel: channel.id, ts: mine.message.ts, text: want.pin }, { write: true });
       r.ok ? console.log("  pinned post updated") : warn(`pinned post for #${want.name}: ${r.error}`);
     }
