@@ -152,15 +152,16 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
    heading, figure (at most 320px under 640px), statements. The figure (`LabFigure`, drawn by the pure
    `lab-scene.ts`): the lab as a shaft seen from above at an angle, one thin elliptical ring per level, each deeper
    ring smaller, closer to the last and fainter, receding to one dark point on a vertical axis; on each level a team
-   of five agents (terracotta and off-white dots) round a centre point (the question), and a dotted ring of checks
+   of five agents (dots in the text colour, dimming with depth) round a centre point (the question), and a dotted ring of checks
    round that point. The level being worked plays three beats in a 14-second turn, one per statement: ideas grow in
    from the agents and stop at the checks, each struck with a short bar; the struck ideas clear, the checks stay, one
    agent empties to an outline and goes, and a new one arrives where the thread landed; that agent's idea reaches the
-   question in orange, the result rises up the axis to your agent (the film's dot-with-ring, with the figure's one
+   question in orange, the thread climbs the axis to your agent (the film's dot-with-ring, with the figure's one
    label, "agent"), the orange thread spirals down the shaft wall to the next ring, and the whole shaft sinks one
    level as the deepest ring draws itself in and the top one fades. Under it the shaft turns once every 150 seconds,
    and on a pointer the hole leans a little towards it. While the figure moves, the statement it acts out stands
-   brighter and its dot lights; without script or under reduced motion all three are equal. The figure is SVG drawn
+   a little brighter and its dot lights (the others stay above 10:1 and 7:1); without script or under reduced motion
+   all three are equal. Orange in the figure is only the thread: its line, its head and the question it reached. The figure is SVG drawn
    by React: the build draws its still into `index.html`, reduced motion keeps that still, and its clock (30 frames a
    second) stops off screen and in a hidden tab. No number anywhere in the section.
 3. **Plugs into the agent you already use.** The heading is a serif statement. Five agents with their marks in
