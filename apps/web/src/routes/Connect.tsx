@@ -9,7 +9,6 @@ import { Examples, TAB_IDS, type TabId } from "../app/connect/Examples";
 import { Keys } from "../app/connect/Keys";
 import { APPS, type Client, SetupInstructions } from "../app/connect/Setup";
 import { moveFocus } from "../lib/focus";
-import { useMedia } from "../lib/hooks";
 import { A } from "../nav";
 import { AGENTS, FAQ } from "../content/copy.app";
 import { Footer } from "../ui/Footer";
@@ -56,13 +55,14 @@ export function Connect() {
       if (asked.view) { setView(asked.view); setLanding({ id: asked.view.opened ? "agent-client" : "connect", panel: true }); }
     };
     const followHash = () => follow(location.hash);
-    // A link within the site changes the address without a hashchange, and a click on the anchor already in the
-    // address fires none either: follow the link's own hash once the click is done.
+    // Two clicks fire no hashchange: one on the anchor already in the address, and one the site's own links handle
+    // (they change the address by script, and mark the click as handled). Those are followed here; every other hash
+    // change arrives as a hashchange.
     const followLink = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href*='#']") : null;
       if (!link || link.target === "_blank" || link.pathname !== location.pathname) return;
-      setTimeout(() => follow(link.hash));
+      if (link.hash === location.hash || e.defaultPrevented) setTimeout(() => follow(link.hash));
     };
     followHash();
     addEventListener("hashchange", followHash);
@@ -79,7 +79,6 @@ export function Connect() {
     const frame = requestAnimationFrame(() => {
       const section = document.getElementById(landing.panel ? "connect" : landing.id);
       section?.scrollIntoView({ block: "start" });
-      if (landing.panel) document.getElementById("agent-setup")?.scrollTo(0, 0);
       moveFocus(document.getElementById(landing.id) ?? section);
     });
     return () => cancelAnimationFrame(frame);
@@ -97,13 +96,13 @@ export function Connect() {
           {AGENT_ACCESS === "alpha" ? <Picker view={view} onChange={setView} /> : <Closed />}
           <section className="read stack-4" aria-labelledby="how-title">
             <div className="head-row">
-              <h2 id="how-title" className="title">{AGENTS.howTitle}</h2>
+              <h2 id="how-title" className="sub">{AGENTS.howTitle}</h2>
               <a className="link" href="#connect">{AGENTS.choose}</a>
             </div>
             <Examples selected={tab} onSelect={setTab} />
           </section>
           <section className="read stack-3" aria-labelledby="agent-title">
-            <h2 id="agent-title" className="title">{AGENTS.agentBlock.title}</h2>
+            <h2 id="agent-title" className="sub">{AGENTS.agentBlock.title}</h2>
             <p>{beforeTool}<code className="mono">{CHECK_TOOL}</code>{afterTool}</p>
             <p className="ways">
               <a className="link" href="/llms.txt">{AGENTS.agentBlock.llms}</a>
@@ -111,8 +110,8 @@ export function Connect() {
             </p>
           </section>
           <section className="read stack-4" aria-labelledby="faq-title">
-            <h2 id="faq-title" className="title">{FAQ.title}</h2>
-            <dl className="faq">{FAQ.items.map((item) => <div key={item.q} className="stack-2"><dt className="serif">{item.q}</dt><dd>{item.a}</dd></div>)}</dl>
+            <h2 id="faq-title" className="sub">{FAQ.title}</h2>
+            <dl className="faq">{FAQ.items.map((item) => <div key={item.q} className="stack-2"><dt>{item.q}</dt><dd>{item.a}</dd></div>)}</dl>
           </section>
         </div>
       </main>
@@ -136,38 +135,33 @@ function Closed() {
 
 function Picker({ view: { client, opened }, onChange }: { view: View; onChange: (next: View) => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const picker = useRef<HTMLDivElement>(null);
-  const setup = useRef<HTMLDivElement>(null);
-  const narrow = useMedia("(max-width: 639px)");
+  const apps = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // Each app's steps start from their first line.
-    if (setup.current) setup.current.scrollTop = 0;
+    // On a phone the choices scroll sideways in one row: keep the chosen one in view.
+    // Sideways only, so the page itself never moves (the row is the buttons' offset parent).
+    const row = apps.current, chosen = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (row && chosen && (chosen.offsetLeft < row.scrollLeft || chosen.offsetLeft + chosen.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = chosen.offsetLeft;
     // On a phone the steps sit under the picker: the keyboard follows the choice there.
     if (opened && matchMedia("(max-width: 639px)").matches) moveFocus(heading.current, { scroll: true });
   }, [client, opened]);
-  const back = () => {
-    onChange({ client, opened: false });
-    requestAnimationFrame(() => moveFocus(picker.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]'), { scroll: true }));
-  };
   const current = APPS.find((app) => app.id === client);
   const choice = (id: Client, label: string) => (
     <button type="button" key={id} id={`connect-${id}`} aria-pressed={client === id} aria-controls="agent-setup" onClick={() => onChange({ client: id, opened: true })}>{label}</button>
   );
   return (
-    <section className="read stack-5 picker" id="connect" tabIndex={-1} aria-label="Connect your agent" ref={picker}>
+    <section className="read stack-5 picker" id="connect" tabIndex={-1} aria-label="Connect your agent">
       <div className="stack-3">
-        <h2 className="title">{AGENTS.where}</h2>
-        <div className="apps" role="group" aria-label={AGENTS.choose}>
+        <h2 className="sub">{AGENTS.where}</h2>
+        <div className="apps" role="group" aria-label={AGENTS.choose} ref={apps}>
           {APPS.map((app) => choice(app.id, app.label))}
           {choice("developer", "API & SDK")}
         </div>
       </div>
-      <div className="setup-region stack-4" id="agent-setup" ref={setup} role="region" aria-labelledby="agent-client">
+      <div className="setup-region stack-4" id="agent-setup" role="region" aria-labelledby="agent-client">
         <h3 ref={heading} id="agent-client" className="serif app-name" tabIndex={-1}>{current ? current.label : "API & SDK"}</h3>
         {client === "chatgpt" && <p>ChatGPT connects through OAuth sign-in, which Rabbithole does not offer. Ask the same question in the <A href="/#goal">web app</A>.</p>}
         <div hidden={client === "chatgpt"}><Keys /></div>
         {client !== "chatgpt" && <SetupInstructions key={client} client={client} />}
-        {narrow && opened && <p><button type="button" className="textbtn" onClick={back}>Choose another app</button></p>}
       </div>
       <details className="more">
         <summary>Tools and limits</summary>

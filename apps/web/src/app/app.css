@@ -200,3 +200,9 @@ code {
 .stack-6 > * + .rows {
   margin-top: var(--s-6);
 }
+
+/* A heading under a sub-head: the body size, a little weight. */
+.minor {
+  font-size: var(--fs-md);
+  font-weight: 500;
+}

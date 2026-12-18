@@ -60,7 +60,7 @@ export function RunView({ id, onHome, onNewRequest, sample = false }: { id: stri
         <h1 className="title">Waiting to reconnect</h1>
         <p className="problem" role="alert">{trouble}</p>
         <p><button type="button" className="btn-quiet" onClick={kick}>Try again</button></p>
-      </> : <Working as="h1">Opening the dig</Working>}
+      </> : <Working as="h1" announce>Opening the dig</Working>}
     </div>,
   );
 
@@ -115,18 +115,18 @@ export function RunView({ id, onHome, onNewRequest, sample = false }: { id: stri
         </> : active ? <>
           <p className="outcome">No assessment yet</p>
           <p>{run.summary ?? "The lab is working. The report appears here when the dig finishes."}</p>
-          <dl className="rows" aria-label="So far">
+          <section aria-label="So far"><dl className="rows">
             <div><dt>Searches</dt><dd><span className="mono">{so.searches}</span>{so.failed > 0 && <>, <span className="mono">{so.failed}</span> failed</>}</dd></div>
             <div><dt>Candidates proposed</dt><dd className="mono">{so.proposed}</dd></div>
             <div><dt>Reviewed</dt><dd><span className="mono">{so.reviewed}</span>, <span className="mono">{so.passed}</span> passed</dd></div>
             <div><dt>Strategy revisions</dt><dd className="mono">{so.revisions}</dd></div>
-          </dl>
+          </dl></section>
           <p className="muted">It runs in the background. You can close this tab; the dig stays under Your digs.</p>
         </> : <>
           <p className="outcome">{run.report_completeness === "none" || noReport ? "No report" : trouble ? "Waiting to reconnect" : "Loading the report"}</p>
           <p>{run.summary ?? stopReasonText(run.stop_reason, run.status)}</p>
           {run.stop_reason === "needs_clarification" && run.clarification && onNewRequest && <div className="stack-3">
-            <h3 className="sub">The lab needs to know</h3>
+            <h3 className="minor">The lab needs to know</h3>
             <ul className="plain">{run.clarification.questions.map((q) => <li key={q}>{q}</li>)}</ul>
             <p><button type="button" className="btn" onClick={() => onNewRequest(run.question)}>Write a clearer request</button></p>
           </div>}
@@ -139,13 +139,13 @@ export function RunView({ id, onHome, onNewRequest, sample = false }: { id: stri
 
         {/* 4. Proposed test, its launch, and unresolved uncertainty */}
         <section className="read stack-4" aria-labelledby="rp-test">
-          <h2 id="rp-test" className="title">Proposed test</h2>
+          <h2 id="rp-test" className="sub">Proposed test</h2>
           {focus?.proposed_test ? <>
             <p className="muted">For {focus.name} ({focus.id}).</p>
             <TestBody t={focus.proposed_test} report={report} />
             <LaunchCard runId={run.run_id} />
           </> : <p>No candidate passed review, so there is no recommended test. Each candidate's own proposal is in its full review above.</p>}
-          {unc.length > 0 && <div className="stack-2"><h3 className="sub">Unresolved uncertainty</h3><ul className="plain">{unc.map((u) => <li key={u}>{u}</li>)}</ul></div>}
+          {unc.length > 0 && <div className="stack-2"><h3 className="minor">Unresolved uncertainty</h3><ul className="plain">{unc.map((u) => <li key={u}>{u}</li>)}</ul></div>}
         </section>
 
         {/* 5. Coverage, usage, limitations, stop reason; the sources; how the strategy changed */}

@@ -65,7 +65,7 @@ export function Examples({ selected, onSelect }: { selected: TabId; onSelect: (i
         </div>
         <CopyButton text={CODE[selected]} label={AGENTS.copy[selected]} />
       </div>
-      {/* Every example is laid out in the same cell, so the block keeps the height of the longest. */}
+      {/* Only the chosen example is shown, at its own height; the others stay in the page, inert and hidden. */}
       <div className="panes">
         {TAB_IDS.map((id) => {
           const on = id === selected;

@@ -134,13 +134,16 @@ export function RequestCard({ initial, labName, onStarted }: { initial: Card; la
         <legend>Paper indexes</legend>
         <div className="checks">{SOURCES.map((s) => <label key={s} className="check"><input type="checkbox" checked={card.sources.includes(s)} onChange={(e) => set("sources", e.target.checked ? [...card.sources, s] : card.sources.filter((x) => x !== s))} /><span>{SOURCE_LABEL[s]}</span></label>)}</div>
         <p className="hint">Agents choose among the checked indexes. PubMed covers medicine and the life sciences.</p>
+      </fieldset>
+
+      <div className="datasets stack-1">
         <label className="check"><input type="checkbox" checked={card.include_datasets} onChange={(e) => set("include_datasets", e.target.checked)} /><span>Find datasets for proposed tests on DataCite</span></label>
         <p><button type="button" className="textbtn" onClick={() => {
           clearPreview();
           setProblems([]);
           setCard((current) => ({ ...current, sources: ["pubmed"], include_datasets: true }));
         }}>Use PubMed only for papers + DataCite for datasets</button></p>
-      </fieldset>
+      </div>
 
       <div className="limits">
         <div className="choices stack-2">

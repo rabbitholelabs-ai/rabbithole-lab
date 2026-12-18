@@ -12,24 +12,26 @@
 
 .apps,
 .tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--s-4);
   border-bottom: 1px solid var(--line-1);
 }
 
+/* The chosen one in the text colour with a hairline under it (drawn inside, so a scrolling row keeps it), the others grey. */
 .apps button,
 .tabs button {
+  flex: none;
   min-height: 44px;
-  margin-bottom: -1px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid transparent;
   background: none;
   color: var(--muted);
+  white-space: nowrap;
   transition:
     color var(--t-fast) var(--ease),
-    border-color var(--t-fast) var(--ease);
+    box-shadow var(--t-fast) var(--ease);
 }
 
 .apps button:hover,
@@ -39,17 +41,39 @@
 
 .apps button[aria-pressed="true"],
 .tabs button[aria-selected="true"] {
-  border-bottom-color: var(--text);
+  box-shadow: inset 0 -1px 0 var(--text);
   color: var(--text);
 }
 
-.app-name {
-  font-size: var(--fs-title);
-  line-height: 1.15;
+/* On a phone the seven choices sit in one row that scrolls sideways, under one hairline. */
+@media (max-width: 639px) {
+  .apps {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .apps::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-.picker,
-.setup-region {
+/* Wide, the row takes the page's measure, so all seven sit on one line. */
+@media (min-width: 1024px) {
+  .apps {
+    flex-wrap: nowrap;
+    width: max-content;
+    max-width: calc(var(--w-page) - 2 * var(--s-5));
+  }
+}
+
+.app-name {
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+.picker {
   scroll-margin-top: var(--s-4);
 }
 
@@ -179,19 +203,13 @@
   flex: 1;
 }
 
-/* Every example in the same cell, so the block keeps the height of the longest. */
-.panes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
+/* Each example takes its own height; the others are out of the page until chosen. */
 .pane {
-  grid-area: 1 / 1;
   min-width: 0;
 }
 
 .pane[aria-hidden="true"] {
-  visibility: hidden;
+  display: none;
 }
 
 /* ---- Questions ---- */
@@ -206,8 +224,9 @@
 }
 
 .faq dt {
-  font-size: var(--fs-lg);
-  line-height: 1.3;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .faq dd {

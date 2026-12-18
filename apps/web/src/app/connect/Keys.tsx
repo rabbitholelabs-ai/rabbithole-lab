@@ -99,7 +99,7 @@ export function Keys() {
   };
   return (
     <div className="keys stack-4">
-      <h4 className="sub">Your Rabbithole key</h4>
+      <h4 className="minor">Your Rabbithole key</h4>
       <form className="key-form" onSubmit={create}>
         <label htmlFor="key-name">Key name</label>
         <input ref={nameInput} id="key-name" className="field" value={name} maxLength={60} autoComplete="off" enterKeyHint="go" onChange={(e) => setName(e.target.value)} />

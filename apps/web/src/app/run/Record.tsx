@@ -11,7 +11,7 @@ export function Facts({ report, run, usage, sample }: { report: Report; run: Run
   return (
     <section className="stack-6" aria-label={sample ? "Coverage, limitations and stop reason" : "Coverage, usage, limitations and stop reason"}>
       <div className="stack-3">
-        <h2 className="title">Coverage</h2>
+        <h2 className="sub">Coverage</h2>
         <p>Evidence depth: <b>Abstracts</b>. {report.coverage.sources_inspected} sources inspected.</p>
         <div className="table-wrap">
           <table className="numbers">
@@ -20,7 +20,7 @@ export function Facts({ report, run, usage, sample }: { report: Report; run: Run
           </table>
         </div>
         {failed.length ? <>
-          <h3 className="sub">Failed searches</h3>
+          <h3 className="minor">Failed searches</h3>
           <ul className="plain">{failed.map((q) => <li key={q.at + q.query}>{q.provider}: “{q.query}”</li>)}</ul>
           <p className="muted">A failed search is different from a search that found nothing. Coverage is narrower than planned.</p>
         </> : <p className="muted">No searches failed.</p>}
@@ -29,7 +29,7 @@ export function Facts({ report, run, usage, sample }: { report: Report; run: Run
         </details>
       </div>
       {!sample && <div className="stack-3">
-        <h2 className="title">Usage</h2>
+        <h2 className="sub">Usage</h2>
         <p><span className="mono big">{money(usage.estimated_cost_usd)}</span> estimated, of a {money(run.limits.max_cost_usd)} cap</p>
         <p className="muted">An estimate from price table {usage.price_version}, {usage.reconciliation === "settled" ? "settled" : "still being reconciled"}. {Number(usage.reserved_cost_usd) > 0 && `${money(usage.reserved_cost_usd)} is reserved for calls whose final cost is not known yet.`}</p>
         <dl className="rows">
@@ -39,12 +39,12 @@ export function Facts({ report, run, usage, sample }: { report: Report; run: Run
         </dl>
       </div>}
       <div className="stack-3">
-        <h2 className="title">Why it stopped</h2>
+        <h2 className="sub">Why it stopped</h2>
         <p>{stopReasonText(report.execution.stop_reason, report.execution.status)}</p>
         <p className="muted">{report.execution.completeness === "full" ? "Full report: the requested, bounded assessment finished. That does not mean the literature search was exhaustive." : report.execution.completeness === "partial" ? "Partial report: what the dig had established before it stopped." : "No report."} {report.execution.cycles_run} {report.execution.cycles_run === 1 ? "cycle" : "cycles"} ran.</p>
       </div>
       <div className="stack-3">
-        <h2 className="title">Limitations</h2>
+        <h2 className="sub">Limitations</h2>
         <ul className="plain">{shownLimitations(report.limitations).map((l) => <li key={l}>{l}</li>)}</ul>
       </div>
     </section>
@@ -54,7 +54,7 @@ export function Facts({ report, run, usage, sample }: { report: Report; run: Run
 export function Sources({ report }: { report: Report }) {
   return (
     <section className="stack-3" aria-labelledby="rp-src">
-      <h2 id="rp-src" className="title">Sources cited</h2>
+      <h2 id="rp-src" className="sub">Sources cited</h2>
       <ol className="sources">{report.sources.map((s) => (
         <li key={s.id} id={`src-${s.id}`}>
           <span className="mono muted">{s.id}</span>
@@ -76,7 +76,7 @@ export function History({ report }: { report: Report }) {
         <p>The lab revised its research strategy within fixed review criteria: it could change its team, queries and rules, never the checks above.</p>
         {report.strategy_history.map((v) => (
           <div key={v.version} className="stack-3">
-            <h3 className="sub">Version {v.version}</h3>
+            <h3 className="minor">Version {v.version}</h3>
             {v.reason && <p>{v.reason}</p>}
             <ul className="rows">{v.team.map((t) => <li key={t.title}><span>{t.title}</span><span className="stack-1"><span>{SOURCE_LABEL[t.source]}: “{t.query}”</span><span className="muted">{t.brief}</span></span></li>)}</ul>
             {v.lessons.length > 0 && <>

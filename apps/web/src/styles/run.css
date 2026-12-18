@@ -70,8 +70,9 @@
   color: var(--accent);
 }
 
+/* The focus hypothesis: the largest line after the question, and clearly below it. */
 .claim {
-  font-size: var(--fs-title);
+  font-size: clamp(var(--fs-lg), 2.2vw, 1.75rem);
   line-height: 1.2;
   text-wrap: balance;
 }
@@ -80,6 +81,12 @@
 
 .criteria > li > :first-child {
   color: var(--muted);
+}
+
+/* A narrow id column, as the sources have. */
+.rows.criteria > li {
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  gap: var(--s-3);
 }
 
 .group-title {

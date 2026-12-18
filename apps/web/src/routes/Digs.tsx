@@ -3,7 +3,7 @@
 // is nothing to list, and the page says so in one sentence with the way to start.
 import { useEffect, useState } from "react";
 import type { RunListItem } from "../../../../packages/contracts/src/index.ts";
-import { api } from "../api/client";
+import { api, ApiFailure } from "../api/client";
 import { isActive, OUTCOME_TEXT, STATUS_LABEL } from "../api/runlogic";
 import { loadMine, type Run, supabase } from "../api/supabase";
 import { Working } from "../app/Working";
@@ -14,6 +14,7 @@ import { TopBar } from "../ui/TopBar";
 import "../app/app.css";
 import "../styles/digs.css";
 
+const REACH = "Could not reach Rabbithole. Check your connection and try again.";
 const VIA: Record<string, string> = { web: "Web", api: "API", sdk: "SDK", mcp: "MCP" };
 const label = (r: RunListItem) => isActive(r.status) ? STATUS_LABEL[r.status] : r.research_outcome && r.status === "completed" ? OUTCOME_TEXT[r.research_outcome] : STATUS_LABEL[r.status];
 
@@ -30,7 +31,8 @@ export function Digs() {
       // Only an existing guest session is used: listing runs never creates an account.
       const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       if (data.session) {
-        try { runs = (await api.listRuns()).runs; } catch (e) { trouble = e instanceof Error ? e.message : "Could not reach Rabbithole. Check your connection and try again."; }
+        // A refused session reads as a connection problem here: this page only reads, and never starts a session.
+        try { runs = (await api.listRuns()).runs; } catch (e) { trouble = e instanceof Error && !(e instanceof ApiFailure && e.code === "unauthorized") ? e.message : REACH; }
       }
       const labs = await loadMine();
       if (!off) setLists({ runs, labs, trouble });

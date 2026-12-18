@@ -52,11 +52,11 @@ export function Candidates({ report, focus }: { report: Report; focus: Candidate
   return (
     <section className="stack-5" aria-labelledby="rp-cands">
       <div className="stack-3">
-        <h2 id="rp-cands" className="title">Candidates</h2>
+        <h2 id="rp-cands" className="sub">Candidates</h2>
         <p>{report.candidates.length} competing hypotheses across {report.execution.cycles_run} {report.execution.cycles_run === 1 ? "cycle" : "cycles"}, each checked against criteria fixed before any idea was reviewed. Passing means it cleared these AI review checks against the abstracts inspected in this run. It is not proof, and not a claim that nobody has had the idea.</p>
       </div>
       <ol className="rows criteria">{report.review_contract.criteria.map((k) => <li key={k.id}><span className="mono">{k.id}</span><span><b>{k.name}</b> {k.question}</span></li>)}</ol>
-      <p className="muted small"><Verdict result="pass" /> passed the check. <Verdict result="fail" /> failed it. <Verdict result="unknown" /> could not be assessed, never counted as a pass.</p>
+      <p className="muted small"><Verdict result="pass" /> passed the check <Verdict result="fail" /> failed it <Verdict result="unknown" /> could not be assessed, never counted as a pass</p>
       {candidateGroups(report).map((g) => (
         <div key={g.key} className="stack-4">
           <h3 className="muted group-title">{g.title}</h3>

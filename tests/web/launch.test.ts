@@ -127,6 +127,9 @@ test("a queued launch points to a recorded study, where a full run can be watche
 test("the report page offers the launch and carries no hedging label", () => {
   const page = read("apps/web/src/routes/Run.tsx");
   assert.match(page, /<LaunchCard runId=\{run\.run_id\} \/>/);
-  for (const label of [/not run/i, /illustrat/i, /simulated/i, /This is a proposal/]) assert.doesNotMatch(page, label);
+  // The launch wording lives in the card's own file and in the shared run-page parts: check every one of them.
+  for (const file of ["apps/web/src/routes/Run.tsx", "apps/web/src/app/run/LaunchCard.tsx", "apps/web/src/app/run/parts.tsx"]) {
+    for (const label of [/not run/i, /illustrat/i, /simulated/i, /This is a proposal/]) assert.doesNotMatch(read(file), label, file);
+  }
   assert.doesNotMatch(read("apps/web/src/styles/run.css"), /\.notrun\b/);
 });

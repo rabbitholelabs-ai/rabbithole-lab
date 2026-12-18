@@ -21,6 +21,7 @@ const said = (n: Node): string | null =>
   : n.role === "skeptic" && n.output?.checks ? (n.status === "killed" ? `Failed: ${n.output.checks.filter((c) => !c.pass).map((c) => failName(c.name)).join(", ") || "could not be checked"}.` : "Passed every check.")
   : n.role === "learner" && n.output?.lessons ? `New rule: ${n.output.lessons[0]}`
   : n.output?.error ?? null;
+const clock = (t: number) => { const s = Math.max(0, Math.round(t / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
 // Different searches find the same paper, so count each one once.
 const papers = (nodes: Node[]) => new Set(nodes.flatMap((n) => (n.role === "tool" && n.title !== "DataCite" ? n.output?.papers ?? [] : []).map((p) => p.url))).size;
 
@@ -44,7 +45,7 @@ export function Lab({ id }: { id: string }) {
       <TopBar />
       <main className="page">
         <div className="read stack-6">
-          {state === null && <Working as="h1">{LAB.opening}</Working>}
+          {state === null && <Working as="h1" announce>{LAB.opening}</Working>}
           {state === "down" && <div className="stack-4">
             <h1 className="title">{LAB.down}</h1>
             <p className="problem" role="alert">{LAB.downWhy}</p>
@@ -73,7 +74,9 @@ function Record({ run, nodes }: { run: Run; nodes: Node[] }) {
       </header>
       <dl className="rows">
         <div><dt>Cycle</dt><dd className="mono">{version} of {run.max_cycles}</dd></div>
+        <div><dt>{run.status === "running" ? "Running for" : "Finished in"}</dt><dd className="mono">{clock(Date.parse(run.finished_at ?? new Date().toISOString()) - Date.parse(run.started_at ?? run.created_at))}</dd></div>
         <div><dt>Agents</dt><dd className="mono">{agents}</dd></div>
+        <div><dt>Searches</dt><dd className="mono">{nodes.filter((n) => n.role === "tool").length}</dd></div>
         <div><dt>Papers found</dt><dd className="mono">{papers(nodes)}</dd></div>
         <div><dt>Tokens</dt><dd className="mono">{run.tokens > 999 ? `${Math.round(run.tokens / 1000)}k` : run.tokens}</dd></div>
       </dl>
@@ -81,7 +84,9 @@ function Record({ run, nodes }: { run: Run; nodes: Node[] }) {
         <h2 className="sub">Your spec is ready</h2>
         <p>This is the whole lab: what it looks for, who is on the team and what counts as a pass.</p>
       </section>}
-      {run.status === "failed" && !run.finding && <p>{run.error ?? "The lab stopped early."}</p>}
+      {run.status === "failed" && !run.finding && (lab
+        ? <p>{run.error ?? "The lab stopped early."}</p>
+        : <section className="stack-3"><h2 className="sub">No lab for this one</h2>{run.error && <p>{run.error}</p>}<p><A className="link" href="/#goal">Start another</A></p></section>)}
       {run.finding && run.status !== "running" && <FindingRecord run={run} f={run.finding} />}
       {lab && <section className="stack-3">
         <h2 className="sub">Checks every idea must pass</h2>
