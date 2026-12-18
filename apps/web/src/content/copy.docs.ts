@@ -51,6 +51,8 @@ export const REPORTS = {
   order: ["encrypted-math", "scent-trails", "earworms"],
   sample: "Sample report",
   listLabel: "The reports",
+  /** The one way in to /investigation, under the lead. */
+  investigation: "One investigation, start to finish",
 } as const;
 
 /** Words only the report page has. */

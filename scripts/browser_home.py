@@ -19,7 +19,7 @@ APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Ge
 # copy.home.ts HOME.lab: the section's heading (two sentences) and its three statements. The section has no link.
 LAB_HEADING = "A team of agents. Every result sends them deeper."
 LAB_STEPS = ["Specialists propose rival ideas.", "Failure rebuilds the team.", "Then the experiment runs, for hours."]
-LAB_FIGURE = re.compile(r"^A team of agents circles one question")
+LAB_FIGURE = re.compile(r"^A team of agents works around one question")
 # The lab figure's drawing, to compare two moments of it.
 DRAWING = "el => el.innerHTML"
 # The recorded studies' questions and goals (content/study.ts), none of which the homepage shows.

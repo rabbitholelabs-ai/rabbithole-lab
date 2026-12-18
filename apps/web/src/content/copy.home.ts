@@ -26,7 +26,7 @@ export const HOME = {
       { title: "Failure rebuilds the team.", text: "When every idea falls, the checks stay. The lab writes itself new rules and replaces the specialists who did not earn a place." },
       { title: "Then the experiment runs, for hours.", text: "On Rabbithole’s own hardware. Each result picks the next test, and all of it, failures included, comes back to your agent." },
     ],
-    figure: "A team of agents circles one question, level after level down a shaft; ideas are struck out, the team changes, and one orange thread of evidence spirals deeper and returns to your agent.",
+    figure: "A team of agents works around one question on level after level going down, with one thread of evidence running through.",
   },
   clients: {
     heading: "Plugs into the agent you already use.",
