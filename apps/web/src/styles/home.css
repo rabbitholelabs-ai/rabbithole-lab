@@ -1,0 +1,427 @@
+/* The homepage: the hero and its goal box, one investigation, the apps it works in, and the film's end card.
+   As the film's frames are: a near-black page, one serif voice, a few words, a lot of space, lines that are barely
+   there, and orange once per part at most (the goal box's button, the survivor and its result, the end-card arcs).
+   Values come from tokens.css. Breakpoints are 640px and 1024px. */
+
+/* ---- The page's parts ---- */
+
+/* Each part runs the full width (the hero's ground and the end card's line reach both edges); its words sit in the
+   page column. */
+.home {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-col {
+  width: min(var(--w-page), 100%);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+}
+
+.home-band {
+  padding-block: var(--s-7);
+}
+
+/* A part's name: a small grey line above its content. */
+.home-heading {
+  margin-bottom: var(--s-4);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ---- Hero ---- */
+
+/* The living ground (motion/Burrow.tsx) fills the hero and paints under everything in it. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-1);
+}
+
+.hero-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(var(--w-page), 100%);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+  padding-block: var(--s-6) var(--s-7);
+  text-align: center;
+}
+
+.hero .display {
+  max-width: 13em;
+}
+
+.hero .lead {
+  max-width: 34em;
+  margin-top: var(--s-4);
+  text-wrap: balance;
+}
+
+/* ---- The goal box ---- */
+
+.ask {
+  width: min(100%, 600px);
+  margin-top: var(--s-6);
+  text-align: left;
+}
+
+/* Scrolled to from the top bar's button (/#goal): the box lands in the middle of the screen, its label above it. */
+.ask-form {
+  scroll-margin-top: calc(50vh - 96px);
+}
+
+.ask-label {
+  display: block;
+  margin-bottom: var(--s-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.ask-row {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.ask-box {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding-inline: var(--s-3);
+  text-overflow: ellipsis;
+}
+
+.ask-box::placeholder {
+  text-overflow: ellipsis;
+}
+
+.ask-go {
+  flex: none;
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
+  font-size: var(--fs-lg);
+  font-weight: 400;
+}
+
+/* The note keeps its line whether or not it has anything to say. */
+.ask-note {
+  min-height: calc(1.5em + var(--s-2));
+  padding-top: var(--s-2);
+  color: var(--coral);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.ask-direct {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition:
+    color var(--t-fast) var(--ease),
+    text-decoration-color var(--t-fast) var(--ease);
+}
+
+.ask-direct:hover {
+  color: var(--text);
+  text-decoration-color: var(--muted);
+}
+
+/* ---- One investigation ---- */
+
+.inv-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.inv-head {
+  grid-column: 1 / -1;
+}
+
+.inv-question {
+  max-width: 14em;
+}
+
+.inv-facts {
+  color: color-mix(in srgb, var(--text) 74%, var(--bg));
+  line-height: 1.75;
+}
+
+.inv-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.inv-number {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-measure {
+  color: var(--muted);
+}
+
+.inv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-5);
+}
+
+.inv-figure {
+  width: min(100%, 400px);
+  margin-inline: auto;
+}
+
+/* ---- The constellation (home/Constellation.tsx) ---- */
+
+.constellation {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.c-ring {
+  fill: none;
+  stroke: var(--line-1);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.c-ring-outer {
+  stroke: var(--line-2);
+}
+
+.c-source {
+  fill: var(--dot);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c-drift var(--p) linear var(--d) infinite;
+}
+
+.c-source-light {
+  fill: var(--text);
+}
+
+/* The drift rests while the figure is off screen or the tab is hidden (and, with all motion, under reduced motion). */
+.constellation[data-live="false"] .c-source {
+  animation-play-state: paused;
+}
+
+.c-struck {
+  fill: var(--line-3);
+}
+
+.c-path {
+  stroke: color-mix(in srgb, var(--accent) 90%, var(--bg));
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.c-survivor {
+  fill: var(--accent);
+}
+
+.c-centre-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 55%, var(--bg));
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.c-centre {
+  fill: var(--text);
+}
+
+/* Each source circles its own place, 1.2 units out, on its own slow period (constellation.md). */
+@keyframes c-drift {
+  from {
+    transform: rotate(0deg) translateX(1.2px) rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg) translateX(1.2px) rotate(-360deg);
+  }
+}
+
+/* ---- Works in your agent ---- */
+
+.clients {
+  border-top: 1px solid var(--line-1);
+}
+
+.clients-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+}
+
+.client {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.client:hover {
+  color: var(--muted);
+}
+
+.client-mark {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.client-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.clients-connect {
+  margin-top: var(--s-4);
+}
+
+/* ---- The end card (home/EndCard.tsx) ----
+   The film's frame, full width: the card is drawn about its centre and its line runs out to both edges, which this
+   box clips. Phones get a closer frame of the same drawing (end-card.md), so the wordmark stays legible. */
+
+.endcard {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* The soil, faint, packed under the card's lower edge and fading upward. */
+.endcard-ground {
+  z-index: -1;
+  opacity: 0.07;
+  -webkit-mask-image: linear-gradient(to top, var(--bg), transparent 70%);
+  mask-image: linear-gradient(to top, var(--bg), transparent 70%);
+}
+
+.ec {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ec-wide {
+  display: none;
+}
+
+.ec-narrow {
+  display: block;
+  margin-block: var(--s-6);
+}
+
+.ec-stop-top {
+  stop-color: var(--rib-top);
+}
+
+.ec-stop-mid {
+  stop-color: var(--accent);
+}
+
+.ec-stop-end {
+  stop-color: var(--rib-end);
+}
+
+.ec-ribbons {
+  fill: none;
+  stroke-width: 6;
+}
+
+/* Whole from the first paint; the tips creep their last 11 degrees once, when the card is first seen. */
+.ec-tip {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ec[data-grow] .ec-tip {
+    animation: ec-grow 2000ms linear both;
+  }
+}
+
+@keyframes ec-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The wordmark, thinned by a hairline in the page colour as the film thins it. */
+.ec-mark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-kerning: normal;
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 0.7;
+}
+
+.ec-line {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  fill: color-mix(in srgb, var(--text) 74%, var(--bg));
+}
+
+/* ---- Widths ---- */
+
+@media (min-width: 640px) {
+  .home-col,
+  .hero-in {
+    padding-inline: var(--s-5);
+  }
+
+  .hero-in {
+    padding-block: var(--s-7) var(--s-8);
+  }
+
+  .ec-wide {
+    display: block;
+  }
+
+  .ec-narrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-band {
+    padding-block: var(--s-8);
+  }
+
+  .inv-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: var(--s-5) var(--s-7);
+  }
+
+  .inv-figure {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto 0;
+  }
+}

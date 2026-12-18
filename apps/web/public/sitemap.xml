@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://rabbitholelabs.dev/</loc></url>
-  <url><loc>https://rabbitholelabs.dev/?example=encrypted-math</loc></url>
-  <url><loc>https://rabbitholelabs.dev/?example=scent-trails</loc></url>
-  <url><loc>https://rabbitholelabs.dev/?example=earworms</loc></url>
+  <url><loc>https://rabbitholelabs.dev/investigation</loc></url>
+  <url><loc>https://rabbitholelabs.dev/reports</loc></url>
+  <url><loc>https://rabbitholelabs.dev/reports/encrypted-math</loc></url>
+  <url><loc>https://rabbitholelabs.dev/reports/scent-trails</loc></url>
+  <url><loc>https://rabbitholelabs.dev/reports/earworms</loc></url>
+  <url><loc>https://rabbitholelabs.dev/connect</loc></url>
 </urlset>

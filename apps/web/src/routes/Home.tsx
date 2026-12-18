@@ -1,21 +1,23 @@
-// /: the homepage. The build draws it into index.html (src/static.tsx), so it must render without a browser.
-// A stub until its lane fills it in. It already holds the three marks the build checks for in the drawn frame:
-// the headline (#hero-title), the lead (.lead) and the investigation section (#investigation).
+// /: the homepage. Four parts: the hero with the goal box, one investigation, the apps it works in, and the film's
+// end card. The build draws it into index.html (src/static.tsx), so it renders without a browser: anything that needs
+// one (the canvases, the drift, the arcs) starts in an effect.
+import { Clients } from "../home/Clients";
+import { EndCard } from "../home/EndCard";
+import { Hero } from "../home/Hero";
+import { Investigation } from "../home/Investigation";
 import { Footer } from "../ui/Footer";
 import { TopBar } from "../ui/TopBar";
+import "../styles/home.css";
 
 export function Home() {
   return (
     <>
       <TopBar />
-      <main className="page stack-6">
-        <section id="goal" className="stack-3">
-          <h1 id="hero-title" className="display">Give your agent a research lab.</h1>
-          <p className="lead">Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments and brings the results back.</p>
-        </section>
-        <section id="investigation">
-          <h2 className="title">Home</h2>
-        </section>
+      <main className="home">
+        <Hero />
+        <Investigation />
+        <Clients />
+        <EndCard />
       </main>
       <Footer />
     </>
