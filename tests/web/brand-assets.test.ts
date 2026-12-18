@@ -34,6 +34,7 @@ test("the share image's source uses the tokens' own colours and faces", () => {
   // Every colour on the page is one of those declarations: none is written straight into a rule or the drawing.
   const hexes = (html.replace(/<!--[\s\S]*?-->/g, "").match(/#[0-9a-f]{3,8}\b/gi) ?? []).map((hex) => hex.toLowerCase());
   assert.deepEqual(hexes.filter((hex) => ![...own.values()].includes(hex)), [], "no colour outside the declarations");
+  assert.doesNotMatch(html, /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i, "no colour written as numbers, outside the declarations either");
   assert.ok(own.has("--bg") && own.has("--accent"), "the page and the accent");
   // The two faces are the site's serif and sans.
   const families = [...style.matchAll(/font-family\s*:\s*([^;]+);/g)].map((m) => m[1].split(",")[0].replace(/["']/g, "").trim().toLowerCase());

@@ -24,7 +24,7 @@ Every value lives in `apps/web/src/styles/tokens.css` and nowhere else in the ap
 | `--rib-top` | `#e89556` | the end-card ribbon's warm top |
 | `--rib-end` | `#df6267` | the end-card ribbon's rose end (not `--coral`) |
 
-Secondary text such as a lead is `--text` at 74% over the page (`#bbb9b6`), as the film's tagline is; `--muted` is
+Secondary text such as a lead is `--text` at 74% over `--bg`, as the film's tagline is; `--muted` is
 for labels and small print.
 
 ## Type
@@ -63,7 +63,7 @@ coloured pills.
 
 ## Wordmark and icon
 
-- **Wordmark:** the word "Rabbithole" in Lora 400 (`apps/web/src/ui/Wordmark.tsx`). It replaces the old rabbit logo.
+- **Wordmark:** the word "Rabbithole" in Lora 400 (`apps/web/src/ui/Wordmark.tsx`).
   On the end card it is 78 film units with -0.026em tracking, between the two ribbons.
 - **Icon:** an orange dot (`--accent`) centred on a `--bg` rounded square, the dot about 44% of the square
   (`apps/web/public/icon.svg`). The apple-touch icon fills its square with the page colour; the phone rounds it.
@@ -92,7 +92,7 @@ end creeps its final 11 degrees, once, linear, over 2 seconds, when the card is 
 - Leave most of the frame empty around a line of type.
 - Set questions in Lora at display size.
 - Use one orange thing per view.
-- Draw the end card from its exact geometry (`reviews/design-notes/end-card.svg`).
+- Draw the end card from its exact geometry (`apps/web/src/home/EndCard.tsx`).
 - Use the darker hairline token, not opacity, to make a line fainter.
 
 ## Don't
