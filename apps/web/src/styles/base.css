@@ -175,8 +175,19 @@ html[data-screen] #root[data-static] {
   font-family: var(--font-serif);
   font-size: var(--fs-display);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.012em;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* A homepage statement: a serif line that stands almost as large as the headline, as the film's questions do. */
+.statement {
+  max-width: 16em;
+  font-family: var(--font-serif);
+  font-size: var(--fs-statement);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -186,16 +197,16 @@ html[data-screen] #root[data-static] {
   font-size: var(--fs-title);
   font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -0.006em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 /* The sentence or two under a headline. */
 .lead {
   max-width: 36em;
-  font-size: var(--fs-lg);
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text) 74%, var(--bg));
   text-wrap: pretty;
 }
 

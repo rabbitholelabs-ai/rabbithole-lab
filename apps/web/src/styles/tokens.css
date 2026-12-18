@@ -16,18 +16,25 @@
   --accent: #e5763b;
   --dot: #de8a5a;
   --coral: #ea856b;
+  /* The end card's ribbon runs from this warm top through --accent to this rose end, as measured in the film. */
+  --rib-top: #e89556;
+  --rib-end: #df6267;
 
   /* Type: Lora for headlines, questions and the wordmark; Inter for body and controls; Plex Mono for numbers. */
   --font-serif: "Lora", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --fs-display: clamp(2.5rem, 5.5vw, 4.25rem);
+  /* Sizes follow the film: its serif never drops below 0.85 of its largest line, so a homepage statement stays close to the display size. */
+  --fs-wordmark: clamp(2.25rem, 6.1vw, 5.5rem);
+  --fs-display: clamp(2.5rem, 4.75vw, 4.25rem);
+  --fs-statement: clamp(2rem, 4vw, 3.625rem);
   --fs-title: clamp(1.75rem, 3vw, 2.5rem);
+  --fs-lead: clamp(1.125rem, 1.8vw, 1.625rem);
   --fs-lg: 1.25rem;
   --fs-md: 1rem;
   --fs-sm: 0.875rem;
-  --fs-xs: 0.75rem;
+  --fs-xs: 0.8125rem;
 
   /* Space */
   --s-1: 4px;
