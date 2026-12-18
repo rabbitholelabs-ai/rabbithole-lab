@@ -1,6 +1,7 @@
-/* The homepage: the hero and its goal box, one investigation, the apps it works in, and the film's end card.
+/* The homepage: the hero and its goal box, the research lab, the agents it plugs into, and the film's end card.
    As the film's frames are: a near-black page, one serif voice, a few words, a lot of space, lines that are barely
-   there, and orange once per part at most (the goal box's button, the survivor and its result, the end-card arcs).
+   there, and orange once per part at most (the goal box's button and the light it spills, the lab's one turning
+   point, the end-card arcs).
    Values come from tokens.css. Breakpoints are 640px and 1024px. */
 
 /* ---- The page's parts ---- */
@@ -142,127 +143,134 @@
   text-decoration-color: var(--muted);
 }
 
-/* ---- One investigation ---- */
+/* ---- The lab (home/Lab.tsx, home/LabFigure.tsx) ----
+   The statement and three beats, the figure beside them from the wide width up (under them, centred, below it). */
 
-.inv-in {
+.lab-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-5);
-  align-items: start;
+  gap: var(--s-6);
+  align-items: center;
 }
 
-.inv-question {
-  max-width: 14em;
+.lab-beats {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
 }
 
-.inv-facts {
-  color: color-mix(in srgb, var(--text) 74%, var(--bg));
-  line-height: 1.75;
+.lab-beats li {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
 }
 
-.inv-result {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  margin-top: var(--s-5);
-}
-
-/* The page's one result, set as the report sets it: a serif number in the accent. */
-.inv-number {
-  color: var(--accent);
+.lab-beat {
   font-family: var(--font-serif);
-  font-size: var(--fs-title);
+  font-size: var(--fs-beat);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.015em;
 }
 
-.inv-measure {
+.lab-beat-text {
+  max-width: 26em;
+  margin-top: var(--s-2);
   color: var(--muted);
-  font-size: var(--fs-md);
+  line-height: 1.55;
 }
 
-.inv-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2) var(--s-5);
+.lab-more {
   margin-top: var(--s-5);
 }
 
-.inv-figure {
-  width: min(100%, 400px);
-  margin-top: var(--s-5);
+.lab-figure {
+  width: min(100%, 320px);
   margin-inline: auto;
 }
 
-/* ---- The constellation (home/Constellation.tsx) ---- */
-
-.constellation {
+.lab-svg {
+  display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-.c-ring {
+.lab-hair,
+.lab-hair-faint {
   fill: none;
-  stroke: var(--line-1);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-.c-ring-outer {
+.lab-hair {
   stroke: var(--line-2);
 }
 
-.c-source {
-  fill: var(--dot);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: c-drift var(--p) linear var(--d) infinite;
+.lab-hair-faint {
+  stroke: var(--line-1);
 }
 
-.c-source-light {
+.lab-dots {
+  fill: var(--dot);
+}
+
+.lab-dots-light {
   fill: var(--text);
 }
 
-/* The drift rests while the figure is off screen or the tab is hidden (and, with all motion, under reduced motion). */
-.constellation[data-live="false"] .c-source {
-  animation-play-state: paused;
+.lab-stations {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.2;
 }
 
-.c-struck {
-  fill: var(--line-3);
-}
-
-.c-path {
-  stroke: color-mix(in srgb, var(--accent) 90%, var(--bg));
-  stroke-width: 1.5;
+.lab-join {
+  stroke: var(--text);
+  stroke-opacity: 0.55;
   vector-effect: non-scaling-stroke;
 }
 
-.c-survivor {
+.lab-agent {
+  fill: var(--text);
+}
+
+.lab-agent-label {
+  font-family: var(--font-mono);
+  fill: var(--muted);
+}
+
+.lab-tail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.lab-run {
   fill: var(--accent);
 }
 
-.c-centre-ring {
-  fill: none;
-  stroke: color-mix(in srgb, var(--text) 55%, var(--bg));
-  stroke-width: 0.75;
-  vector-effect: non-scaling-stroke;
+/* The run goes round the middle ring once every 18 seconds. It rests while the figure is off screen or the tab is
+   hidden, and under reduced motion there is no turn at all: the point stays at the top station. */
+@media (prefers-reduced-motion: no-preference) {
+  .lab-orbit {
+    transform-origin: 0 0;
+    animation: lab-turn 18s linear infinite;
+  }
+
+  .lab-svg[data-live="false"] .lab-orbit {
+    animation-play-state: paused;
+  }
 }
 
-.c-centre {
-  fill: var(--text);
-}
-
-/* Each source circles its own place, 1.2 units out, on its own slow period (constellation.md). */
-@keyframes c-drift {
+@keyframes lab-turn {
   from {
-    transform: rotate(0deg) translateX(1.2px) rotate(0deg);
+    transform: rotate(0deg);
   }
 
   to {
-    transform: rotate(360deg) translateX(1.2px) rotate(-360deg);
+    transform: rotate(360deg);
   }
 }
 
@@ -405,11 +413,8 @@
     padding-block: var(--s-7) var(--s-8);
   }
 
-  .inv-result {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-1) var(--s-3);
+  .lab-figure {
+    width: min(100%, 420px);
   }
 
   .ec-wide {
@@ -431,29 +436,18 @@
     padding-bottom: var(--s-6);
   }
 
-  /* The question beside the figure, as in the film's frame; the facts straight under the question. */
-  .inv-in {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    gap: var(--s-5) var(--s-7);
+  /* The agents row below has its own hairline and its own full interval above it: one shorter interval here. */
+  .lab {
+    padding-bottom: var(--s-7);
   }
 
-  .inv-head {
-    grid-column: 1;
-    grid-row: 1;
+  /* The words on the left, the figure on the right, its right edge on the column's, centred against the words. */
+  .lab-in {
+    grid-template-columns: minmax(0, 1fr) min(520px, 46%);
   }
 
-  .inv-text {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .inv-figure {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
+  .lab-figure {
     width: 100%;
-    max-width: 480px;
-    margin-top: 0;
-    margin-inline: auto 0;
+    margin-inline: 0;
   }
 }

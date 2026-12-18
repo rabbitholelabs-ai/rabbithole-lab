@@ -37,7 +37,7 @@ writeFileSync(${JSON.stringify(drawn)}, frame());
 process.exit(0);`;
         execFileSync(process.execPath, ["--input-type=module", "--eval", draw], { cwd: root, timeout: 60_000, stdio: ["ignore", "ignore", "inherit"] });
         const frame = readFileSync(drawn, "utf8");
-        for (const mark of ['id="hero-title"', 'class="lead"', 'id="investigation"']) if (!frame.includes(mark)) throw new Error(`The first frame was drawn without ${mark}.`);
+        for (const mark of ['id="hero-title"', 'class="lead"', 'id="lab"']) if (!frame.includes(mark)) throw new Error(`The first frame was drawn without ${mark}.`);
         for (const [, file] of frame.matchAll(/(?:src|href)="\/(assets\/[^"]+)"/g)) if (!bundle[file]) throw new Error(`The first frame names ${file}, which this build does not hold.`);
 
         // The stylesheet and the scripts of the live homepage, in the order its own loader asks for them.

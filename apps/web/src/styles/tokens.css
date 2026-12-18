@@ -32,6 +32,8 @@
   --fs-display: clamp(2.5rem, 4.75vw, 4.25rem);
   --fs-statement: clamp(2rem, 4vw, 3.625rem);
   --fs-title: clamp(1.75rem, 3vw, 2.5rem);
+  /* A step's title in a homepage list (the lab's three beats). */
+  --fs-beat: 1.75rem;
   --fs-lead: clamp(1.125rem, 1.8vw, 1.625rem);
   --fs-lg: 1.25rem;
   --fs-md: 1rem;
