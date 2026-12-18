@@ -62,9 +62,10 @@
   text-align: left;
 }
 
-/* Scrolled to from the top bar's button (/#goal): the box lands in the middle of the screen, its label above it. */
+/* Scrolled to from the top bar's button (/#goal). The margin is nearly a screen tall, so where the hero fits on the
+   screen the page stops at its very top; on a taller hero the box still lands in view, with what fits above it. */
 .ask-form {
-  scroll-margin-top: calc(50vh - 96px);
+  scroll-margin-top: calc(100vh - 160px);
 }
 
 .ask-label {
