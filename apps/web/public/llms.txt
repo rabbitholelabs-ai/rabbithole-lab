@@ -58,7 +58,7 @@ Limits for one dig: a spending cap of 0.05 to 2.00 USD (default 0.50), 60 to 180
 - [Earworm sample report](https://rabbitholelabs.dev/reports/earworms): a sample of the evidence report a dig returns, for the question "Why do some songs get stuck in your head?", in music cognition.
 - [All reports](https://rabbitholelabs.dev/reports): the three reports above, one line each.
 - [The investigation](https://rabbitholelabs.dev/investigation): the encrypted-math study's seven steps, from its goal to its result, on one page.
-- [Homepage](https://rabbitholelabs.dev/): the goal box, one investigation in brief, and the apps an agent connects from.
+- [Homepage](https://rabbitholelabs.dev/): the goal box, what the research lab does, and the agents it plugs into.
 
 ## How to read a report
 
