@@ -13,7 +13,7 @@ export const HOME = {
   },
   hero: {
     title: "Give your agent a research lab.",
-    lead: "Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments on its own hardware and brings the results back to your agent.",
+    lead: "A goal goes in. A question gets tested. Results come back.",
   },
   ask: {
     label: "What is your goal?",
@@ -27,14 +27,13 @@ export const HOME = {
     report: "Open the report",
   },
   clients: {
-    heading: "Works in your agent.",
+    heading: "Plugs into the agent you already use.",
     label: "Agent connections",
     connect: "Connect your agent",
     // Only apps that connect today, each with its setup on /connect under the same id. We invent no logos.
     apps: [
       { id: "claude", name: "Claude" },
       { id: "cursor", name: "Cursor" },
-      { id: "copilot", name: "GitHub Copilot" },
       { id: "gemini", name: "Gemini CLI" },
       { id: "other", name: "Any MCP app" },
     ],
