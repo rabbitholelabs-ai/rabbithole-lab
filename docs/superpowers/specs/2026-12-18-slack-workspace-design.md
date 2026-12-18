@@ -79,7 +79,7 @@ Outside people (the film editor, advisors) join as single-channel guests in `#ex
 
 ## Groups and roles
 
-- Groups: `@product`, `@core`, `@growth`, `@leads`. Mentioning one notifies that team.
+- Groups: `@product-team`, `@core-team`, `@growth-team`, `@team-leads`. A group cannot share a name with a channel, so they are not `@product` and so on. Mentioning one notifies that team.
 - Owner: the founder. Admins: one lead per team, once named.
 - Settings: two-factor sign-in required; invitations need admin approval; apps need admin approval; only admins may use `@channel` and `@everyone`; members may create public channels but must use a team prefix.
 

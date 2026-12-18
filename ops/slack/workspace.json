@@ -125,9 +125,9 @@
     }
   ],
   "groups": [
-    { "handle": "product", "name": "Product", "channels": ["product", "product-design", "product-bugs", "product-feedback", "feed-ship"] },
-    { "handle": "core", "name": "Core engineering", "channels": ["core", "core-experiments", "core-infra", "feed-alerts"] },
-    { "handle": "growth", "name": "Growth", "channels": ["growth", "growth-launch", "growth-gov", "growth-crowdfunding", "growth-materials"] },
-    { "handle": "leads", "name": "Team leads", "channels": ["leads"] }
+    { "handle": "product-team", "name": "Product", "channels": ["product", "product-design", "product-bugs", "product-feedback", "feed-ship"] },
+    { "handle": "core-team", "name": "Core engineering", "channels": ["core", "core-experiments", "core-infra", "feed-alerts"] },
+    { "handle": "growth-team", "name": "Growth", "channels": ["growth", "growth-launch", "growth-gov", "growth-crowdfunding", "growth-materials"] },
+    { "handle": "team-leads", "name": "Team leads", "channels": ["leads"] }
   ]
 }

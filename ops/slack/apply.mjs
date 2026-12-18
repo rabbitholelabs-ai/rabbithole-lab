@@ -157,7 +157,9 @@ for (const want of spec.channels) {
 
   if (want.canvas) {
     const info = await read("conversations.info", { channel: channel.id });
-    if (info.ok && !info.channel.properties?.canvas) {
+    const props = info.channel?.properties;
+    const hasCanvas = Boolean(props?.canvas) || (props?.tabs ?? []).some((t) => t.type === "canvas");
+    if (info.ok && !hasCanvas) {
       const r = await slack(
         "conversations.canvases.create",
         { channel_id: channel.id, document_content: { type: "markdown", markdown: want.canvas } },
