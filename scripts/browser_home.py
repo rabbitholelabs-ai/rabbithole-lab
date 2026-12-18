@@ -1,6 +1,6 @@
 """The live homepage: the goal box into the guided start and the request card, the precise-question link, an empty goal,
-the research-lab section, the agents it plugs into, the hero's ground and the light around the goal box and the page at
-rest under reduced motion."""
+the research-lab section, the agents it plugs into, the hero's ground and the light around the goal box, the page at
+rest under reduced motion, and no sign-in anywhere in a default build."""
 
 import re
 from urllib.parse import quote
@@ -333,3 +333,19 @@ def check_goal_glow(browser, origin, width):
         page.wait_for_function(f"(args) => ({ORANGE_NEAR_BOX})(args) === 0", arg=[canvas, box], timeout=2000)
     print(f"PASS {width}px goal glow: orange runs out from the focused goal box and is gone after it loses focus")
 
+
+def check_no_sign_in(browser, origin):
+    """A default build (VITE_RH_AUTH unset, as in production) shows nothing about signing in: no link in the bar or the
+    footer, and /sign-in is the app's not-found screen."""
+    for width in (390, 1440):
+        with journey(browser, origin, width) as (_, page):
+            for address in ("/", "/connect"):
+                open_live(page, origin + address)
+                expect(page.get_by_role("link", name=re.compile(r"sign in", re.I))).to_have_count(0)
+            open_live(page, origin + "/sign-in")
+            expect(page.get_by_role("heading", level=1)).to_contain_text("does not exist")
+            expect(page).to_have_title("Page not found | Rabbithole")
+            expect(page.locator("meta[name=robots][content=noindex]")).to_have_count(1)
+            expect(page.get_by_label("Email")).to_have_count(0)
+            expect(page.get_by_role("link", name=re.compile(r"sign in", re.I))).to_have_count(0)
+    print("PASS no sign-in: no link in the bar or the footer, and /sign-in is the not-found screen")

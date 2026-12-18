@@ -80,3 +80,13 @@ export const LAB = {
   again: "Try again",
   home: "Back to the homepage",
 };
+
+/** The sign-in screen (routes/SignIn.tsx), shown only with VITE_RH_AUTH=1. */
+export const SIGN_IN = {
+  title: "Sign in",
+  lead: "One account for your digs and your keys, on every device.",
+  email: "Email",
+  send: "Email me a sign-in link",
+  newHere: "New here? The same link creates your account.",
+  guest: "Continue without an account",
+} as const;

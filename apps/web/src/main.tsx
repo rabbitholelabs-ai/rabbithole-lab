@@ -6,6 +6,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import { type ComponentType, lazy, StrictMode, Suspense, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { AUTH_UI } from "./lib/flags";
 import { moveFocus } from "./lib/focus";
 import { ScreenGuard } from "./lib/ScreenGuard";
 import { screenCode } from "./lib/screen-code";
@@ -51,6 +52,7 @@ const SCREENS = {
   connect: screen(() => import("./routes/Connect").then((m) => m.Connect)),
   digs: screen(() => import("./routes/Digs").then((m) => m.Digs)),
   lab: screen(() => import("./routes/Lab").then((m) => m.Lab)),
+  signin: screen(() => import("./routes/SignIn").then((m) => m.SignIn)),
 };
 
 function Screen({ route }: { route: Route }) {
@@ -65,6 +67,7 @@ function Screen({ route }: { route: Route }) {
     case "connect": return <SCREENS.connect.View />;
     case "digs": return <SCREENS.digs.View />;
     case "lab": return <SCREENS.lab.View id={route.id} />;
+    case "signin": return <SCREENS.signin.View />;
     case "notfound": return <NotFound />;
   }
 }
@@ -83,6 +86,7 @@ const TITLES: Record<Route["name"], string> = {
   connect: `Connect your agent | ${SITE}`,
   digs: `Your digs | ${SITE}`,
   lab: `Lab | ${SITE}`,
+  signin: AUTH_UI ? `Sign in | ${SITE}` : `Page not found | ${SITE}`, // the sign-in design is off: not found
   notfound: `Page not found | ${SITE}`,
 };
 

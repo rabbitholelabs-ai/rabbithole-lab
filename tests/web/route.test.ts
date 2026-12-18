@@ -20,6 +20,8 @@ test("a path names its screen, and anything malformed under a known prefix is no
   eq(parse("/run/", ""), { name: "notfound" });
   eq(parse("/run/a/b", ""), { name: "notfound" });
   eq(parse("/connect/", ""), { name: "connect" }); // one trailing slash is forgiven
+  eq(parse("/sign-in", ""), { name: "signin" }); // the not-found screen unless the build shows the sign-in design
+  eq(parse("/sign-in/x", ""), { name: "notfound" });
 });
 
 // The cases are shared with the browser journeys (scripts/browser_routes.py), which open each one in a real tab.
@@ -33,7 +35,7 @@ test("an old address becomes its new one, and a new address is left alone", () =
 });
 
 test("href and parse agree", () => {
-  for (const r of [{ name: "run", id: "a" }, { name: "report", slug: "earworms" }, { name: "lab", id: "9" }] as const) eq(parse(href(r), ""), r);
+  for (const r of [{ name: "run", id: "a" }, { name: "report", slug: "earworms" }, { name: "lab", id: "9" }, { name: "signin" }] as const) eq(parse(href(r), ""), r);
 });
 
 test("vercel.json rewrites exactly the app paths, and never has a catch-all", () => {

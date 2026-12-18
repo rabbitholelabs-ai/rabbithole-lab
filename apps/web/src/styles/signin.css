@@ -1,0 +1,33 @@
+/* /sign-in (routes/SignIn.tsx): a heading, a lead, one email field and its button, one quiet line and one link, in the
+   reading column. Values come from tokens.css. */
+
+.signin-lead {
+  margin-top: var(--s-3);
+}
+
+.signin-form {
+  margin-top: var(--s-6);
+  max-width: 420px;
+}
+
+.signin-label {
+  display: block;
+  margin-bottom: var(--s-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.signin-send {
+  width: 100%;
+  margin-top: var(--s-3);
+}
+
+.signin-new {
+  margin-top: var(--s-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.signin-guest {
+  margin-top: var(--s-5);
+}

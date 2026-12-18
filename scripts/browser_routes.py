@@ -68,6 +68,7 @@ def screens(context, token):
         ("/start", "The guided start with no goal"), ("/start?goal=ant%20trails", "The guided start"),
         ("/start/request", "The request card"), ("/run/run-landmarks", "A run"), ("/connect", "Connect"),
         ("/digs", "Your digs"), (f"/lab/{LAB_ID}", "An earlier lab"), ("/lab/missing", "An unknown lab"),
+        ("/sign-in", "Sign-in, which this build shows as not found"),
     ]
 
 
