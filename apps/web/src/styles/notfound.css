@@ -1,133 +1,198 @@
 /* The page for an address that does not exist (404.html). It is static: no script runs on it.
-   It still has the old page's layout. Its old token names are bridged onto the new tokens below, so it builds and
-   reads on the dark page until it is redrawn. It names no colour and no font family (tests/web/tokens.test.ts).
-
+   It looks like the app's own not-found screen (src/ui/NotFound.tsx): the wordmark in the bar, a serif title, one
+   line of plain text and two quiet links, on the dark page. No orange: this page has no primary action.
    tokens.css is imported here, not linked from the page, so that it is copied into this page's own stylesheet.
-   Every class starts with `nf-`. */
+   It names no colour and no font family (tests/web/tokens.test.ts). Every class starts with `nf-`. */
 @import "./tokens.css";
 
-.nf {
-  --paper: var(--bg);
-  --ink: var(--text);
-  --cream: var(--bg);
-  --white: var(--text);
-  --black: var(--bg);
-  --carrot: var(--accent);
-  --carrot-ink: var(--accent);
-  --carrot-lit: var(--dot);
-  --hair: var(--line-1);
-  --rule: var(--line-2);
-  --label: var(--muted);
-  --label-soil: var(--muted);
-  --soft: var(--muted);
-  --quiet: transparent;
-  --quiet-hover: var(--lift);
-  --s0: var(--line-1);
-  --s1: var(--muted);
-  --s2: var(--bg);
-  --s5: var(--lift);
-  --lift-1: none;
-  --speck: .2;
-  --display: var(--font-serif);
-  --mono: var(--font-mono);
-  --fs-1: var(--fs-xs);
-  --fs-2: var(--fs-xs);
-  --fs-3: var(--fs-md);
-  --fs-4: var(--fs-lg);
-  --fs-8: var(--fs-display);
-  --sp-1: var(--s-1);
-  --sp-2: var(--s-2);
-  --sp-3: var(--s-3);
-  --sp-4: var(--s-3);
-  --sp-5: var(--s-4);
-  --sp-6: var(--s-5);
-  --sp-7: var(--s-6);
-  --sp-8: var(--s-6);
-  --sp-9: var(--s-7);
-  --sp-10: var(--s-8);
-  --sp-f2: var(--s-6);
-  --sp-f3: var(--s-7);
-  --bar-h: 72px;
-  --frame: var(--w-page);
-  --gutter: var(--s-4);
-  --measure: var(--w-read);
-  --r-2: var(--r);
-  --t-press: var(--t-fast);
-  --tap: 44px;
-  margin: 0;
-  font-family: var(--font-sans);
-}
-
-.nf *,
-.nf *::before,
-.nf *::after {
+:where(.nf) *,
+:where(.nf) *::before,
+:where(.nf) *::after {
   box-sizing: border-box;
 }
 
-.nf h1,
-.nf p,
-.nf pre {
+/* Zero-specificity resets, so each rule below sets its own margins. */
+:where(.nf) :where(h1, p) {
   margin: 0;
+  font-weight: 400;
 }
 
-.nf { display:flex; flex-direction:column; min-height:100dvh; overflow-x:clip; background:var(--paper); color:var(--ink); font-size:var(--fs-3); line-height:1.5; -webkit-tap-highlight-color:transparent; }
-
-/* The frame: one column. On wide screens it has a rail down each side, as the homepage does. */
-.nf-in { position:relative; width:min(var(--frame),100%); margin-inline:auto; padding-inline:var(--gutter); }
-
-/* The bar: the mark, and nothing else. It leads home. */
-.nf-bar { display:block; border-bottom:1px solid var(--hair); }
-.nf-bar .nf-in { display:flex; align-items:center; height:var(--bar-h); }
-.nf-brand { display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); font-family:var(--font-serif); font-size:var(--fs-4); font-weight:700; letter-spacing:-.01em; color:var(--ink); text-decoration:none; white-space:nowrap; transition:color var(--t-fast); }
-@media (hover:hover) { .nf-brand:hover { color:var(--carrot-ink); } } .nf-brand:active { transform:scale(.98); }
-.nf-brand svg { flex:none; width:21px; fill:var(--carrot); }
-.nf-brand .nf-eye,.nf-brand .nf-nose { fill:var(--paper); }
-
-/* The words sit in the middle of the paper. The rabbit waits on the ground below them. */
-.nf-main { flex:1; display:flex; flex-direction:column; }
-.nf-paper { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; }
-.nf-words { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; padding-block:var(--sp-f3) var(--sp-f2); }
-.nf-label { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--sp-1) var(--sp-3); font:400 var(--fs-2)/1.2 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--label); }
-.nf-label b { font-weight:500; color:var(--carrot-ink); }
-.nf-label i { font-style:normal; opacity:.6; }
-.nf-title { margin-top:var(--sp-4); font-family:var(--font-serif); font-size:var(--fs-8); line-height:1.04; letter-spacing:-.035em; font-weight:500; text-wrap:balance; }
-.nf-title em { font-style:normal; font-size:inherit; white-space:normal; color:var(--carrot); }
-.nf-lead { max-width:var(--measure); margin-top:var(--sp-4); font-size:var(--fs-4); line-height:1.5; color:var(--soft); text-wrap:balance; }
-.nf-ways { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-6); }
-.nf-btn { display:inline-flex; align-items:center; justify-content:center; min-height:var(--tap); padding:var(--sp-2) var(--sp-5); border-radius:var(--r-2); font-size:var(--fs-3); font-weight:600; line-height:1.2; text-align:center; text-decoration:none; text-wrap:balance; background:var(--ink); color:var(--cream); box-shadow:var(--lift-1); transition:background var(--t-fast),transform var(--t-press); }
-.nf-btn:hover { background:var(--s1); }
-.nf-btn:active { transform:scale(.985); }
-.nf-btn:focus-visible { border-radius:var(--r-2); }
-.nf-btn.nf-quiet { background:var(--quiet); color:var(--ink); box-shadow:none; }
-.nf-btn.nf-quiet:hover { background:var(--quiet-hover); }
-/* A name with a hyphen in it stays on one line. */
-.nf-keep { white-space:nowrap; }
-/* The idle rabbit: ink on paper, the eyes in the colour behind it, the nose carrot. Its chin rests on the ground line. */
-.nf-rabbit { display:block; flex:none; width:auto; height:clamp(72px,14vh,128px); fill:var(--ink); transform:translateY(4.5%); }
-.nf-rabbit .nf-eye { fill:var(--paper); }
-.nf-rabbit .nf-nose { fill:var(--carrot); }
-
-/* The ground. A dashed line means "not dug yet": no burrow leads down from here. */
-.nf-soil { position:relative; flex:none; height:clamp(128px,24vh,240px); overflow:hidden; background:linear-gradient(var(--s2),var(--s5)); color:var(--cream); border-top:1px solid var(--s0); }
-/* Soil as type, as on the homepage. It clears around the label, so the label is read against plain soil. */
-.nf-strata { position:absolute; inset:0; margin:0; overflow:hidden; font:400 var(--fs-1)/13px var(--font-mono); letter-spacing:.2em; color:var(--white); opacity:var(--speck); white-space:pre; pointer-events:none; user-select:none;
-  -webkit-mask-image:radial-gradient(calc(var(--sp-10) + var(--sp-9)) var(--sp-9) at 50% var(--sp-8),transparent 58%,var(--black)); mask-image:radial-gradient(calc(var(--sp-10) + var(--sp-9)) var(--sp-9) at 50% var(--sp-8),transparent 58%,var(--black)); }
-.nf-under { display:flex; flex-direction:column; align-items:center; height:100%; }
-.nf-shaft { flex:none; width:0; height:var(--sp-7); border-left:1px dashed var(--label-soil); }
-.nf-under .nf-label { margin-top:var(--sp-3); color:var(--label-soil); }
-.nf-under .nf-label b { color:var(--carrot-lit); }
-
-@media (min-width:1281px) {
-  .nf-in { border-inline:1px solid var(--hair); }
-  .nf-under { border-color:var(--rule); }
-  .nf-shaft { height:var(--sp-8); }
+.nf {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
-/* Phones keep the frame: a rail half a gutter in from each edge, below the bar. */
-@media (max-width:760px) {
-  .nf-paper { background-image:linear-gradient(var(--hair),var(--hair)),linear-gradient(var(--hair),var(--hair)); background-size:1px 100%; background-position:calc(var(--gutter)/2) 0,calc(100% - var(--gutter)/2) 0; background-repeat:no-repeat; }
-  .nf-soil { background-image:linear-gradient(var(--rule),var(--rule)),linear-gradient(var(--rule),var(--rule)),linear-gradient(var(--s2),var(--s5)); background-size:1px 100%,1px 100%,auto; background-position:calc(var(--gutter)/2) 0,calc(100% - var(--gutter)/2) 0,0 0; background-repeat:no-repeat; }
-  .nf-words { padding-block:var(--sp-6) var(--sp-5); }
-  .nf-lead { margin-top:var(--sp-3); font-size:var(--fs-3); text-wrap:pretty; }
-  .nf-ways { width:100%; margin-top:var(--sp-5); }
-  .nf-btn { flex:1 1 auto; }
+
+:where(.nf) a {
+  color: inherit;
+}
+
+:where(.nf) :focus {
+  outline: none;
+}
+
+:where(.nf) :focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 3px;
+  border-radius: var(--r);
+}
+
+/* The column every screen of the site sits in. */
+.nf-in {
+  width: min(var(--w-page), 100%);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+}
+
+/* ---- The bar: the wordmark home, and one link ---- */
+
+.nf-bar-in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 72px;
+}
+
+.nf-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.nf-nav {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.nf-nav:hover {
+  color: var(--text);
+}
+
+/* ---- The words ---- */
+
+.nf-main {
+  flex: 1 0 auto;
+  padding-block: var(--s-6) var(--s-7);
+}
+
+.nf-title {
+  max-width: var(--w-read);
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.nf-lead {
+  max-width: min(36em, var(--w-read));
+  margin-top: var(--s-3);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text) 74%, var(--bg));
+  text-wrap: pretty;
+}
+
+.nf-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  margin-top: var(--s-5);
+}
+
+/* The hairline button, as everywhere on the site that is not a screen's one primary. */
+.nf-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.nf-quiet:hover {
+  border-color: var(--muted);
+}
+
+/* A text link with a trailing arrow. A full-height target on touch widths. */
+.nf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.nf-link::after {
+  content: "→";
+  display: inline-block;
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.nf-link:hover {
+  text-decoration-color: var(--text);
+}
+
+.nf-link:hover::after {
+  transform: translateX(3px);
+}
+
+/* ---- Widths: 640px and 1024px, as the rest of the site ---- */
+
+@media (min-width: 640px) {
+  .nf-in {
+    padding-inline: var(--s-5);
+  }
+
+  .nf-bar-in {
+    gap: var(--s-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .nf-main {
+    padding-block: var(--s-7) var(--s-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf *,
+  .nf *::before,
+  .nf *::after {
+    transition: none !important;
+  }
 }
