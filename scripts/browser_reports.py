@@ -105,11 +105,10 @@ def check_unknown_report(browser, origin):
 
 
 def check_investigation(browser, origin):
-    """/investigation: the featured study's seven steps on one page, reached from the homepage."""
+    """/investigation: the featured study's seven steps on one page, opened at its own address (the homepage's lab
+    section no longer links to it)."""
     with journey(browser, origin, 1280) as (_, page):
-        open_live(page, origin)
-        page.get_by_role("link", name="See one investigation, start to finish").click()
-        expect(page).to_have_url(origin + "/investigation")
+        open_live(page, origin + "/investigation")
         expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
         steps = page.get_by_role("list", name="Steps of the investigation").locator(":scope > li")
         expect(steps).to_have_count(7)
@@ -118,4 +117,4 @@ def check_investigation(browser, origin):
         assert all(named), f"Steps not labelled by their own heading: {named}"
         expect(page).to_have_title("One investigation | Rabbithole")
         assert_landmarks(page, "The investigation")
-    print("PASS investigation: seven steps on one page, reached from the homepage")
+    print("PASS investigation: seven steps on one page, at its own address")

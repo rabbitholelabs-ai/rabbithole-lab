@@ -1,7 +1,7 @@
 /* The homepage: the hero and its goal box, the research lab, the agents it plugs into, and the film's end card.
    As the film's frames are: a near-black page, one serif voice, a few words, a lot of space, lines that are barely
-   there, and orange once per part at most (the goal box's button and the light it spills, the lab's one turning
-   point, the end-card arcs).
+   there, and orange once per part at most (the goal box's button and the light it spills, the lab's one
+   thread, the end-card arcs).
    Values come from tokens.css. Breakpoints are 640px and 1024px. */
 
 /* ---- The page's parts ---- */
@@ -143,49 +143,95 @@
   text-decoration-color: var(--muted);
 }
 
-/* ---- The lab (home/Lab.tsx, home/LabFigure.tsx) ----
-   The statement and three beats, the figure beside them from the wide width up (under them, centred, below it). */
+/* ---- The lab (home/Lab.tsx, home/LabFigure.tsx, home/lab-scene.ts) ----
+   Narrow: the heading, the figure, the three statements. From the wide width up: the figure on the left, its left
+   edge on the column's, and the heading and statements on the right. The figure is a shaft of levels drawn in
+   hairlines; its one orange is the thread of evidence. */
 
 .lab-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-6);
-  align-items: center;
+  grid-template-areas: "head" "fig" "list";
+  row-gap: var(--s-5);
 }
 
-.lab-beats {
+.lab-title {
+  grid-area: head;
+  max-width: none;
+}
+
+.lab-line {
+  display: block;
+}
+
+.lab-figure {
+  grid-area: fig;
+  width: min(100%, 320px);
+  margin-inline: auto;
+}
+
+/* The three statements as one mechanism: a hairline runs down their left, one small dot at each. While the figure
+   moves, the one it is acting out stands brighter and its dot lights; the others step back, never out of reach. */
+.lab-steps {
+  grid-area: list;
   display: grid;
-  gap: var(--s-4);
-  margin-top: var(--s-6);
+  gap: var(--s-5);
+  border-left: 1px solid var(--line-1);
 }
 
-.lab-beats li {
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--line-1);
+.lab-step {
+  position: relative;
+  padding-left: var(--s-4);
 }
 
-.lab-beat {
+.lab-step::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: -3.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-3);
+  font-size: var(--fs-beat);
+  transition: background-color var(--t) var(--ease);
+}
+
+.lab-step-title {
   font-family: var(--font-serif);
   font-size: var(--fs-beat);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.015em;
+  transition: color var(--t) var(--ease);
 }
 
-.lab-beat-text {
-  max-width: 26em;
+.lab-step-text {
+  max-width: 30em;
   margin-top: var(--s-2);
-  color: var(--muted);
+  color: color-mix(in srgb, var(--text) 74%, var(--bg));
   line-height: 1.55;
+  transition: color var(--t) var(--ease);
 }
 
-.lab-more {
-  margin-top: var(--s-5);
+.lab-steps[data-beat] .lab-step-title {
+  color: color-mix(in srgb, var(--text) 62%, var(--bg));
 }
 
-.lab-figure {
-  width: min(100%, 320px);
-  margin-inline: auto;
+.lab-steps[data-beat] .lab-step-text {
+  color: var(--muted);
+}
+
+.lab-steps[data-beat] .lab-step[data-on]::before {
+  background: var(--text);
+}
+
+.lab-steps[data-beat] .lab-step[data-on] .lab-step-title {
+  color: var(--text);
+}
+
+.lab-steps[data-beat] .lab-step[data-on] .lab-step-text {
+  color: color-mix(in srgb, var(--text) 74%, var(--bg));
 }
 
 .lab-svg {
@@ -195,83 +241,108 @@
   overflow: visible;
 }
 
-.lab-hair,
-.lab-hair-faint {
+.lab-ring,
+.lab-checks,
+.lab-axis,
+.lab-spoke,
+.lab-idea,
+.lab-tick,
+.lab-thread,
+.lab-you-ring {
   fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.lab-ring {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-opacity: 0.24;
+}
+
+/* The checks: fixed round each question before any idea arrives, dotted so they read as a boundary, not a level. */
+.lab-checks {
+  stroke: var(--text);
+  stroke-width: 1.2;
+  stroke-opacity: 0.4;
+  stroke-dasharray: 1 3.5;
+  stroke-linecap: round;
+}
+
+.lab-axis {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-opacity: 0.12;
+}
+
+.lab-end {
+  fill: var(--line-3);
+}
+
+.lab-spoke {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-opacity: 0.22;
+}
+
+.lab-idea {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+}
+
+.lab-tick {
+  stroke: var(--text);
+  stroke-width: 1.4;
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+}
+
+.lab-thread {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lab-q {
+  fill: var(--text);
+}
+
+.lab-agent-warm {
+  fill: var(--dot);
+}
+
+.lab-agent-light {
+  fill: var(--text);
+}
+
+/* An agent on its way out: an outline in the dot colour. */
+.lab-agent-gone {
+  fill: none;
+  stroke: var(--dot);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-.lab-hair {
-  stroke: var(--line-2);
-}
-
-.lab-hair-faint {
-  stroke: var(--line-1);
-}
-
-.lab-dots {
-  fill: var(--dot);
-}
-
-.lab-dots-light {
-  fill: var(--text);
-}
-
-.lab-stations {
-  fill: var(--bg);
-  stroke: var(--text);
-  stroke-width: 1.2;
-}
-
-.lab-join {
-  stroke: var(--text);
-  stroke-opacity: 0.55;
-  vector-effect: non-scaling-stroke;
-}
-
-.lab-agent {
-  fill: var(--text);
-}
-
-.lab-agent-label {
-  font-family: var(--font-mono);
-  fill: var(--muted);
-}
-
-.lab-tail {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0.7;
-}
-
-.lab-run {
+.lab-hot {
   fill: var(--accent);
 }
 
-/* The run goes round the middle ring once every 18 seconds. It rests while the figure is off screen or the tab is
-   hidden, and under reduced motion there is no turn at all: the point stays at the top station. */
-@media (prefers-reduced-motion: no-preference) {
-  .lab-orbit {
-    transform-origin: 0 0;
-    animation: lab-turn 18s linear infinite;
-  }
-
-  .lab-svg[data-live="false"] .lab-orbit {
-    animation-play-state: paused;
-  }
+.lab-you {
+  fill: var(--text);
 }
 
-@keyframes lab-turn {
-  from {
-    transform: rotate(0deg);
-  }
+.lab-you-ring {
+  stroke: var(--text);
+  stroke-width: 1;
+}
 
-  to {
-    transform: rotate(360deg);
-  }
+/* The figure's one label. On a phone the figure is too small to carry it; the dot and its ring still say "agent". */
+.lab-you-label {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--muted);
 }
 
 /* ---- Plugs into your agent ---- */
@@ -414,7 +485,11 @@
   }
 
   .lab-figure {
-    width: min(100%, 420px);
+    width: min(100%, 440px);
+  }
+
+  .lab-you-label {
+    display: inline;
   }
 
   .ec-wide {
@@ -441,12 +516,21 @@
     padding-bottom: var(--s-7);
   }
 
-  /* The words on the left, the figure on the right, its right edge on the column's, centred against the words. */
+  /* The heading's two lines across the top (at statement size they are wider than any right-hand column); under
+     it the figure on the left, its left edge on the column's, and the statements on the right, centred against it. */
   .lab-in {
-    grid-template-columns: minmax(0, 1fr) min(520px, 46%);
+    grid-template-columns: min(520px, 42%) minmax(0, 1fr);
+    grid-template-areas: "head head" "fig list";
+    column-gap: var(--s-7);
+    row-gap: var(--s-6);
+  }
+
+  .lab-steps {
+    align-self: center;
   }
 
   .lab-figure {
+    align-self: center;
     width: 100%;
     margin-inline: 0;
   }

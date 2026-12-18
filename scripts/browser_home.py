@@ -16,10 +16,12 @@ TOO_SHORT = "Enter at least three characters to start."
 DIRECT = "I already have a precise question"
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
 APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
-# copy.home.ts HOME.lab: the section's heading and its one link.
-LAB_HEADING = "Your agent can read. A lab can test."
-LAB_MORE = "See one investigation, start to finish"
-LAB_BEATS = ["It works out what to test.", "It runs the experiment.", "Each result shapes the next run."]
+# copy.home.ts HOME.lab: the section's heading (two sentences) and its three statements. The section has no link.
+LAB_HEADING = "A team of agents. Every result sends them deeper."
+LAB_STEPS = ["Specialists propose rival ideas.", "Failure rebuilds the team.", "Then the experiment runs, for hours."]
+LAB_FIGURE = re.compile(r"^A team of agents circles one question")
+# The lab figure's drawing, to compare two moments of it.
+DRAWING = "el => el.innerHTML"
 # The recorded studies' questions and goals (content/study.ts), none of which the homepage shows.
 STUDY_LINES = [ENCRYPTED_QUESTION, "Could three search agents find more relevant results by leaving a scent trail, as ants do?"]
 # copy.home.ts HOME.end.line, with the wordmark: the end card's accessible name.
@@ -226,11 +228,15 @@ def check_reduced_motion(browser, origin, width):
         assert soil.evaluate(INK) > 0, "The soil canvas drew no still frame under reduced motion"
         running = page.evaluate("document.querySelector('main').getAnimations({ subtree: true }).map(a => a.animationName || a.constructor.name)")
         assert not running, f"Animations run under reduced motion: {running}"
-        figure = page.get_by_role("img", name=re.compile(r"^An agent joined by one line to a lab"))
+        figure = page.get_by_role("img", name=LAB_FIGURE)
         figure.scroll_into_view_if_needed()
         page.wait_for_timeout(300)
-        turning = figure.evaluate("el => el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length")
-        assert turning == 0, f"The lab figure turns under reduced motion ({turning} running)"
+        first = figure.evaluate(DRAWING)
+        page.wait_for_timeout(1000)
+        assert figure.evaluate(DRAWING) == first, "The lab figure moves under reduced motion"
+        assert figure.locator(".lab-thread").count() >= 1, "The lab figure's still has no thread under reduced motion"
+        lit = page.locator("section#lab .lab-steps[data-beat]").count()
+        assert lit == 0, "A lab statement is lit under reduced motion, as if the figure were moving"
         paths = card.locator("path").evaluate_all(
             "els => els.map(el => ({ offset: parseFloat(getComputedStyle(el).strokeDashoffset) || 0, dash: getComputedStyle(el).strokeDasharray, pl: el.getAttribute('pathLength') }))")
         assert len(paths) == 4, f"The end card has {len(paths)} ribbon paths"
@@ -249,7 +255,6 @@ def check_accessible_names(browser, origin):
         fake_guide(context, [(200, {"question": "Which observations should we compare?", "options": ["Timing", "Brightness"]})])
         open_live(page, origin)
         expect(page.get_by_role("link", name="Connect your agent", exact=True)).to_have_count(1)
-        expect(page.get_by_role("link", name=LAB_MORE, exact=True)).to_have_count(1)
         open_live(page, origin + "/connect")
         expect(page.get_by_role("link", name="Choose your app", exact=True)).to_have_count(1)
         open_live(page, origin + "/start?goal=Nearby%20planets")
@@ -265,15 +270,17 @@ def check_accessible_names(browser, origin):
 
 
 def check_lab_section(browser, origin, width):
-    """The research-lab section: its heading, three beats and one link to /investigation; the homepage shows no
-    measurement and no study's question. With motion allowed, its figure turns on screen and rests off screen."""
+    """The research-lab section: its two-sentence heading, three statements in a list, a figure, and no link; the
+    homepage shows no measurement and no study's question. With motion allowed the figure moves on screen (two
+    moments a second apart differ), lights the statement it acts out, and rests off screen."""
     with journey(browser, origin, width, motion="no-preference") as (_, page):
         open_live(page, origin)
         section = page.locator("section#lab")
         expect(section).to_have_count(1)
         expect(section.get_by_role("heading", level=2, name=LAB_HEADING)).to_be_visible()
         assert section.get_attribute("aria-labelledby") == "lab-title"
-        expect(section.get_by_role("list").get_by_role("heading", level=3)).to_have_text(LAB_BEATS)
+        expect(section.get_by_role("list").get_by_role("heading", level=3)).to_have_text(LAB_STEPS)
+        expect(section.get_by_role("link")).to_have_count(0)
         said = page.locator("main").inner_text()
         numbers = re.findall(r".{0,30}\d.{0,30}", said)
         assert not numbers, f"The homepage shows a number: {numbers}"
@@ -281,16 +288,22 @@ def check_lab_section(browser, origin, width):
             assert line not in said, f"The homepage shows a study's question: {line}"
         figure = section.get_by_role("img")
         expect(figure).to_have_count(1)
+        expect(figure).to_have_attribute("aria-label", LAB_FIGURE)
         assert re.search(r"\d", figure.get_attribute("aria-label") or "") is None
         figure.scroll_into_view_if_needed()
-        page.wait_for_function("el => el.getAnimations({ subtree: true }).some(a => a.playState === 'running')", arg=figure.element_handle())
+        expect(figure).to_have_attribute("data-live", "true")
+        first = figure.evaluate(DRAWING)
+        page.wait_for_timeout(1000)
+        assert figure.evaluate(DRAWING) != first, "The lab figure does not move on screen"
+        expect(section.locator(".lab-step[data-on]")).to_have_count(1)
         page.evaluate("scrollTo(0, 0)")
         if not figure.evaluate("el => { const b = el.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }"):
-            page.wait_for_function("el => el.getAnimations({ subtree: true }).every(a => a.playState === 'paused')", arg=figure.element_handle())
-        section.get_by_role("link", name=LAB_MORE, exact=True).click()
-        expect(page).to_have_url(origin + "/investigation")
-        expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
-    print(f"PASS {width}px lab section: heading, three beats, the link to /investigation; no number or study on the page; the figure turns only on screen")
+            expect(figure).to_have_attribute("data-live", "false")
+            page.wait_for_timeout(200)
+            first = figure.evaluate(DRAWING)
+            page.wait_for_timeout(1000)
+            assert figure.evaluate(DRAWING) == first, "The lab figure keeps moving off screen"
+    print(f"PASS {width}px lab section: heading, three statements, no link; no number or study on the page; the figure moves only on screen")
 
 
 HERO = "section[aria-labelledby='hero-title']"

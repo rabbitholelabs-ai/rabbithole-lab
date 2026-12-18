@@ -19,13 +19,22 @@ test("the homepage's words carry no hedging label", () => {
   for (const label of HEDGES) assert.doesNotMatch(words, new RegExp(`\\b${label}\\b`, "i"), `the homepage says "${label}"`);
 });
 
-test("the lab section states no number and names no study", () => {
+test("the lab section states no number, names no study and links nowhere", () => {
   const said = JSON.stringify(HOME.lab);
   assert.doesNotMatch(said, /\d/, "a digit in the lab section");
   for (const name of STUDY_NAMES) assert.doesNotMatch(said, new RegExp(name, "i"), `the lab section names "${name}"`);
   assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discovery/i);
-  assert.equal(HOME.lab.heading, "Your agent can read. A lab can test.");
-  assert.deepEqual(HOME.lab.beats.map((beat) => beat.title), ["It works out what to test.", "It runs the experiment.", "Each result shapes the next run."]);
+  assert.deepEqual(HOME.lab.heading, ["A team of agents.", "Every result sends them deeper."]);
+  assert.deepEqual(HOME.lab.statements, [
+    { title: "Specialists propose rival ideas.", text: "Reviewers try to strike each one down, against checks fixed before any idea existed." },
+    { title: "Failure rebuilds the team.", text: "When every idea falls, the checks stay. The lab writes itself new rules and replaces the specialists who did not earn a place." },
+    { title: "Then the experiment runs, for hours.", text: "On Rabbithole’s own hardware. Each result picks the next test, and all of it, failures included, comes back to your agent." },
+  ]);
+  // The section has no link: no key for one is left, and its component draws no anchor.
+  assert.deepEqual(Object.keys(HOME.lab).sort(), ["figure", "heading", "statements"]);
+  assert.doesNotMatch(read("apps/web/src/home/Lab.tsx"), /<A\b|<a\b|href=/);
+  // The figure's name is one sentence.
+  assert.equal(HOME.lab.figure.match(/[.!?](\s|$)/g)?.length, 1);
 });
 
 test("the agents row lists five agents, each with its own place on the connect page's picker", () => {
