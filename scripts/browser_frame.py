@@ -44,6 +44,9 @@ def check_static_frame(browser, origin, width):
             ticks: el.querySelectorAll('.lab-tick').length, thread: el.querySelectorAll('.lab-thread').length })""")
         assert drawn_figure["rings"] >= 4 and drawn_figure["ticks"] >= 3 and drawn_figure["thread"] >= 1, \
             f"The lab figure is not drawn whole without script: {drawn_figure}"
+        # Without script no statement is dimmed or lit: all three read in full.
+        expect(page.locator("#lab .lab-steps[data-beat], #lab .lab-step[data-on]")).to_have_count(0)
+        expect(page.locator("#lab .lab-step-title")).to_have_count(3)
         assert_landmarks(page, "The drawn homepage")
         drawn = page.evaluate("""() => ({
             standing: document.getElementById('root').hasAttribute('data-static'),

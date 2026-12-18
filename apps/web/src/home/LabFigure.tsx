@@ -66,8 +66,9 @@ export function LabFigure({ label, onBeat }: { label: string; onBeat?: (beat: 0 
       {s.thread.map((q) => <path key={q.key} className="lab-thread" d={q.d} opacity={q.o} />)}
       {s.hot.spoke && <line className="lab-thread" x1={s.hot.spoke.x1} y1={s.hot.spoke.y1} x2={s.hot.spoke.x2} y2={s.hot.spoke.y2} opacity={s.hot.spoke.o} />}
       {s.centres.map((c) => <circle key={c.key} className="lab-q" cx={c.x} cy={c.y} r={c.r} opacity={c.o} />)}
-      {s.dots.map((c) => <circle key={c.key} className={c.hollow ? "lab-agent-gone" : c.warm ? "lab-agent-warm" : "lab-agent-light"} cx={c.x} cy={c.y} r={c.r} opacity={c.o} />)}
-      {[s.hot.centre, s.hot.head, s.hot.pulse].map((c) => c && <circle key={c.key} className="lab-hot" cx={c.x} cy={c.y} r={c.r} opacity={c.o} />)}
+      {s.dots.map((c) => <circle key={c.key} className={c.hollow ? "lab-agent-gone" : "lab-agent"} cx={c.x} cy={c.y} r={c.r} opacity={c.o} />)}
+      {s.hot.rise && <line className="lab-thread" x1={s.hot.rise.x1} y1={s.hot.rise.y1} x2={s.hot.rise.x2} y2={s.hot.rise.y2} opacity={s.hot.rise.o} />}
+      {[s.hot.centre, s.hot.head].map((c) => c && <circle key={c.key} className="lab-hot" cx={c.x} cy={c.y} r={c.r} opacity={c.o} />)}
       <circle className="lab-you" cx={AGENT.x} cy={AGENT.y} r={4.5} />
       <circle className="lab-you-ring" cx={AGENT.x} cy={AGENT.y} r={9} />
       {s.ripple.o > 0 && <circle className="lab-you-ring" cx={AGENT.x} cy={AGENT.y} r={s.ripple.r} opacity={s.ripple.o} />}

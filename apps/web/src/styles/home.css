@@ -171,7 +171,7 @@
 }
 
 /* The three statements as one mechanism: a hairline runs down their left, one small dot at each. While the figure
-   moves, the one it is acting out stands brighter and its dot lights; the others step back, never out of reach. */
+   moves, the one it is acting out stands a little brighter and its dot lights; the others stay easy to read. */
 .lab-steps {
   grid-area: list;
   display: grid;
@@ -214,12 +214,14 @@
   transition: color var(--t) var(--ease);
 }
 
+/* The two statements not being acted out step back a little and stay easy to read: titles above 7:1 and sentences
+   above 4.5:1 on the page (measured; lab2-report.md, round 5). The lit one gains its marker and a modest step. */
 .lab-steps[data-beat] .lab-step-title {
-  color: color-mix(in srgb, var(--text) 62%, var(--bg));
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
 }
 
 .lab-steps[data-beat] .lab-step-text {
-  color: var(--muted);
+  color: color-mix(in srgb, var(--text) 64%, var(--bg));
 }
 
 .lab-steps[data-beat] .lab-step[data-on]::before {
@@ -231,7 +233,7 @@
 }
 
 .lab-steps[data-beat] .lab-step[data-on] .lab-step-text {
-  color: color-mix(in srgb, var(--text) 74%, var(--bg));
+  color: color-mix(in srgb, var(--text) 82%, var(--bg));
 }
 
 .lab-svg {
@@ -308,18 +310,15 @@
   fill: var(--text);
 }
 
-.lab-agent-warm {
-  fill: var(--dot);
-}
-
-.lab-agent-light {
+/* Agents are the text colour, dimming with depth as the rings do: orange in this figure means only the thread. */
+.lab-agent {
   fill: var(--text);
 }
 
-/* An agent on its way out: an outline in the dot colour. */
+/* An agent on its way out: an outline. */
 .lab-agent-gone {
   fill: none;
-  stroke: var(--dot);
+  stroke: var(--text);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }

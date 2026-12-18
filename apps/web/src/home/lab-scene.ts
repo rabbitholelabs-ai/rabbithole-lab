@@ -52,7 +52,7 @@ export const STILL: Pose = { lean: 0, tilt: 0 };
 
 type Pt = [number, number];
 export type Ring = { key: number; cx: number; cy: number; rx: number; ry: number; o: number; draw: number; co: number; cr: number };
-export type Dot = { key: string; x: number; y: number; r: number; o: number; warm: boolean; hollow?: boolean };
+export type Dot = { key: string; x: number; y: number; r: number; o: number; hollow?: boolean };
 export type Seg = { key: string; x1: number; y1: number; x2: number; y2: number; o: number };
 export type Path = { key: string; d: string; o: number };
 export type Scene = {
@@ -65,7 +65,7 @@ export type Scene = {
   ticks: Seg[];
   spokes: Seg[];
   thread: Path[];
-  hot: { spoke?: Seg; centre?: Dot; head?: Dot; pulse?: Dot };
+  hot: { spoke?: Seg; rise?: Seg; centre?: Dot; head?: Dot };
   ripple: { r: number; o: number };
 };
 
@@ -101,7 +101,7 @@ export function scene(t: number, pose: Pose = STILL): Scene {
     out.rings.push({ key: n, cx: r1(cx), cy: r1(cy), rx: r1(rx), ry: r1(rx * e), o: r2(step(-0.35, 0, z) * (1 - 0.13 * Math.max(0, z - 1))), draw: r2(drawn), co: r2(o * step(3.4, 2.3, z)), cr: CHECKS });
     if (o <= 0.01) continue;
     const dr = Math.max(1.1, 4.4 * s(z));
-    out.centres.push({ key: `c${n}`, x: r1(cx), y: r1(cy), r: r1(Math.max(1, 3 * s(z))), o: r2(o), warm: false });
+    out.centres.push({ key: `c${n}`, x: r1(cx), y: r1(cy), r: r1(Math.max(1, 3 * s(z))), o: r2(o) });
 
     // The team. Past levels keep the team that ended them; deeper ones wait with the team they start with.
     const angles = team(n), gone = leaver(n);
@@ -111,16 +111,16 @@ export function scene(t: number, pose: Pose = STILL): Scene {
       const empty = i === gone ? step(B_REBUILD + 0.03, B_REBUILD + 0.07, beat) : 0;
       const leave = i === gone ? step(B_REBUILD + 0.09, B_REBUILD + 0.14, beat) : 0;
       if (leave >= 1) return;
-      const [x, y] = at(z, a), warm = hash(n, i + 10) > 0.22;
-      if (empty < 1) out.dots.push({ key: `a${n}-${i}`, x: r1(x), y: r1(y), r: r1(dr), o: r2(o * (1 - empty)), warm });
-      if (empty > 0) out.dots.push({ key: `a${n}-${i}-o`, x: r1(x), y: r1(y), r: r1(dr * (1 - leave) + 0.6), o: r2(o * empty * (1 - leave)), warm, hollow: true });
+      const [x, y] = at(z, a);
+      if (empty < 1) out.dots.push({ key: `a${n}-${i}`, x: r1(x), y: r1(y), r: r1(dr), o: r2(o * (1 - empty)) });
+      if (empty > 0) out.dots.push({ key: `a${n}-${i}-o`, x: r1(x), y: r1(y), r: r1(dr * (1 - leave) + 0.6), o: r2(o * empty * (1 - leave)), hollow: true });
     });
     // The newcomer arrives where the last level's thread landed.
     const come = n === active ? step(B_REBUILD + 0.1, B_RUN - 0.03, p) : n < active ? 1 : 0;
     if (come > 0) {
       const a = phi(n) - 0.35 * (1 - come);
       const [x, y] = at(z, a);
-      out.dots.push({ key: `a${n}-new`, x: r1(x), y: r1(y), r: r1(dr * come), o: r2(o * come), warm: true });
+      out.dots.push({ key: `a${n}-new`, x: r1(x), y: r1(y), r: r1(dr * come), o: r2(o * come) });
     }
 
     // Ideas, while the level is worked: each grows in from its agent and stops at the checks, then a tick strikes it.
@@ -152,7 +152,7 @@ export function scene(t: number, pose: Pose = STILL): Scene {
       if (warm < 1) out.spokes.push({ ...seg, o: r2(o * (1 - warm)) });
       if (warm > 0) out.hot.spoke = { ...seg, o: r2(o * warm) };
       const lit = n === active ? step(B_RUN + 0.06, B_RUN + 0.1, p) : warm;
-      if (lit > 0) out.hot.centre = { key: `h${n}`, x: r1(cx), y: r1(cy), r: r1(4 * s(z) + 1.2 * lit), o: r2(o * lit), warm: true };
+      if (lit > 0) out.hot.centre = { key: `h${n}`, x: r1(cx), y: r1(cy), r: r1(4 * s(z) + 1.2 * lit), o: r2(o * lit) };
     }
   }
 
@@ -181,17 +181,18 @@ export function scene(t: number, pose: Pose = STILL): Scene {
   const headZ = head - d, waiting = 1 - step(B_REBUILD + 0.1, B_RUN - 0.03, p);
   if (grown > 0 && grown < 1) {
     const [x, y] = at(headZ, angleAt(head));
-    out.hot.head = { key: "head", x: r1(x), y: r1(y), r: 2.6, o: 1, warm: true };
+    out.hot.head = { key: "head", x: r1(x), y: r1(y), r: 2.6, o: 1 };
   } else if (grown === 0 && waiting > 0) {
     const [x, y] = at(headZ, phi(active));
-    out.hot.head = { key: "head", x: r1(x), y: r1(y), r: r1(3 * s(headZ)), o: r2(waiting * fade(headZ)), warm: true };
+    out.hot.head = { key: "head", x: r1(x), y: r1(y), r: r1(3 * s(headZ)), o: r2(waiting * fade(headZ)) };
   }
 
-  // The result rises up the axis from the question to your agent, which answers with one ripple.
-  const rise = step(0.66, 0.8, p);
-  if (rise > 0 && rise < 1) {
-    const [cx, cy] = centre(active - d);
-    out.hot.pulse = { key: "pulse", x: r1(cx + (AGENT.x - cx) * rise), y: r1(cy + (AGENT.y - cy) * rise), r: 2.4, o: 1, warm: true };
+  // The result comes back: the thread climbs the axis from the question it reached to your agent's ring, holds, and
+  // lets go as the shaft sinks. It is the same orange line, not a separate mark.
+  const rise = step(0.66, 0.8, p), letGo = 1 - step(0.86, 0.96, p);
+  if (rise > 0 && letGo > 0) {
+    const [cx, cy] = centre(active - d), top = AGENT.y + 9;
+    out.hot.rise = { key: "rise", x1: r1(cx), y1: r1(cy), x2: r1(cx + (AGENT.x - cx) * rise), y2: r1(cy + (top - cy) * rise), o: r2(letGo) };
   }
   const ring = clamp01((p - 0.8) / 0.12);
   if (ring > 0 && ring < 1) out.ripple = { r: r1(9 + 14 * ring), o: r2(1 - ring) };

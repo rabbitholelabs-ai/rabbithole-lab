@@ -29,7 +29,8 @@ def expected_markdown(slug):
 
 
 def check_reports_index(browser, origin):
-    """/reports lists the three recorded reports, each a link to its own address."""
+    """/reports lists the three recorded reports, each a link to its own address, and under its lead one quiet link
+    to /investigation (the only way in to it)."""
     with journey(browser, origin, 1280) as (_, page):
         open_live(page, origin + "/reports")
         expect(page.get_by_role("heading", level=1, name="Reports")).to_be_visible()
@@ -39,10 +40,19 @@ def check_reports_index(browser, origin):
             "/reports/encrypted-math", "/reports/scent-trails", "/reports/earworms"]
         expect(page).to_have_title("Reports | Rabbithole")
         assert_landmarks(page, "The reports index")
+        investigation = page.get_by_role("main").get_by_role("link", name="One investigation, start to finish", exact=True)
+        expect(investigation).to_have_count(1)
+        expect(investigation).to_have_attribute("href", "/investigation")
+        investigation.click()
+        expect(page).to_have_url(origin + "/investigation")
+        expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
+        page.go_back()
+        expect(page).to_have_url(origin + "/reports")
+        links = page.get_by_role("list", name="The reports").get_by_role("link")
         links.first.click()
         expect(page).to_have_url(origin + "/reports/encrypted-math")
         expect(page.get_by_role("heading", level=1, name=ENCRYPTED_QUESTION)).to_be_focused()
-    print("PASS reports index: three reports, each at its own address")
+    print("PASS reports index: three reports, each at its own address; the link under the lead opens /investigation")
 
 
 def check_encrypted_math(browser, origin):
@@ -105,8 +115,8 @@ def check_unknown_report(browser, origin):
 
 
 def check_investigation(browser, origin):
-    """/investigation: the featured study's seven steps on one page, opened at its own address (the homepage's lab
-    section no longer links to it)."""
+    """/investigation: the featured study's seven steps on one page, opened at its own address (the reports index
+    links to it)."""
     with journey(browser, origin, 1280) as (_, page):
         open_live(page, origin + "/investigation")
         expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
