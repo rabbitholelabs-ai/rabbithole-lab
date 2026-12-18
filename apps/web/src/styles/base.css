@@ -1,0 +1,414 @@
+/* The page and the shared class kit. Every screen uses these and adds only rules of its own.
+   The look is the launch film's: a near-black page, one serif voice, one orange accent, thin lines, a lot of space.
+   Values come from tokens.css. Breakpoints are 640px and 1024px, nothing else. */
+
+/* ---- The page ---- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+pre {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+  font-size: inherit;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--line-2);
+  color: var(--text);
+}
+
+/* One focus ring for the whole site: a thin line in the text colour, a little outside the control. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 3px;
+  border-radius: var(--r);
+}
+
+/* The homepage drawn into index.html is never shown for another screen (vite.config.ts marks those). */
+html[data-screen] #root[data-static] {
+  display: none;
+}
+
+/* The app's root holds a screen: the bar, its main and the footer, the footer pushed to the bottom. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+#root > main {
+  flex: 1 0 auto;
+}
+
+/* ---- Layout ---- */
+
+/* The centred column every screen sits in. */
+.page {
+  width: min(var(--w-page), 100%);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+  padding-block: var(--s-6) var(--s-7);
+}
+
+/* The narrower column for reading. It sits at the left of a .page; on .page itself it narrows the whole column. */
+.read {
+  width: 100%;
+  max-width: var(--w-read);
+}
+
+/* Vertical rhythm: the space between each child and the next. */
+.stack-1 > * + * {
+  margin-top: var(--s-1);
+}
+
+.stack-2 > * + * {
+  margin-top: var(--s-2);
+}
+
+.stack-3 > * + * {
+  margin-top: var(--s-3);
+}
+
+.stack-4 > * + * {
+  margin-top: var(--s-4);
+}
+
+.stack-5 > * + * {
+  margin-top: var(--s-5);
+}
+
+.stack-6 > * + * {
+  margin-top: var(--s-6);
+}
+
+/* ---- Type ---- */
+
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+/* The largest headline: one per screen at most. */
+.display {
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* A screen's or a section's title. */
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.006em;
+  text-wrap: balance;
+}
+
+/* The sentence or two under a headline. */
+.lead {
+  max-width: 36em;
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+  text-wrap: pretty;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Numbers, and the rare small label. */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---- Lines and rows ---- */
+
+/* One hairline between two groups. */
+.rule {
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line-1);
+}
+
+/* Label and value rows, divided by hairlines: <dl class="rows"><div><dt>…</dt><dd>…</dd></div></dl>,
+   or any list whose items hold a label and a value. */
+.rows {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line-1);
+}
+
+.rows > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.rows > * > :first-child {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.rows dd {
+  margin: 0;
+}
+
+/* ---- Controls ---- */
+
+/* The orange primary. One per screen. */
+.btn,
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.btn:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+/* The hairline button, for everything that is not the primary. */
+.btn-quiet {
+  border: 1px solid var(--line-3);
+  background: transparent;
+  color: var(--text);
+}
+
+.btn-quiet:hover {
+  border-color: var(--muted);
+}
+
+.btn:disabled,
+.btn-quiet:disabled,
+.btn[aria-disabled="true"],
+.btn-quiet[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* A text link with a trailing arrow. */
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.link::after {
+  content: "→";
+  display: inline-block;
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.link:hover {
+  text-decoration-color: var(--text);
+}
+
+.link:hover::after {
+  transform: translateX(3px);
+}
+
+/* A hairline box on the page colour: inputs, text areas, selects. */
+.field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.field::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.field:hover {
+  border-color: var(--line-3);
+}
+
+.field:focus {
+  border-color: var(--muted);
+}
+
+textarea.field {
+  resize: vertical;
+}
+
+/* Screen-reader only: read aloud, never drawn. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Widths ---- */
+
+@media (max-width: 639px) {
+  /* Touch widths: every text link is a full-height target. */
+  .link {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding-inline: var(--s-5);
+  }
+
+  .rows > * {
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.4fr);
+    gap: var(--s-4);
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding-block: var(--s-7) var(--s-8);
+  }
+}
+
+/* ---- Motion ---- */
+
+/* All motion stops for a visitor who asked for less. Canvases check the same query themselves (lib/hooks.ts). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
