@@ -19,14 +19,14 @@ export const HOME = {
     direct: "I already have a precise question",
   },
   lab: {
-    heading: "Your agent can read. A lab can test.",
-    beats: [
-      { title: "It works out what to test.", text: "Rival ideas are proposed and checked against earlier work. The weak ones are struck down." },
-      { title: "It runs the experiment.", text: "On Rabbithole’s own hardware, inside the budget and compute hours you approve." },
-      { title: "Each result shapes the next run.", text: "No new prompts and no restarts. The evidence and the run history come back to your agent." },
+    // The heading's two sentences, each on its own line from the wide width up.
+    heading: ["A team of agents.", "Every result sends them deeper."],
+    statements: [
+      { title: "Specialists propose rival ideas.", text: "Reviewers try to strike each one down, against checks fixed before any idea existed." },
+      { title: "Failure rebuilds the team.", text: "When every idea falls, the checks stay. The lab writes itself new rules and replaces the specialists who did not earn a place." },
+      { title: "Then the experiment runs, for hours.", text: "On Rabbithole’s own hardware. Each result picks the next test, and all of it, failures included, comes back to your agent." },
     ],
-    more: "See one investigation, start to finish",
-    figure: "An agent joined by one line to a lab, where a single point keeps travelling round a ring.",
+    figure: "A team of agents circles one question, level after level down a shaft; ideas are struck out, the team changes, and one orange thread of evidence spirals deeper and returns to your agent.",
   },
   clients: {
     heading: "Plugs into the agent you already use.",

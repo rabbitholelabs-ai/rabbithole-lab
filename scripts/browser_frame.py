@@ -37,6 +37,13 @@ def check_static_frame(browser, origin, width):
         expect(page.get_by_label(ASK)).to_have_attribute("name", "goal")
         expect(page.get_by_label(ASK)).to_be_visible()
         expect(page.locator("#lab")).to_be_visible()
+        # The lab figure is drawn whole in the HTML: its levels, the struck ideas and the orange thread.
+        figure = page.locator("#lab svg[role=img]")
+        expect(figure).to_be_visible()
+        drawn_figure = figure.evaluate("""el => ({ rings: el.querySelectorAll('.lab-ring').length,
+            ticks: el.querySelectorAll('.lab-tick').length, thread: el.querySelectorAll('.lab-thread').length })""")
+        assert drawn_figure["rings"] >= 4 and drawn_figure["ticks"] >= 3 and drawn_figure["thread"] >= 1, \
+            f"The lab figure is not drawn whole without script: {drawn_figure}"
         assert_landmarks(page, "The drawn homepage")
         drawn = page.evaluate("""() => ({
             standing: document.getElementById('root').hasAttribute('data-static'),
