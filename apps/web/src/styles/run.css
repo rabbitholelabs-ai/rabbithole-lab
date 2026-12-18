@@ -1,0 +1,301 @@
+/* The run page, read like a page of a lab notebook: the question as the title, facts as rows, each candidate a plain
+   section under a hairline with its verdict in words, and orange only on a result and on the survivors' names. */
+
+/* ---- Status and phases ---- */
+
+.run .status b {
+  font-weight: 500;
+}
+
+.run .status b[data-status="failed"] {
+  color: var(--coral);
+}
+
+.steps-wrap {
+  margin-bottom: var(--s-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--fs-sm);
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  color: var(--text);
+}
+
+.steps li[data-state="todo"],
+.steps li[data-state="skipped"] {
+  color: var(--muted);
+}
+
+.steps li[data-state="skipped"] {
+  text-decoration: line-through;
+  text-decoration-color: var(--line-3);
+}
+
+.steps li[data-state="halted"] {
+  color: var(--coral);
+}
+
+.steps li[data-state="now"] {
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.4em;
+}
+
+/* ---- Assessment ---- */
+
+.assess {
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-1);
+}
+
+.outcome {
+  font-weight: 500;
+}
+
+/* A candidate that passed is a result: it reads in orange. */
+.outcome[data-outcome="candidate_passed_checks"] {
+  color: var(--accent);
+}
+
+.claim {
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* ---- Candidates ---- */
+
+.criteria > li > :first-child {
+  color: var(--muted);
+}
+
+.group-title {
+  font-size: var(--fs-sm);
+}
+
+.cand {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.cand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.cand-word {
+  color: var(--muted);
+}
+
+.cand[data-status="passed_checks"] .cand-word {
+  color: var(--text);
+}
+
+.cand-name {
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+/* The survivor's name. */
+.cand[data-status="passed_checks"] .cand-name {
+  color: var(--accent);
+}
+
+.review {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.review > li {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.fell {
+  display: flex;
+  gap: var(--s-3);
+  align-items: baseline;
+}
+
+.cite {
+  margin-left: var(--s-1);
+  color: var(--muted);
+}
+
+.cite:hover {
+  color: var(--text);
+}
+
+.cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* ---- Launch ---- */
+
+.launch {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.launch-title {
+  font-size: var(--fs-lg);
+}
+
+.launch-fields {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.launch-field {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.launch-input {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.launch-input i {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.launch-input .field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The hint and a problem share one cell, so the block keeps its height. */
+.launch-says {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.launch-says > p {
+  grid-area: 1 / 1;
+}
+
+.launch-says [data-off] {
+  visibility: hidden;
+}
+
+.confirm {
+  width: 100%;
+}
+
+/* ---- Coverage, usage, sources, activity ---- */
+
+.big {
+  font-size: var(--fs-lg);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.numbers {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.numbers th,
+.numbers td {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid var(--line-1);
+  text-align: left;
+  font-weight: 400;
+}
+
+.numbers thead th {
+  color: var(--muted);
+}
+
+.numbers td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers td[data-bad] {
+  color: var(--coral);
+}
+
+.queries,
+.feed {
+  max-height: 22rem;
+  overflow-y: auto;
+  border-top: 1px solid var(--line-1);
+  font-size: var(--fs-sm);
+}
+
+.queries li,
+.feed li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--line-1);
+}
+
+.feed li {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+}
+
+.sources {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.sources li {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line-1);
+  scroll-margin-top: var(--s-5);
+}
+
+.sources .stack-1 > * {
+  display: block;
+}
+
+.src-title a {
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.25em;
+}
+
+.run-foot {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+@media (min-width: 640px) {
+  .launch-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hyp {
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+}

@@ -1,0 +1,370 @@
+/* The guided start and the request card: a question at a time, then the request as plain fields on the page. */
+
+/* ---- The goal box, when the address has none ---- */
+
+.goal-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* ---- The guide and its notes ---- */
+
+.guide {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.guide-ask {
+  min-width: 0;
+}
+
+/* The goal so far: the topic, then each answer, in one quiet line. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: var(--s-2);
+  color: var(--line-3);
+}
+
+/* The options: one per line, divided by hairlines. */
+.options {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-3) 0;
+  border: 0;
+  border-top: 1px solid var(--line-1);
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  text-align: left;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.options button::after {
+  content: "→";
+  color: var(--muted);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.options button:hover::after {
+  transform: translateX(3px);
+  color: var(--text);
+}
+
+.own {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.own .field {
+  flex: 1;
+}
+
+.note:empty {
+  display: none;
+}
+
+.note {
+  color: var(--coral);
+}
+
+.guide-notes {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.guide-topic {
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+/* The parts the draft will fill: a faint line each while the guide works. */
+.blanks i {
+  display: block;
+  height: 1px;
+  margin-top: 0.75em;
+  background: var(--line-2);
+}
+
+.guide-notes[data-writing] .blanks i {
+  animation: breathe var(--t-slow) var(--ease) infinite alternate;
+}
+
+/* ---- The request card ---- */
+
+.compose {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.compose-intro {
+  min-width: 0;
+}
+
+/* On narrow screens the explanation folds behind its toggle; wide, it always shows. */
+.how {
+  display: none;
+  padding-left: 1.1em;
+  list-style: decimal;
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+}
+
+.how[data-open] {
+  display: block;
+}
+
+.how li + li {
+  margin-top: var(--s-2);
+}
+
+.how li::marker {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.request {
+  min-width: 0;
+}
+
+.request-name {
+  font-size: var(--fs-title);
+  line-height: 1.15;
+}
+
+.request label,
+.request legend,
+.legend-like {
+  font-weight: 500;
+}
+
+.request fieldset {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.request fieldset.choices {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.request .two fieldset,
+.request .limits fieldset.choices {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* A floated legend sits inside its fieldset, so the fieldset's hairline runs above it, not through it. */
+.request legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.request legend + * {
+  clear: both;
+}
+
+.request-help .textbtn {
+  display: flex;
+}
+
+.q-input {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+}
+
+.two,
+.limits {
+  display: grid;
+  gap: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.choices {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.two .choices,
+.limits .choices,
+.two .phrases {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Each phrase on its own line, with its remove button. */
+.phrase-list {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.phrase-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.phrase-list button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-lg);
+}
+
+.phrase-list button:hover {
+  color: var(--text);
+}
+
+.adder {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.adder .field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Checkboxes and radios as plain words with a box beside them. */
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.request .check {
+  font-weight: 400;
+}
+
+.check input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+.willwont {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+}
+
+/* The will line and its longest form share one cell, so the card never moves when a source is ticked. */
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.room > span {
+  grid-area: 1 / 1;
+}
+
+.room > span + span {
+  visibility: hidden;
+}
+
+.request-check {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.go {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+/* ---- Widths ---- */
+
+@media (min-width: 640px) {
+  .goal-row {
+    flex-direction: row;
+  }
+
+  .goal-row .field {
+    flex: 1;
+  }
+
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .limits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .how-toggle::after {
+    content: "+";
+    margin-left: var(--s-2);
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+
+  .how-toggle[aria-expanded="true"]::after {
+    content: "−";
+  }
+}
+
+@media (min-width: 1024px) {
+  .guide {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .guide-notes {
+    padding-top: 0;
+    padding-left: var(--s-5);
+    border-top: 0;
+    border-left: 1px solid var(--line-1);
+  }
+
+  .compose {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .compose-intro {
+    position: sticky;
+    top: var(--s-5);
+  }
+
+  .how-toggle {
+    display: none;
+  }
+
+  .how {
+    display: block;
+  }
+}
