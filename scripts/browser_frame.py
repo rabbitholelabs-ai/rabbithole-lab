@@ -24,7 +24,7 @@ DISPLAY_FLOOR = 40
 
 
 def check_static_frame(browser, origin, width):
-    """Scripts off: the headline, the lead, the goal form and the investigation are in the HTML, styled, and fit."""
+    """Scripts off: the headline, the lead, the goal form and the lab section are in the HTML, styled, and fit."""
     with journey(browser, origin, width, script=False) as (_, page):
         response = page.goto(origin)
         assert response.status == 200
@@ -36,7 +36,7 @@ def check_static_frame(browser, origin, width):
         expect(form).to_have_attribute("method", "get")
         expect(page.get_by_label(ASK)).to_have_attribute("name", "goal")
         expect(page.get_by_label(ASK)).to_be_visible()
-        expect(page.locator("#investigation")).to_be_visible()
+        expect(page.locator("#lab")).to_be_visible()
         assert_landmarks(page, "The drawn homepage")
         drawn = page.evaluate("""() => ({
             standing: document.getElementById('root').hasAttribute('data-static'),
@@ -48,7 +48,7 @@ def check_static_frame(browser, origin, width):
         assert drawn["sections"] == 4, f"The drawing holds {drawn['sections']} sections, not the four"
         assert_no_sideways(page, "The drawn homepage")
         check_one_sheet(page, "The drawn homepage")
-    print(f"PASS {width}px static frame: headline, lead, goal form and investigation drawn and styled without script")
+    print(f"PASS {width}px static frame: headline, lead, goal form and the lab drawn and styled without script")
 
 
 def check_static_goal_form(browser, origin, width):

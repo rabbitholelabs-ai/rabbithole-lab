@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ENCRYPTED, reviewOf, runHoursLong, STUDIES, studyUrl, totalHours, TRAILS } from "../../apps/web/src/content/study.ts";
 import { REPORTS, STAGE } from "../../apps/web/src/content/copy.docs.ts";
-import { capital, fill, runsWord } from "../../apps/web/src/content/study-markdown.ts";
+import { capital, fill, historyGot, ideaTally, runsWord } from "../../apps/web/src/content/study-markdown.ts";
 import { parse, REPORT_SLUGS } from "../../apps/web/src/route.ts";
 
 // The two recorded studies: every fact the site states about them, and where each one's report lives.
@@ -45,6 +45,18 @@ test("the featured study states the recorded facts, and no others", () => {
   assert.deepEqual(ENCRYPTED.checks.map((c) => [c.name, c.verdict]), [["Median precision", "pass"], ["Rare errors", "pass"], ["Boundary errors", "pass"]]);
   assert.equal(ENCRYPTED.next, null);
   assert.ok(reviewOf(ENCRYPTED), "its review is on record");
+});
+
+// Carried over from the homepage's old investigation section (now on /investigation and the report): the featured
+// study's review and run history, in the report's own words.
+test("the featured study's review and run history read as the record holds them", () => {
+  const review = reviewOf(ENCRYPTED);
+  assert.ok(review);
+  assert.equal(review.ideas.length, 2);
+  assert.deepEqual(["survived", "struck"].map((status) => review.ideas.filter((idea) => idea.status === status).length), [1, 1]);
+  assert.equal(ideaTally(review), "Two ideas proposed. One struck down. One survived.");
+  assert.equal(historyGot(ENCRYPTED), "Three runs, 19 to 20 hours of compute.");
+  assert.doesNotMatch(`${ideaTally(review)} ${historyGot(ENCRYPTED)}`, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discovery/i);
 });
 
 test("the study that fell short states the recorded facts, and no others", () => {

@@ -108,7 +108,7 @@ def check_investigation(browser, origin):
     """/investigation: the featured study's seven steps on one page, reached from the homepage."""
     with journey(browser, origin, 1280) as (_, page):
         open_live(page, origin)
-        page.get_by_role("link", name="See the whole investigation").click()
+        page.get_by_role("link", name="See one investigation, start to finish").click()
         expect(page).to_have_url(origin + "/investigation")
         expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
         steps = page.get_by_role("list", name="Steps of the investigation").locator(":scope > li")

@@ -1,12 +1,13 @@
 """The live homepage: the goal box into the guided start and the request card, the precise-question link, an empty goal,
-the apps an agent connects from, and the page at rest under reduced motion."""
+the research-lab section, the agents it plugs into, the hero's ground and the light around the goal box and the page at
+rest under reduced motion."""
 
 import re
 from urllib.parse import quote
 
 from playwright.sync_api import expect
 
-from browser_frame import ASK, SUBMIT
+from browser_frame import ASK, ENCRYPTED_QUESTION, SUBMIT
 from browser_kit import journey, open_live, path_of, reload_live
 
 DIG = "https://placeholder.supabase.co/functions/v1/dig"
@@ -15,6 +16,12 @@ TOO_SHORT = "Enter at least three characters to start."
 DIRECT = "I already have a precise question"
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
 APPS = [("Claude", "claude"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
+# copy.home.ts HOME.lab: the section's heading and its one link.
+LAB_HEADING = "Your agent can read. A lab can test."
+LAB_MORE = "See one investigation, start to finish"
+LAB_BEATS = ["It works out what to test.", "It runs the experiment.", "Each result shapes the next run."]
+# The recorded studies' questions and goals (content/study.ts), none of which the homepage shows.
+STUDY_LINES = [ENCRYPTED_QUESTION, "Could three search agents find more relevant results by leaving a scent trail, as ants do?"]
 # copy.home.ts HOME.end.line, with the wordmark: the end card's accessible name.
 END_CARD = "Rabbithole. Accelerating scientific discovery."
 
@@ -181,7 +188,7 @@ def check_clients(browser, origin, width):
         page.get_by_role("link", name=re.compile(r"^Connect your agent\b")).click()
         expect(page).to_have_url(origin + "/connect")
         expect(page.get_by_role("heading", level=1, name="Connect your agent")).to_be_visible()
-    print(f"PASS {width}px clients: five apps open their setup on /connect, one link opens the page")
+    print(f"PASS {width}px clients: four apps open their setup on /connect, one link opens the page")
 
 
 STILL = """(el) => el.toDataURL()"""
@@ -213,6 +220,11 @@ def check_reduced_motion(browser, origin, width):
         assert soil.evaluate(INK) > 0, "The soil canvas drew no still frame under reduced motion"
         running = page.evaluate("document.querySelector('main').getAnimations({ subtree: true }).map(a => a.animationName || a.constructor.name)")
         assert not running, f"Animations run under reduced motion: {running}"
+        figure = page.get_by_role("img", name=re.compile(r"^An agent joined by one line to a lab"))
+        figure.scroll_into_view_if_needed()
+        page.wait_for_timeout(300)
+        turning = figure.evaluate("el => el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length")
+        assert turning == 0, f"The lab figure turns under reduced motion ({turning} running)"
         paths = card.locator("path").evaluate_all(
             "els => els.map(el => ({ offset: parseFloat(getComputedStyle(el).strokeDashoffset) || 0, dash: getComputedStyle(el).strokeDasharray, pl: el.getAttribute('pathLength') }))")
         assert len(paths) == 4, f"The end card has {len(paths)} ribbon paths"
@@ -231,7 +243,7 @@ def check_accessible_names(browser, origin):
         fake_guide(context, [(200, {"question": "Which observations should we compare?", "options": ["Timing", "Brightness"]})])
         open_live(page, origin)
         expect(page.get_by_role("link", name="Connect your agent", exact=True)).to_have_count(1)
-        expect(page.get_by_role("link", name="See the whole investigation", exact=True)).to_have_count(1)
+        expect(page.get_by_role("link", name=LAB_MORE, exact=True)).to_have_count(1)
         open_live(page, origin + "/connect")
         expect(page.get_by_role("link", name="Choose your app", exact=True)).to_have_count(1)
         open_live(page, origin + "/start?goal=Nearby%20planets")
@@ -244,6 +256,35 @@ def check_accessible_names(browser, origin):
         page.goto(origin + "/no-such-page")
         expect(page.get_by_role("link", name="Open the encrypted-math report", exact=True)).to_have_count(1)
     print("PASS accessible names: links and options are named by their words alone, on the not-found screens too")
+
+
+def check_lab_section(browser, origin, width):
+    """The research-lab section: its heading, three beats and one link to /investigation; the homepage shows no
+    measurement and no study's question. With motion allowed, its figure turns on screen and rests off screen."""
+    with journey(browser, origin, width, motion="no-preference") as (_, page):
+        open_live(page, origin)
+        section = page.locator("section#lab")
+        expect(section).to_have_count(1)
+        expect(section.get_by_role("heading", level=2, name=LAB_HEADING)).to_be_visible()
+        assert section.get_attribute("aria-labelledby") == "lab-title"
+        expect(section.get_by_role("list").get_by_role("heading", level=3)).to_have_text(LAB_BEATS)
+        said = page.locator("main").inner_text()
+        numbers = re.findall(r".{0,30}\d.{0,30}", said)
+        assert not numbers, f"The homepage shows a number: {numbers}"
+        for line in STUDY_LINES:
+            assert line not in said, f"The homepage shows a study's question: {line}"
+        figure = section.get_by_role("img")
+        expect(figure).to_have_count(1)
+        assert re.search(r"\d", figure.get_attribute("aria-label") or "") is None
+        figure.scroll_into_view_if_needed()
+        page.wait_for_function("el => el.getAnimations({ subtree: true }).some(a => a.playState === 'running')", arg=figure.element_handle())
+        page.evaluate("scrollTo(0, 0)")
+        if not figure.evaluate("el => { const b = el.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }"):
+            page.wait_for_function("el => el.getAnimations({ subtree: true }).every(a => a.playState === 'paused')", arg=figure.element_handle())
+        section.get_by_role("link", name=LAB_MORE, exact=True).click()
+        expect(page).to_have_url(origin + "/investigation")
+        expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
+    print(f"PASS {width}px lab section: heading, three beats, the link to /investigation; no number or study on the page; the figure turns only on screen")
 
 
 HERO = "section[aria-labelledby='hero-title']"

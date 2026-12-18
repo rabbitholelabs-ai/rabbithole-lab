@@ -45,11 +45,11 @@ test("index.html and the 404 page carry no hedging label", () => {
 /** The built page: apps/web/dist/index.html, or another build's when DIST_INDEX names one. */
 const BUILT = process.env.DIST_INDEX ? new URL(`file://${process.env.DIST_INDEX}`) : url(`${WEB}/dist/index.html`);
 
-test("the built homepage stands before its script: headline, lead, investigation and a goal box that works", { skip: !existsSync(BUILT) && "no build in apps/web/dist" }, () => {
+test("the built homepage stands before its script: headline, lead, the lab and a goal box that works", { skip: !existsSync(BUILT) && "no build in apps/web/dist" }, () => {
   const html = readFileSync(BUILT, "utf8");
   const drawn = html.match(/<div id="root" data-static>([\s\S]*?)<\/div><script>/)?.[1] ?? "";
   assert.ok(drawn, "the build draws the homepage into the root");
-  for (const mark of ['id="hero-title"', 'class="lead"', 'id="investigation"']) assert.ok(drawn.includes(mark), `the drawing holds ${mark}`);
+  for (const mark of ['id="hero-title"', 'class="lead"', 'id="lab"']) assert.ok(drawn.includes(mark), `the drawing holds ${mark}`);
 
   // Without script the goal box is a plain GET form to the guided start, and the browser keeps a goal under three
   // characters from starting a dig.
