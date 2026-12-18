@@ -36,22 +36,49 @@ const HEX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi;
 /** A colour function with a literal number first: `rgb(0 0 0)`, `oklch(.7 .1 40)`. `rgb(${r} …)` is not literal. */
 const NUMERIC_COLOUR = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[-+]?[\d.]/gi;
 const COLOR_FN = /\bcolor\(\s*(?:srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65)\b/gi;
-const NAMED = "white|black|red|green|blue|orange|yellow|gray|grey|silver|purple|pink|brown|navy|teal|maroon|olive|lime|aqua|fuchsia|cyan|magenta|gold|coral|salmon|tomato|ivory|beige|tan|khaki|crimson|indigo|violet|turquoise|chocolate|wheat|snow|linen";
+// Palette token names (`coral`) are left out: a prop such as color="coral" may name the token, not the CSS colour.
+const NAMED = "white|black|red|green|blue|orange|yellow|gray|grey|silver|purple|pink|brown|navy|teal|maroon|olive|lime|aqua|fuchsia|cyan|magenta|gold|salmon|tomato|ivory|beige|tan|khaki|crimson|indigo|violet|turquoise|chocolate|wheat|snow|linen";
 /** A CSS declaration's value. Selectors (`a:hover {`) are not matched, since a value never holds a brace. */
 const DECLARATION = /([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g;
 const NAMED_WORD = new RegExp(`(?<![\\w-])(?:${NAMED})(?![\\w-])`, "i");
 /** In scripts: a named colour given to a colour attribute, style key or canvas style. */
 const NAMED_IN_CODE = new RegExp(`\\b(?:fill|stroke|color|background|backgroundColor|borderColor|outlineColor|stopColor|fillStyle|strokeStyle|shadowColor)\\s*[=:]\\s*\\{?\\s*["'\`]\\s*(?:${NAMED})\\s*["'\`]`, "gi");
-const FAMILY = /font-family\s*:\s*([^;}]+)|fontFamily\s*:\s*([^,}\n]+)/g;
+const FAMILY = /font-family\s*:\s*([^;}]+)/g;
 const SHORTHAND = /(?<![\w-])font\s*:\s*([^;}]+)/g;
 const TOKEN_FAMILY = /^["'`]?var\(--font-[a-z]+\)["'`]?(?:\s*!important)?$/;
-/** A font named inside a string in a script: a family alone or a list (`"Inter"`, `"monospace"`, `"Lora, serif"`), or a
-    canvas font with its size first (`"12px Inter"`). A class list such as `"serif doc-next"` is not a font. */
 const FAMILIES = "Inter|Lora|IBM Plex Mono|Plex Mono|Georgia|Times New Roman|Times|Helvetica|Arial|Menlo|Monaco|Consolas|Courier(?: New)?|SF Mono|ui-monospace|ui-serif|ui-sans-serif|system-ui|monospace|sans-serif|serif";
-const FONT_IN_CODE = new RegExp(`["'\`](?:[^"'\`\n]*\\d(?:px|em|rem|pt)\\b[^"'\`\n]*?)?(?<![\\w-])(?:${FAMILIES})(?![\\w-])\\s*(?:,[^"'\`\n]*)?["'\`]`, "g");
+const FAMILY_WORD = new RegExp(`(?<![\\w-])(?:${FAMILIES})(?![\\w-])`);
+/** A string given to a font key in a script: `ctx.font = "…"`, `style.fontFamily = "…"`, `{ fontFamily: "…" }`.
+    A type (`font: string`) has no quotes and is not a value. */
+const FONT_VALUE = /(?<![\w-])(?:font|fontFamily)\s*[:=]\s*(["'`])((?:(?!\1)[^\n])*)\1/g;
+/** A string that starts with a size, as a canvas font does: `"12px Inter"`, `"400 11px monospace"`. */
+const SIZED = /(["'`])\s*(?:(?:[1-9]00|normal|italic|bold)\s+)*[\d.]+(?:px|em|rem|pt)\b(?:\/[\d.]+[a-z%]*)?\s+((?:(?!\1)[^\n])*)\1/g;
 
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-const noVars = (value: string) => value.replace(/var\(--[\w-]+\)/g, "");
+/** A value without what may legitimately hold colour words: variables and url() paths. */
+const noVars = (value: string) => value.replace(/var\(--[\w-]+\)/g, "").replace(/url\([^)]*\)/g, "");
+/** A script string without its interpolations and variables, so only literal words are judged. */
+const literal = (value: string) => value.replace(/\$\{[^}]*\}/g, "").replace(/var\(--[\w-]+\)/g, "");
+
+/** Fonts named outside tokens.css: `font-family` and `font` declarations in CSS; font values in scripts. */
+function fontHits(text: string, css: boolean): string[] {
+  if (css) {
+    return [
+      ...[...text.matchAll(FAMILY)].map(([, v]) => v.trim()).filter((v) => !TOKEN_FAMILY.test(v)),
+      // The shorthand names a family too, unless it only takes the parent's font (`font: inherit`).
+      ...[...text.matchAll(SHORTHAND)].map(([, v]) => v.trim()).filter((v) => !/var\(--font-[a-z]+\)|^(?:inherit|initial|unset|revert)$/.test(v)),
+    ];
+  }
+  return [...text.matchAll(FONT_VALUE), ...text.matchAll(SIZED)].map((m) => m[2]).filter((v) => FAMILY_WORD.test(literal(v)));
+}
+
+/** Colours named by name: in CSS declaration values; in scripts, given to a colour key or attribute. */
+function namedColourHits(text: string, css: boolean): string[] {
+  if (!css) return text.match(NAMED_IN_CODE) ?? [];
+  return [...strip(text).matchAll(DECLARATION)]
+    .filter(([, property, value]) => !property.startsWith("--") && property !== "content" && NAMED_WORD.test(noVars(value)))
+    .map(([, property, value]) => `${property}: ${value}`);
+}
 
 test("no file but tokens.css names a colour or a font family", () => {
   const all = files(SRC).filter((path) => relative(SRC, path) !== TOKENS && !DATA.has(relative(SRC, path)));
@@ -64,41 +91,53 @@ test("no file but tokens.css names a colour or a font family", () => {
     each(name, "a colour in hex", text.match(HEX) ?? []);
     each(name, "a colour by its numbers", text.match(NUMERIC_COLOUR) ?? []);
     each(name, "a colour in a colour space", text.match(COLOR_FN) ?? []);
-    each(name, "a font family", [...text.matchAll(FAMILY)].map(([, a, b]) => (a ?? b).trim()).filter((v) => !TOKEN_FAMILY.test(v)));
-    if (css) {
-      // The shorthand names a family too, unless it only takes the parent's font (`font: inherit`). Scripts are
-      // checked for font strings instead, since `font: string` there is a type.
-      each(name, "a font shorthand", [...text.matchAll(SHORTHAND)].map(([, v]) => v.trim()).filter((v) => !/var\(--font-[a-z]+\)|^(?:inherit|initial|unset|revert)$/.test(v)));
-      each(name, "a named colour", [...strip(text).matchAll(DECLARATION)]
-        .filter(([, property, value]) => !property.startsWith("--") && property !== "content" && NAMED_WORD.test(noVars(value)))
-        .map(([, property, value]) => `${property}: ${value}`));
-    } else {
-      each(name, "a named colour", text.match(NAMED_IN_CODE) ?? []);
-      each(name, "a font", text.match(FONT_IN_CODE) ?? []);
-    }
+    each(name, "a named colour", namedColourHits(text, css));
+    each(name, "a font", fontHits(text, css));
   }
   assert.deepEqual(found, []);
 });
 
-test("the check catches what it is meant to catch", () => {
+test("the check catches what it is meant to catch, and nothing else", () => {
   for (const bad of ["#fff", "rgb(0 0 0)", "oklch(.7 .1 40)", "hsl(20, 50%, 50%)", "lab(50 20 30)"]) {
-    assert.ok(HEX.test(bad) || NUMERIC_COLOUR.test(bad), bad);
-    HEX.lastIndex = 0;
-    NUMERIC_COLOUR.lastIndex = 0;
+    assert.ok(new RegExp(HEX.source, "i").test(bad) || new RegExp(NUMERIC_COLOUR.source, "i").test(bad), bad);
   }
-  assert.ok(COLOR_FN.test("color(display-p3 1 0 0)"));
+  assert.ok(new RegExp(COLOR_FN.source, "i").test("color(display-p3 1 0 0)"));
   assert.doesNotMatch("rgb(${r} ${g} ${b} / ${a})", NUMERIC_COLOUR);
-  assert.match("white", NAMED_WORD);
-  assert.doesNotMatch(noVars("var(--coral)"), NAMED_WORD);
-  assert.doesNotMatch(noVars("1px solid transparent"), NAMED_WORD);
-  assert.doesNotMatch("currentColor", NAMED_WORD);
-  assert.ok(new RegExp(NAMED_IN_CODE.source, "i").test('fill="white"'));
-  assert.ok(new RegExp(NAMED_IN_CODE.source, "i").test('ctx.fillStyle = "orange"'));
-  assert.ok(new RegExp(FONT_IN_CODE.source).test('ctx.font = "12px monospace"'));
-  assert.ok(new RegExp(FONT_IN_CODE.source).test('"Inter"'));
-  assert.ok(new RegExp(FONT_IN_CODE.source).test('"Lora, Georgia, serif"'));
-  assert.doesNotMatch('"Interface"', new RegExp(FONT_IN_CODE.source));
-  assert.doesNotMatch('className="serif doc-next"', new RegExp(FONT_IN_CODE.source));
+
+  // [source, is it CSS, should it be flagged]
+  const fonts: [string, boolean, boolean][] = [
+    ['ctx.font = "12px monospace";', false, true],
+    ['c.font = "400 11px Inter";', false, true],
+    ['el.style.fontFamily = "Lora, Georgia, serif";', false, true],
+    ['<p style={{ fontFamily: "monospace" }} />', false, true],
+    ['const f = "12px Inter";', false, true],
+    ['.x { font-family: Georgia, serif; }', true, true],
+    ['.x { font: 400 1rem/1.5 "Inter"; }', true, true],
+    ['<dt className="serif">', false, false],
+    ['<p className="mono muted">', false, false],
+    ['<h2 className="serif doc-next">', false, false],
+    ['type Props = { font: string; fontFamily: string };', false, false],
+    ['c.font = this.font;', false, false],
+    ['const f = `400 11px ${family}`;', false, false],
+    ['<p style={{ fontFamily: "var(--font-mono)" }} />', false, false],
+    ['"Interface"', false, false],
+    ['.x { font-family: var(--font-serif); font: inherit; }', true, false],
+  ];
+  for (const [source, css, flagged] of fonts) assert.equal(fontHits(source, css).length > 0, flagged, `font: ${source}`);
+
+  const colours: [string, boolean, boolean][] = [
+    ['.x { border: 1px solid white; }', true, true],
+    ['.x { background: orange; }', true, true],
+    ['<path fill="white" />', false, true],
+    ['ctx.fillStyle = "orange";', false, true],
+    ['.x { color: var(--coral); }', true, false],
+    ['<Dot color="coral" />', false, false],
+    ['.x { background: url(/img/white-noise.png); }', true, false],
+    ['.x { border-color: transparent; color: currentColor; fill: inherit; }', true, false],
+    ['.x::after { content: "white"; }', true, false],
+    ['.white-space:hover { white-space: nowrap; }', true, false],
+  ];
+  for (const [source, css, flagged] of colours) assert.equal(namedColourHits(source, css).length > 0, flagged, `colour: ${source}`);
 });
 
 test("tokens.css holds the film's palette, exactly", () => {
