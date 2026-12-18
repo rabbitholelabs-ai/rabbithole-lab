@@ -1,0 +1,226 @@
+# Front-end redesign in the film's look, and repo restructure
+
+Date: 2026-12-18. Owner decision: approved in conversation ("Run with it"). Branch: `redesign/film-look`.
+
+## Intent
+
+The owner finds the current site cluttered and, apart from the homepage background animations, does not like it.
+The launch film (`film-v8`, "The Freedom to Experiment") carries the signals the site should carry: near-black,
+one serif voice, one orange accent, thin construction lines, a lot of empty space, very few words.
+The site is rebuilt to match, and the repository is reorganised so the front end is one clearly bounded thing.
+
+Today's homepage is about 13 screens tall, 1,700 words, 10 sections and four typefaces on cream. The film says its
+piece in about 20 words. Most of the clutter is volume, so most of this design is deciding what leaves the homepage.
+
+## Goals
+
+- A homepage of four sections, about three screens on a desktop, that a visitor can take in without scrolling far.
+- One visual system shared by every screen: the film's palette and typefaces, about 25 design tokens.
+- The homepage background animations kept, recoloured for the dark page.
+- Every working product path still works: start a dig, the request card, the run page, connecting an agent and
+  making keys, "Your digs", downloading a report as Markdown.
+- Links already handed out keep working (`/?run=<id>` from the API and MCP server, `/?example=<slug>`).
+- The front end lives in `apps/web/`; nothing outside it imports from it.
+
+## Non-goals
+
+- No change to the research API, the contracts, the SDK, the MCP server, migrations or Edge Functions.
+- No change to the product's claims or the recorded studies' facts.
+- No new framework. It stays Vite, React and TypeScript with hand-written CSS.
+- The film is not embedded on the site (the owner said it will not be shown; its footage is uncleared).
+- No light theme.
+
+## Anti-goals
+
+- A generic dark dashboard: boxed cards, badges, status pills, section counters, glows, gradients on panels.
+- Small mono text that explains each part of a graphic. The owner called this "slop" on the film.
+- A redesign that quietly drops a working path or breaks a link an agent already printed.
+- Hedging labels or invented measurements (the existing honesty rules stay; see Constraints).
+
+## Constraints
+
+- Every push to `main` deploys. Work stays on the branch and lands by pull request.
+- CI must pass: typecheck, `npm test`, build, the Playwright journeys, the packaged SDK/MCP check, evals, Deno check.
+- The honesty rules in `AGENTS.md` stay: present tense, no "preview/simulated/coming" labels, every measurement
+  from a recorded study, "passed" never called proven, four separate facts per run.
+- The homepage at rest renders without a browser (the build draws it into `index.html`).
+- All motion stops under reduced motion and pauses off screen or in a hidden tab.
+- The Vercel project builds from the repo root. `vercel.json` stays at the root and names the new output
+  directory, so no dashboard setting has to change.
+
+## Approaches considered
+
+1. **Reskin in place.** Swap the tokens to dark, trim sections, leave the files where they are. Cheapest, but the
+   141 tokens, the `.cross` scoping, the per-section stylesheets and the 10-section structure all survive, and the
+   owner dislikes the structure as much as the colours.
+2. **Rebuild alongside, then swap (chosen).** Build the new front end in `apps/web/`, port only what is kept
+   (the animations, the API and run logic, the recorded content), then delete the old `src/`. The new code never
+   has to live with the old conventions, and the diff reads as "old out, new in".
+3. **Move to a site framework (Astro or Next).** Real routes and prerendering for free, but it changes the deploy,
+   the build checks and the test harness at the same time as the look, for a site with six screens.
+
+Chosen: 2. It is the only one that removes the clutter in the code as well as on the page, without also changing
+the platform.
+
+## The look
+
+Taken from the film's own theme file.
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#111111` | page |
+| `--text` | `#f6f4ef` | serif type, body, construction lines at low alpha |
+| `--muted` | `#86817d` | secondary text, mono labels |
+| `--line-1` `--line-2` `--line-3` | `#313131` `#454241` `#55504c` | hairlines, from faintest to strongest |
+| `--accent` | `#e5763b` | results, the one primary button, the survivor |
+| `--dot` | `#de8a5a` | terracotta dots |
+| `--coral` | `#ea856b` | errors and "fell short" |
+
+- **Type.** Lora 400 for headlines, questions and the wordmark. Inter 400/500 for body and controls. IBM Plex Mono
+  400 for numbers in tables and the rare label. Four type sizes for text plus two display sizes.
+- **Colour discipline.** Orange appears on results, on the survivor and on the one primary button per screen.
+  Nothing else is coloured. State is carried by words and weight, not by pills.
+- **Surfaces.** No cards. Groups are separated by space and a single hairline. Inputs are a hairline box on the
+  page colour. Radius is small (4px) and used only on controls.
+- **Words.** Headline words and at most one small label per graphic. No section counters, no "ALPHA" badge
+  (the alpha sentence stays in the footer), no explanatory sub-lines under graphics.
+- **Brand.** The serif wordmark replaces the orange rabbit logo. The rabbit lives on as a pixel figure inside
+  the hero animation. Favicon: an orange dot on `#111`. Share image: the end card.
+- **Motion.** Slow and sparse. Easing and three durations as tokens. No scroll-triggered entrances that hide
+  content; the end-card arcs may draw once when first seen, and are complete in the static frame.
+
+## The homepage
+
+```
+Rabbithole                                   Reports   Connect   [Start a dig]
+
+              Give your agent a research lab.
+     Tell your AI agent a goal. Rabbithole derives a question worth
+     testing, runs the experiments and brings the results back.
+              [ What is your goal?                         → ]
+   · · · the hero animation: grid, pixel figures, tunnels, soil · · ·
+
+   One investigation
+   Could rounding numbers together make            ·  ·   ·
+   encrypted math more accurate?                 ·   ●───◉   ·
+   61 sources · 2 ideas · 1 survived              ·  ·    ·
+   3 runs · 19 to 20 hours
+   ≥ 0.5 bit   median precision gain
+   See the whole investigation →   Open the report →
+
+   Works in your agent
+   Claude   Cursor   GitHub Copilot   Gemini CLI   Any MCP app
+   Connect your agent →
+
+            ───────◠  Rabbithole  ◡───────
+            Accelerating scientific discovery.
+   Reports · Connect · API reference · Your digs        alpha sentence
+```
+
+1. **Hero.** The existing headline and lead, in Lora. The goal box. The hero animation (`Burrow`) behind it,
+   reading the new tokens. One primary button (the goal box's arrow).
+2. **One investigation.** The featured recorded study (rounding together) as a serif question, three plain lines of
+   facts and the one result in orange. Beside it a small drawn figure in the film's constellation style: the
+   study's 61 sources as dots, the two ideas as larger dots, the struck-down one dim, the survivor orange and
+   joined to the centre. No labels on the figure. Two text links: the whole investigation, the report.
+3. **Works in your agent.** The five client names with their marks in one row, one line of text, one link to
+   the connect page.
+4. **End card and footer.** The film's end card drawn live: the wordmark between two orange arcs, the line
+   "Accelerating scientific discovery." The monospace soil texture (`Ground`) sits behind it at low opacity.
+   Below, one row of links and the alpha sentence.
+
+Everything else on today's homepage leaves it: the seven-step replay, the recorded-digs viewer, the experiment
+section, the agents chat and investigations tabs, Scent Trails, the record and notebook, the FAQ.
+
+## The other screens
+
+| Address | What it is | Source today |
+|---|---|---|
+| `/` | Homepage | `Home.tsx` |
+| `/investigation` | The featured study's seven steps as one quiet page, read top to bottom. No player. | `Stage.tsx` |
+| `/reports` | The three recorded reports, one line each | new |
+| `/reports/<slug>` | A recorded report (`encrypted-math`, `scent-trails`, `earworms`) | `StudyReport`, `PublicExample` |
+| `/start` | Guided start, then the request card | `Start`, `Request` |
+| `/run/<id>` | The run page | `RunPage` |
+| `/connect` | Connect an agent, keys, the connection test, a short FAQ | `Connect`, `Faq` |
+| `/digs` | "Your digs" | `Runs` |
+| anything else | The static 404 page, restyled | `404.html` |
+
+- Old addresses redirect in the browser, keeping the history clean: `/?run=<id>` to `/run/<id>`,
+  `/?example=<slug>` to `/reports/<slug>`, `/?ask=1` and `/?start=<topic>` to `/start`, and the old hash anchors
+  to their new pages (`#connect` and `#agents` to `/connect`, `#replay` to `/investigation`, `#digs` to `/digs`).
+- The API keeps emitting `/?run=<id>`; changing `DEFAULT_WEB_URL` handling is out of scope.
+- Inner screens keep their behaviour and their careful wording. They are restyled to the same system: serif
+  titles, plain rows with hairlines instead of cards, status in words.
+- The legacy lab view (`/?dig=<id>`, with `Hole`, `Spec`, `Telemetry`, `layout`, `learned`) is retired; the
+  address redirects to the homepage. The `dig` Edge Function stays because the guided start uses it. (My call;
+  nothing in the site links to the lab view any more. The files stay in git history.)
+- The recorded-digs viewer and its generated extracts (`specimens.ts`) are not carried over. (My call: the three
+  reports already show a full review each.)
+
+## Repository layout
+
+```
+apps/web/
+  index.html  404.html  vite.config.ts  tsconfig.json  public/
+  src/
+    main.tsx            entry and router
+    routes/             one file per screen above
+    home/               the four homepage sections and the constellation figure
+    motion/             Burrow, Drift, Ground and their hooks (palette-agnostic)
+    ui/                 TopBar, Footer, Wordmark, the few shared controls
+    api/                the Supabase client, the SDK client, run logic, agent connection
+    content/            copy, the recorded studies, report Markdown
+    styles/             tokens.css, base.css, then one stylesheet per route
+packages/
+  contracts/  sdk-typescript/  mcp-server/   (unchanged)
+  fixtures/             fixtures.ts, fixture-data.ts, featured.json (moved out of src; evals read them)
+supabase/  evals/  tests/  scripts/  docs/   (stay at the root)
+```
+
+- Root `package.json` adds `apps/*` to workspaces; root scripts `dev`, `build`, `preview` and `typecheck`
+  delegate to `apps/web`, so the commands people and CI already run keep working.
+- `vercel.json` stays at the root with `outputDirectory: apps/web/dist` and rewrites that send the known app
+  paths to `index.html`; unknown paths still get `404.html` with status 404.
+- Routing is a small hand-written path router (no library), replacing the query-parameter scheme.
+- The build still draws the homepage into `index.html`, with the simpler rule "the drawn frame is shown only at
+  `/` with no legacy query".
+- One stylesheet bundle, as today. The `.cross` scoping rule and the 141-token sheet are gone. The token linter
+  is replaced by a short check that colours and font families appear only in `tokens.css`.
+- Breakpoints: two (`640px`, `1024px`).
+
+## Tests and checks
+
+- **Kept as they are** (logic only, paths updated): run logic, launch, agent connection, example route becomes a
+  route/redirect test, plus every non-web test.
+- **Rewritten:** delivery (head and meta match the copy, the static frame holds the headline and lead, one
+  stylesheet, 404, robots, sitemap, headers, no hedge words), study facts (every number on the homepage and the
+  investigation page comes from the recorded study), touch targets (44px on controls).
+- **Removed:** design-tokens and brand-tokens as written, home-css-scope, notebook-entry, experiment-caps, and
+  tests of the retired lab view.
+- **Playwright journeys** (`scripts/check-browser.py` and `browser_*.py`) are updated to the new addresses and
+  control names and keep covering: goal to request card, a fixture run page, connect and create key, a report,
+  the 404, a phone width.
+- `scripts/brand-assets.mjs` and `scripts/og.html` are redone for the new share image and icons.
+
+## Documents
+
+- `AGENTS.md`: the two "settled" bullets about the warm soil-and-rabbits look and the `.cross` rule are replaced
+  by the new look, with this document as the reference. The honesty bullets stay word for word.
+- `CLAUDE.md`: the front-end section is rewritten for the new layout.
+- `docs/brand.md`: rewritten, short, from "The look" above.
+- `README.md`: paths updated.
+- Old briefs under `docs/superpowers/` stay as history.
+
+## Left to the builder
+
+- Exact type scale, spacing scale and the constellation figure's layout, judged against the film frames.
+- How much of each inner screen's markup to simplify while restyling, as long as behaviour and wording hold.
+- Whether the short FAQ on `/connect` keeps three or four of today's six questions.
+- The order of commits inside each phase, each one reversible.
+
+## Not in this change (noted for later)
+
+- The old host `rabbithole-psi-ten.vercel.app` is still named in `supabase/config.toml`, `DEFAULT_WEB_URL`,
+  `docs/api.md` and the pre-launch smoke script.
+- `docs/architecture.md` names a `memory_store.ts` that does not exist.
