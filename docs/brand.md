@@ -66,8 +66,9 @@ coloured pills.
 
 - **Wordmark:** the word "Rabbithole" in Lora 400 (`apps/web/src/ui/Wordmark.tsx`).
   On the end card it is 78 film units with -0.026em tracking, between the two ribbons.
-- **Icon:** an orange dot (`--accent`) centred on a `--bg` rounded square, the dot about 44% of the square
-  (`apps/web/public/icon.svg`). The apple-touch icon fills its square with the page colour; the phone rounds it.
+- **Icon:** the hero animation's own pixel rabbit (the first glyph in `apps/web/src/motion/Drift.tsx`) in the text
+  colour on a `--bg` rounded square, its nose the one `--accent` pixel, drawn on a whole-unit grid so it stays
+  crisp at 16 and 32 pixels (`apps/web/public/icon.svg`; a test keeps the two rabbits the same). The apple-touch icon fills its square with the page colour; the phone rounds it.
 - **Share image:** the end card on the page colour, 1200 × 630 (`apps/web/public/og.png`).
 
 ## Motion
