@@ -19,6 +19,7 @@ test("each recorded study has a report at its own address", () => {
   assert.match(route, /STUDIES\.find\(\(s\) => s\.slug === slug\)/);
   assert.match(route, /<StudyReport study=\{study\} \/>/);
   assert.match(route, /<NotFound what="report" \/>/, "a slug with no report is the not-found screen");
+  assert.match(route, /screenCode\(import\("\.\/Run"\)\)/, "the sample's run page loads like any screen, with the standard failure");
 });
 
 test("the reports index lists the three reports, in order", () => {

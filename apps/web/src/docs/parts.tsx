@@ -3,10 +3,11 @@
 // the same wherever it appears. Every fact comes from the study (content/study.ts).
 import { SAYS } from "../content/copy.docs";
 import { fill, PARTS } from "../content/study-markdown";
-import { type Run, runHours, type Study, totalHours } from "../content/study";
+import { type Run, runHours, type Study, totalHours, type Verdict } from "../content/study";
+import { word } from "./words";
 
-const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-const word = (n: number) => COUNT[n] ?? String(n);
+/** How a verdict is drawn: a result that is unclear reads like an unknown, as the old chips had it. */
+const tone = (verdict: Verdict) => (verdict === "unclear" ? "unknown" : verdict);
 
 /** A small label over a group: at most one per group. */
 export const Label = ({ children }: { children: string }) => <p className="doc-label">{children}</p>;
@@ -42,7 +43,7 @@ export function Checks({ study, show = "names" }: { study: Study; show?: "names"
         {study.checks.map((c) => (
           <div key={c.name}>
             <dt>{c.name}</dt>
-            {show === "targets" ? <dd>{c.target}</dd> : <dd className="doc-verdict" data-verdict={c.verdict}>{c.said}</dd>}
+            {show === "targets" ? <dd>{c.target}</dd> : <dd className="doc-verdict" data-verdict={tone(c.verdict)}>{c.said}</dd>}
           </div>
         ))}
       </dl>
@@ -122,7 +123,7 @@ export function Result({ study, checks = false }: { study: Study; checks?: boole
       <p className="doc-result-number">{r.number}</p>
       <p className="doc-result-measure">{r.measure}</p>
       <p className="doc-small muted">{r.target}</p>
-      <p className="doc-verdict" data-verdict={r.verdict}>{r.word}</p>
+      <p className="doc-verdict" data-verdict={tone(r.verdict)}>{r.word}</p>
       {checks && <Checks study={study} show="verdicts" />}
     </div>
   );

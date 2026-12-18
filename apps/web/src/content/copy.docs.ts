@@ -26,13 +26,9 @@ export const STAGE = {
 export const SAYS = {
   you: "You",
   agent: "Your agent",
-  person: "The person",
   theirAgent: "Their agent",
-  lab: "Rabbithole",
   calls: "Calls Rabbithole with the goal.",
-  sendsTo: "{agent} sends the {what} to Rabbithole.",
-  getsFrom: "{agent} receives the {what} from Rabbithole.",
-  sends: { goal: "goal", question: "question", launch: "launch", result: "result" },
+  getsFrom: "{agent} receives the result from Rabbithole.",
   reviewed: "Reviewed {sources} sources in {searches} searches.",
   reviewedSources: "Reviewed {sources} sources.",
   lesson: "Lesson",
@@ -51,7 +47,7 @@ export const SAYS = {
 /** The reports index. */
 export const REPORTS = {
   title: "Reports",
-  lead: "Each report keeps the whole record: the goal, the review, the experiment where there was one, and the result.",
+  lead: "Two recorded studies, from the goal to the result, and a sample report adapted from the public earworm lab.",
   order: ["encrypted-math", "scent-trails", "earworms"],
   sample: "Sample report",
   listLabel: "The reports",
@@ -61,7 +57,6 @@ export const REPORTS = {
 export const PAGE = {
   contents: "In this report",
   more: "More from the record",
-  sample: "Sample report",
   download: "Download Markdown",
   started: "Download started",
   failed: "Couldn’t start the download. Try again.",

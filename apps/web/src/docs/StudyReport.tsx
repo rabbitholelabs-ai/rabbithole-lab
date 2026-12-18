@@ -13,9 +13,8 @@ import { A, toAnchor } from "../nav";
 import { Download } from "./Download";
 import { Checks, Example, History, Label, Methods, Result, Runs } from "./parts";
 import { ReportList } from "./ReportList";
+import { word } from "./words";
 
-const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-const word = (n: number) => COUNT[n] ?? String(n);
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** What the browser tab says. */
@@ -48,10 +47,10 @@ function IdeaEntry({ idea, review }: { idea: Idea; review: Specimen }) {
   const s = review.survivor, won = idea.status === "survived" && idea.id === s.id;
   return (
     <article className="doc-idea">
-      <h4 className="doc-idea-head">
-        <span><span className="doc-num">{idea.id}</span> {idea.name}</span>
-        <span className="doc-status" data-status={idea.status}>{DOC.idea[idea.status]}</span>
-      </h4>
+      <div className="doc-idea-head">
+        <h4><span className="doc-num">{idea.id}</span> {idea.name}</h4>
+        <p className="doc-status" data-status={idea.status}>{DOC.idea[idea.status]}</p>
+      </div>
       <p>{idea.hypothesis}</p>
       <dl className="rows">
         {idea.checks.map((c) => <div key={c.id}><dt>{c.name}</dt><dd className="doc-verdict" data-verdict={c.result}>{DOC.verdict[c.result]}</dd></div>)}
@@ -145,7 +144,7 @@ function Outcome({ study }: { study: Study }) {
 function Received({ study }: { study: Study }) {
   return (
     <>
-      <p>{fill(SAYS.getsFrom, { agent: SAYS.theirAgent, what: SAYS.sends.result })}</p>
+      <p>{fill(SAYS.getsFrom, { agent: SAYS.theirAgent })}</p>
       <dl className="rows">
         <div><dt>{DOC.got.result}</dt><dd>{resultLine(study)}</dd></div>
         <div><dt>{DOC.got.checks}</dt><dd>{checksLine(study)}</dd></div>
@@ -202,20 +201,20 @@ export function StudyReport({ study }: { study: Study }) {
       <nav className="doc-toc" aria-labelledby="doc-toc-title">
         <p id="doc-toc-title" className="doc-label">{PAGE.contents}</p>
         <ol>
-          {parts.map((part, k) => <li key={part.id}><a href={`#${part.id}`} onClick={jump}><span className="doc-num">{two(k + 1)}</span>{part.title}</a></li>)}
+          {parts.map((part, k) => <li key={part.id}><a href={`#${part.id}`} onClick={jump}><span className="doc-num" aria-hidden="true">{two(k + 1)}</span> {part.title}</a></li>)}
         </ol>
       </nav>
 
       {parts.map((part, k) => (
         <section key={part.id} id={part.id} className="doc-section" aria-labelledby={`${part.id}-title`}>
-          <h2 id={`${part.id}-title`} className="doc-h2"><span className="doc-num">{two(k + 1)}</span>{part.title}</h2>
+          <h2 id={`${part.id}-title`} className="doc-h2"><span className="doc-num" aria-hidden="true">{two(k + 1)}</span> {part.title}</h2>
           <div className="doc-body">{part.body}</div>
         </section>
       ))}
 
       <aside className="doc-section" aria-labelledby="doc-more-title">
         <h2 id="doc-more-title" className="doc-h2">{PAGE.more}</h2>
-        <ReportList except={study.slug} label={PAGE.more} />
+        <ReportList except={study.slug} label={PAGE.more} numbers />
       </aside>
     </main>
   );

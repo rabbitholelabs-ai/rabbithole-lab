@@ -3,9 +3,9 @@
 // recorded study (content/study.ts) and its review (content/specimens.ts); the words from content/copy.docs.ts.
 import type { ReactNode } from "react";
 import { SAYS, STAGE } from "../content/copy.docs";
-import { capital, fill, PARTS, runsWord } from "../content/study-markdown";
+import { capital, DOC, fill, PARTS, runsWord } from "../content/study-markdown";
 import { ENCRYPTED, reviewOf, studyUrl } from "../content/study";
-import { Checks, Example, History, historyLine, Methods, Result, Runs } from "../docs/parts";
+import { Checks, Example, History, historyLine, Label, Methods, Result, Runs } from "../docs/parts";
 import { A } from "../nav";
 import { Footer } from "../ui/Footer";
 import { TopBar } from "../ui/TopBar";
@@ -26,7 +26,7 @@ function Dig() {
           {review.ideas.map((idea, k) => [
             <li key={idea.id}>
               <span>{idea.name}</span>
-              <span className="doc-status" data-status={idea.status}>{idea.status === "survived" ? PARTS.survived : PARTS.struck}</span>
+              <span className="doc-status" data-status={idea.status}>{DOC.idea[idea.status]}</span>
             </li>,
             k === 0 && review.lessons[0] && <li key="lesson" className="doc-tally-note"><span className="muted">{SAYS.lesson}: </span>{review.lessons[0]}</li>,
           ])}
@@ -46,7 +46,10 @@ const BODY: Record<StepId, ReactNode> = {
   dig: <Dig />,
   question: (
     <>
-      <blockquote className="doc-quote">{study.question}</blockquote>
+      <div className="doc-group">
+        <Label>{SAYS.questionLabel}</Label>
+        <blockquote className="doc-quote">{study.question}</blockquote>
+      </div>
       <Example study={study} />
       <Checks study={study} />
     </>
@@ -91,11 +94,10 @@ export function Investigation() {
         <ol className="doc-steps" aria-label={STAGE.stepsLabel}>
           {STAGE.steps.map((step, i) => (
             <li key={step.id} id={step.id} className="doc-section">
-              <h2 id={`${step.id}-title`} className="doc-h2">
-                <span className="doc-num">{i + 1}</span>
-                <span>{fill(step.name, COUNTS)}</span>
-                {step.place && <span className="doc-place">{step.place}</span>}
-              </h2>
+              <div className="doc-heading">
+                <h2 id={`${step.id}-title`} className="doc-h2"><span className="doc-num" aria-hidden="true">{i + 1}</span> {fill(step.name, COUNTS)}</h2>
+                {step.place && <p className="doc-place">{step.place}</p>}
+              </div>
               <div className="doc-body">
                 <p>{fill(step.caption, COUNTS)}</p>
                 {BODY[step.id]}

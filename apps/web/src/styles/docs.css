@@ -46,6 +46,15 @@
   letter-spacing: -0.004em;
 }
 
+/* A step's heading with who acts beside it: two elements, so each is read on its own. */
+.doc-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+}
+
 /* The part's number: there for the reader who counts, quiet for the one who does not. */
 .doc-num {
   color: var(--muted);

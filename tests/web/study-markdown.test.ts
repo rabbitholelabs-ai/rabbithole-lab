@@ -25,6 +25,8 @@ const PAGES = [
   "apps/web/src/docs/StudyReport.tsx",
   "apps/web/src/docs/parts.tsx",
   "apps/web/src/docs/Download.tsx",
+  "apps/web/src/docs/ReportList.tsx",
+  "apps/web/src/docs/words.ts",
   "apps/web/src/routes/Investigation.tsx",
   "apps/web/src/routes/Reports.tsx",
   "apps/web/src/routes/Report.tsx",
