@@ -1,0 +1,219 @@
+"""The live homepage: the goal box into the guided start and the request card, the precise-question link, an empty goal,
+the apps an agent connects from, and the page at rest under reduced motion."""
+
+import re
+from urllib.parse import quote
+
+from playwright.sync_api import expect
+
+from browser_frame import ASK, SUBMIT
+from browser_kit import journey, open_live, path_of
+
+DIG = "https://placeholder.supabase.co/functions/v1/dig"
+# copy.home.ts HOME.ask.tooShort and HOME.ask.direct.
+TOO_SHORT = "Enter at least three characters to start."
+DIRECT = "I already have a precise question"
+# copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
+APPS = [("Claude", "claude"), ("Cursor", "cursor"), ("GitHub Copilot", "copilot"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
+# copy.home.ts HOME.end.line, with the wordmark: the end card's accessible name.
+END_CARD = "Rabbithole. Accelerating scientific discovery."
+
+
+def fake_guide(context, answers):
+    """Answer the guided start's two calls to the dig function from `answers`, in order, recording each body."""
+    calls = []
+
+    def guide(route):
+        if route.request.method != "POST":
+            return route.fallback()
+        calls.append(route.request.post_data_json)
+        if len(calls) > len(answers):
+            return route.fulfill(status=500, json={"error": "No more answers in this fake"})
+        answer = answers[len(calls) - 1]
+        if answer == "hold":
+            return  # left pending; the journey settles it
+        status, body = answer
+        return route.fulfill(status=status, json=body)
+
+    context.route(DIG, guide)
+    return calls
+
+
+def check_goal_to_request(browser, origin, width):
+    """A goal typed on the homepage opens /start?goal=…, and the drafted request card replaces the guided start in
+    history: Back from the card returns to the homepage, Forward and reload bring the same drafted card back."""
+    topic = "Nearby planets"
+    prompt = "Which observations should we compare?"
+    second = "Which planets should the lab compare?"
+    drafted = "How does transit depth vary with the radius of a nearby planet?"
+    with journey(browser, origin, width) as (context, page):
+        calls = fake_guide(context, [
+            (200, {"question": prompt, "options": ["Timing", "Brightness", "Spectra", "Mass"]}),
+            (200, {"question": second, "options": ["Radius", "Distance", "Age", "Orbit"]}),
+            (200, {"request": {"question": drafted, "context": "Starting interest: Nearby planets",
+                               "constraints": {"in_scope": ["transit photometry"], "out_of_scope": []}},
+                   "lab_name": "Transit depths lab"}),
+        ])
+        open_live(page, origin)
+        start_length = page.evaluate("history.length")
+        field = page.get_by_label(ASK)
+        field.fill(topic)
+        field.press("Enter")
+        expect(page).to_have_url(origin + "/start?goal=" + quote(topic))
+        expect(page).to_have_title("Guided start | Rabbithole")
+        expect(page.get_by_role("heading", level=1, name=prompt)).to_be_visible()
+        expect(page.get_by_text("Optional question 1 of 2", exact=True)).to_be_visible()
+        page.get_by_role("button", name=re.compile(r"^Timing\b")).click()
+        # After one answer the second narrowing question comes; skipping it drafts the request at once.
+        expect(page.get_by_role("heading", level=1, name=second)).to_be_visible()
+        expect(page.get_by_text("Optional question 2 of 2", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Skip the questions and draft the request").click()
+        expect(page).to_have_url(origin + "/start/request")
+        expect(page.get_by_role("heading", level=1, name="Check your request")).to_be_visible()
+        expect(page.get_by_role("heading", level=2, name="Transit depths lab")).to_be_visible()
+        question = page.get_by_role("textbox", name="Question", exact=True)
+        expect(question).to_have_value(drafted)
+        expect(page.get_by_text("Research request, drafted from your answers", exact=True)).to_be_visible()
+        assert [c["action"] for c in calls] == ["narrow", "narrow", "prepare"], calls
+        assert calls[2] == {"action": "prepare", "area": topic, "turns": [{"q": prompt, "a": "Timing"}]}, calls[2]
+        # The card took the guided start's place: one entry for the homepage, one for the card.
+        assert page.evaluate("history.length") == start_length + 1, "The request card was pushed after the guided start"
+        page.go_back()
+        expect(page).to_have_url(origin + "/")
+        expect(page.get_by_label(ASK)).to_be_visible()
+        page.go_forward()
+        expect(page).to_have_url(origin + "/start/request")
+        expect(question).to_have_value(drafted)
+        page.reload()
+        expect(page.get_by_role("heading", level=1, name="Check your request")).to_be_visible()
+        expect(question).to_have_value(drafted)
+        assert len(calls) == 3, "Back, Forward or reload asked the guide again"
+    print(f"PASS {width}px goal to request card: /start?goal=, one question, drafted card replaces the guide in history")
+
+
+def check_empty_goal(browser, origin, width):
+    """An empty or too-short goal starts nothing: no dig call, the homepage stays and says why in words."""
+    with journey(browser, origin, width) as (context, page):
+        calls = fake_guide(context, [])
+        open_live(page, origin)
+        field = page.get_by_label(ASK)
+        submit = page.get_by_role("button", name=SUBMIT)
+        submit.click()
+        expect(page.get_by_text(TOO_SHORT, exact=True)).to_be_visible()
+        expect(field).to_be_focused()
+        expect(field).to_have_attribute("aria-invalid", "true")
+        field.fill("  ab  ")
+        field.press("Enter")
+        expect(page.get_by_text(TOO_SHORT, exact=True)).to_be_visible()
+        assert path_of(page) == "/", path_of(page)
+        field.fill("abc")
+        expect(page.get_by_text(TOO_SHORT, exact=True)).to_have_count(0)
+        # An address with a short goal shows the goal box again and starts nothing either.
+        open_live(page, origin + "/start?goal=ab")
+        expect(page.get_by_role("heading", level=1, name=ASK)).to_be_visible()
+        page.wait_for_timeout(300)
+        assert calls == [], f"A short goal called the guide: {calls}"
+    print(f"PASS {width}px empty goal: nothing starts, the homepage says why, /start?goal=ab shows the goal box")
+
+
+def check_precise_question_link(browser, origin, width):
+    """The quiet link under the goal box carries what was typed to /start/request?question=…, prefilled and focused."""
+    question = "Which measurements help identify a nearby planet?"
+    with journey(browser, origin, width) as (_, page):
+        open_live(page, origin)
+        link = page.get_by_role("link", name=DIRECT)
+        expect(link).to_have_attribute("href", "/start/request")
+        page.get_by_label(ASK).fill(question)
+        link.click()
+        expect(page).to_have_url(origin + "/start/request?question=" + quote(question, safe=""))
+        expect(page.get_by_role("heading", level=1, name="Ask it precisely")).to_be_visible()
+        editor = page.get_by_role("textbox", name="Question", exact=True)
+        expect(editor).to_have_value(question)
+        expect(editor).to_be_focused()
+        page.go_back()
+        expect(page).to_have_url(origin + "/")
+        # With nothing typed it is a plain link to the empty card.
+        page.get_by_role("link", name=DIRECT).click()
+        expect(page).to_have_url(origin + "/start/request")
+        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value("")
+    print(f"PASS {width}px precise-question link: the typed goal rides to /start/request?question= and fills the card")
+
+
+def check_clients(browser, origin, width):
+    """Works in your agent: each app links to its own setup on /connect, and one link opens the whole page."""
+    with journey(browser, origin, width) as (_, page):
+        open_live(page, origin)
+        apps = page.get_by_role("list", name="Agent connections")
+        expect(apps.get_by_role("link")).to_have_count(len(APPS))
+        assert apps.get_by_role("link").evaluate_all("els => els.map(el => el.getAttribute('href'))") == [f"/connect#{slug}" for _, slug in APPS]
+        for name, slug in APPS:
+            expect(apps.get_by_role("link", name=name, exact=True)).to_have_attribute("href", f"/connect#{slug}")
+        if width < 640:
+            small = apps.get_by_role("link").evaluate_all(
+                "els => els.filter(el => { const b = el.getBoundingClientRect(); return b.height < 44; }).map(el => el.textContent)")
+            assert not small, f"App links shorter than 44px at {width}px: {small}"
+        apps.get_by_role("link", name="Cursor", exact=True).click()
+        expect(page).to_have_url(origin + "/connect#cursor")
+        heading = page.get_by_role("heading", name="Cursor", exact=True)
+        expect(heading).to_be_focused()
+        expect(heading).to_be_in_viewport()
+        page.go_back()
+        page.get_by_role("link", name=re.compile(r"^Connect your agent\b")).click()
+        expect(page).to_have_url(origin + "/connect")
+        expect(page.get_by_role("heading", level=1, name="Connect your agent")).to_be_visible()
+    print(f"PASS {width}px clients: five apps open their setup on /connect, one link opens the page")
+
+
+STILL = """(el) => el.toDataURL()"""
+INK = """(el) => { const c = el.getContext('2d'); if (!el.width || !el.height) return 0;
+  const d = c.getImageData(0, 0, el.width, el.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }"""
+
+
+def check_reduced_motion(browser, origin, width):
+    """Under reduced motion the hero and soil canvases draw one still frame, nothing animates, and the end card's
+    ribbons are drawn to their ends."""
+    with journey(browser, origin, width, motion="reduce") as (_, page):
+        open_live(page, origin)
+        hero = page.locator("section[aria-labelledby='hero-title'] canvas")
+        expect(hero).to_have_count(1)
+        card = page.get_by_role("img", name=END_CARD)  # the frame for this width; the other is not displayed
+        expect(card).to_have_count(1)
+        soil = page.locator("section", has=page.get_by_role("img", name=END_CARD)).locator("canvas")
+        expect(soil).to_have_count(1)
+        page.wait_for_timeout(500)
+        first = hero.evaluate(STILL)
+        page.wait_for_timeout(1000)
+        assert hero.evaluate(STILL) == first, "The hero canvas changed under reduced motion"
+        assert hero.evaluate(INK) > 0, "The hero canvas drew no still frame under reduced motion"
+        card.scroll_into_view_if_needed()
+        page.wait_for_timeout(500)
+        first = soil.evaluate(STILL)
+        page.wait_for_timeout(1000)
+        assert soil.evaluate(STILL) == first, "The soil canvas changed under reduced motion"
+        assert soil.evaluate(INK) > 0, "The soil canvas drew no still frame under reduced motion"
+        running = page.evaluate("document.querySelector('main').getAnimations({ subtree: true }).map(a => a.animationName || a.constructor.name)")
+        assert not running, f"Animations run under reduced motion: {running}"
+        paths = card.locator("path").evaluate_all(
+            "els => els.map(el => ({ offset: parseFloat(getComputedStyle(el).strokeDashoffset) || 0, dash: getComputedStyle(el).strokeDasharray, pl: el.getAttribute('pathLength') }))")
+        assert len(paths) == 4, f"The end card has {len(paths)} ribbon paths"
+        for p in paths:
+            assert p["offset"] == 0, f"An end-card ribbon is not fully drawn under reduced motion: {p}"
+            if p["pl"] == "1" and p["dash"] not in ("none", ""):
+                first_dash = float(p["dash"].replace("px", "").split(",")[0].split()[0])
+                assert first_dash >= 1, f"An end-card ribbon tip is cut short: {p}"
+    print(f"PASS {width}px reduced motion: hero and soil canvases still, no animation, end-card ribbons complete")
+
+
+def check_accessible_names(browser, origin):
+    """A decorative arrow drawn after a link or an option stays out of its accessible name: a screen reader hears
+    "Connect your agent", not "Connect your agent right arrow" (journeys.md: the link named exactly `Connect your agent`)."""
+    with journey(browser, origin, 1280) as (context, page):
+        fake_guide(context, [(200, {"question": "Which observations should we compare?", "options": ["Timing", "Brightness"]})])
+        open_live(page, origin)
+        expect(page.get_by_role("link", name="Connect your agent", exact=True)).to_have_count(1)
+        expect(page.get_by_role("link", name="See the whole investigation", exact=True)).to_have_count(1)
+        open_live(page, origin + "/connect")
+        expect(page.get_by_role("link", name="Choose your app", exact=True)).to_have_count(1)
+        open_live(page, origin + "/start?goal=Nearby%20planets")
+        expect(page.get_by_role("button", name="Timing", exact=True)).to_have_count(1)
+    print("PASS accessible names: links and options are named by their words alone")

@@ -1,137 +1,144 @@
-"""Smoke-test a production build made with the CI placeholder Supabase URL."""
+"""Exercise a production build of apps/web, made with the CI placeholder Supabase URL, in Chromium.
 
+The build is served the way the host serves it (vercel.json): its files as they are, each app path rewritten to
+index.html, and anything else answered with 404.html and status 404. Every journey runs against local fakes only;
+nothing leaves the machine (browser_kit.py). Each journey runs on its own; the run ends with a line per journey and
+fails if any failed.
+
+    RH_DIST=<dir>   the build to serve (default apps/web/dist)
+    RH_ONLY=<text>  run only the journeys whose name contains this text
+    CHROMIUM_PATH   a Chromium to launch instead of Playwright's own
+"""
+
+import json
 import os
+import re
+import sys
 import threading
+import traceback
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from browser_connector import check_connector
-from browser_frame import check_frame, open_live, reload_live
+from playwright.sync_api import sync_playwright
+
+import browser_kit
+from browser_connector import check_code_examples, check_connect_keys, check_connect_links, check_connect_picker
+from browser_frame import check_handover, check_static_frame, check_static_goal_form
 from browser_guidance import check_guidance
-from browser_preview import check_preview
-from browser_sources import check_sources
+from browser_home import (check_accessible_names, check_clients, check_empty_goal, check_goal_to_request, check_precise_question_link,
+                          check_reduced_motion)
+from browser_preview import check_request_check
+from browser_reports import (check_earworm_back_link, check_earworm_sample, check_encrypted_math, check_investigation,
+                             check_reports_index, check_unknown_report)
+from browser_routes import check_landmarks, check_legacy_addresses, check_no_sideways_scroll, check_unknown_path
+from browser_run import check_digs, check_lab, check_running_run, check_start_to_run, check_unknown_run
 
-DIST = Path(__file__).resolve().parents[1] / "dist"
-QUESTION = "Why do some songs get stuck in your head?"
+ROOT = Path(__file__).resolve().parents[1]
+DIST = Path(os.environ.get("RH_DIST") or ROOT / "apps/web/dist").resolve()
+
+# Journeys known to fail because of a site defect, with the reason. Each still runs; its failure is reported, not hidden.
+EXPECTED_FAILURES: dict[str, str] = {}
 
 
-class StaticFiles(SimpleHTTPRequestHandler):
+def app_paths():
+    """The app's paths, from vercel.json's rewrites to /index.html, checked against APP_PATHS in apps/web/src/route.ts
+    (tests/web/route.test.ts checks the same pair from the other side)."""
+    rewrites = json.loads((ROOT / "vercel.json").read_text())["rewrites"]
+    sources = [r["source"] for r in rewrites if r["destination"] == "/index.html"]
+    declared = re.search(r"APP_PATHS: readonly string\[\] = \[(.*?)\];", (ROOT / "apps/web/src/route.ts").read_text(), re.S)
+    named = re.findall(r'"([^"]+)"', declared.group(1)) if declared else []
+    if sorted(sources) != sorted(named):
+        raise SystemExit(f"vercel.json rewrites {sorted(sources)} but route.ts APP_PATHS is {sorted(named)}")
+    return [re.compile(re.sub(r":[A-Za-z]+", "[^/]+", re.escape(s).replace("\\:", ":"))) for s in sources]
+
+
+class Host(SimpleHTTPRequestHandler):
+    """The host's rules: a file is served as it is, an app path gets index.html, anything else 404.html with 404."""
+
     def log_message(self, format, *args):
         pass
 
-
-def make_page(context, origin, failures):
-    """Fence all traffic before creating the page; journeys may add exact local fakes."""
-    def intercept(route):
-        request = route.request
-        url = urlsplit(request.url)
-        if request.method == "GET":
-            if (url.scheme, url.netloc) == ("http", urlsplit(origin).netloc) and (
-                url.path in ("/", "/index.html", "/icon.svg", "/favicon.ico")
-                or url.path.startswith("/assets/")
-            ):
-                return route.continue_()
-            if url.scheme == "https" and url.netloc == "fonts.googleapis.com" and request.resource_type == "stylesheet":
-                return route.fulfill(content_type="text/css", body="")
-            if (url.scheme, url.netloc, url.path) == ("https", "placeholder.supabase.co", "/rest/v1/runs") and not urlsplit(request.frame.url).query:
-                return route.fulfill(json=[])
-        failures.append(f"Unexpected {request.method} {url.netloc}{url.path}")
-        route.abort()
-
-    def intercept_socket(socket):
-        url = urlsplit(socket.url)
-        if (url.scheme, url.netloc, url.path) != ("wss", "placeholder.supabase.co", "/realtime/v1/websocket") or urlsplit(page.url).query:
-            failures.append(f"Unexpected WebSocket {url.netloc}{url.path}")
-        # A routed socket stays local unless connect_to_server is explicitly called.
-
-    context.route("**/*", intercept)
-    context.route_web_socket("**/*", intercept_socket)
-    page = context.new_page()
-    page.on("pageerror", lambda error: failures.append(f"Page error: {error}"))
-    return page
+    def send_head(self):
+        path = unquote(urlsplit(self.path).path)
+        target = (DIST / path.lstrip("/")).resolve()
+        is_file = path != "/" and target.is_file() and DIST in target.parents
+        if path == "/" or (not is_file and browser_kit.app_path(path)):
+            self.path = "/index.html"
+            return super().send_head()
+        if is_file:
+            return super().send_head()
+        body = (DIST / "404.html").read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        return _Body(body)
 
 
-def check_journey(browser, origin, width):
-    context = browser.new_context(viewport={"width": width, "height": 900},
-                                  reduced_motion="reduce", service_workers="block")
-    failures = []
-    page = make_page(context, origin, failures)
-    try:
-        open_live(page, origin)
-        topic = page.get_by_label("What is your goal?")
-        expect(topic).to_be_visible()
-        connector = page.get_by_role("link", name="Connect your agent", exact=True)
-        connector.focus()
-        connector.press("Enter")
-        expect(page).to_have_url(origin + "/#agents")
-        expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
-        # A saved shortcut must reopen the same picker without creating a key.
-        reload_live(page)
-        expect(page.locator("#connect")).to_be_focused()
-        expect(page.get_by_role("heading", name="Connect your agent")).to_be_in_viewport()
-        picker = page.get_by_role("group", name="Choose your app")
-        marks = picker.locator("img")
-        expect(marks).to_have_count(6)
-        assert marks.evaluate_all("(imgs) => imgs.every(img => img.complete && img.naturalWidth > 0)")
-        for app in ("ChatGPT", "Cursor", "GitHub Copilot", "Gemini CLI", "Any MCP app", "Claude", "API & SDK"):
-            choice = page.get_by_role("button", name=app, exact=True)
-            choice.focus()
-            choice.press("Enter")
-            title = page.get_by_role("heading", name=app, exact=True)
-            expect(title).to_be_visible()
-            if app == "ChatGPT":
-                expect(page.get_by_text("ChatGPT connects through OAuth sign-in", exact=False)).to_be_visible()
-                expect(page.get_by_label("Key name", exact=True)).to_be_hidden()
-            elif app == "Claude":
-                expect(page.get_by_role("button", name="Copy the Claude connector URL")).to_be_visible()
-                page.get_by_label("Use with").select_option("code")
-                expect(page.get_by_role("button", name="Copy the Claude Code command")).to_be_visible()
-            elif app == "GitHub Copilot":
-                expect(page.get_by_role("button", name="Copy the Copilot configuration")).to_be_visible()
-                expect(page.locator(".ag-snip")).to_contain_text("~/.copilot/mcp-config.json")
-            elif app == "Gemini CLI":
-                expect(page.get_by_role("button", name="Copy the Gemini CLI command")).to_be_visible()
-                expect(page.locator(".ag-snip")).to_contain_text("gemini mcp add --scope user --transport http")
-            elif app == "API & SDK":
-                page.get_by_label("Interface", exact=True).select_option("sdk")
-                expect(page.get_by_text("await client.runs.preview", exact=False)).to_be_visible()
-            else:
-                expect(page.get_by_role("button", name="Copy the MCP configuration")).to_be_visible()
-            if width < 761:
-                page.get_by_role("button", name="Choose another app", exact=False).click()
-                expect(choice).to_be_focused()
-        sample = page.get_by_role("link", name="Explore the earworm sample report")
-        sample.click()
-        expect(page).to_have_url(origin + "/?example=earworms")
-        expect(page.get_by_role("heading", name=QUESTION, exact=True)).to_be_visible()
-        expect(page.get_by_text("Sample report adapted from the public earworm lab.", exact=True)).to_be_visible()
-        with page.expect_download() as pending:
-            page.get_by_role("button", name="Download Markdown").click()
-        download = pending.value
-        if download.suggested_filename != "rabbithole-example-earworms.md":
-            raise AssertionError(f"Unexpected report filename: {download.suggested_filename}")
-        content = download.path().read_text(encoding="utf-8")
-        if QUESTION not in content or "Inner Voice Fit" not in content:
-            raise AssertionError("Downloaded Markdown is missing the sample question or its candidate")
-        page.get_by_role("link", name="Back to the homepage").click()
-        expect(page).to_have_url(origin + "/#get-title")
-        expect(topic).to_be_visible()
-    finally:
-        context.close()
-        if failures:
-            raise AssertionError("\n".join(failures))
-    print(f"PASS {width}px: connector, public report, Markdown export, return home")
+class _Body:
+    def __init__(self, data):
+        self.data = data
+
+    def read(self, *_):
+        data, self.data = self.data, b""
+        return data
+
+    def close(self):
+        pass
+
+
+def journeys():
+    """Every journey, by name. Width-dependent journeys run at a phone width and a desktop width."""
+    out = []
+    for width in (390, 1440):
+        out += [
+            (f"static frame {width}", lambda b, o, w=width: check_static_frame(b, o, w)),
+            (f"static goal form {width}", lambda b, o, w=width: check_static_goal_form(b, o, w)),
+            (f"hand-over {width}", lambda b, o, w=width: check_handover(b, o, w)),
+            (f"goal to request card {width}", lambda b, o, w=width: check_goal_to_request(b, o, w)),
+            (f"empty goal {width}", lambda b, o, w=width: check_empty_goal(b, o, w)),
+            (f"precise question link {width}", lambda b, o, w=width: check_precise_question_link(b, o, w)),
+            (f"clients {width}", lambda b, o, w=width: check_clients(b, o, w)),
+            (f"reduced motion {width}", lambda b, o, w=width: check_reduced_motion(b, o, w)),
+            (f"guidance {width}", lambda b, o, w=width: check_guidance(b, o, w)),
+            (f"connect picker {width}", lambda b, o, w=width: check_connect_picker(b, o, w)),
+            (f"connect keys {width}", lambda b, o, w=width: check_connect_keys(b, o, w)),
+            (f"start to run page {width}", lambda b, o, w=width: check_start_to_run(b, o, w)),
+        ]
+    out += [
+        ("accessible names", check_accessible_names),
+        ("connect links", check_connect_links),
+        ("code examples", check_code_examples),
+        ("request check", check_request_check),
+        ("running run", check_running_run),
+        ("unknown run", check_unknown_run),
+        ("digs", check_digs),
+        ("lab", check_lab),
+        ("reports index", check_reports_index),
+        ("encrypted-math report", check_encrypted_math),
+        ("earworm sample", check_earworm_sample),
+        ("earworm back link", check_earworm_back_link),
+        ("unknown report", check_unknown_report),
+        ("investigation", check_investigation),
+        ("legacy addresses", check_legacy_addresses),
+        ("unknown path", check_unknown_path),
+        ("landmarks", check_landmarks),
+        ("no sideways scroll", check_no_sideways_scroll),
+    ]
+    only = os.environ.get("RH_ONLY")
+    return [(name, run) for name, run in out if not only or only in name]
 
 
 def main():
-    if not (DIST / "index.html").is_file():
-        raise SystemExit("Build the frontend with the CI placeholder settings first.")
-    handler = partial(StaticFiles, directory=str(DIST))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+    if not (DIST / "index.html").is_file() or not (DIST / "404.html").is_file():
+        raise SystemExit(f"Build the frontend with the CI placeholder settings first ({DIST} has no index.html and 404.html).")
+    browser_kit.APP_PATHS[:] = app_paths()
+    results = []
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Host, directory=str(DIST))) as server:
         thread = threading.Thread(target=server.serve_forever)
         thread.start()
         try:
@@ -139,18 +146,34 @@ def main():
                 browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
                 try:
                     origin = f"http://127.0.0.1:{server.server_port}"
-                    for width in (390, 1440):
-                        check_frame(browser, origin, make_page, width)
-                        check_journey(browser, origin, width)
-                        check_connector(browser, origin, make_page, width)
-                        check_guidance(browser, origin, make_page, width)
-                    check_preview(browser, origin, make_page)
-                    check_sources(browser, origin, make_page)
+                    for name, run in journeys():
+                        try:
+                            run(browser, origin)
+                            results.append((name, "pass", ""))
+                        except Exception as error:  # one journey's failure must not hide the others
+                            traceback.print_exc()
+                            results.append((name, "fail", str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__))
+                            print(f"FAIL {name}", flush=True)
                 finally:
                     browser.close()
         finally:
             server.shutdown()
             thread.join()
+
+    print("\nJourneys:")
+    failed = []
+    for name, outcome, why in results:
+        if outcome == "fail" and name in EXPECTED_FAILURES:
+            print(f"  xfail {name}: {EXPECTED_FAILURES[name]}")
+        elif outcome == "fail":
+            failed.append(name)
+            print(f"  FAIL  {name}: {why}")
+        else:
+            print(f"  pass  {name}" + ("  (expected to fail: fixed? remove it from EXPECTED_FAILURES)" if name in EXPECTED_FAILURES else ""))
+    passed = sum(1 for _, outcome, _ in results if outcome == "pass")
+    print(f"\n{passed} of {len(results)} journeys passed.")
+    if failed or any(outcome == "pass" and name in EXPECTED_FAILURES for name, outcome, _ in results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
