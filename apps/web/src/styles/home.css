@@ -24,12 +24,18 @@
 
 /* ---- Hero ---- */
 
-/* The living ground (motion/Burrow.tsx) fills the hero and paints under everything in it. */
+/* The living ground (motion/Burrow.tsx) fills the hero and paints under everything in it. No line closes the hero:
+   from the narrow width up, the ground's canvas runs on a little way under its edge, where the script mirrors the
+   soil and fades it out, so the hero hands over to the next part instead of stopping. */
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line-1);
+}
+
+@media (min-width: 640px) {
+  .hero > .mo-burrow {
+    bottom: calc(-1 * var(--s-7));
+  }
 }
 
 .hero-in {
@@ -260,7 +266,7 @@
   }
 }
 
-/* ---- Works in your agent ---- */
+/* ---- Plugs into your agent ---- */
 
 .clients {
   border-top: 1px solid var(--line-1);

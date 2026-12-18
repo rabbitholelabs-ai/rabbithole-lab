@@ -1,9 +1,11 @@
 // The living background of the hero, on one canvas: a cell grid where small pixel drawings build and clear, thin tunnels
-// dig down like roots, dust drifts, and soil rises either side of the question box. It never crosses the words:
+// dig down like roots, dust drifts, and soil lies along the bottom: banked up either side of the question box and
+// dipping low beneath it. Under the hero's edge the ground is mirrored and fades out, handing over to what follows. It never crosses the words:
 // everything is kept to where the grid shows and away from every line of text and every control.
 // On the dark page it is drawn in the film's construction-line greys, faint enough to sit behind the type: the grid in
-// the faintest hairline, the drawings in the next, the tunnels, dust and soil in the text colour at a low alpha. It
-// carries no orange: the page's one orange in the hero is the goal box's button.
+// the faintest hairline, the drawings in the next, the tunnels, dust and soil in the text colour at a low alpha. Its one
+// orange is the goal box's own: while the box is under the pointer or holds the caret, the button's colour runs a
+// short way out along the grid around it.
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useAwake, useInView, usePrefersReducedMotion } from "../lib/hooks";
 import { type Box, CELL, CH, CW, type Drawing, Sheet, clamp01, ease, every, hash, monoFont, nearest, noise, paintDrawing, pixelRatio, rgb, seeded, sketch, tend, wordBoxes } from "./Drift";
@@ -21,13 +23,17 @@ type Part = { len: number; x0: number; y0: number; x1: number; y1: number; turn?
 type Tunnel = { parts: Part[]; len: number; dug: number; speed: number; alpha: number; fade: number; nodes: number[]; cells: number[]; start: number };
 type Home = { id: number; x: number; y: number; show: number };
 type Glyph = Drawing & { home: Home };
-type Field = { x: number; y: number; cols: number; rows: number; side: number; seed: number; sheet: Sheet; open: Float32Array };
+type Field = { x: number; y: number; cols: number; rows: number; seed: number; sheet: Sheet; open: Float32Array };
 type Mote = { x: number; y: number; ch: string; alpha: number; fall: number; phase: number; show: number };
 
 function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const host = root.parentElement!, ctx = canvas.getContext("2d")!, font = monoFont(root);
-  const ink = rgb(root, "--text"), hair = rgb(root, "--line-1"), strong = rgb(root, "--line-2"), lift = rgb(root, "--lift");
+  const ink = rgb(root, "--text"), hair = rgb(root, "--line-1"), strong = rgb(root, "--line-2"), lift = rgb(root, "--lift"), accent = rgb(root, "--accent");
   let W = 0, H = 0, dpr = 1, phone = false, rnd = Math.random;
+  let T = 0;                 // the strip under the hero's edge where the ground is mirrored (styles/home.css gives the canvas the room)
+  let boxL = 0, boxR = 0;    // the question box's sides, with a little air: the soil banks up outside them and dips between
+  let box: Box | null = null; // the goal field and its button
+  const glow = { on: false, level: 0, age: 0 };
   let words: Box[] = [], lines: { x: number; y: number; w: number; h: number; fill: CanvasGradient }[] = [], dots: number[][] = [];
   let homes: Home[] = [], fields: Field[] = [], tunnels: Tunnel[] = [], glyphs: Glyph[] = [], motes: Mote[] = [];
   let clock = 0, beat = 0, soilClock = 0, nextDig = 300, nextGlyph = 700, wantGlyphs = 4, laid = "", nextLook = 1500;
@@ -43,10 +49,18 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const veil = (x: number, y: number) => (phone ? 1 : mask(x, y)) * ease(8, 44, nearest(words, x, y));
   const pick = <T,>(list: T[]) => list[Math.floor(rnd() * list.length)];
 
-  // ── Soil either side of the question box ──
-  const crest = (f: Field, c: number) => { // how high the soil stands in a column, 0..1: a mound that leans towards the box
-    const near = f.side > 0 ? (c + .5) / f.cols : 1 - (c + .5) / f.cols;
-    return (.42 + .58 * ease(.1, .72, near) * (1 - .4 * ease(.82, 1, near))) * (.8 + .4 * noise(c * .14 + f.seed, soilClock * .05));
+  // ── Soil along the bottom: a bank either side of the question box, a low dip beneath it ──
+  const bank = (near: number) => .42 + .58 * ease(.1, .72, near) * (1 - .4 * ease(.82, 1, near)); // a mound that leans towards the box
+  const crest = (f: Field, c: number) => { // how high the soil stands in a column, 0..1
+    const x = f.x + (c + .5) * CW, inner = bank(1);
+    let shape: number;
+    if (x < boxL) shape = bank(x / boxL);
+    else if (x > boxR) shape = bank(1 - (x - boxR) / Math.max(1, W - boxR));
+    else { // between the banks the ground falls away and sags towards the middle
+      const d = Math.min(x - boxL, boxR - x), half = Math.max(1, (boxR - boxL) / 2);
+      shape = inner + (.3 - inner) * ease(0, 130, d) - .13 * ease(90, half, d);
+    }
+    return shape * (.8 + .4 * noise(c * .14 + f.seed, soilClock * .05));
   };
   const soilTop = (x: number) => { // the highest the soil can reach at x, so nothing else is drawn into it
     for (const f of fields) if (x >= f.x && x < f.x + f.cols * CW) return f.y + f.rows * CH * (1 - Math.min(1, crest(f, Math.floor((x - f.x) / CW)) * 1.15)) - 8;
@@ -163,11 +177,11 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
   // Where the words are, as one string: if a late font or a new line moves them, the scene is laid out again.
   const layout = () => { const o = root.getBoundingClientRect(); return [...host.querySelectorAll("h1,p,a,button,label,form")].map((el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.left - o.left)},${Math.round(r.top - o.top)},${Math.round(r.width)}`; }).join(" "); };
   function fit() {
-    const w = root.clientWidth, h = root.clientHeight;
+    const w = root.clientWidth, full = root.clientHeight, h = Math.min(full, host.clientHeight || full);
     if (!w || !h) return false;
     if (w !== W) { tunnels = []; glyphs = []; motes = []; taken.clear(); } // a new width moves everything; a new height only adds room
-    W = w; H = h; dpr = pixelRatio(); phone = matchMedia(PHONE).matches;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    W = w; H = h; T = Math.max(0, full - h); dpr = pixelRatio(); phone = matchMedia(PHONE).matches;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + T) * dpr);
     const o = root.getBoundingClientRect();
     words = wordBoxes(host, root);
     laid = layout();
@@ -190,13 +204,13 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     for (let x = CELL; x < W; x += CELL) for (let y = CELL; y < H; y += CELL) if (mask(x, y) > .02 && !hits(x, y, 1, 1, 5)) dots.push([x + .5, y + .5, mask(x, y)]);
 
     fields = [];
-    const form = host.querySelector("form"), ask = (form?.parentElement ?? form)?.getBoundingClientRect();
+    const form = host.querySelector("form"), ask = (form?.parentElement ?? form)?.getBoundingClientRect(), row = form?.getBoundingClientRect();
+    box = row ? { x: row.left - o.left, y: row.top - o.top, w: row.width, h: row.height } : null;
     if (ask && !phone && font) { // no mono face in the tokens: no soil
-      const rows = Math.round(Math.min(338, Math.max(182, H * .38)) / CH);
-      for (const side of [1, -1]) {
-        const from = side > 0 ? 0 : ask.right - o.left + 22, to = side > 0 ? ask.left - o.left - 22 : W, cols = Math.floor((to - from) / CW);
-        if (cols < 10) continue;
-        const f: Field = { x: side > 0 ? to - cols * CW : from, y: H - rows * CH, cols, rows, side, seed: side > 0 ? 11 : 47, sheet: new Sheet(document.createElement("canvas"), ink, font), open: new Float32Array(cols * rows) };
+      const rows = Math.round(Math.min(338, Math.max(182, H * .38)) / CH), cols = Math.floor(W / CW);
+      boxL = ask.left - o.left - 22; boxR = ask.right - o.left + 22;
+      if (cols >= 10) {
+        const f: Field = { x: Math.floor((W - cols * CW) / 2), y: H - rows * CH, cols, rows, seed: 11, sheet: new Sheet(document.createElement("canvas"), ink, font), open: new Float32Array(cols * rows) };
         f.sheet.fit(cols * CW, rows * CH, dpr);
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) f.open[r * cols + c] = hits(f.x + c * CW, f.y + r * CH, CW, CH, 7) ? 0 : 1; // a clean plate around every word and marker
         fields.push(f);
@@ -246,11 +260,13 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     point.heat += ((point.on ? 1 : 0) - point.heat) * Math.min(1, dt / 180);
     if (point.heat < .02 && point.on) { point.x = point.tx; point.y = point.ty; }
     point.x += (point.tx - point.x) * Math.min(1, dt / 110); point.y += (point.ty - point.y) * Math.min(1, dt / 110);
+    glow.level += ((glow.on ? 1 : 0) - glow.level) * Math.min(1, dt / 260);
+    if (glow.on) glow.age += dt; else if (glow.level < .02) glow.age = 0;
   }
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H + T);
     // Cells near the pointer lift a little: a lighter face and firmer edges.
     const near: number[][] = [];
     if (point.heat > .02) for (let x = Math.floor((point.x - 200) / CELL) * CELL; x < point.x + 200; x += CELL) for (let y = Math.floor((point.y - 200) / CELL) * CELL; y < point.y + 200; y += CELL) {
@@ -261,6 +277,22 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     for (const l of lines) { ctx.fillStyle = l.fill; ctx.fillRect(l.x, l.y, l.w, l.h); }
     ctx.lineWidth = 1;
     for (const [x, y, up] of near) { ctx.strokeStyle = `rgba(${strong},${(up * .6).toFixed(3)})`; ctx.strokeRect(x + .5, y + .5, CELL, CELL); }
+    // The goal box under the pointer, or holding the caret: its orange runs a little way out along the grid lines it
+    // sits on, stopping short of any word. A small thing; it fades back when the pointer leaves.
+    if (box && glow.level > .02) {
+      const reach = 22 + 50 * ease(0, 650, glow.age), a = .46 * glow.level, b = box;
+      const run = (x0: number, y0: number, dx: number, dy: number) => {
+        let len = 0;
+        while (len < reach && !hits(x0 + dx * (len + 4), y0 + dy * (len + 4), 1, 1, 3)) len += 4;
+        if (len < 8) return;
+        const g = ctx.createLinearGradient(x0, y0, x0 + dx * len, y0 + dy * len);
+        g.addColorStop(0, `rgba(${accent},${a.toFixed(3)})`); g.addColorStop(1, `rgba(${accent},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(dx < 0 ? x0 - len : x0, dy < 0 ? y0 - len : y0, dx ? len : 1, dy ? len : 1);
+      };
+      for (let x = Math.ceil(b.x / CELL) * CELL; x <= b.x + b.w; x += CELL) { run(x, b.y - 7, 0, -1); run(x, b.y + b.h + 7, 0, 1); }
+      for (let y = Math.ceil(b.y / CELL) * CELL; y <= b.y + b.h; y += CELL) { run(b.x - 7, y, -1, 0); run(b.x + b.w + 7, y, 1, 0); }
+    }
     ctx.fillStyle = `rgb(${strong})`;
     for (const [x, y, show] of dots) { ctx.globalAlpha = show; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1;
@@ -280,12 +312,27 @@ function scene(root: HTMLElement, canvas: HTMLCanvasElement) {
     ctx.font = font; ctx.textAlign = "center"; ctx.fillStyle = `rgb(${ink})`;
     if (font) for (const m of motes) if (m.show > .03) { ctx.globalAlpha = m.alpha * m.show; ctx.fillText(m.ch, Math.round(m.x), Math.round(m.y)); }
     ctx.globalAlpha = 1;
+
+    // Under the hero's edge the ground is mirrored, like a bank in still water, and fades out as it goes down.
+    if (T > 0) {
+      ctx.save();
+      ctx.globalAlpha = .55;
+      ctx.translate(0, 2 * H); ctx.scale(1, -1);
+      ctx.drawImage(canvas, 0, Math.round((H - T) * dpr), canvas.width, Math.round(T * dpr), 0, H - T, W, T);
+      ctx.restore();
+      const fade = ctx.createLinearGradient(0, H, 0, H + T);
+      fade.addColorStop(0, `rgba(${ink},0)`); fade.addColorStop(.75, `rgba(${ink},.9)`); fade.addColorStop(1, `rgba(${ink},1)`);
+      ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = fade; ctx.fillRect(0, H, W, T);
+      ctx.globalCompositeOperation = "source-over";
+    }
   }
 
   return {
     fit, step, draw,
     /** Where the pointer is, in the canvas's own pixels, or nothing once it leaves. */
     aim(x?: number, y?: number) { point.on = x !== undefined; if (x !== undefined && y !== undefined) { point.tx = x; point.ty = y; } },
+    /** Whether the goal box is under the pointer or holds the caret. */
+    glow(on: boolean) { glow.on = on; },
     /** The first living frame: one tunnel part dug and one drawing up, so the page is never bare while it warms. */
     warm() {
       if (tunnels.length || glyphs.length) return;
@@ -330,9 +377,17 @@ export function Burrow() {
     const stop = every(FPS, (dt) => { s.step(dt); s.draw(); });
     // The pointer only matters where there is one: no listeners on touch screens.
     const host = root.current!.parentElement!, fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
-    const move = (e: PointerEvent) => { const o = root.current!.getBoundingClientRect(); s.aim(e.clientX - o.left, e.clientY - o.top); }, leave = () => s.aim();
+    // The goal box answers the pointer and the caret: its orange spills a little into the grid around it.
+    const form = host.querySelector("form");
+    let over = false, held = !!form && form.contains(document.activeElement);
+    const lit = () => s.glow(over || held);
+    const move = (e: PointerEvent) => { const o = root.current!.getBoundingClientRect(); s.aim(e.clientX - o.left, e.clientY - o.top); over = !!form && e.target instanceof Node && form.contains(e.target); lit(); };
+    const leave = () => { s.aim(); over = false; lit(); };
+    const focus = () => { held = !!form && form.contains(document.activeElement); lit(); };
+    lit();
     if (fine) { host.addEventListener("pointermove", move, { passive: true }); host.addEventListener("pointerleave", leave); }
-    return () => { stop(); host.removeEventListener("pointermove", move); host.removeEventListener("pointerleave", leave); };
+    host.addEventListener("focusin", focus); host.addEventListener("focusout", focus);
+    return () => { stop(); s.glow(false); host.removeEventListener("pointermove", move); host.removeEventListener("pointerleave", leave); host.removeEventListener("focusin", focus); host.removeEventListener("focusout", focus); };
   }, [live]);
   return <div className="mo-burrow" ref={root} data-live={live} aria-hidden="true"><canvas ref={canvas} /></div>;
 }

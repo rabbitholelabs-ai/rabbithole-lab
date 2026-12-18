@@ -14,7 +14,7 @@ DIG = "https://placeholder.supabase.co/functions/v1/dig"
 TOO_SHORT = "Enter at least three characters to start."
 DIRECT = "I already have a precise question"
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
-APPS = [("Claude", "claude"), ("Cursor", "cursor"), ("GitHub Copilot", "copilot"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
+APPS = [("Claude", "claude"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
 # copy.home.ts HOME.end.line, with the wordmark: the end card's accessible name.
 END_CARD = "Rabbithole. Accelerating scientific discovery."
 
@@ -160,7 +160,7 @@ def check_precise_question_link(browser, origin, width):
 
 
 def check_clients(browser, origin, width):
-    """Works in your agent: each app links to its own setup on /connect, and one link opens the whole page."""
+    """Plugs into your agent: each app links to its own setup on /connect, and one link opens the whole page."""
     with journey(browser, origin, width) as (_, page):
         open_live(page, origin)
         apps = page.get_by_role("list", name="Agent connections")
@@ -244,3 +244,44 @@ def check_accessible_names(browser, origin):
         page.goto(origin + "/no-such-page")
         expect(page.get_by_role("link", name="Open the encrypted-math report", exact=True)).to_have_count(1)
     print("PASS accessible names: links and options are named by their words alone, on the not-found screens too")
+
+
+HERO = "section[aria-labelledby='hero-title']"
+
+
+def check_hero_ground(browser, origin, width):
+    """From 640px up the hero's canvas runs on under the hero's edge (the mirrored ground); on a phone it ends with it."""
+    with journey(browser, origin, width) as (_, page):
+        open_live(page, origin)
+        hero = page.locator(HERO).evaluate("el => el.getBoundingClientRect().height")
+        canvas = page.locator(f"{HERO} canvas").evaluate("el => el.getBoundingClientRect().height")
+        if width >= 640:
+            assert canvas > hero + 1, f"The hero canvas ({canvas}px) does not run under the hero ({hero}px) at {width}px"
+        else:
+            assert abs(canvas - hero) <= 1, f"The hero canvas ({canvas}px) is not the hero's height ({hero}px) at {width}px"
+    print(f"PASS {width}px hero ground: the canvas {'runs on under' if width >= 640 else 'ends with'} the hero")
+
+
+ORANGE_NEAR_BOX = """([canvas, box]) => {
+  const c = canvas.getBoundingClientRect(), b = box.getBoundingClientRect(), k = canvas.width / c.width, pad = 90;
+  const x = Math.max(0, Math.floor((b.left - c.left - pad) * k)), y = Math.max(0, Math.floor((b.top - c.top - pad) * k));
+  const w = Math.min(canvas.width - x, Math.ceil((b.width + 2 * pad) * k)), h = Math.min(canvas.height - y, Math.ceil((b.height + 2 * pad) * k));
+  const d = canvas.getContext('2d').getImageData(x, y, w, h).data; let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 12 && d[i] > 150 && d[i] - d[i + 2] > 80 && d[i] - d[i + 1] > 40) n++;
+  return n; }"""
+
+
+def check_goal_glow(browser, origin, width):
+    """With motion allowed, the goal box holding the caret spills a little orange into the hero's grid around it, and
+    it is gone again soon after the caret leaves. (Under reduced motion the hero is one still frame: nothing to see.)"""
+    with journey(browser, origin, width, motion="no-preference") as (_, page):
+        open_live(page, origin)
+        canvas = page.locator(f"{HERO} canvas").element_handle()
+        box = page.locator("form#goal").element_handle()
+        page.wait_for_timeout(600)
+        assert page.evaluate(ORANGE_NEAR_BOX, [canvas, box]) == 0, "Orange around the goal box before it was focused"
+        page.get_by_label(ASK).focus()
+        page.wait_for_function(f"(args) => ({ORANGE_NEAR_BOX})(args) > 0", arg=[canvas, box], timeout=2000)
+        page.get_by_label(ASK).blur()
+        page.wait_for_function(f"(args) => ({ORANGE_NEAR_BOX})(args) === 0", arg=[canvas, box], timeout=2000)
+    print(f"PASS {width}px goal glow: orange runs out from the focused goal box and is gone after it loses focus")

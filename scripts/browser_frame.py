@@ -13,7 +13,7 @@ from browser_kit import LIVE, assert_landmarks, assert_no_sideways, check_one_sh
 
 # copy.home.ts HOME.hero.title, HOME.hero.lead and HOME.ask.label, HOME.ask.submit (the arrow button's name).
 TITLE = "Give your agent a research lab."
-LEAD = "Tell your AI agent a goal. Rabbithole derives a question worth testing, runs the experiments on its own hardware and brings the results back to your agent."
+LEAD = "A goal goes in. A question gets tested. Results come back."
 ASK = "What is your goal?"
 SUBMIT = "Dig in"
 GOAL = "Find a way to make encrypted calculations more accurate."
