@@ -139,11 +139,29 @@ function Picker({ view: { client, opened }, onChange }: { view: View; onChange: 
   useEffect(() => {
     // On a phone the choices scroll sideways in one row: keep the chosen one in view.
     // Sideways only, so the page itself never moves (the row is the buttons' offset parent).
-    const row = apps.current, chosen = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
-    if (row && chosen && (chosen.offsetLeft < row.scrollLeft || chosen.offsetLeft + chosen.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = chosen.offsetLeft;
+    const reveal = () => {
+      const row = apps.current, chosen = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      if (!row || !chosen) return;
+      // Keep it clear of the trailing fade (32px) as well as the edges.
+      if (chosen.offsetLeft < row.scrollLeft) row.scrollLeft = chosen.offsetLeft;
+      else if (chosen.offsetLeft + chosen.offsetWidth > row.scrollLeft + row.clientWidth - 32) row.scrollLeft = chosen.offsetLeft + chosen.offsetWidth - row.clientWidth + 32;
+    };
+    reveal();
+    // The web fonts can arrive later and widen the labels: place it again once they have.
+    void document.fonts?.ready.then(reveal);
     // On a phone the steps sit under the picker: the keyboard follows the choice there.
     if (opened && matchMedia("(max-width: 639px)").matches) moveFocus(heading.current, { scroll: true });
   }, [client, opened]);
+  // The trailing fade shows only while the row can scroll further to the right.
+  useEffect(() => {
+    const row = apps.current;
+    if (!row) return;
+    const mark = () => { row.toggleAttribute("data-more", row.scrollLeft + row.clientWidth < row.scrollWidth - 1); };
+    mark();
+    row.addEventListener("scroll", mark, { passive: true });
+    addEventListener("resize", mark);
+    return () => { row.removeEventListener("scroll", mark); removeEventListener("resize", mark); };
+  }, []);
   const current = APPS.find((app) => app.id === client);
   const choice = (id: Client, label: string) => (
     <button type="button" key={id} id={`connect-${id}`} aria-pressed={client === id} aria-controls="agent-setup" onClick={() => onChange({ client: id, opened: true })}>{label}</button>

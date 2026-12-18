@@ -45,10 +45,13 @@
   color: var(--text);
 }
 
-/* On a phone the seven choices sit in one row that scrolls sideways, under one hairline. */
+/* On a phone the seven choices sit in one row that scrolls sideways, under one hairline. Each choice draws its focus
+   ring inside its own box (a scrolling row clips anything outside it), with a little room either side for the ring.
+   While more choices sit off to the right, the row's trailing edge fades out. */
 @media (max-width: 639px) {
   .apps {
     flex-wrap: nowrap;
+    gap: 0 var(--s-2);
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
@@ -57,14 +60,30 @@
   .apps::-webkit-scrollbar {
     display: none;
   }
+
+  .apps[data-more] {
+    -webkit-mask-image: linear-gradient(to right, var(--text) calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, var(--text) calc(100% - 32px), transparent);
+  }
+
+  .apps button {
+    padding-inline: var(--s-1);
+  }
+
+  .apps button:first-child {
+    padding-left: 0;
+  }
+
+  .apps button:focus-visible {
+    outline-offset: -1px;
+  }
 }
 
-/* Wide, the row takes the page's measure, so all seven sit on one line. */
+/* Wide, the seven sit on one line within the reading column, a little closer together. */
 @media (min-width: 1024px) {
   .apps {
     flex-wrap: nowrap;
-    width: max-content;
-    max-width: calc(var(--w-page) - 2 * var(--s-5));
+    gap: 0 var(--s-3);
   }
 }
 

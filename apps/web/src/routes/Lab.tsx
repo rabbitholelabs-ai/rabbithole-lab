@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { checkName, failName, type Finding, loadNodes, loadRun, type Node, type Run } from "../api/supabase";
 import { Working } from "../app/Working";
+import { useAwake } from "../lib/hooks";
 import { LAB, labStatus } from "../content/copy.app";
 import { A, go } from "../nav";
 import { Footer } from "../ui/Footer";
@@ -59,7 +60,23 @@ export function Lab({ id }: { id: string }) {
   );
 }
 
+/** The time now, once a second while `live` and the tab is in front, so a running lab's clock moves. */
+function useNow(live: boolean) {
+  const awake = useAwake();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live || !awake) return;
+    setNow(Date.now());
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [live, awake]);
+  return now;
+}
+
 function Record({ run, nodes }: { run: Run; nodes: Node[] }) {
+  // The old lab's stats, in its order: the clock, then cycle, agents, searches, papers and tokens (src/Telemetry.tsx).
+  const live = run.status === "running";
+  const now = useNow(live);
   const lab = run.lab;
   const version = Math.max(1, ...nodes.filter((n) => n.role === "learner" && n.status === "done").map((n) => n.round + 1));
   const agents = nodes.filter((n) => n.role !== "tool").length;
@@ -73,8 +90,8 @@ function Record({ run, nodes }: { run: Run; nodes: Node[] }) {
         {lab?.mission && <p className="lead">{lab.mission}</p>}
       </header>
       <dl className="rows">
+        <div><dt>{live ? "Running for" : "Finished in"}</dt><dd className="mono">{clock((run.finished_at ? Date.parse(run.finished_at) : now) - Date.parse(run.started_at ?? run.created_at))}</dd></div>
         <div><dt>Cycle</dt><dd className="mono">{version} of {run.max_cycles}</dd></div>
-        <div><dt>{run.status === "running" ? "Running for" : "Finished in"}</dt><dd className="mono">{clock(Date.parse(run.finished_at ?? new Date().toISOString()) - Date.parse(run.started_at ?? run.created_at))}</dd></div>
         <div><dt>Agents</dt><dd className="mono">{agents}</dd></div>
         <div><dt>Searches</dt><dd className="mono">{nodes.filter((n) => n.role === "tool").length}</dd></div>
         <div><dt>Papers found</dt><dd className="mono">{papers(nodes)}</dd></div>
