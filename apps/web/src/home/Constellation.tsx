@@ -73,7 +73,7 @@ export function Constellation({ count, label }: { count: number; label: string }
   const [ref, seen] = useInView<SVGSVGElement>();
   const awake = useAwake();
   return (
-    <svg ref={ref} className="constellation" viewBox="-200 -200 400 400" role="img" aria-label={label} data-live={seen && awake}>
+    <svg ref={ref} className="constellation" viewBox="-176 -176 352 352" role="img" aria-label={label} data-live={seen && awake}>
       {RINGS.map((r, i) => <circle key={r} className={i === RINGS.length - 1 ? "c-ring c-ring-outer" : "c-ring"} r={r} />)}
       <g>
         {placedFor(count).map((s, i) => (
