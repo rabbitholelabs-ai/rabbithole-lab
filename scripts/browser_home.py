@@ -15,7 +15,7 @@ DIG = "https://placeholder.supabase.co/functions/v1/dig"
 TOO_SHORT = "Enter at least three characters to start."
 DIRECT = "I already have a precise question"
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
-APPS = [("Claude", "claude"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
+APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
 # copy.home.ts HOME.lab: the section's heading and its one link.
 LAB_HEADING = "Your agent can read. A lab can test."
 LAB_MORE = "See one investigation, start to finish"
@@ -185,10 +185,16 @@ def check_clients(browser, origin, width):
         expect(heading).to_be_focused()
         expect(heading).to_be_in_viewport()
         page.go_back()
+        # ChatGPT opens its own status on /connect: chosen, with the words that say how it connects.
+        apps.get_by_role("link", name="ChatGPT", exact=True).click()
+        expect(page).to_have_url(origin + "/connect#chatgpt")
+        expect(page.locator("#connect-chatgpt")).to_have_attribute("aria-pressed", "true")
+        expect(page.get_by_role("heading", name="ChatGPT", exact=True)).to_be_focused()
+        page.go_back()
         page.get_by_role("link", name=re.compile(r"^Connect your agent\b")).click()
         expect(page).to_have_url(origin + "/connect")
         expect(page.get_by_role("heading", level=1, name="Connect your agent")).to_be_visible()
-    print(f"PASS {width}px clients: four apps open their setup on /connect, one link opens the page")
+    print(f"PASS {width}px clients: five agents open their setup or status on /connect (ChatGPT chosen at #chatgpt), one link opens the page")
 
 
 STILL = """(el) => el.toDataURL()"""
@@ -326,3 +332,4 @@ def check_goal_glow(browser, origin, width):
         page.get_by_label(ASK).blur()
         page.wait_for_function(f"(args) => ({ORANGE_NEAR_BOX})(args) === 0", arg=[canvas, box], timeout=2000)
     print(f"PASS {width}px goal glow: orange runs out from the focused goal box and is gone after it loses focus")
+

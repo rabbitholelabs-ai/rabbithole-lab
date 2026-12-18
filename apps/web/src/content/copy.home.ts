@@ -32,9 +32,11 @@ export const HOME = {
     heading: "Plugs into the agent you already use.",
     label: "Agent connections",
     connect: "Connect your agent",
-    // Only apps that connect today, each with its setup on /connect under the same id. We invent no logos.
+    // The agents Rabbithole plugs into. Each opens its own setup or status on /connect, under the same id as the
+    // connect page's picker (tests/web/home-copy.test.ts). We invent no logos.
     apps: [
       { id: "claude", name: "Claude" },
+      { id: "chatgpt", name: "ChatGPT" },
       { id: "cursor", name: "Cursor" },
       { id: "gemini", name: "Gemini CLI" },
       { id: "other", name: "Any MCP app" },

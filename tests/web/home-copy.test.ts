@@ -28,9 +28,9 @@ test("the lab section states no number and names no study", () => {
   assert.deepEqual(HOME.lab.beats.map((beat) => beat.title), ["It works out what to test.", "It runs the experiment.", "Each result shapes the next run."]);
 });
 
-test("the agents row lists the agents, each with its own place on the connect page's picker", () => {
+test("the agents row lists five agents, each with its own place on the connect page's picker", () => {
   const ids = HOME.clients.apps.map((app) => app.id);
-  assert.deepEqual(ids, ["claude", "cursor", "gemini", "other"]);
+  assert.deepEqual(ids, ["claude", "chatgpt", "cursor", "gemini", "other"]);
   // The connect screen's picker (app/connect/Setup.tsx APPS), read from its source: node does not load .tsx.
   const declared = read("apps/web/src/app/connect/Setup.tsx").match(/export const APPS = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
   const picker = new Map([...declared.matchAll(/\{ id: "([^"]+)", label: "([^"]+)" \}/g)].map((m) => [m[1], m[2]]));
