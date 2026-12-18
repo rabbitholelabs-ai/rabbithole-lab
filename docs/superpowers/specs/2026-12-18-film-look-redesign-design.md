@@ -140,23 +140,33 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/investigation` | The featured study's seven steps as one quiet page, read top to bottom. No player. | `Stage.tsx` |
 | `/reports` | The three recorded reports, one line each | new |
 | `/reports/<slug>` | A recorded report (`encrypted-math`, `scent-trails`, `earworms`) | `StudyReport`, `PublicExample` |
-| `/start` | Guided start, then the request card | `Start`, `Request` |
+| `/start?goal=<text>` | Guided start. The homepage goal box is a plain form that submits here, so it works before any script loads. | `Start` |
+| `/start/request` | The request card. Its draft rides in `history.state`, as today, so Back and reload land on the right step. | `Request` |
 | `/run/<id>` | The run page | `RunPage` |
-| `/connect` | Connect an agent, keys, the connection test, a short FAQ | `Connect`, `Faq` |
-| `/digs` | "Your digs" | `Runs` |
+| `/connect` | Connect an agent (`/connect#<app>` opens that app's steps), keys, the connection test, the curl / SDK / MCP examples (`#example-*`), a short FAQ | `Connect`, `Agents`, `Faq` |
+| `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
+| `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
 | anything else | The static 404 page, restyled | `404.html` |
 
 - Old addresses redirect in the browser, keeping the history clean: `/?run=<id>` to `/run/<id>`,
-  `/?example=<slug>` to `/reports/<slug>`, `/?ask=1` and `/?start=<topic>` to `/start`, and the old hash anchors
-  to their new pages (`#connect` and `#agents` to `/connect`, `#replay` to `/investigation`, `#digs` to `/digs`).
+  `/?example=<slug>` to `/reports/<slug>`, `/?start=<topic>` to `/start?goal=<topic>`, `/?ask=1` to
+  `/start/request`, `/?dig=<id>` to `/lab/<id>`, and the old hash anchors to their new pages (`#connect` and
+  `#agents` to `/connect`, `#connect-<app>` to `/connect#<app>`, `#example-*` to `/connect#example-*`,
+  `#replay` to `/investigation`, `#digs` to `/digs`, `#record` and `#get-title` to `/reports`).
+- `/run/<id>`, `/reports/<slug>` and `/lab/<id>` always arrive as the app (status 200), so an id or slug that
+  does not exist shows the app's own not-found screen, in the same words as the static 404 page.
 - The API keeps emitting `/?run=<id>`; changing `DEFAULT_WEB_URL` handling is out of scope.
 - Inner screens keep their behaviour and their careful wording. They are restyled to the same system: serif
   titles, plain rows with hairlines instead of cards, status in words.
-- The legacy lab view (`/?dig=<id>`, with `Hole`, `Spec`, `Telemetry`, `layout`, `learned`) is retired; the
-  address redirects to the homepage. The `dig` Edge Function stays because the guided start uses it. (My call;
-  nothing in the site links to the lab view any more. The files stay in git history.)
-- The recorded-digs viewer and its generated extracts (`specimens.ts`) are not carried over. (My call: the three
-  reports already show a full review each.)
+- The legacy lab view (`Hole`, `Spec`, `Telemetry`, `layout`, `learned`, realtime, `nudge`, `d3-hierarchy`) is
+  retired. The review found that "Your digs" lists earlier labs and that the lab view's "Copy link" handed out
+  `/?dig=<id>` links, so those links keep opening something: `/lab/<id>`, a plain read-only record built from
+  `loadRun` and `loadNodes`. The `dig` Edge Function and the `runs`/`nodes` tables are untouched; the guided
+  start only uses `narrow` and `prepare`, which create no legacy run. (My call, changed after the review.)
+- The recorded-digs viewer is not carried over, but its generated extracts are content the reports depend on:
+  the encrypted-math review, its Markdown download, the earworm sample and "2 ideas, 1 survived" all come from
+  `specimens.ts`. It moves to `content/` and `scripts/make-specimens.mjs` is narrowed to the entries the site
+  uses (`ckks`, `earworms`). (My call.)
 
 ## Repository layout
 
@@ -198,10 +208,18 @@ supabase/  evals/  tests/  scripts/  docs/   (stay at the root)
   investigation page comes from the recorded study), touch targets (44px on controls).
 - **Removed:** design-tokens and brand-tokens as written, home-css-scope, notebook-entry, experiment-caps, and
   tests of the retired lab view.
-- **Playwright journeys** (`scripts/check-browser.py` and `browser_*.py`) are updated to the new addresses and
-  control names and keep covering: goal to request card, a fixture run page, connect and create key, a report,
-  the 404, a phone width.
-- `scripts/brand-assets.mjs` and `scripts/og.html` are redone for the new share image and icons.
+- **Playwright journeys** (`scripts/check-browser.py` and `browser_*.py`, about 700 lines) are close to a full
+  rewrite: every flow starts from a homepage hash or `/?example=`, and many selectors name today's wording and
+  classes. The local server gains the same path rewrites as `vercel.json` and serves `404.html` with status 404
+  for the rest; its traffic fence allows the new paths; `DIST` points at `apps/web/dist`. They cover: the static
+  frame, goal to request card, connect and create key, the code examples, a report and its download, a run page
+  fed by faked API routes (as the existing fakes do, no fixtures flag on the CI build), the 404, each legacy
+  redirect, and a phone width.
+- `tests/layout.test.ts` and `tests/learned.test.ts` go with the lab view.
+- `scripts/brand-assets.mjs` and `scripts/og.html` are redone for the new share image and icons
+  (they render through Vite and screenshot with Chrome and `playwright-core`; `favicon.ico` is made by hand
+  today and gets generated). `scripts/lint-tokens.mjs` and `scripts/scope-home-css.mjs` are removed.
+- `public/sitemap.xml`, `public/llms.txt`, `README.md` and the 404 page's button use the new addresses.
 
 ## Documents
 
