@@ -122,10 +122,13 @@ function Arrive({ at }: { at: string }) {
 // index.html arrives with the homepage already drawn (src/static.tsx), and the live page takes its place in one step.
 // What the visitor typed into the drawing is carried across, with the cursor: a box in the live page with the same id
 // gets the text, through the same input event typing would send, so a controlled box takes it too.
+// The drawing is read just before the swap, not when this file first runs: the homepage's code may still be on its
+// way, and the visitor goes on typing meanwhile.
 const ROOT = document.getElementById("root")!;
 const DRAWN = ROOT.hasAttribute("data-static");
 type Typed = { id: string; value: string; focused: boolean; start: number | null; end: number | null };
-const TYPED: Typed[] = DRAWN
+let TYPED: Typed[] = [];
+const readTyped = (): Typed[] => ROOT.hasAttribute("data-static")
   ? [...ROOT.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[id], textarea[id]")].map((box) => ({
     id: box.id,
     value: box.value,
@@ -169,7 +172,10 @@ function App() {
   );
 }
 
-const start = () => createRoot(ROOT).render(<StrictMode><App /></StrictMode>);
+const start = () => {
+  TYPED = readTyped();
+  createRoot(ROOT).render(<StrictMode><App /></StrictMode>);
+};
 // The first screen's code is fetched before the first render, so the drawing gives way straight to the live page.
 // If the homepage's code does not arrive, the drawing stays: it stands on its own, and nothing reloads under a visitor
 // who may be typing in it. Any other screen renders, and its guard reports the missing code.

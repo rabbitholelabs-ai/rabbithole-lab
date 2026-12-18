@@ -20,6 +20,7 @@ const PALETTE = {
   "--line-1": "#313131",
   "--line-2": "#454241",
   "--line-3": "#55504c",
+  "--line-4": "#6f6a65",
   "--accent": "#e5763b",
   "--dot": "#de8a5a",
   "--coral": "#ea856b",

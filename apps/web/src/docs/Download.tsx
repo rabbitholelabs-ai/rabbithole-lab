@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PAGE } from "../content/copy.docs";
 import { studyMarkdown } from "../content/study-markdown";
 import type { Study } from "../content/study";
-import { save } from "./save";
+import { save } from "../lib/save";
 
 export function Download({ study }: { study: Study }) {
   const [status, setStatus] = useState<"" | "started" | "failed">("");
@@ -15,7 +15,7 @@ export function Download({ study }: { study: Study }) {
   }, [status]);
   const keep = () => {
     try {
-      save(`rabbithole-${study.slug}.md`, studyMarkdown(study));
+      save(`rabbithole-${study.slug}.md`, "text/markdown;charset=utf-8", studyMarkdown(study));
       setStatus("started");
     } catch {
       setStatus("failed");

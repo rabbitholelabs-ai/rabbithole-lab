@@ -1,5 +1,5 @@
 // Small hooks every moving part shares: whether the visitor asked for less motion, whether a part is on screen,
-// whether the tab is in front, and whether a media query matches. Each one is false (or "awake") on the server and
+// whether the tab is in front, whether a media query matches, and a clock that ticks while something runs. Each one is false (or "awake") on the server and
 // on the first render, so the drawing the build makes and the first live frame are the same.
 import { type RefObject, useEffect, useRef, useState } from "react";
 
@@ -52,4 +52,17 @@ export function useAwake(): boolean {
     return () => document.removeEventListener("visibilitychange", on);
   }, []);
   return awake;
+}
+
+/** The time now, once a second while `live` and the tab is in front, so a running clock moves (a lab, a run). */
+export function useNow(live: boolean): number {
+  const awake = useAwake();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live || !awake) return;
+    setNow(Date.now());
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [live, awake]);
+  return now;
 }

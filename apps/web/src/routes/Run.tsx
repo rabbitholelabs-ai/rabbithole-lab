@@ -11,6 +11,7 @@ import { Download, IdeaActions, PriorWork, TestBody, when } from "../app/run/par
 import { Activity, Facts, History, Sources } from "../app/run/Record";
 import { Cancel, Steps } from "../app/run/Status";
 import { useRun } from "../app/run/useRun";
+import { useNow } from "../lib/hooks";
 import { Working } from "../app/Working";
 import { A, go } from "../nav";
 import { Footer } from "../ui/Footer";
@@ -33,6 +34,8 @@ export function RunView({ id, onNewRequest, sample = false }: { id: string; onNe
   useEffect(() => setOverride(null), [polled]);
   const run = override ?? polled;
   const fixture = !!source?.fixture;
+  // "Running for" moves once a second while the dig runs and the tab is in front, not only when the page polls.
+  const now = useNow(!!run && isActive(run.status));
   // The tab names the run by its question. The sample report is named by the page that shows it.
   const question = run?.question;
   useEffect(() => { if (!sample) document.title = runTitle({ question, missing }); }, [sample, question, missing]);
@@ -88,7 +91,7 @@ export function RunView({ id, onNewRequest, sample = false }: { id: string; onNe
         <dl className="rows">
           {!sample && <div><dt>Estimated cost</dt><dd><span className="mono">{money(shownUsage.estimated_cost_usd)}</span> of <span className="mono">{money(run.limits.max_cost_usd)}</span> cap</dd></div>}
           <div><dt>Searches</dt><dd className="mono">{shownUsage.searches}</dd></div>
-          <div><dt>{active ? "Running for" : "Took"}</dt><dd className="mono">{elapsed(start, run.finished_at ?? new Date().toISOString())}</dd></div>
+          <div><dt>{active ? "Running for" : "Took"}</dt><dd className="mono">{elapsed(start, run.finished_at ?? new Date(now).toISOString())}</dd></div>
         </dl>
         <div className="actions">
           {active && source && <Cancel run={run} source={source} onDone={(r) => { setOverride(r); kick(); }} />}

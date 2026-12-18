@@ -13,6 +13,8 @@
   --line-1: #313131;
   --line-2: #454241;
   --line-3: #55504c;
+  /* A control's edge (fields, selects, check boxes, quiet buttons): 3.6:1 on --bg, as WCAG 1.4.11 asks of controls. */
+  --line-4: #6f6a65;
   --accent: #e5763b;
   --dot: #de8a5a;
   --coral: #ea856b;

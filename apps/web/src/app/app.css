@@ -176,31 +176,11 @@ code {
   font-size: var(--fs-sm);
 }
 
-@media (max-width: 639px) {
+/* Touch widths, tablets included: a full-height target. */
+@media (max-width: 1023px) {
   .copy {
     min-height: 44px;
   }
-}
-
-/* `.rows` resets its own margin in base.css, which also drops the stack's space above it. Put it back. */
-.stack-2 > * + .rows {
-  margin-top: var(--s-2);
-}
-
-.stack-3 > * + .rows {
-  margin-top: var(--s-3);
-}
-
-.stack-4 > * + .rows {
-  margin-top: var(--s-4);
-}
-
-.stack-5 > * + .rows {
-  margin-top: var(--s-5);
-}
-
-.stack-6 > * + .rows {
-  margin-top: var(--s-6);
 }
 
 /* A heading under a sub-head: the body size, a little weight. */

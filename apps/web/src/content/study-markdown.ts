@@ -10,7 +10,7 @@ export const fill = (text: string, values: Record<string, string | number>) => t
 
 const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 /** A small number as a word: "three runs". */
-const word = (n: number) => COUNT[n] ?? String(n);
+export const word = (n: number) => COUNT[n] ?? String(n);
 
 /** The words the report shares with the run view: labels for the test, the runs and the result. */
 export const PARTS = {

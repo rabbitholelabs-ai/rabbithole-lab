@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Candidate, ProposedTest, Report } from "../../../../../packages/contracts/src/index.ts";
 import { candidateNote, MARK, priorComparison } from "../../api/runlogic";
-import { save } from "../save";
+import { save } from "../../lib/save";
 
 export const when = (s: string) => new Date(s).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 

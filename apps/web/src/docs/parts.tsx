@@ -2,9 +2,8 @@
 // what the lab saw, changed and why, the result and the run history. Drawn as plain rows and lines, so one study reads
 // the same wherever it appears. Every fact comes from the study (content/study.ts).
 import { SAYS } from "../content/copy.docs";
-import { fill, PARTS } from "../content/study-markdown";
+import { fill, PARTS, word } from "../content/study-markdown";
 import { type Run, runHours, type Study, totalHours, type Verdict } from "../content/study";
-import { word } from "./words";
 
 /** How a verdict is drawn: a result that is unclear reads like an unknown, as the old chips had it. */
 const tone = (verdict: Verdict) => (verdict === "unclear" ? "unknown" : verdict);

@@ -16,8 +16,9 @@ Every value lives in `apps/web/src/styles/tokens.css` and nowhere else in the ap
 | `--text` | `#f6f4ef` | serif type, body, construction lines at low alpha |
 | `--muted` | `#86817d` | secondary text, mono labels |
 | `--line-1` | `#313131` | the default hairline |
-| `--line-2` | `#454241` | a hairline that must be seen; input borders |
-| `--line-3` | `#55504c` | the strongest hairline: quiet buttons, link underlines |
+| `--line-2` | `#454241` | a hairline that must be seen |
+| `--line-3` | `#55504c` | the strongest hairline: link underlines |
+| `--line-4` | `#6f6a65` | a control's edge: fields, selects, check boxes, quiet buttons (3.6:1 on `--bg`, WCAG 1.4.11) |
 | `--accent` | `#e5763b` | results, the survivor, the one primary button |
 | `--dot` | `#de8a5a` | terracotta dots |
 | `--coral` | `#ea856b` | errors and "fell short" |

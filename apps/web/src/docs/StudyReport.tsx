@@ -6,14 +6,13 @@ import { type MouseEvent, type ReactNode, useEffect } from "react";
 import { PAGE, SAYS } from "../content/copy.docs";
 import type { Idea, Specimen } from "../content/specimens";
 import {
-  checksLine, DOC, fill, historyGot, ideaTally, labWords, lessonRound, ORIGIN, PARTS, resultLine, roundsOf,
+  checksLine, DOC, fill, historyGot, ideaTally, labWords, lessonRound, ORIGIN, PARTS, resultLine, roundsOf, word,
 } from "../content/study-markdown";
 import { reviewOf, type Study, studyUrl, totalHours } from "../content/study";
 import { A, toAnchor } from "../nav";
 import { Download } from "./Download";
 import { Checks, Example, History, Label, Methods, Result, Runs } from "./parts";
 import { ReportList } from "./ReportList";
-import { word } from "./words";
 
 const two = (n: number) => String(n).padStart(2, "0");
 

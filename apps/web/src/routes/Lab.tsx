@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { checkName, failName, type Finding, loadNodes, loadRun, type Node, type Run } from "../api/supabase";
 import { Working } from "../app/Working";
-import { useAwake } from "../lib/hooks";
+import { useNow } from "../lib/hooks";
 import { LAB, labStatus } from "../content/copy.app";
 import { A } from "../nav";
 import { Footer } from "../ui/Footer";
@@ -58,19 +58,6 @@ export function Lab({ id }: { id: string }) {
       <Footer />
     </>
   );
-}
-
-/** The time now, once a second while `live` and the tab is in front, so a running lab's clock moves. */
-function useNow(live: boolean) {
-  const awake = useAwake();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!live || !awake) return;
-    setNow(Date.now());
-    const tick = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(tick);
-  }, [live, awake]);
-  return now;
 }
 
 function Record({ run, nodes }: { run: Run; nodes: Node[] }) {
