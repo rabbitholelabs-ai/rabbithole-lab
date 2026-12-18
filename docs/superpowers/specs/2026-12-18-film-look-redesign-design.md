@@ -105,18 +105,18 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
    · · · the hero animation: grid, pixel figures, tunnels, soil along the bottom · · ·
    · · · the ground mirrored under the hero's edge, fading out · · ·
 
-   Your agent can read.                               .-----.
-   A lab can test.                                  /  .-.  \
-   ─────────────────────────────                   |  ( · )  o   (the orange point goes
-   It works out what to test.                       \  '-'  /      round the middle ring)
-   Rival ideas are proposed and checked …       ◉───o'-----'
-   ─────────────────────────────               agent
-   It runs the experiment.
-   On Rabbithole’s own hardware, inside the budget and compute hours you approve.
-   ─────────────────────────────
-   Each result shapes the next run.
-   No new prompts and no restarts. The evidence and the run history come back to your agent.
-   See one investigation, start to finish →
+   A team of agents.
+   Every result sends them deeper.
+
+        agent ◉                          │ Specialists propose rival ideas.
+     .----o--|----o----.                 │ Reviewers try to strike each one down, against …
+    o    ( ·:· )        o   (levels      │
+     '-------|-----o---'     receding    │ Failure rebuilds the team.
+       o  .--|--.  o         into the    │ When every idea falls, the checks stay. …
+          ( ·:· )            dark; one   │
+          '--|--'            orange      │ Then the experiment runs, for hours.
+            (·)              thread      │ On Rabbithole’s own hardware. Each result picks …
+                             spirals down)
 
    Plugs into the agent you already use.
    Claude   ChatGPT   Cursor   Gemini CLI   Any MCP app
@@ -142,16 +142,27 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
    the ground is mirrored under its edge and fades out, handing over to the next section; and while the goal
    box is under the pointer or holds the caret, its orange runs a short way out along the grid lines around it.
 2. **The research lab.** The owner moved the study off the homepage (it lives in Reports and on
-   `/investigation`); this section says what giving an agent a research lab means and how experiments run, with no
-   example and no result. The statement "Your agent can read. A lab can test." (an `h2`), then three beats as a
-   list, each a serif title at `--fs-beat` and one muted line, divided by one hairline: "It works out what to
-   test." / "It runs the experiment." / "Each result shapes the next run.", and the link "See one investigation,
-   start to finish" to `/investigation`. Beside them from 1024px up (under them, centred, below it) the figure
-   (`LabFigure`): three rings and two construction lines, a scatter of small points in `--dot` and `--text`, three
-   stations on the middle ring, the agent outside the lab joined to it by one line with the one small label
-   "agent", and an orange point with a short tail going round the middle ring once every 18 seconds. The turn
-   is a CSS animation that rests off screen and in a hidden tab, and is absent under reduced motion. No number
-   anywhere in the section.
+   `/investigation`); this section says what the lab is, a team of agents that remakes itself and goes one level
+   deeper with every result, with no example, no result and no link. The heading (an `h2`, two sentences on two
+   lines): "A team of agents. Every result sends them deeper." Three statements in a list, each a serif `h3` and one
+   plain sentence or two, joined by one hairline down their left with a small dot at each: "Specialists propose rival
+   ideas." / "Failure rebuilds the team." / "Then the experiment runs, for hours." From 1024px up the heading runs
+   across the top (at statement size its second line is wider than any right-hand column), the figure stands under
+   it on the left, its left edge on the column's, and the statements sit on the right, centred against it; narrower,
+   heading, figure (at most 320px under 640px), statements. The figure (`LabFigure`, drawn by the pure
+   `lab-scene.ts`): the lab as a shaft seen from above at an angle, one thin elliptical ring per level, each deeper
+   ring smaller, closer to the last and fainter, receding to one dark point on a vertical axis; on each level a team
+   of five agents (terracotta and off-white dots) round a centre point (the question), and a dotted ring of checks
+   round that point. The level being worked plays three beats in a 14-second turn, one per statement: ideas grow in
+   from the agents and stop at the checks, each struck with a short bar; the struck ideas clear, the checks stay, one
+   agent empties to an outline and goes, and a new one arrives where the thread landed; that agent's idea reaches the
+   question in orange, the result rises up the axis to your agent (the film's dot-with-ring, with the figure's one
+   label, "agent"), the orange thread spirals down the shaft wall to the next ring, and the whole shaft sinks one
+   level as the deepest ring draws itself in and the top one fades. Under it the shaft turns once every 150 seconds,
+   and on a pointer the hole leans a little towards it. While the figure moves, the statement it acts out stands
+   brighter and its dot lights; without script or under reduced motion all three are equal. The figure is SVG drawn
+   by React: the build draws its still into `index.html`, reduced motion keeps that still, and its clock (30 frames a
+   second) stops off screen and in a hidden tab. No number anywhere in the section.
 3. **Plugs into the agent you already use.** The heading is a serif statement. Five agents with their marks in
    one row (Claude, ChatGPT, Cursor, Gemini CLI, Any MCP app), each opening its own setup or status on
    `/connect#<id>`, and one link to the connect page. GitHub Copilot stays on the connect page's picker but leaves
@@ -220,7 +231,7 @@ apps/web/
     route.ts            what an address names, the old addresses, the app paths (plain TypeScript, tested in node)
     nav.tsx             go(), useRoute() and the link component
     routes/             one file per screen above
-    home/               the four homepage sections and the lab figure
+    home/               the four homepage sections, the lab figure and its scene
     app/                the product screens' parts: the request card, the run page, Connect
     docs/               the recorded reports and the investigation as documents
     lib/                screen guard, screen-code loading, focus, hooks, file saving, build-time flags
