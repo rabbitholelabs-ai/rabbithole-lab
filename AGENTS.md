@@ -1,6 +1,6 @@
 # Rabbithole: briefing for AI collaborators
 
-Read this first, then [`docs/architecture.md`](docs/architecture.md) and the ADRs in [`docs/adr/`](docs/adr). For front-end work, read the current brief: [`docs/superpowers/specs/2026-12-13-story-and-polish-brief.md`](docs/superpowers/specs/2026-12-13-story-and-polish-brief.md).
+Read this first, then [`docs/architecture.md`](docs/architecture.md) and the ADRs in [`docs/adr/`](docs/adr). For front-end work, read the current design: [`docs/superpowers/specs/2026-12-18-film-look-redesign-design.md`](docs/superpowers/specs/2026-12-18-film-look-redesign-design.md).
 
 **Live app:** https://rabbitholelabs.dev
 **API:** `https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api` ([`docs/api.md`](docs/api.md))
@@ -28,12 +28,11 @@ The engine behind the review half is one durable research run, reachable through
 - Every paid call reserves its worst-case cost first and settles afterwards. Prices are OpenAI's published Standard rates for the deployed models (`packages/contracts/src/pricing.ts`); update them if the models change.
 - The workspace always comes from the verified credential, never from the request body.
 - "Recursive" is the founder's word and may be used in product copy. It means a decision caused by evidence: a finding changes the next test. Do not use it for parallel search or repeated review alone.
-- Plain words on screen. Warm, playful, soil and rabbits. No generic dark dashboard.
-- The look and voice follow the brand kit, [`docs/brand.md`](docs/brand.md): notebook paper inside one hairline frame, soil as deliberate dark bands, one carrot accent, the rabbit in four fixed poses, monospace labels that count depth (`[ −03 M ] · THE NOTEBOOK`). Colour tokens live in `src/style.css` and a test keeps the kit, its generator and the share image in step with them.
+- Plain words on screen, and few of them. The look follows the launch film: one dark page, one serif voice, one orange accent (`docs/brand.md`). No cards, badges or explanatory micro-labels.
 - The website presents the complete product in the present tense: Rabbithole derives the question, runs the experiment once the person approves a budget and compute hours, and returns the results and run history to the agent. No "preview", "illustration", "simulated", "coming" or "not run" labels, and no section may contradict another.
 - Every measurement on the website comes from a recorded study. The prototype never invents a result for a question a visitor types in.
 - Report and run pages keep their careful wording about review: a "survivor" cleared AI review; nothing is called proven or a discovery.
-- All CSS ships in one bundle. Every homepage rule is scoped under `.cross` (a test enforces it; `node scripts/scope-home-css.mjs <file>` adds the prefix).
+- The front end lives in `apps/web`; all its CSS ships in one bundle, and colours and font families appear only in `styles/tokens.css` (a test enforces it).
 
 ## Where things stand
 

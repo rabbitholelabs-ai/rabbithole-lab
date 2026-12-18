@@ -2,19 +2,19 @@
 
 **Give your agent a research lab.** Tell your own AI agent what you want to achieve. Rabbithole reviews the field, derives a question worth testing, and runs the experiment on its own hardware once you approve a budget and the compute hours. Each result shapes the next test. The results and the full run history come back to your agent.
 
-**The website** is the investor-ready prototype of the complete product: https://rabbitholelabs.dev. Its current brief is [`docs/superpowers/specs/2026-12-13-story-and-polish-brief.md`](docs/superpowers/specs/2026-12-13-story-and-polish-brief.md), its visual language is described in [`docs/superpowers/specs/2026-12-11-notebook-underground-design.md`](docs/superpowers/specs/2026-12-11-notebook-underground-design.md), and its brand kit is [`docs/brand.md`](docs/brand.md).
+**The website** is the investor-ready prototype of the complete product: https://rabbitholelabs.dev. Its current design is [`docs/superpowers/specs/2026-12-18-film-look-redesign-design.md`](docs/superpowers/specs/2026-12-18-film-look-redesign-design.md), in the look of the launch film, and its brand kit is [`docs/brand.md`](docs/brand.md).
 
 **The research run** behind the review half is available on the website, over HTTP, from the TypeScript SDK and from an MCP host, in a capped alpha. It reads real scholarly abstracts, proposes rival hypotheses, reviews each one against fixed criteria and a prior-work search, revises its strategy when they all fail, and returns an evidence report with a proposed test. A hypothesis that passes has cleared AI review against the papers it found; review alone does not prove it. Costs are estimates and every run has a hard spending cap. See [`docs/api.md`](docs/api.md).
 
 Live: https://rabbitholelabs.dev · API base: `https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api` (also at `/api` on the website)
 
-Explore a finished example before starting a run. It is adapted from a recorded public lab and opens without an account. [Open the earworm report](https://rabbitholelabs.dev/?example=earworms)
+Explore a finished example before starting a run. It is adapted from a recorded public lab and opens without an account. [Open the earworm report](https://rabbitholelabs.dev/reports/earworms), or [all three reports](https://rabbitholelabs.dev/reports).
 
 ## Use it
 
 | From | How |
 | --- | --- |
-| Website | Ask a question, adjust the request, start the run, read the report |
+| Website | Type a goal on the homepage or at `/start`, adjust the request, start the run, read the report at `/run/<id>` |
 | HTTP | `POST /v1/runs` with a bearer API key and an `Idempotency-Key`, poll `GET /v1/runs/{id}`, read `GET /v1/runs/{id}/result` |
 | TypeScript | `@rabbithole/sdk` (`packages/sdk-typescript`): `rh.runs.create(...)`, then `rh.runs.waitForResult(id)` |
 | MCP, remote | Point your host at `<API base>/mcp` with `Authorization: Bearer rh_live_...` |
@@ -45,7 +45,7 @@ A run also stops on its cost cap, search cap, deadline, cancellation, a clarific
 | `supabase/functions/research-api` | The HTTP API, API keys and hosted MCP |
 | `supabase/functions/dig` | The original lab engine, still serving the guided questions and older labs |
 | `packages/sdk-typescript`, `packages/mcp-server` | The SDK and the stdio MCP server |
-| `src/` | The website (Vite and React) |
+| `apps/web/` | The website (Vite and React): one screen per address, from `apps/web/src/routes/` |
 | `evals/` | A versioned question set, a scorer and a capped runner. See [`docs/evaluation.md`](docs/evaluation.md) |
 
 Decisions are recorded in [`docs/adr/`](docs/adr), the module map and team workflow in [`docs/architecture.md`](docs/architecture.md), and the product brief in [`docs/product-direction.md`](docs/product-direction.md).

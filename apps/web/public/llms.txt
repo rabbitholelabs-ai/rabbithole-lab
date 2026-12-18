@@ -53,10 +53,12 @@ Limits for one dig: a spending cap of 0.05 to 2.00 USD (default 0.50), 60 to 180
 
 ## Reports
 
-- [Encrypted-math report](https://rabbitholelabs.dev/?example=encrypted-math): the recorded study "Rounding together", in cryptography. The goal: find a way to make encrypted calculations more accurate. The question: could rounding numbers together make encrypted math more accurate, using the same number of bits? Rabbithole reviews 61 sources in 12 searches. One launch, three runs, 19 to 20 hours of compute. The result: a median precision gain of at least 0.5 bit. The target is met, and rare errors and boundary errors both pass.
-- [Scent Trails report](https://rabbitholelabs.dev/?example=scent-trails): the recorded study "Scent trails", on search agents. The goal: could three search agents find more relevant results by leaving a scent trail, as ants do? Rabbithole reviews 26 sources. The experiment, "Two Read Echo", covers 5,500 questions. The result: the signal gets through, with no clear gain overall. The study falls short of its target, and the lab asks a sharper question next: when should an agent follow the trail?
-- [Earworm sample report](https://rabbitholelabs.dev/?example=earworms): a sample of the evidence report a dig returns, for the question "Why do some songs get stuck in your head?", in music cognition.
-- [Homepage](https://rabbitholelabs.dev/): one investigation, followed from its goal to its result.
+- [Encrypted-math report](https://rabbitholelabs.dev/reports/encrypted-math): the recorded study "Rounding together", in cryptography. The goal: find a way to make encrypted calculations more accurate. The question: could rounding numbers together make encrypted math more accurate, using the same number of bits? Rabbithole reviews 61 sources in 12 searches. One launch, three runs, 19 to 20 hours of compute. The result: a median precision gain of at least 0.5 bit. The target is met, and rare errors and boundary errors both pass.
+- [Scent Trails report](https://rabbitholelabs.dev/reports/scent-trails): the recorded study "Scent trails", on search agents. The goal: could three search agents find more relevant results by leaving a scent trail, as ants do? Rabbithole reviews 26 sources. The experiment, "Two Read Echo", covers 5,500 questions. The result: the signal gets through, with no clear gain overall. The study falls short of its target, and the lab asks a sharper question next: when should an agent follow the trail?
+- [Earworm sample report](https://rabbitholelabs.dev/reports/earworms): a sample of the evidence report a dig returns, for the question "Why do some songs get stuck in your head?", in music cognition.
+- [All reports](https://rabbitholelabs.dev/reports): the three reports above, one line each.
+- [The investigation](https://rabbitholelabs.dev/investigation): the encrypted-math study's seven steps, from its goal to its result, on one page.
+- [Homepage](https://rabbitholelabs.dev/): the goal box, one investigation in brief, and the apps an agent connects from.
 
 ## How to read a report
 
