@@ -1,0 +1,54 @@
+# Rabbithole Slack workspace
+
+The design is [`docs/superpowers/specs/2026-12-18-slack-workspace-design.md`](../../docs/superpowers/specs/2026-12-18-slack-workspace-design.md).
+
+## What the script does
+
+`workspace.json` lists every channel (topic, description, privacy, pinned post, canvas) and the four team groups. `apply.mjs` makes Slack match it and can be re-run at any time. It never deletes, renames or archives anything.
+
+```sh
+node ops/slack/apply.mjs --dry-run   # show what would change
+node ops/slack/apply.mjs             # change it
+```
+
+The bot token comes from `SLACK_BOT_TOKEN` or `~/.config/rabbithole/slack-bot-token`. It is never committed and never pasted into Slack.
+
+To add a channel, add it to `workspace.json` and re-run.
+
+## The app
+
+Create it once at https://api.slack.com/apps (Create New App, From a manifest) with `app-manifest.yaml`, install it to the workspace, and copy the Bot User OAuth Token from OAuth & Permissions.
+
+## By hand, once
+
+Slack only lets a person do these.
+
+**Settings** (workspace name, then Tools & settings, then Workspace settings)
+
+1. Authentication: require two-factor sign-in for everyone.
+2. Permissions, Invitations: require admin approval.
+3. Permissions, Messaging: only admins may use `@channel` and `@everyone`.
+4. Permissions, Channel management: members may create public channels; only admins create private ones.
+5. Manage apps, App Management Settings: require approval for apps.
+6. `#announcements`, channel settings, Posting permissions: admins only, replies in threads allowed.
+7. Customize, Emoji: add `:decision:` and `:github:`.
+
+**Apps**
+
+1. GitHub. In `#feed-ship`: `/github subscribe rohit661x/rabbithole-lab pulls commits:main releases deployments`.
+2. Vercel. Connect the project and send deploy notifications to `#feed-ship`.
+3. Google Drive, Google Calendar.
+4. Claude.
+
+**Workflows** (Workflow Builder; publish each, then add its link to the channel named)
+
+1. **Welcome.** Starts when a person joins `#general`. Sends them a DM with the text of the pinned post in `#general`, plus: "Tell the founder which team you are on and you will be added to its group."
+2. **Bug report.** Starts from a link in `#product-bugs`. Form: What happened (long text), Where (website, API, SDK, MCP, report), How to repeat it (long text), Severity (blocks a user, wrong but usable, cosmetic). Posts the answers to `#product-bugs`. A second workflow starts on a `:github:` reaction in `#product-bugs` and uses the GitHub step "Create an issue" in `rohit661x/rabbithole-lab`, with the message as the body and a link back.
+3. **Experiment request.** Starts from a link in `#core-experiments`. Form: The question (long text), Budget in dollars (number), Compute hours (number), What a result would change (long text). Posts the answers to `#core-experiments`, then sends the founder a message with an Approve button. On Approve, replies in the thread: "Approved by" and the founder's name. To decline, the founder replies in the thread.
+4. **Decision log.** Starts on a `:decision:` reaction in any public channel. Posts to `#decisions`: who marked it, the message text, and the link to the message.
+5. **Funding tracker.** In `#growth`, create a list named Funding tracker with fields: Funder, Track (Government, VC and angel, Crowdfunding), Stage (Researching, Drafting, Submitted, In review, Won, Lost), Owner, Deadline (date), Amount, Link. Save a view "Due in 14 days". A workflow from a link in `#growth` takes those fields in a form and adds a row. A second workflow, scheduled Mondays at 9:00, posts to `#growth`: "Funding deadlines in the next 14 days" with the link to that view.
+6. **Friday wins.** Scheduled Fridays at 15:00. Posts to `#wins`: "What did we ship, sign or win this week? Reply in this thread. It becomes the investor update."
+
+## Feeds that need code
+
+Not built yet: CI failures to `#feed-alerts`; new accounts, new API keys and completed runs to `#feed-users`; a warning to `#feed-alerts` when a run reaches 80% of its cost cap.

@@ -1,0 +1,133 @@
+{
+  "channels": [
+    {
+      "name": "announcements",
+      "topic": "Company news. Leads post, everyone replies in threads.",
+      "purpose": "Company news from the founder and team leads.",
+      "pin": "*Announcements*\nCompany news lands here. Only the founder and team leads post; reply in a thread."
+    },
+    {
+      "name": "general",
+      "topic": "Anything that concerns everyone.",
+      "purpose": "Anything that concerns the whole company.",
+      "pin": "*Welcome to Rabbithole*\nRabbithole gives an AI agent a research lab: it reviews the field, derives a question worth testing, and runs the experiment once a budget is approved.\n\n• Site: https://rabbitholelabs.dev\n• Code: https://github.com/rohit661x/rabbithole-lab (read `AGENTS.md` first)\n• Teams: `#product`, `#core`, `#growth`. Join your team's channels; the prefix tells you whose they are.\n• Reply in threads. Mark a decision with :decision: and it is copied to `#decisions`.\n• *No secrets in Slack.* No API keys, tokens, passwords or `.env` contents, in any channel or DM.\n• Only the founder deploys, runs migrations and holds keys. To propose a change, hand over a patch based on the latest `main`."
+    },
+    {
+      "name": "wins",
+      "topic": "Shipped work, users, money in, press.",
+      "purpose": "Good news. The Friday thread feeds the investor update.",
+      "pin": "*Wins*\nPost what shipped, who signed up, what was funded. Every Friday a thread opens here; what goes in it becomes the investor update."
+    },
+    {
+      "name": "decisions",
+      "topic": "Every message marked :decision:, with a link back.",
+      "purpose": "A copy of every decision. Lasting ones are recorded in docs/adr in the repo.",
+      "pin": "*Decisions*\nReact to any message with :decision: and it is copied here. Do not discuss here; follow the link back. The founder records the lasting ones in `docs/adr/`."
+    },
+    {
+      "name": "random",
+      "topic": "Not work.",
+      "purpose": "Not work."
+    },
+    {
+      "name": "leads",
+      "private": true,
+      "topic": "Founder and team leads: hiring, money, people.",
+      "purpose": "The founder and team leads."
+    },
+    {
+      "name": "product",
+      "topic": "Product team home: website, API, SDK, MCP, reports.",
+      "purpose": "Product team home.",
+      "pin": "*Product*\nThe website, the API, the SDK, the MCP server and the reports.\n\n• Bugs go through the form in `#product-bugs`.\n• What users say goes in `#product-feedback`.\n• Design work and reviews go in `#product-design`; the look is in `docs/brand.md`.\n• Deploys and pull requests show up in `#feed-ship`."
+    },
+    {
+      "name": "product-design",
+      "topic": "Design work and reviews, against docs/brand.md.",
+      "purpose": "Design work and reviews."
+    },
+    {
+      "name": "product-bugs",
+      "topic": "One post per bug, from the bug form. React :github: to open an issue.",
+      "purpose": "Bug reports.",
+      "pin": "*Bugs*\nUse the bug form (the workflow link in this channel's bookmarks). One post per bug; discuss in its thread. React with :github: to open a GitHub issue from it."
+    },
+    {
+      "name": "product-feedback",
+      "topic": "What users say: who said it, where, and their words.",
+      "purpose": "User feedback."
+    },
+    {
+      "name": "core",
+      "topic": "Core engineering home: the agents' recursive environment.",
+      "purpose": "Core engineering team home.",
+      "pin": "*Core engineering*\nThe environment the agents run in, and the experiments.\n\n• An experiment starts with the request form in `#core-experiments`: the question, the budget, the compute hours. It runs after the founder approves.\n• Compute, hardware and cost go in `#core-infra`.\n• Failures and cost warnings show up in `#feed-alerts`."
+    },
+    {
+      "name": "core-experiments",
+      "topic": "One thread per experiment: request, budget, approval, result.",
+      "purpose": "Experiment requests and results.",
+      "pin": "*Experiments*\nOne thread per experiment. Start with the request form: the question, the budget in dollars, the compute hours. Nothing runs until the founder approves in the thread. Post the result in the same thread."
+    },
+    {
+      "name": "core-infra",
+      "topic": "Compute, hardware, environments, cost.",
+      "purpose": "Infrastructure for the experiments."
+    },
+    {
+      "name": "growth",
+      "topic": "Growth team home: launch, content, funding.",
+      "purpose": "Growth team home.",
+      "pin": "*Growth*\nLaunch users, content, and funding on three tracks.\n\n• `#growth-gov`: government funding and grants\n• `#growth-vc`: VC and angel investing (private; ask the founder to be added)\n• `#growth-crowdfunding`: the crowdfunding campaign\n• `#growth-launch`: launch users, content, the film\n• `#growth-materials`: the index of source material every application draws on\n\nEvery application gets a row in the funding tracker (the list in this channel). Mondays, check what is due in the next 14 days."
+    },
+    {
+      "name": "growth-launch",
+      "topic": "Launch users, content, the film, social.",
+      "purpose": "Launch and content."
+    },
+    {
+      "name": "growth-gov",
+      "topic": "Government funding and grants.",
+      "purpose": "Government funding applications."
+    },
+    {
+      "name": "growth-vc",
+      "private": true,
+      "topic": "VC and angel investing. Names and terms stay here.",
+      "purpose": "VC and angel investing."
+    },
+    {
+      "name": "growth-crowdfunding",
+      "topic": "The crowdfunding campaign.",
+      "purpose": "Crowdfunding."
+    },
+    {
+      "name": "growth-materials",
+      "topic": "Index of source material. Files live in Google Drive; link them in the canvas.",
+      "purpose": "The index of source material for every application.",
+      "pin": "*Source material*\nThe files live in the shared Google Drive folder, one current version of each. This channel's canvas is the index: add a row with the link and the owner when you add or replace a file. Do not upload working files here.",
+      "canvas": "# Source material\n\nFiles live in the shared Google Drive folder. One current version of each; replace, do not duplicate.\n\n**Drive folder:** add the link here\n\n| Document | Link | Owner | Last updated |\n| --- | --- | --- | --- |\n| Pitch deck | | | |\n| One-pager | | | |\n| Launch film | | | |\n| Product description | | | |\n| Founder and team bios | | | |\n| Financials and budget | | | |\n| Government proposal drafts | | | |\n| Crowdfunding page copy | | | |\n| Logos and brand kit | | | |\n"
+    },
+    {
+      "name": "feed-ship",
+      "topic": "GitHub pushes and pull requests, Vercel deploys. Machines only.",
+      "purpose": "Automatic posts about code and deploys."
+    },
+    {
+      "name": "feed-alerts",
+      "topic": "CI failures, Supabase errors, run-cost warnings. Machines only.",
+      "purpose": "Automatic alerts."
+    },
+    {
+      "name": "feed-users",
+      "topic": "New accounts, new API keys, completed runs. Machines only.",
+      "purpose": "Automatic posts about usage."
+    }
+  ],
+  "groups": [
+    { "handle": "product", "name": "Product", "channels": ["product", "product-design", "product-bugs", "product-feedback", "feed-ship"] },
+    { "handle": "core", "name": "Core engineering", "channels": ["core", "core-experiments", "core-infra", "feed-alerts"] },
+    { "handle": "growth", "name": "Growth", "channels": ["growth", "growth-launch", "growth-gov", "growth-crowdfunding", "growth-materials"] },
+    { "handle": "leads", "name": "Team leads", "channels": ["leads"] }
+  ]
+}

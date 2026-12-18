@@ -1,0 +1,28 @@
+display_information:
+  name: Rabbithole
+  description: Sets up the Rabbithole workspace and carries its feeds.
+  background_color: "#14110f"
+features:
+  bot_user:
+    display_name: Rabbithole
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - channels:manage
+      - channels:read
+      - channels:join
+      - groups:write
+      - groups:read
+      - chat:write
+      - chat:write.public
+      - pins:read
+      - pins:write
+      - usergroups:read
+      - usergroups:write
+      - users:read
+      - canvases:write
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
