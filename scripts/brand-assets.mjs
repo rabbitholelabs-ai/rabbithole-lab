@@ -5,7 +5,7 @@
 //                                                         saves a picture of any page at that size (a phone width
 //                                                         included), and writes nothing else
 //
-// Sources: scripts/og.html (1200 × 630, the film's end card) and apps/web/public/icon.svg (an orange dot on the page
+// Sources: scripts/og.html (1200 × 630, the film's end card) and apps/web/public/icon.svg (the hero's pixel rabbit on the page
 // colour). The pictures are taken by headless Chrome, driven over its DevTools protocol with Node's own WebSocket, so
 // the script needs no package. Set CHROME_PATH to use a particular Chrome. Without Chrome it says so and writes nothing.
 // The share image waits until Lora and Inter have loaded (from Google Fonts, so it needs the network) and refuses to

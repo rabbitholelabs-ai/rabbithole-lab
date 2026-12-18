@@ -58,18 +58,34 @@ test("the share image is 1200 by 630, as the head of index.html says, and descri
   assert.doesNotMatch(alt ?? "", /rabbit leaps|soil/i, "the alt text describes the new image");
 });
 
-test("the icon is an orange dot centred on the page colour, and the rendered icons are their sizes", () => {
+test("the icon is the hero's own pixel rabbit on the page colour, and the rendered icons are their sizes", () => {
   const svg = read(`${WEB}/public/icon.svg`);
-  const rect = tags(svg, "rect")[0], circle = tags(svg, "circle")[0];
-  assert.ok(rect && circle, "a square and a dot");
-  assert.equal(attr(rect, "fill")?.toLowerCase(), TOKENS.get("--bg"));
-  assert.equal(attr(circle, "fill")?.toLowerCase(), TOKENS.get("--accent"));
-  const side = Number(attr(rect, "width"));
-  assert.equal(Number(attr(rect, "height")), side);
-  assert.equal(Number(attr(circle, "cx")), side / 2);
-  assert.equal(Number(attr(circle, "cy")), side / 2);
-  const share = (2 * Number(attr(circle, "r"))) / side;
-  assert.ok(share > 0.4 && share < 0.48, `the dot is about 44% of the square (${share.toFixed(3)})`);
+  const [square, ...cells] = tags(svg, "rect");
+  assert.ok(square && cells.length, "a square and the rabbit's pixels");
+  assert.equal(attr(square, "fill")?.toLowerCase(), TOKENS.get("--bg"));
+  const side = Number(attr(square, "width"));
+  assert.equal(Number(attr(square, "height")), side);
+  // Only the page colour, the text colour and the accent appear in the icon.
+  const used = new Set((svg.match(/#[0-9a-f]{6}/gi) ?? []).map((hex) => hex.toLowerCase()));
+  assert.deepEqual([...used].sort(), [TOKENS.get("--bg"), TOKENS.get("--accent"), TOKENS.get("--text")].sort());
+
+  // The same rabbit the hero draws (motion/Drift.tsx, the first glyph): every pixel in its place, the nose in the accent.
+  const row = /\["([.#c]{9})"(?:,\s*"([.#c]{9})"){8}\]/.exec(read(`${WEB}/src/motion/Drift.tsx`));
+  assert.ok(row, "the hero's rabbit glyph is where this test looks for it");
+  const glyph = [...row[0].matchAll(/"([.#c]{9})"/g)].map((m) => m[1]);
+  assert.equal(glyph.length, 9);
+  const unit = Number(attr(cells[0], "height")), left = (side - 9 * unit) / 2;
+  assert.ok(Number.isInteger(unit) && Number.isInteger(left), "the pixels sit on whole units, centred in the square");
+  const drawn = glyph.map(() => Array<string>(9).fill("."));
+  const group = (fill: string) => new RegExp(`<g fill="${fill}">(.*?)</g>`, "i").exec(svg)?.[1] ?? "";
+  for (const [ink, mark] of [[TOKENS.get("--text")!, "#"], [TOKENS.get("--accent")!, "c"]] as const) {
+    for (const cell of tags(group(ink), "rect")) {
+      const x = (Number(attr(cell, "x")) - left) / unit, y = (Number(attr(cell, "y")) - left) / unit, w = Number(attr(cell, "width")) / unit;
+      assert.equal(Number(attr(cell, "height")), unit);
+      for (let c = x; c < x + w; c++) drawn[y][c] = mark;
+    }
+  }
+  assert.deepEqual(drawn.map((cellsInRow) => cellsInRow.join("")), glyph);
 
   assert.deepEqual(pngSize(bytes(`${WEB}/public/apple-touch-icon.png`)), { width: 180, height: 180 });
 
