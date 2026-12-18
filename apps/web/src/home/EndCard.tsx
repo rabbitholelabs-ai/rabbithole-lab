@@ -1,6 +1,7 @@
 // The film's end card, drawn live from its own geometry (reviews/design-notes/end-card.svg, checked against the film's
 // last frame): the wordmark and the line under it, between two ribbons that leave a line running to both edges of
 // the page. Units are the film's 1280 by 720 reference space about the frame's centre.
+// Phones get a closer frame (-340 -285 680 570), so the wordmark and the line under it stay large enough to read.
 // Everything is in its final state on first paint. The one motion is the film's last: each ribbon's free end creeps
 // its final 11 degrees, once, when the card is first seen (motion.md). Under reduced motion nothing moves.
 // The soil (motion/Ground.tsx) lies faintly behind.
@@ -50,7 +51,7 @@ export function EndCard() {
     <section ref={ref} className="endcard">
       <Ground rows={40} from={0.25} to={0.75} at="bottom" size={11} text={false} className="endcard-ground" />
       <Card viewBox="-640 -360 1280 720" className="ec-wide" grow={seen} />
-      <Card viewBox="-430 -290 860 580" className="ec-narrow" grow={seen} />
+      <Card viewBox="-340 -285 680 570" className="ec-narrow" grow={seen} />
     </section>
   );
 }

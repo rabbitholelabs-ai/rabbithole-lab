@@ -27,7 +27,7 @@ export const HOME = {
     report: "Open the report",
   },
   clients: {
-    heading: "Works in your agent",
+    heading: "Works in your agent.",
     label: "Agent connections",
     connect: "Connect your agent",
     // Only apps that connect today, each with its setup on /connect under the same id. We invent no logos.

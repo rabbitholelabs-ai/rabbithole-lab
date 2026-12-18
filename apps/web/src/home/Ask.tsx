@@ -11,6 +11,8 @@ const C = HOME.ask;
 /** The box's id, the same in the page the build draws and the live one, so typing carries across (main.tsx). */
 export const GOAL_BOX = "topic";
 const MIN = 3;
+/** Without script the browser checks this too: three characters that are not spaces, anywhere in the goal. */
+const THREE = "\\s*\\S\\s*\\S\\s*\\S[\\s\\S]*";
 
 export function Ask() {
   const [text, setText] = useState("");
@@ -74,6 +76,8 @@ export function Ask() {
             minLength={MIN}
             maxLength={120}
             required
+            pattern={THREE}
+            title={C.tooShort}
             autoComplete="off"
             enterKeyHint="go"
             placeholder={FEATURED.goal}

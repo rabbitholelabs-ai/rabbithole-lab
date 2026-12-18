@@ -22,16 +22,6 @@
   padding-block: var(--s-7);
 }
 
-/* A part's name: a small grey line above its content. */
-.home-heading {
-  margin-bottom: var(--s-4);
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: var(--fs-sm);
-  font-weight: 400;
-  line-height: 1.4;
-}
-
 /* ---- Hero ---- */
 
 /* The living ground (motion/Burrow.tsx) fills the hero and paints under everything in it. */
@@ -66,6 +56,7 @@
 /* ---- The goal box ---- */
 
 .ask {
+  position: relative;
   width: min(100%, 600px);
   margin-top: var(--s-6);
   text-align: left;
@@ -110,13 +101,15 @@
   font-weight: 400;
 }
 
-/* The note keeps its line whether or not it has anything to say. */
+/* The note keeps one short line whether or not it has anything to say, so an error never moves the page; its words
+   sit in the space above the link's text, inside the link's own 44px. */
 .ask-note {
-  min-height: calc(1.5em + var(--s-2));
-  padding-top: var(--s-2);
+  height: var(--s-3);
+  padding-top: var(--s-1);
   color: var(--coral);
   font-size: var(--fs-sm);
-  line-height: 1.5;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .ask-direct {
@@ -144,12 +137,8 @@
 .inv-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-6);
-  align-items: center;
-}
-
-.inv-head {
-  grid-column: 1 / -1;
+  gap: var(--s-5);
+  align-items: start;
 }
 
 .inv-question {
@@ -163,17 +152,19 @@
 
 .inv-result {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-3);
-  margin-top: var(--s-4);
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: var(--s-5);
 }
 
+/* The page's one result, set as the report sets it: a serif number in the accent. */
 .inv-number {
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--fs-lg);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .inv-measure {
@@ -189,6 +180,7 @@
 
 .inv-figure {
   width: min(100%, 400px);
+  margin-top: var(--s-5);
   margin-inline: auto;
 }
 
@@ -267,12 +259,14 @@
 
 .clients {
   border-top: 1px solid var(--line-1);
+  padding-bottom: var(--s-6);
 }
 
 .clients-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--s-5);
+  margin-top: var(--s-5);
 }
 
 .client {
@@ -317,9 +311,9 @@
 /* The soil, faint, packed under the card's lower edge and fading upward. */
 .endcard-ground {
   z-index: -1;
-  opacity: 0.07;
-  -webkit-mask-image: linear-gradient(to top, var(--bg), transparent 70%);
-  mask-image: linear-gradient(to top, var(--bg), transparent 70%);
+  opacity: 0.05;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 45%, var(--bg) 80%);
+  mask-image: linear-gradient(to bottom, transparent 45%, var(--bg) 80%);
 }
 
 .ec {
@@ -334,7 +328,7 @@
 
 .ec-narrow {
   display: block;
-  margin-block: var(--s-6);
+  margin-block: var(--s-4) var(--s-6);
 }
 
 .ec-stop-top {
@@ -400,6 +394,13 @@
     padding-block: var(--s-7) var(--s-8);
   }
 
+  .inv-result {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+  }
+
   .ec-wide {
     display: block;
   }
@@ -414,14 +415,34 @@
     padding-block: var(--s-8);
   }
 
+  /* One interval between the row of apps and the end card: the card's own frame holds the rest of it. */
+  .clients {
+    padding-bottom: var(--s-6);
+  }
+
+  /* The question beside the figure, as in the film's frame; the facts straight under the question. */
   .inv-in {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
     gap: var(--s-5) var(--s-7);
   }
 
+  .inv-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .inv-text {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
   .inv-figure {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
     width: 100%;
     max-width: 440px;
+    margin-top: 0;
     margin-inline: auto 0;
   }
 }

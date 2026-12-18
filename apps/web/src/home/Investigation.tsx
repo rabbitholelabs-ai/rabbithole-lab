@@ -1,5 +1,5 @@
-// One investigation: the featured recorded study as a serif question across the column, then three plain lines of
-// fact and its one result, with the constellation beside them (below them on narrow screens).
+// One investigation: the featured recorded study as a serif question, its three plain lines of fact and its one
+// result under it, with the constellation beside them (below them on narrow screens), as in the film's frame.
 // Every fact is made from the record (copy.home.ts).
 import { FEATURED, HOME, investigationFacts } from "../content/copy.home";
 import { studyUrl } from "../content/study";
@@ -14,7 +14,7 @@ export function Investigation() {
     <section id="investigation" className="home-band inv" aria-labelledby="inv-title">
       <div className="home-col inv-in">
         <div className="inv-head">
-          <h2 id="inv-title" className="home-heading">{W.heading}</h2>
+          <h2 id="inv-title" className="sr">{W.heading}</h2>
           <p className="statement inv-question">{facts.question}</p>
         </div>
         <div className="inv-text">

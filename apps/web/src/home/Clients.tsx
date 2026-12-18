@@ -15,7 +15,7 @@ export function Clients() {
   return (
     <section className="home-band clients" aria-labelledby="clients-title">
       <div className="home-col">
-        <h2 id="clients-title" className="home-heading">{W.heading}</h2>
+        <h2 id="clients-title" className="statement">{W.heading}</h2>
         <ul className="clients-row" aria-label={W.label}>
           {W.apps.map((app) => (
             <li key={app.id}>

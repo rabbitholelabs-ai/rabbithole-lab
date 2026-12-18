@@ -64,6 +64,9 @@ function sources(n: number): Source[] {
 }
 
 const survivor = at(SURVIVOR), struck = at(STRUCK);
+/** The placements depend only on the count, so each is worked out once. */
+const placed = new Map<number, Source[]>();
+const placedFor = (n: number) => { let out = placed.get(n); if (!out) placed.set(n, (out = sources(n))); return out; };
 
 /** `count` is the study's number of sources; `label` states the figure's facts in words. */
 export function Constellation({ count, label }: { count: number; label: string }) {
@@ -73,7 +76,7 @@ export function Constellation({ count, label }: { count: number; label: string }
     <svg ref={ref} className="constellation" viewBox="-200 -200 400 400" role="img" aria-label={label} data-live={seen && awake}>
       {RINGS.map((r, i) => <circle key={r} className={i === RINGS.length - 1 ? "c-ring c-ring-outer" : "c-ring"} r={r} />)}
       <g>
-        {sources(count).map((s, i) => (
+        {placedFor(count).map((s, i) => (
           <circle
             key={i}
             className={s.light ? "c-source c-source-light" : "c-source"}
@@ -86,7 +89,7 @@ export function Constellation({ count, label }: { count: number; label: string }
       </g>
       <circle className="c-struck" cx={round(struck.x)} cy={round(struck.y)} r={5} />
       <line className="c-path" x1={0} y1={0} x2={round(survivor.x)} y2={round(survivor.y)} />
-      <circle className="c-survivor" cx={round(survivor.x)} cy={round(survivor.y)} r={5} />
+      <circle className="c-survivor" cx={round(survivor.x)} cy={round(survivor.y)} r={6} />
       <circle className="c-centre-ring" r={7} />
       <circle className="c-centre" r={3.5} />
     </svg>

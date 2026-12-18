@@ -60,6 +60,12 @@ test("the built homepage stands before its script: headline, lead, investigation
   assert.ok(box, 'an <input name="goal">');
   assert.equal(attr(box, "minlength"), "3");
   assert.ok(/\srequired(?:=""|\s|>|\/)/.test(box), "the goal is required");
+  // Spaces alone do not count: the browser asks for three characters that are not spaces, as the live page does.
+  const pattern = attr(box, "pattern");
+  assert.ok(pattern, "the goal box has a pattern");
+  const whole = new RegExp(`^(?:${pattern})$`, "v");
+  for (const goal of ["   ", " a b ", ""]) assert.ok(!whole.test(goal), `"${goal}" is refused`);
+  for (const goal of ["abc", "  a b c  ", "Find a way"]) assert.ok(whole.test(goal), `"${goal}" is accepted`);
   assert.ok(words(drawn).includes(HOME.ask.label), "the box's label is shown");
 
   // Exactly one stylesheet of the app's own, ahead of the drawing.
