@@ -98,3 +98,27 @@ test("the host keeps the four security headers", () => {
   assert.equal(everywhere.get("X-Frame-Options"), "DENY");
   assert.equal(everywhere.get("Permissions-Policy"), "camera=(), microphone=(), geolocation=()");
 });
+
+test("a link preview names the homepage and the share image at the site's own address", () => {
+  const html = read(`${WEB}/index.html`);
+  const canonical = tags(html, "link").find((tag) => attr(tag, "rel") === "canonical");
+  assert.equal(canonical && attr(canonical, "href"), `${SITE}/`);
+  assert.equal(meta(html, "og:url"), `${SITE}/`);
+  for (const key of ["og:image", "twitter:image"]) assert.equal(meta(html, key), `${SITE}/og.png`, key);
+  assert.equal(meta(html, "twitter:card"), "summary_large_image");
+});
+
+test("the host proxies the API once, caches built files for good and drops a trailing slash", () => {
+  const vercel = JSON.parse(read("vercel.json")) as {
+    trailingSlash?: boolean;
+    rewrites: { source: string; destination: string }[];
+    headers: { source: string; headers: { key: string; value: string }[] }[];
+  };
+  const api = vercel.rewrites.filter((rule) => rule.source === "/api/:path*");
+  assert.equal(api.length, 1, "one /api rewrite");
+  assert.ok(api[0].destination.endsWith("/research-api/:path*"), api[0].destination);
+  const assets = vercel.headers.filter((rule) => rule.source === "/assets/(.*)").flatMap((rule) => rule.headers);
+  assert.deepEqual(assets, [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]);
+  // route.ts forgives one trailing slash, but the host's rewrites are exact: it redirects `/connect/` to `/connect`.
+  assert.equal(vercel.trailingSlash, false);
+});

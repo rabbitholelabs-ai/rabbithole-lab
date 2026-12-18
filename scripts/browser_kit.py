@@ -123,8 +123,10 @@ def assert_no_sideways(page, where):
 
 
 def assert_landmarks(page, where):
-    """One main landmark and one top-level heading on every screen."""
+    """One main landmark and one top-level heading on every screen. The main is `#main`, where the skip link points, so
+    the link works without script too."""
     expect(page.locator("main"), f"{where}: one main").to_have_count(1)
+    expect(page.locator("main#main"), f"{where}: the main is #main, the skip link's target").to_have_count(1)
     expect(page.locator("h1"), f"{where}: one h1").to_have_count(1)
 
 

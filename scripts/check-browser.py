@@ -6,7 +6,7 @@ nothing leaves the machine (browser_kit.py). Each journey runs on its own; the r
 fails if any failed.
 
     RH_DIST=<dir>   the build to serve (default apps/web/dist)
-    RH_ONLY=<text>  run only the journeys whose name contains this text
+    RH_ONLY=<text>  run only the journeys whose name contains this text (or: --only <text>)
     CHROMIUM_PATH   a Chromium to launch instead of Playwright's own
 """
 
@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import threading
+import time
 import traceback
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -27,14 +28,15 @@ from playwright.sync_api import sync_playwright
 
 import browser_kit
 from browser_connector import check_code_examples, check_connect_keys, check_connect_links, check_connect_picker
-from browser_frame import check_handover, check_static_frame, check_static_goal_form
+from browser_frame import check_handover, check_static_frame, check_static_goal_form, check_typing_while_code_arrives
 from browser_guidance import check_guidance
 from browser_home import (check_accessible_names, check_clients, check_empty_goal, check_goal_to_request, check_precise_question_link,
                           check_reduced_motion)
 from browser_preview import check_request_check
 from browser_reports import (check_earworm_back_link, check_earworm_sample, check_encrypted_math, check_investigation,
                              check_reports_index, check_unknown_report)
-from browser_routes import check_landmarks, check_legacy_addresses, check_no_sideways_scroll, check_unknown_path
+from browser_routes import (check_landmarks, check_legacy_addresses, check_no_sideways_scroll, check_screen_code_missing,
+                            check_trailing_slash, check_unknown_path)
 from browser_run import check_digs, check_lab, check_running_run, check_start_to_run, check_unknown_run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +44,9 @@ DIST = Path(os.environ.get("RH_DIST") or ROOT / "apps/web/dist").resolve()
 
 # Journeys known to fail because of a site defect, with the reason. Each still runs; its failure is reported, not hidden.
 EXPECTED_FAILURES: dict[str, str] = {}
+
+# `--only <text>`: run only the journeys whose name contains <text> (as RH_ONLY does).
+ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv[:-1] else None
 
 
 def app_paths():
@@ -57,13 +62,21 @@ def app_paths():
 
 
 class Host(SimpleHTTPRequestHandler):
-    """The host's rules: a file is served as it is, an app path gets index.html, anything else 404.html with 404."""
+    """The host's rules: one trailing slash is dropped with a 308 (vercel.json `trailingSlash: false`), a file is served
+    as it is, an app path gets index.html, anything else 404.html with 404."""
 
     def log_message(self, format, *args):
         pass
 
     def send_head(self):
-        path = unquote(urlsplit(self.path).path)
+        parts = urlsplit(self.path)
+        path = unquote(parts.path)
+        if len(path) > 1 and path.endswith("/"):
+            self.send_response(308)
+            self.send_header("Location", parts.path.rstrip("/") + (f"?{parts.query}" if parts.query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         target = (DIST / path.lstrip("/")).resolve()
         is_file = path != "/" and target.is_file() and DIST in target.parents
         if path == "/" or (not is_file and browser_kit.app_path(path)):
@@ -99,6 +112,7 @@ def journeys():
             (f"static frame {width}", lambda b, o, w=width: check_static_frame(b, o, w)),
             (f"static goal form {width}", lambda b, o, w=width: check_static_goal_form(b, o, w)),
             (f"hand-over {width}", lambda b, o, w=width: check_handover(b, o, w)),
+            (f"typing while code arrives {width}", lambda b, o, w=width: check_typing_while_code_arrives(b, o, w)),
             (f"goal to request card {width}", lambda b, o, w=width: check_goal_to_request(b, o, w)),
             (f"empty goal {width}", lambda b, o, w=width: check_empty_goal(b, o, w)),
             (f"precise question link {width}", lambda b, o, w=width: check_precise_question_link(b, o, w)),
@@ -126,10 +140,12 @@ def journeys():
         ("investigation", check_investigation),
         ("legacy addresses", check_legacy_addresses),
         ("unknown path", check_unknown_path),
+        ("trailing slash", check_trailing_slash),
+        ("screen code missing", check_screen_code_missing),
         ("landmarks", check_landmarks),
         ("no sideways scroll", check_no_sideways_scroll),
     ]
-    only = os.environ.get("RH_ONLY")
+    only = ONLY or os.environ.get("RH_ONLY")
     return [(name, run) for name, run in out if not only or only in name]
 
 
@@ -147,12 +163,14 @@ def main():
                 try:
                     origin = f"http://127.0.0.1:{server.server_port}"
                     for name, run in journeys():
+                        began = time.monotonic()
                         try:
                             run(browser, origin)
-                            results.append((name, "pass", ""))
+                            results.append((name, "pass", "", time.monotonic() - began))
                         except Exception as error:  # one journey's failure must not hide the others
                             traceback.print_exc()
-                            results.append((name, "fail", str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__))
+                            results.append((name, "fail", str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__,
+                                            time.monotonic() - began))
                             print(f"FAIL {name}", flush=True)
                 finally:
                     browser.close()
@@ -162,17 +180,19 @@ def main():
 
     print("\nJourneys:")
     failed = []
-    for name, outcome, why in results:
+    for name, outcome, why, took in results:
+        took = f"{took:5.1f}s"
         if outcome == "fail" and name in EXPECTED_FAILURES:
-            print(f"  xfail {name}: {EXPECTED_FAILURES[name]}")
+            print(f"  xfail {took}  {name}: {EXPECTED_FAILURES[name]}")
         elif outcome == "fail":
             failed.append(name)
-            print(f"  FAIL  {name}: {why}")
+            print(f"  FAIL  {took}  {name}: {why}")
         else:
-            print(f"  pass  {name}" + ("  (expected to fail: fixed? remove it from EXPECTED_FAILURES)" if name in EXPECTED_FAILURES else ""))
-    passed = sum(1 for _, outcome, _ in results if outcome == "pass")
-    print(f"\n{passed} of {len(results)} journeys passed.")
-    if failed or any(outcome == "pass" and name in EXPECTED_FAILURES for name, outcome, _ in results):
+            print(f"  pass  {took}  {name}" + ("  (expected to fail: fixed? remove it from EXPECTED_FAILURES)" if name in EXPECTED_FAILURES else ""))
+    passed = sum(1 for _, outcome, _, _ in results if outcome == "pass")
+    total = sum(took for *_, took in results)
+    print(f"\n{passed} of {len(results)} journeys passed in {total:.0f}s.")
+    if failed or any(outcome == "pass" and name in EXPECTED_FAILURES for name, outcome, _, _ in results):
         raise SystemExit(1)
 
 

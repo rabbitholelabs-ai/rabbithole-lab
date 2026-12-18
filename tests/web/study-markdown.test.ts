@@ -113,3 +113,14 @@ test("the download matches the old site's, except for the new report addresses",
     assert.equal(now, moved(before), `${study.slug}: identical except for the address`);
   }
 });
+
+// The downloads, pinned: the Markdown each report hands out is committed (tests/web/golden/<slug>.md), so any change to
+// a download shows up in review. They were checked once against the old site's module above (identical except for the
+// addresses) while its reference copy was at hand; regenerate them only when a change to a download is intended.
+test("each report's download is exactly its golden copy, and names only new addresses", () => {
+  for (const study of STUDIES) {
+    const golden = read(`tests/web/golden/${study.slug}.md`);
+    assert.ok(!golden.includes("?example="), `${study.slug}: the golden copy names an old address`);
+    assert.equal(studyMarkdown(study), golden, `${study.slug}: the download changed`);
+  }
+});

@@ -1,0 +1,120 @@
+{
+  "//": "Old addresses at / and the new address each becomes. Read by tests/web/route.test.ts (legacy()) and scripts/browser_routes.py (in a browser).",
+  "cases": [
+    {
+      "search": "?run=abc&utm_source=x",
+      "hash": "#top",
+      "to": "/run/abc"
+    },
+    {
+      "search": "?example=scent-trails",
+      "hash": "",
+      "to": "/reports/scent-trails"
+    },
+    {
+      "search": "?example=earworms",
+      "hash": "",
+      "to": "/reports/earworms"
+    },
+    {
+      "search": "?start=ant%20trails",
+      "hash": "",
+      "to": "/start?goal=ant%20trails"
+    },
+    {
+      "search": "?ask=1",
+      "hash": "",
+      "to": "/start/request"
+    },
+    {
+      "search": "?dig=42",
+      "hash": "",
+      "to": "/lab/42"
+    },
+    {
+      "search": "",
+      "hash": "#connect-claude",
+      "to": "/connect#claude"
+    },
+    {
+      "search": "",
+      "hash": "#connect-cursor",
+      "to": "/connect#cursor"
+    },
+    {
+      "search": "",
+      "hash": "#connect-copilot",
+      "to": "/connect#copilot"
+    },
+    {
+      "search": "",
+      "hash": "#connect-gemini",
+      "to": "/connect#gemini"
+    },
+    {
+      "search": "",
+      "hash": "#connect-chatgpt",
+      "to": "/connect#chatgpt"
+    },
+    {
+      "search": "",
+      "hash": "#connect-other",
+      "to": "/connect#other"
+    },
+    {
+      "search": "",
+      "hash": "#connect-developer",
+      "to": "/connect#developer"
+    },
+    {
+      "search": "",
+      "hash": "#example-prompt",
+      "to": "/connect#example-prompt"
+    },
+    {
+      "search": "",
+      "hash": "#example-mcp",
+      "to": "/connect#example-mcp"
+    },
+    {
+      "search": "",
+      "hash": "#example-sdk",
+      "to": "/connect#example-sdk"
+    },
+    {
+      "search": "",
+      "hash": "#example-curl",
+      "to": "/connect#example-curl"
+    },
+    {
+      "search": "",
+      "hash": "#connect",
+      "to": "/connect"
+    },
+    {
+      "search": "",
+      "hash": "#agents",
+      "to": "/connect"
+    },
+    {
+      "search": "",
+      "hash": "#replay",
+      "to": "/investigation"
+    },
+    {
+      "search": "",
+      "hash": "#digs",
+      "to": "/digs"
+    },
+    {
+      "search": "",
+      "hash": "#record",
+      "to": "/reports"
+    },
+    {
+      "search": "",
+      "hash": "#get-title",
+      "to": "/reports"
+    }
+  ]
+}

@@ -1,10 +1,9 @@
 """The request card's free check against a faked guest and preview API, and its help on narrow screens."""
 
-from urllib.parse import quote
-
 from playwright.sync_api import expect
 
 from browser_guest import mock_guest
+from browser_home import open_request
 from browser_kit import API, assert_no_sideways, journey, open_live
 
 
@@ -33,7 +32,7 @@ def check_request_check(browser, origin):
             return route.fulfill(json={"mode": "preview", "request": normalized})
 
         context.route(API + "/v1/runs/preview", preview)
-        open_live(page, origin + "/start/request?question=" + quote(question, safe=""))
+        open_request(page, origin, question)
         editor = page.get_by_role("textbox", name="Question", exact=True)
         expect(editor).to_have_value(question)
         help_button = page.get_by_role("button", name="How the lab works")

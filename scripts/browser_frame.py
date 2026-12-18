@@ -5,6 +5,8 @@ script runs and without one, and its goal box is a plain GET form to /start. The
 (apps/web/src/main.tsx). Other journeys act on the live page, so they open the site through `open_live`.
 """
 
+import re
+
 from playwright.sync_api import expect
 
 from browser_kit import LIVE, assert_landmarks, assert_no_sideways, check_one_sheet, journey, path_of
@@ -133,3 +135,29 @@ def check_handover(browser, origin, width):
             while held:
                 held.pop().abort()
     print(f"PASS {width}px hand-over: typed goal and cursor carried to the live page; other screens never show the drawing")
+
+
+def check_typing_while_code_arrives(browser, origin, width):
+    """Text typed into the drawing after the app's own script has run but before the homepage's code arrives is still
+    there, with the cursor, once the live page stands (main.tsx reads the drawing just before the swap)."""
+    with journey(browser, origin, width) as (_, page):
+        held = []
+        page.route(re.compile(r".*/assets/Home-[^/]*\.js$"), lambda route: held.append(route))
+        page.goto(origin, wait_until="commit")
+        # The entry script has run once it asks for the homepage's code.
+        page.wait_for_function("() => true")
+        deadline = 100
+        while not held and deadline:
+            page.wait_for_timeout(50)
+            deadline -= 1
+        assert held, "The homepage's code was never asked for"
+        box = page.locator("#root[data-static]").get_by_label(ASK)
+        box.fill("Find a way")
+        expect(box).to_be_focused()
+        while held:
+            held.pop().fallback()
+        page.wait_for_function(LIVE)
+        topic = page.get_by_label(ASK)
+        expect(topic).to_have_value("Find a way")
+        expect(topic).to_be_focused()
+    print(f"PASS {width}px typing while the homepage code arrives: the text and the cursor carry to the live page")

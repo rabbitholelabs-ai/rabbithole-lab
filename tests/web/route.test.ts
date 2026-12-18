@@ -22,17 +22,12 @@ test("a path names its screen, and anything malformed under a known prefix is no
   eq(parse("/connect/", ""), { name: "connect" }); // one trailing slash is forgiven
 });
 
+// The cases are shared with the browser journeys (scripts/browser_routes.py), which open each one in a real tab.
+const LEGACY_CASES: { search: string; hash: string; to: string }[] = JSON.parse(read("tests/web/legacy-cases.json")).cases;
+
 test("an old address becomes its new one, and a new address is left alone", () => {
-  eq(legacy("?run=abc&utm_source=x", "#top"), "/run/abc");
-  eq(legacy("?example=scent-trails", ""), "/reports/scent-trails");
-  eq(legacy("?start=ant%20trails", ""), "/start?goal=ant%20trails");
-  eq(legacy("?ask=1", ""), "/start/request");
-  eq(legacy("?dig=42", ""), "/lab/42");
-  eq(legacy("", "#connect-cursor"), "/connect#cursor");
-  eq(legacy("", "#example-curl"), "/connect#example-curl");
-  eq(legacy("", "#replay"), "/investigation");
-  eq(legacy("", "#get-title"), "/reports");
-  eq(legacy("", "#digs"), "/digs");
+  ok(LEGACY_CASES.length >= 20, "the shared legacy cases were read");
+  for (const { search, hash, to } of LEGACY_CASES) eq(legacy(search, hash), to);
   eq(legacy("", ""), null);
   eq(legacy("?goal=x", "#cursor"), null); // new-scheme addresses are left alone
 });
@@ -43,7 +38,8 @@ test("href and parse agree", () => {
 
 test("vercel.json rewrites exactly the app paths, and never has a catch-all", () => {
   const rewrites: string[] = JSON.parse(read("vercel.json")).rewrites.map((r: { source: string }) => r.source);
-  for (const p of APP_PATHS) ok(rewrites.includes(p), p);
+  const app = rewrites.filter((s) => !s.startsWith("/api/")).sort();
+  eq(app, [...APP_PATHS].sort());
   ok(!rewrites.some((s) => s === "/(.*)" || s === "/:path*"));
 });
 

@@ -7,7 +7,7 @@ from urllib.parse import quote
 from playwright.sync_api import expect
 
 from browser_frame import ASK, SUBMIT
-from browser_kit import journey, open_live, path_of
+from browser_kit import journey, open_live, path_of, reload_live
 
 DIG = "https://placeholder.supabase.co/functions/v1/dig"
 # copy.home.ts HOME.ask.tooShort and HOME.ask.direct.
@@ -116,27 +116,47 @@ def check_empty_goal(browser, origin, width):
     print(f"PASS {width}px empty goal: nothing starts, the homepage says why, /start?goal=ab shows the goal box")
 
 
+def open_request(page, origin, question):
+    """Open the request card with `question` in it the way a visitor does: typed into the homepage's goal box, then the
+    precise-question link. The text rides in the history entry, never in the address."""
+    open_live(page, origin)
+    page.get_by_label(ASK).fill(question)
+    page.get_by_role("link", name=DIRECT).click()
+    expect(page).to_have_url(origin + "/start/request")
+    expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value(question)
+
+
 def check_precise_question_link(browser, origin, width):
-    """The quiet link under the goal box carries what was typed to /start/request?question=…, prefilled and focused."""
+    """The quiet link under the goal box carries what was typed to /start/request in the history entry (never in the
+    address, so it stays out of host logs and history), prefilled and focused; Back returns to the homepage."""
     question = "Which measurements help identify a nearby planet?"
     with journey(browser, origin, width) as (_, page):
         open_live(page, origin)
         link = page.get_by_role("link", name=DIRECT)
         expect(link).to_have_attribute("href", "/start/request")
-        page.get_by_label(ASK).fill(question)
+        page.get_by_label(ASK).fill("  " + question + "  ")
         link.click()
-        expect(page).to_have_url(origin + "/start/request?question=" + quote(question, safe=""))
+        expect(page).to_have_url(origin + "/start/request")
+        assert path_of(page) == "/start/request", f"The typed text reached the address: {path_of(page)}"
         expect(page.get_by_role("heading", level=1, name="Ask it precisely")).to_be_visible()
         editor = page.get_by_role("textbox", name="Question", exact=True)
         expect(editor).to_have_value(question)
         expect(editor).to_be_focused()
+        # A reload keeps the entry, so the card keeps the question.
+        reload_live(page)
+        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value(question)
+        assert path_of(page) == "/start/request", path_of(page)
         page.go_back()
         expect(page).to_have_url(origin + "/")
         # With nothing typed it is a plain link to the empty card.
+        page.get_by_label(ASK).fill("")
         page.get_by_role("link", name=DIRECT).click()
         expect(page).to_have_url(origin + "/start/request")
         expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value("")
-    print(f"PASS {width}px precise-question link: the typed goal rides to /start/request?question= and fills the card")
+        # An old-style address with the question in it is not read: the card opens empty.
+        open_live(page, origin + "/start/request?question=" + quote(question, safe=""))
+        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value("")
+    print(f"PASS {width}px precise-question link: the typed goal rides in the history entry to /start/request and fills the card")
 
 
 def check_clients(browser, origin, width):
@@ -216,4 +236,11 @@ def check_accessible_names(browser, origin):
         expect(page.get_by_role("link", name="Choose your app", exact=True)).to_have_count(1)
         open_live(page, origin + "/start?goal=Nearby%20planets")
         expect(page.get_by_role("button", name="Timing", exact=True)).to_have_count(1)
-    print("PASS accessible names: links and options are named by their words alone")
+        # The app's not-found screen.
+        open_live(page, origin + "/reports/no-such-report")
+        expect(page.get_by_role("link", name="Open the encrypted-math report", exact=True)).to_have_count(1)
+    with journey(browser, origin, 1280, local=("/no-such-page",), console_ok=("status of 404",)) as (_, page):
+        # The static 404 page draws the same arrow in its own stylesheet.
+        page.goto(origin + "/no-such-page")
+        expect(page.get_by_role("link", name="Open the encrypted-math report", exact=True)).to_have_count(1)
+    print("PASS accessible names: links and options are named by their words alone, on the not-found screens too")

@@ -111,7 +111,11 @@ def check_investigation(browser, origin):
         page.get_by_role("link", name="See the whole investigation").click()
         expect(page).to_have_url(origin + "/investigation")
         expect(page.get_by_role("heading", level=1, name="One investigation, start to finish")).to_be_visible()
-        expect(page.get_by_role("list", name="Steps of the investigation").locator(":scope > li")).to_have_count(7)
+        steps = page.get_by_role("list", name="Steps of the investigation").locator(":scope > li")
+        expect(steps).to_have_count(7)
+        # Each step is named by its own heading.
+        named = steps.evaluate_all("els => els.map(li => { const id = li.getAttribute('aria-labelledby'); const h = id && document.getElementById(id); return !!h && li.querySelector('h2') === h; })")
+        assert all(named), f"Steps not labelled by their own heading: {named}"
         expect(page).to_have_title("One investigation | Rabbithole")
         assert_landmarks(page, "The investigation")
     print("PASS investigation: seven steps on one page, reached from the homepage")

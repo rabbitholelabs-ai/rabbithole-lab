@@ -137,7 +137,7 @@ test("the files that hand out addresses use the new ones", () => {
   }
   const llms = read(`${WEB}/public/llms.txt`);
   for (const slug of REPORT_SLUGS) assert.ok(llms.includes(`https://rabbitholelabs.dev/reports/${slug}`), `llms.txt links /reports/${slug}`);
-  for (const path of [`${WEB}/404.html`, "scripts/og.html", `${WEB}/public/robots.txt`, `${WEB}/public/sitemap.xml`, `${WEB}/public/llms.txt`]) {
+  for (const path of [`${WEB}/index.html`, `${WEB}/404.html`, "scripts/og.html", `${WEB}/public/robots.txt`, `${WEB}/public/sitemap.xml`, `${WEB}/public/llms.txt`]) {
     assert.doesNotMatch(read(path), /vercel\.app|supabase\.co/, `${path} names no old host`);
   }
 });

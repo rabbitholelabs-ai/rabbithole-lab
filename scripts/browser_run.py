@@ -9,12 +9,14 @@ import copy
 import re
 import json
 import subprocess
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
 
 from browser_guest import mock_guest, seed_guest
+from browser_home import open_request
 from browser_kit import API, REST, assert_landmarks, download_text, journey, open_live
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +107,7 @@ def check_start_to_run(browser, origin, width):
 
         context.route(API + "/v1/runs", create)
         fake_run(context, data, token, seen)
-        open_live(page, origin + "/start/request?question=" + QUESTION.replace(" ", "%20"))
+        open_request(page, origin, QUESTION)
         page.get_by_role("button", name="Start the dig", exact=True).click()
         expect(page).to_have_url(f"{origin}/run/{run_id}")
         expect(page.get_by_role("heading", level=1, name=QUESTION)).to_be_visible()
@@ -127,7 +129,8 @@ def check_start_to_run(browser, origin, width):
         expect(page.get_by_role("button", name="Cancel dig")).to_have_count(0)
         assert "GET /" in seen and "GET /result" in seen and all("without" not in s for s in seen), seen
         page.go_back()
-        expect(page).to_have_url(origin + "/start/request?question=" + QUESTION.replace(" ", "%20"))
+        expect(page).to_have_url(origin + "/start/request")
+        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value(QUESTION)
     print(f"PASS {width}px start to run page: one run started as the guest, /run/<id> read from the faked API, four facts apart")
 
 
@@ -138,10 +141,17 @@ def check_running_run(browser, origin):
     seen = []
     with journey(browser, origin, 1280) as (context, page):
         token = seed_guest(context)
+        # Started 30 seconds ago, and polled only every 30 seconds: whatever moves the clock now is the page's own tick.
+        data["run"]["started_at"] = (datetime.now(timezone.utc) - timedelta(seconds=30)).isoformat()
+        data["run"]["poll_after_seconds"] = 30
         fake_run(context, data, token, seen)
         open_live(page, f"{origin}/run/{run_id}")
         expect(page.get_by_role("heading", level=1, name=QUESTION)).to_be_visible()
         expect(page.get_by_text("No assessment yet", exact=True)).to_be_visible()
+        clock = page.locator("dl.rows > div", has=page.get_by_text("Running for", exact=True)).locator("dd")
+        expect(clock).to_have_text(re.compile(r"^\d+s$"))
+        before = clock.inner_text()
+        expect(clock).not_to_have_text(before, timeout=2500)
         expect(page.get_by_text("Candidates proposed", exact=True)).to_be_visible()
         expect(page.get_by_text("It runs in the background. You can close this tab; the dig stays under Your digs.", exact=True)).to_be_visible()
         page.get_by_role("button", name="Cancel dig").click()
@@ -164,7 +174,9 @@ def check_unknown_run(browser, origin):
         expect(page.get_by_role("heading", level=1, name=PRIVATE)).to_be_visible()
         expect(page.get_by_text(PRIVATE_LINE, exact=True)).to_be_visible()
         assert_landmarks(page, "An unknown run")
-        page.get_by_role("button", name="Back to the homepage").click()
+        back = page.get_by_role("link", name="Back to the homepage", exact=True)
+        expect(back).to_have_attribute("href", "/")
+        back.click()
         expect(page).to_have_url(origin + "/")
     with journey(browser, origin, 1280) as (context, page):
         # A guest session, and an API that says not found: the same words.
@@ -300,4 +312,13 @@ def check_lab(browser, origin):
         # NotFound names what is missing ("This lab does not exist."); the static page says "This page does not exist."
         expect(page.get_by_role("heading", level=1, name=re.compile(r"^This (lab|page) does not exist\.$"))).to_be_visible()
         expect(page.locator("meta[name=robots][content=noindex]")).to_have_count(1)
+    with journey(browser, origin, 1280) as (context, page):
+        # The tables do not answer: the lab says so, offers another try and a plain link to the homepage.
+        context.route(lambda url: url.startswith(REST + "/"), lambda route: route.fulfill(status=500, json={"message": "Unavailable"}))  # 503 is retried by the client for 7s
+        open_live(page, f"{origin}/lab/{LAB_ID}")
+        expect(page.get_by_role("button", name="Try again")).to_be_visible()
+        back = page.get_by_role("link", name="Back to the homepage", exact=True)
+        expect(back).to_have_attribute("href", "/")
+        back.click()
+        expect(page).to_have_url(origin + "/")
     print("PASS lab: an earlier lab as rows from the faked tables; an unknown lab shows the app's not-found, noindex")
