@@ -1,14 +1,15 @@
-// Plugs into your agent: the apps an agent connects from today, each opening its own setup on /connect, and one link
-// to the whole page. The marks are drawn in the text colour (assets/clients, MIT, LobeHub).
+// Plugs into your agent: the agents Rabbithole plugs into, each opening its own setup or status on /connect, and one
+// link to the whole page. The marks are drawn in the text colour (assets/clients, MIT, LobeHub).
 import claude from "../assets/clients/claude.svg?raw";
 import cursor from "../assets/clients/cursor.svg?raw";
 import gemini from "../assets/clients/gemini.svg?raw";
 import mcp from "../assets/clients/mcp.svg?raw";
+import chatgpt from "../assets/clients/openai.svg?raw";
 import { HOME } from "../content/copy.home";
 import { A } from "../nav";
 
 const W = HOME.clients;
-const MARKS: Record<(typeof W.apps)[number]["id"], string> = { claude, cursor, gemini, other: mcp };
+const MARKS: Record<(typeof W.apps)[number]["id"], string> = { claude, chatgpt, cursor, gemini, other: mcp };
 
 export function Clients() {
   return (
