@@ -15,7 +15,7 @@ piece in about 20 words. Most of the clutter is volume, so most of this design i
 ## Goals
 
 - A homepage of four sections, about three screens on a desktop, that a visitor can take in without scrolling far.
-- One visual system shared by every screen: the film's palette and typefaces, about 25 design tokens.
+- One visual system shared by every screen: the film's palette and typefaces, about 30 design tokens.
 - The homepage background animations kept, recoloured for the dark page.
 - Every working product path still works: start a dig, the request card, the run page, connecting an agent and
   making keys, "Your digs", downloading a report as Markdown.
