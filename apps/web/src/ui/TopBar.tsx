@@ -1,7 +1,9 @@
-// The bar at the top of every screen: a skip link, the wordmark home, two quiet links and one quiet button.
+// The bar at the top of every screen: a skip link, the wordmark home, two quiet links (three in a build that shows the
+// sign-in design, lib/flags.ts) and one quiet button.
 // The orange button is kept for each screen's own primary, so the bar's "Start a dig" is a hairline button.
-// Under 640px the two links live in the footer, and the bar keeps the wordmark and the button.
+// Under 640px the links live in the footer, and the bar keeps the wordmark and the button.
 import type { MouseEvent } from "react";
+import { AUTH_UI } from "../lib/flags";
 import { moveFocus } from "../lib/focus";
 import { A, useRoute } from "../nav";
 import { Wordmark } from "./Wordmark";
@@ -33,6 +35,7 @@ export function TopBar({ primary }: { primary?: { label: string; href: string } 
           <nav className="topbar-links" aria-label="Site">
             <A href="/reports" aria-current={at === "reports" ? "page" : at === "report" ? "true" : undefined}>Reports</A>
             <A href="/connect" aria-current={at === "connect" ? "page" : undefined}>Connect</A>
+            {AUTH_UI && <A href="/sign-in" aria-current={at === "signin" ? "page" : undefined}>Sign in</A>}
           </nav>
           {button && <A className="btn-quiet topbar-primary" href={button.href}>{button.label}</A>}
         </div>

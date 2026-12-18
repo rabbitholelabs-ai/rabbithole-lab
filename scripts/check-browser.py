@@ -31,7 +31,7 @@ from browser_connector import check_code_examples, check_connect_keys, check_con
 from browser_frame import check_handover, check_static_frame, check_static_goal_form, check_typing_while_code_arrives
 from browser_guidance import check_guidance
 from browser_home import (check_accessible_names, check_clients, check_empty_goal, check_goal_glow, check_goal_to_request,
-                          check_hero_ground, check_lab_section, check_precise_question_link, check_reduced_motion)
+                          check_hero_ground, check_lab_section, check_no_sign_in, check_precise_question_link, check_reduced_motion)
 from browser_preview import check_request_check
 from browser_reports import (check_earworm_back_link, check_earworm_sample, check_encrypted_math, check_investigation,
                              check_reports_index, check_unknown_report)
@@ -128,6 +128,7 @@ def journeys():
         ]
     out += [
         ("accessible names", check_accessible_names),
+        ("no sign-in", check_no_sign_in),
         ("connect links", check_connect_links),
         ("code examples", check_code_examples),
         ("request check", check_request_check),
