@@ -49,6 +49,12 @@ Slack only lets a person do these.
 5. **Funding tracker.** In `#growth`, create a list named Funding tracker with fields: Funder, Track (Government, VC and angel, Crowdfunding), Stage (Researching, Drafting, Submitted, In review, Won, Lost), Owner, Deadline (date), Amount, Link. Save a view "Due in 14 days". A workflow from a link in `#growth` takes those fields in a form and adds a row. A second workflow, scheduled Mondays at 9:00, posts to `#growth`: "Funding deadlines in the next 14 days" with the link to that view.
 6. **Friday wins.** Scheduled Fridays at 15:00. Posts to `#wins`: "What did we ship, sign or win this week? Reply in this thread. It becomes the investor update."
 
+## Planned changes
+
+Intended, not done. Noted by the founder on 2026-12-18.
+
+- **Experiment request: more approvers.** Edit and republish the workflow so the approval message also goes to the product team lead and the core engineering team lead, as well as the founder. As of this note the draft sends approvals only to the founder and has not been published. Waits on the leads being named.
+
 ## Feeds that need code
 
 Not built yet: CI failures to `#feed-alerts`; new accounts, new API keys and completed runs to `#feed-users`; a warning to `#feed-alerts` when a run reaches 80% of its cost cap.
