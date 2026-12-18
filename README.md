@@ -78,6 +78,8 @@ npm run dev
 VITE_SUPABASE_URL=https://placeholder.supabase.co VITE_SUPABASE_KEY=placeholder npm run build
 ```
 
+`VITE_RH_AUTH=1` shows the sign-in design; it is off in production until authentication exists.
+
 The browser journeys exercise that build in Chromium against local fakes (nothing leaves the machine):
 
 ```sh

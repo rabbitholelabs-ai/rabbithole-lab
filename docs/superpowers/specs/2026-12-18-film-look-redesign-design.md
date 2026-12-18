@@ -96,47 +96,71 @@ Taken from the film's own theme file.
 ## The homepage
 
 ```
-Rabbithole                                   Reports   Connect   ( Start a dig )
+Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig )
 
               Give your agent a research lab.
-     Tell your AI agent a goal. Rabbithole derives a question worth
-     testing, runs the experiments and brings the results back.
+     A goal goes in. A question gets tested. Results come back.
               [ What is your goal?                         → ]
               I already have a precise question
-   · · · the hero animation: grid, pixel figures, tunnels, soil · · ·
+   · · · the hero animation: grid, pixel figures, tunnels, soil along the bottom · · ·
+   · · · the ground mirrored under the hero's edge, fading out · · ·
 
-   (One investigation: a heading for screen readers only)
-   Could rounding numbers together make            ·  ·   ·
-   encrypted math more accurate?                 ·   ●───◉   ·
-   61 sources reviewed.                            ·  ·    ·
-   Two ideas proposed. One struck down. One survived.
-   Three runs, 19 to 20 hours of compute.
-   ≥ 0.5 bit   median precision gain
-   See the whole investigation →   Open the report →
+   Your agent can read.                               .-----.
+   A lab can test.                                  /  .-.  \
+   ─────────────────────────────                   |  ( · )  o   (the orange point goes
+   It works out what to test.                       \  '-'  /      round the middle ring)
+   Rival ideas are proposed and checked …       ◉───o'-----'
+   ─────────────────────────────               agent
+   It runs the experiment.
+   On Rabbithole’s own hardware, inside the budget and compute hours you approve.
+   ─────────────────────────────
+   Each result shapes the next run.
+   No new prompts and no restarts. The evidence and the run history come back to your agent.
+   See one investigation, start to finish →
 
-   Works in your agent.
-   Claude   Cursor   GitHub Copilot   Gemini CLI   Any MCP app
+   Plugs into the agent you already use.
+   Claude   ChatGPT   Cursor   Gemini CLI   Any MCP app
    Connect your agent →
 
             ───────◠  Rabbithole  ◡───────
             Accelerating scientific discovery.
-   Reports · Connect · API reference · Your digs        alpha sentence
+   Reports · Connect · Your digs · [Sign in] · API reference        alpha sentence
+
+   [ ] only in a build with VITE_RH_AUTH=1; off in production.
 ```
 
 0. **The bar.** The wordmark home, Reports and Connect, and "Start a dig" as a quiet hairline button (`/#goal`),
    never orange, so each screen keeps its one primary. The button is absent on `/start` and `/start/request`,
-   where the visitor is already starting a dig.
-1. **Hero.** The existing headline and lead, in Lora. The goal box, and under it the quiet link "I already have
-   a precise question" to `/start/request`. The hero animation (`Burrow`) behind it, reading the new tokens. One
-   primary button (the goal box's arrow).
-2. **One investigation.** "One investigation" is a heading for screen readers only. The featured recorded study
-   (rounding together) as a serif question, three plain lines of facts ("61 sources reviewed." / "Two ideas
-   proposed. One struck down. One survived." / "Three runs, 19 to 20 hours of compute.") and the one result in
-   orange. Beside it a small drawn figure in the film's constellation style: the study's 61 sources as dots, the
-   two ideas as larger dots, the struck-down one dim, the survivor orange and joined to the centre. No labels on
-   the figure. Two text links: the whole investigation, the report.
-3. **Works in your agent.** The heading is a serif statement. The five client names with their marks in one row,
-   one link to the connect page.
+   where the visitor is already starting a dig. A build with `VITE_RH_AUTH=1` adds a quiet "Sign in" link after
+   Connect (and in the footer), current on `/sign-in`; on phones the bar still keeps only the wordmark and the
+   button. Production builds leave the flag off, so nothing about signing in shows on the live site.
+1. **Hero.** The existing headline in Lora and a three-beat lead ("A goal goes in. A question gets tested.
+   Results come back."). The goal box, and under it the quiet link "I already have a precise question" to
+   `/start/request`. The hero animation (`Burrow`) behind it, reading the new tokens. One primary button (the
+   goal box's arrow). Three things the owner asked for after seeing the preview: the soil runs along the whole
+   bottom, banked up either side of the goal box and dipping low beneath it; no line closes the hero, instead
+   the ground is mirrored under its edge and fades out, handing over to the next section; and while the goal
+   box is under the pointer or holds the caret, its orange runs a short way out along the grid lines around it.
+2. **The research lab.** The owner moved the study off the homepage (it lives in Reports and on
+   `/investigation`); this section says what giving an agent a research lab means and how experiments run, with no
+   example and no result. The statement "Your agent can read. A lab can test." (an `h2`), then three beats as a
+   list, each a serif title at `--fs-beat` and one muted line, divided by one hairline: "It works out what to
+   test." / "It runs the experiment." / "Each result shapes the next run.", and the link "See one investigation,
+   start to finish" to `/investigation`. Beside them from 1024px up (under them, centred, below it) the figure
+   (`LabFigure`): three rings and two construction lines, a scatter of small points in `--dot` and `--text`, three
+   stations on the middle ring, the agent outside the lab joined to it by one line with the one small label
+   "agent", and an orange point with a short tail going round the middle ring once every 18 seconds. The turn
+   is a CSS animation that rests off screen and in a hidden tab, and is absent under reduced motion. No number
+   anywhere in the section.
+3. **Plugs into the agent you already use.** The heading is a serif statement. Five agents with their marks in
+   one row (Claude, ChatGPT, Cursor, Gemini CLI, Any MCP app), each opening its own setup or status on
+   `/connect#<id>`, and one link to the connect page. GitHub Copilot stays on the connect page's picker but leaves
+   this row at the owner's request.
+
+**Design only until later work.** Two parts are drawn ahead of what stands behind them. ChatGPT is in the agents
+row, but its connection (OAuth sign-in) is later work; meanwhile `/connect#chatgpt` says plainly that Rabbithole
+does not offer it yet. Signing in is designed (the bar's link and `/sign-in`) but authentication is later work: the
+form does nothing when sent, and the whole design stays behind `VITE_RH_AUTH`, off in production.
 4. **End card and footer.** The film's end card drawn live: the wordmark between two ribbons that run from
    `--rib-top` through `--accent` to `--rib-end`, and whose tips creep once, and the line "Accelerating
    scientific discovery." The monospace soil texture (`Ground`) sits behind it at low opacity. Below, one row of
@@ -159,6 +183,7 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/connect` | Connect an agent: seven apps (`/connect#<app>` opens that app's steps), keys, the connection test, four example tabs (prompt, MCP, SDK, curl; `#example-prompt`, `#example-mcp`, `#example-sdk`, `#example-curl`), and four FAQ entries | `Connect`, `Agents`, `Faq` |
 | `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
 | `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
+| `/sign-in` | With `VITE_RH_AUTH=1`: "Sign in", one email field, "Email me a sign-in link" (sends nothing yet), "Continue without an account". Otherwise, production included, the app's not-found screen. | new, design only |
 | anything else | The static 404 page, restyled | `404.html` |
 
 - Old addresses redirect in the browser, keeping the history clean: `/?run=<id>` to `/run/<id>`,
@@ -195,10 +220,10 @@ apps/web/
     route.ts            what an address names, the old addresses, the app paths (plain TypeScript, tested in node)
     nav.tsx             go(), useRoute() and the link component
     routes/             one file per screen above
-    home/               the four homepage sections and the constellation figure
+    home/               the four homepage sections and the lab figure
     app/                the product screens' parts: the request card, the run page, Connect
     docs/               the recorded reports and the investigation as documents
-    lib/                screen guard, screen-code loading, focus, hooks, file saving
+    lib/                screen guard, screen-code loading, focus, hooks, file saving, build-time flags
     motion/             Burrow, Drift, Ground and their hooks (palette-agnostic)
     ui/                 TopBar, Footer, Wordmark, NotFound
     api/                the Supabase client, the SDK client, run logic, agent connection
@@ -226,8 +251,9 @@ supabase/  evals/  tests/  scripts/  docs/   (stay at the root)
 - **Kept as they are** (logic only, paths updated): run logic, launch, agent connection, example route becomes a
   route/redirect test, plus every non-web test.
 - **Rewritten:** delivery (head and meta match the copy, the static frame holds the headline and lead, one
-  stylesheet, 404, robots, sitemap, headers, no hedge words), study facts (every number on the homepage and the
-  investigation page comes from the recorded study), touch targets (44px on controls).
+  stylesheet, 404, robots, sitemap, headers, no hedge words), study facts (every number on the investigation page and
+  the reports comes from the recorded study), the homepage's words (`home-copy.test.ts`: no hedge word, no number
+  or study in the lab section, the agents row's ids are the connect picker's), touch targets (44px on controls).
 - **Removed:** design-tokens and brand-tokens as written, home-css-scope, notebook-entry, experiment-caps, and
   tests of the retired lab view.
 - **Kept and added:** `brand-assets.test.ts` (the share image, the icons, the 404 page in the app's words, old
@@ -259,7 +285,7 @@ supabase/  evals/  tests/  scripts/  docs/   (stay at the root)
 
 ## Left to the builder
 
-- Exact type scale, spacing scale and the constellation figure's layout, judged against the film frames.
+- Exact type scale, spacing scale and the lab figure's layout, judged against the film frames.
 - How much of each inner screen's markup to simplify while restyling, as long as behaviour and wording hold.
 - Whether the short FAQ on `/connect` keeps three or four of today's six questions.
 - The order of commits inside each phase, each one reversible.
