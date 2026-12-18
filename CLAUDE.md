@@ -4,7 +4,7 @@
 
 Read the current design before front-end work: [`docs/superpowers/specs/2026-12-18-film-look-redesign-design.md`](docs/superpowers/specs/2026-12-18-film-look-redesign-design.md). The look is the launch film's: one dark page, one serif voice, one orange accent, thin lines, a lot of space and very few words. The brand kit is [`docs/brand.md`](docs/brand.md). The website is the investor-ready prototype of the complete product: it shows the experiment running and the results returning to the agent, without hedging labels.
 
-The front end is `apps/web/` (Vite, React, hand-written CSS). Nothing outside it imports from it except the tests in `tests/web/`. Where things live, under `apps/web/src/`:
+The front end is `apps/web/` (Vite, React, hand-written CSS). Nothing outside it imports from it except the tests in `tests/web/` and the scripts in `scripts/` that read it (the browser journeys, `make-specimens.mjs`). Where things live, under `apps/web/src/`:
 
 - **Screens:** one file per address in `routes/` (`Home`, `Investigation`, `Reports`, `Report`, `Start`, `Request`, `Run`, `Connect`, `Digs`, `Lab`). Their larger parts sit beside them: the homepage's four sections in `home/`, the product screens' parts (request card, run page, connect and keys) in `app/`, the report and document parts in `docs/`.
 - **Router:** `route.ts` says what an address names (`parse`), which paths the host sends to the app (`APP_PATHS`, mirrored in `vercel.json`) and where each old address goes (`legacy()`). `nav.tsx` moves between screens without a reload (`A`, `go`, `useRoute`). `main.tsx` picks the screen and its title. An address the app holds but cannot fill shows `ui/NotFound.tsx`; any other unknown address gets the static `404.html`, with status 404.
@@ -26,4 +26,4 @@ Rules:
 
 Check the changed journey on a phone and desktop. Exercise keyboard input, a failed request and the next available action. Use the development report fixtures or mocked services for launch-related QA. The deployed pre-launch check validates a request and discovers agent tools without starting research.
 
-Keep each product change in a reversible commit. The release plan includes the acceptance checks and restore procedure. [Prototype release plan](docs/superpowers/plans/2026-12-11-prototype-release.md)
+Keep each product change in a reversible commit. The release plan includes the acceptance checks and restore procedure; its journey addresses predate the redesign (the current journeys are `scripts/check-browser.py`). [Prototype release plan](docs/superpowers/plans/2026-12-11-prototype-release.md)

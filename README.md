@@ -60,7 +60,7 @@ npm run --silent eval:historical-control
 node scripts/prelaunch-smoke.mjs
 ```
 
-The frontend journeys, verification steps and version-control restore points are in the [prototype release plan](docs/superpowers/plans/2026-12-11-prototype-release.md).
+The site's browser journeys are `scripts/check-browser.py` (below). The verification steps and version-control restore points are in the [prototype release plan](docs/superpowers/plans/2026-12-11-prototype-release.md); its list of frontend journeys predates the redesign and names the old site's addresses.
 
 See the [production verification record](docs/releases/2026-12-11-prelaunch.md) for the observed results, or [test the packaged SDK and local MCP server](docs/packaged-clients.md) in a fresh consumer.
 
@@ -70,6 +70,22 @@ npm test            # contracts, execution layer on PGlite, engine with fakes, A
 npm run typecheck
 npm run check:deno  # needs Deno
 npm run dev
+```
+
+`npm run build` needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY`, read from a `.env*` file at the repository root or from the environment. Placeholders are fine for a local build:
+
+```sh
+VITE_SUPABASE_URL=https://placeholder.supabase.co VITE_SUPABASE_KEY=placeholder npm run build
+```
+
+The browser journeys exercise that build in Chromium against local fakes (nothing leaves the machine):
+
+```sh
+python3 -m venv ~/.venvs/rabbithole-journeys  # outside the repository
+~/.venvs/rabbithole-journeys/bin/python -m pip install -r scripts/browser-requirements.txt
+~/.venvs/rabbithole-journeys/bin/python -m playwright install --only-shell chromium
+~/.venvs/rabbithole-journeys/bin/python scripts/check-browser.py               # all of them, about three to six minutes
+~/.venvs/rabbithole-journeys/bin/python scripts/check-browser.py --only "lab"  # the journeys whose name contains "lab"
 ```
 
 No keys are needed for the tests. A live run costs money: keep `max_cost_usd` small.

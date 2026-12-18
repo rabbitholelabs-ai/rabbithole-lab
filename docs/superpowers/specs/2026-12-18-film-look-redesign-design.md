@@ -20,7 +20,8 @@ piece in about 20 words. Most of the clutter is volume, so most of this design i
 - Every working product path still works: start a dig, the request card, the run page, connecting an agent and
   making keys, "Your digs", downloading a report as Markdown.
 - Links already handed out keep working (`/?run=<id>` from the API and MCP server, `/?example=<slug>`).
-- The front end lives in `apps/web/`; nothing outside it imports from it.
+- The front end lives in `apps/web/`; nothing outside it imports from it except its tests and scripts (the journeys
+  and `scripts/make-specimens.mjs` read it).
 
 ## Non-goals
 
@@ -69,46 +70,51 @@ Taken from the film's own theme file.
 | Token | Value | Use |
 |---|---|---|
 | `--bg` | `#111111` | page |
+| `--lift` | `#1c1b1a` | the hero grid's pointer lift |
 | `--text` | `#f6f4ef` | serif type, body, construction lines at low alpha |
 | `--muted` | `#86817d` | secondary text, mono labels |
 | `--line-1` `--line-2` `--line-3` | `#313131` `#454241` `#55504c` | hairlines, from faintest to strongest |
+| `--line-4` | `#6f6a65` | a control's edge: fields, selects, check boxes, quiet buttons (3:1 on the page) |
 | `--accent` | `#e5763b` | results, the one primary button, the survivor |
 | `--dot` | `#de8a5a` | terracotta dots |
 | `--coral` | `#ea856b` | errors and "fell short" |
+| `--rib-top` `--rib-end` | `#e89556` `#df6267` | the end card's ribbons, which run from `--rib-top` through `--accent` to `--rib-end` |
 
 - **Type.** Lora 400 for headlines, questions and the wordmark. Inter 400/500 for body and controls. IBM Plex Mono
-  400 for numbers in tables and the rare label. Four type sizes for text plus two display sizes.
+  400 for numbers in tables and the rare label. Two display sizes, a statement and a title, a lead, four text sizes.
 - **Colour discipline.** Orange appears on results, on the survivor and on the one primary button per screen.
   Nothing else is coloured. State is carried by words and weight, not by pills.
-- **Surfaces.** No cards. Groups are separated by space and a single hairline. Inputs are a hairline box on the
-  page colour. Radius is small (4px) and used only on controls.
+- **Surfaces.** No cards. Groups are separated by space and a single hairline. Inputs are a box on the page
+  colour, edged in `--line-4`. Radius is small (4px) and used only on controls.
 - **Words.** Headline words and at most one small label per graphic. No section counters, no "ALPHA" badge
   (the alpha sentence stays in the footer), no explanatory sub-lines under graphics.
 - **Brand.** The serif wordmark replaces the orange rabbit logo. The rabbit lives on as a pixel figure inside
   the hero animation. Favicon: an orange dot on `#111`. Share image: the end card.
 - **Motion.** Slow and sparse. Easing and three durations as tokens. No scroll-triggered entrances that hide
-  content; the end-card arcs may draw once when first seen, and are complete in the static frame.
+  content; the end card's two ribbons are complete in the static frame, and their tips creep once when first seen.
 
 ## The homepage
 
 ```
-Rabbithole                                   Reports   Connect   [Start a dig]
+Rabbithole                                   Reports   Connect   ( Start a dig )
 
               Give your agent a research lab.
      Tell your AI agent a goal. Rabbithole derives a question worth
      testing, runs the experiments and brings the results back.
               [ What is your goal?                         → ]
+              I already have a precise question
    · · · the hero animation: grid, pixel figures, tunnels, soil · · ·
 
-   One investigation
+   (One investigation: a heading for screen readers only)
    Could rounding numbers together make            ·  ·   ·
    encrypted math more accurate?                 ·   ●───◉   ·
-   61 sources · 2 ideas · 1 survived              ·  ·    ·
-   3 runs · 19 to 20 hours
+   61 sources reviewed.                            ·  ·    ·
+   Two ideas proposed. One struck down. One survived.
+   Three runs, 19 to 20 hours of compute.
    ≥ 0.5 bit   median precision gain
    See the whole investigation →   Open the report →
 
-   Works in your agent
+   Works in your agent.
    Claude   Cursor   GitHub Copilot   Gemini CLI   Any MCP app
    Connect your agent →
 
@@ -117,17 +123,24 @@ Rabbithole                                   Reports   Connect   [Start a dig]
    Reports · Connect · API reference · Your digs        alpha sentence
 ```
 
-1. **Hero.** The existing headline and lead, in Lora. The goal box. The hero animation (`Burrow`) behind it,
-   reading the new tokens. One primary button (the goal box's arrow).
-2. **One investigation.** The featured recorded study (rounding together) as a serif question, three plain lines of
-   facts and the one result in orange. Beside it a small drawn figure in the film's constellation style: the
-   study's 61 sources as dots, the two ideas as larger dots, the struck-down one dim, the survivor orange and
-   joined to the centre. No labels on the figure. Two text links: the whole investigation, the report.
-3. **Works in your agent.** The five client names with their marks in one row, one line of text, one link to
-   the connect page.
-4. **End card and footer.** The film's end card drawn live: the wordmark between two orange arcs, the line
-   "Accelerating scientific discovery." The monospace soil texture (`Ground`) sits behind it at low opacity.
-   Below, one row of links and the alpha sentence.
+0. **The bar.** The wordmark home, Reports and Connect, and "Start a dig" as a quiet hairline button (`/#goal`),
+   never orange, so each screen keeps its one primary. The button is absent on `/start` and `/start/request`,
+   where the visitor is already starting a dig.
+1. **Hero.** The existing headline and lead, in Lora. The goal box, and under it the quiet link "I already have
+   a precise question" to `/start/request`. The hero animation (`Burrow`) behind it, reading the new tokens. One
+   primary button (the goal box's arrow).
+2. **One investigation.** "One investigation" is a heading for screen readers only. The featured recorded study
+   (rounding together) as a serif question, three plain lines of facts ("61 sources reviewed." / "Two ideas
+   proposed. One struck down. One survived." / "Three runs, 19 to 20 hours of compute.") and the one result in
+   orange. Beside it a small drawn figure in the film's constellation style: the study's 61 sources as dots, the
+   two ideas as larger dots, the struck-down one dim, the survivor orange and joined to the centre. No labels on
+   the figure. Two text links: the whole investigation, the report.
+3. **Works in your agent.** The heading is a serif statement. The five client names with their marks in one row,
+   one link to the connect page.
+4. **End card and footer.** The film's end card drawn live: the wordmark between two ribbons that run from
+   `--rib-top` through `--accent` to `--rib-end`, and whose tips creep once, and the line "Accelerating
+   scientific discovery." The monospace soil texture (`Ground`) sits behind it at low opacity. Below, one row of
+   links and the alpha sentence.
 
 Everything else on today's homepage leaves it: the seven-step replay, the recorded-digs viewer, the experiment
 section, the agents chat and investigations tabs, Scent Trails, the record and notebook, the FAQ.
@@ -141,9 +154,9 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/reports` | The three recorded reports, one line each | new |
 | `/reports/<slug>` | A recorded report (`encrypted-math`, `scent-trails`, `earworms`) | `StudyReport`, `PublicExample` |
 | `/start?goal=<text>` | Guided start. The homepage goal box is a plain form that submits here, so it works before any script loads. | `Start` |
-| `/start/request` | The request card. Its draft rides in `history.state`, as today, so Back and reload land on the right step. | `Request` |
+| `/start/request` | The request card. Its draft rides in `history.state`, as today, so Back and reload land on the right step. The guided start opens it in place of its own history entry, so Back from the card skips the guide. The homepage's precise-question link carries the typed text in `history.state` too, never in the address (it would land in host logs and the browser's history list). | `Request` |
 | `/run/<id>` | The run page | `RunPage` |
-| `/connect` | Connect an agent (`/connect#<app>` opens that app's steps), keys, the connection test, the curl / SDK / MCP examples (`#example-*`), a short FAQ | `Connect`, `Agents`, `Faq` |
+| `/connect` | Connect an agent: seven apps (`/connect#<app>` opens that app's steps), keys, the connection test, four example tabs (prompt, MCP, SDK, curl; `#example-prompt`, `#example-mcp`, `#example-sdk`, `#example-curl`), and four FAQ entries | `Connect`, `Agents`, `Faq` |
 | `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
 | `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
 | anything else | The static 404 page, restyled | `404.html` |
@@ -153,8 +166,12 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
   `/start/request`, `/?dig=<id>` to `/lab/<id>`, and the old hash anchors to their new pages (`#connect` and
   `#agents` to `/connect`, `#connect-<app>` to `/connect#<app>`, `#example-*` to `/connect#example-*`,
   `#replay` to `/investigation`, `#digs` to `/digs`, `#record` and `#get-title` to `/reports`).
-- `/run/<id>`, `/reports/<slug>` and `/lab/<id>` always arrive as the app (status 200), so an id or slug that
-  does not exist shows the app's own not-found screen, in the same words as the static 404 page.
+- `/run/<id>`, `/reports/<slug>` and `/lab/<id>` always arrive as the app (status 200). An unknown report shows
+  "This page does not exist.", the static 404 page's words; an unknown lab shows "This lab does not exist.". A run
+  page never says whether a run exists: one this browser cannot read shows the old site's private-dig words
+  ("This dig is private to the account that started it."), whether or not it exists. By design.
+- A trailing slash is dropped by the host (`vercel.json` `trailingSlash: false`, a 308), so `/connect/` opens
+  `/connect`; the router forgives one too.
 - The API keeps emitting `/?run=<id>`; changing `DEFAULT_WEB_URL` handling is out of scope.
 - Inner screens keep their behaviour and their careful wording. They are restyled to the same system: serif
   titles, plain rows with hairlines instead of cards, status in words.
@@ -174,11 +191,16 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 apps/web/
   index.html  404.html  vite.config.ts  tsconfig.json  public/
   src/
-    main.tsx            entry and router
+    main.tsx            entry: which screen, its title, the hand-over from the drawn homepage
+    route.ts            what an address names, the old addresses, the app paths (plain TypeScript, tested in node)
+    nav.tsx             go(), useRoute() and the link component
     routes/             one file per screen above
     home/               the four homepage sections and the constellation figure
+    app/                the product screens' parts: the request card, the run page, Connect
+    docs/               the recorded reports and the investigation as documents
+    lib/                screen guard, screen-code loading, focus, hooks, file saving
     motion/             Burrow, Drift, Ground and their hooks (palette-agnostic)
-    ui/                 TopBar, Footer, Wordmark, the few shared controls
+    ui/                 TopBar, Footer, Wordmark, NotFound
     api/                the Supabase client, the SDK client, run logic, agent connection
     content/            copy, the recorded studies, report Markdown
     styles/             tokens.css, base.css, then one stylesheet per route
@@ -208,8 +230,13 @@ supabase/  evals/  tests/  scripts/  docs/   (stay at the root)
   investigation page comes from the recorded study), touch targets (44px on controls).
 - **Removed:** design-tokens and brand-tokens as written, home-css-scope, notebook-entry, experiment-caps, and
   tests of the retired lab view.
-- **Playwright journeys** (`scripts/check-browser.py` and `browser_*.py`, about 700 lines) are close to a full
-  rewrite: every flow starts from a homepage hash or `/?example=`, and many selectors name today's wording and
+- **Kept and added:** `brand-assets.test.ts` (the share image, the icons, the 404 page in the app's words, old
+  hosts named nowhere), `llms.test.ts` (llms.txt's tools, limits and addresses are the contract's),
+  `app-copy.test.ts` (no hedge words on the product screens), `touch-targets.test.ts`, golden copies of the two
+  report downloads (`tests/web/golden/`), and `legacy-cases.json`, the old addresses shared by the route test and
+  the journeys.
+- **Playwright journeys** (`scripts/check-browser.py` and `browser_*.py`, about 1,800 lines, in a CI job of their
+  own) are close to a full rewrite: every flow starts from a homepage hash or `/?example=`, and many selectors name today's wording and
   classes. The local server gains the same path rewrites as `vercel.json` and serves `404.html` with status 404
   for the rest; its traffic fence allows the new paths; `DIST` points at `apps/web/dist`. They cover: the static
   frame, goal to request card, connect and create key, the code examples, a report and its download, a run page
@@ -217,8 +244,8 @@ supabase/  evals/  tests/  scripts/  docs/   (stay at the root)
   redirect, and a phone width.
 - `tests/layout.test.ts` and `tests/learned.test.ts` go with the lab view.
 - `scripts/brand-assets.mjs` and `scripts/og.html` are redone for the new share image and icons
-  (they render through Vite and screenshot with Chrome and `playwright-core`; `favicon.ico` is made by hand
-  today and gets generated). `scripts/lint-tokens.mjs` and `scripts/scope-home-css.mjs` are removed.
+  (`brand-assets.mjs` drives Chrome over the DevTools protocol, with no package; `favicon.ico` is generated).
+  `brand-preview.html` was removed. `scripts/lint-tokens.mjs` and `scripts/scope-home-css.mjs` are removed.
 - `public/sitemap.xml`, `public/llms.txt`, `README.md` and the 404 page's button use the new addresses.
 
 ## Documents
