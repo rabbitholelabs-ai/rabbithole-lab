@@ -281,6 +281,45 @@
   color: color-mix(in srgb, var(--text) 82%, var(--bg));
 }
 
+/* A quiet line of names under a statement (the sources it reads, the ways it reaches your agent), in the mono face.
+   Each name stays whole; a middle dot in --line-4 stands between them, drawn here so it is not read aloud. Every name
+   carries its dot on its left, and the list's own left edge is clipped, so a line that wraps never starts with one.
+   It follows its statement's lit and unlit state as the sentence does (unlit it stays above 4.5:1 on the page). */
+.lab-step-names {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--s-1);
+  margin-top: var(--s-3);
+  margin-left: -21px;
+  clip-path: inset(0 0 0 21px);
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  transition: color var(--t) var(--ease);
+}
+
+.lab-step-names li {
+  white-space: nowrap;
+}
+
+.lab-step-names li::before {
+  content: "·";
+  content: "·" / "";
+  display: inline-block;
+  width: 21px;
+  text-align: center;
+  color: var(--line-4);
+}
+
+.lab-steps[data-beat] .lab-step-names {
+  color: color-mix(in srgb, var(--text) 64%, var(--bg));
+}
+
+.lab-steps[data-beat] .lab-step[data-on] .lab-step-names {
+  color: color-mix(in srgb, var(--text) 82%, var(--bg));
+}
+
 /* The figure: a still drawn as SVG in the HTML, and a canvas that takes its place once the client has drawn it. */
 .lab-fig {
   position: relative;
