@@ -164,7 +164,7 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    its ring and the one label "agent"): branches grow outward, each growing branch led by an orange dot; most end
    in a small hollow cap and cool to grey; one finds the answer, the result runs back up its path to the agent, and
    that path turns orange and holds before the figure clears. Six growth forms (Umbel, Lattice, Fan, Fountain, Bloom,
-   Delta) play from a shuffled bag, never the same twice running, each on curated seeds (16 to 22.5 s a run). Its three phases (the search spreading, the branches ending and narrowing to one, the answer returning) light
+   Delta) play from a shuffled bag, never the same twice running, each on curated seeds (16 to 22.5 s a run). A run is accepted only inside per-form quality bands (it fills the slot and hangs balanced, shows several scales of its motif and real depth, never lulls, and keeps its winning path clear, with no thicket, knot or storm of closings), so no boring and no overloaded figure plays. Its three phases (the search spreading, the branches ending and narrowing to one, the answer returning) light
    the three statements in turn. Nothing follows the pointer. The build draws one fixed run at its hold as inline SVG; that still is what shows without script and under reduced motion, with no
    statement lit. On the client a canvas takes over, paused off screen and in a hidden tab. No control, readout,
    form name, seed or debug text ships: the review hook (`window.__lab`, `data-form`) exists only in development

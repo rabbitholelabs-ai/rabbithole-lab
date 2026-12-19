@@ -1,5 +1,5 @@
 // The lab figure, part two: the camera, planning one run, the path and run quality checks, and the scene at time t.
-// A line-for-line port of the art director's scene module (reviews/figure-spec/fractal/scene.js, lines 196-651),
+// A line-for-line port of the art director's scene module, rev 2 (reviews/figure-spec/fractal/scene.js, lines 203-757),
 // same constants, formulas, seeded randomness and order of operations.
 //
 // From your agent a search grows: every growing branch is led by an orange dot (an agent testing that branch); most
@@ -44,7 +44,10 @@ export type Run = {
   wscr: { pts: number[][]; cum: number[]; len: number }; tFind: number; tRet: number; dRet: number; tArr: number; tDim: number; tHold: number;
   tClear: number; runLen: number; tStill: number; phases: number[]; firstDead: number; nMain: number; nEdges: number; grow: string;
   quality: { fails: string[]; fillW?: number; fillH?: number; knot?: number; branches?: number; maxDots?: number; pass?: boolean };
+  /** The measures of interest (measureRun) and the bands they fall outside (empty on any run planRun returns). */
+  m?: Measures; outOfBand?: string[];
 };
+export type Measures = Record<string, number>;
 type Fail = { fail: string; why?: Record<string, number> };
 type Proj = (p: V3) => number[];
 
@@ -296,7 +299,7 @@ function tryBuild(fi: number, seed: number, attempt: number, opts?: { phone?: bo
   run.tStill = run.tHold + 1.2;
   const pk = sched.indexOf(Math.max(...sched));
   run.phases = [0, waves[Math.min(waves.length - 1, pk + 1)].W, run.tFind]; // explore, narrow, return
-  run.firstDead = Math.min(...edges.filter((e) => e.fate === "dead" && !e.kids.length).map((e) => e.arr));
+  run.firstDead = Math.min(...edges.filter((e) => e.fate === "dead" && !e.mini).map((e) => e.arr)); // a flourish's closing counts
   run.nMain = nMain; run.nEdges = edges.length;
   run.grow = F.grow;
   run.quality = qualityOf(run, F);
@@ -355,11 +358,115 @@ function qualityOf(run: Run, F: Form): Run["quality"] {
   return q;
 }
 
+// ------------------------------------------------------------------ measures of interest (rev 2)
+// Computed for every planned run from the plan and from a few sampled frames; the acceptance bands in BANDS (per form)
+// are applied to them inside planRun. Every measure is in css px of the 560 x 600 box or a plain ratio.
+const M_SAMPLES = 10; // frames sampled for the primitive count
+type Seg = { a: number[]; b: number[]; id: number; z: number; path: boolean };
+export function measureRun(run: Run): Measures {
+  const m: Measures = {};
+  const vis = (e: Edge) => (e.stop < 1 ? partial(e, e.stop) : e.pts);
+  const pr1 = camAt(run, 1), pr0 = camAt(run, 0);
+  // projected visible structure at rest: polylines with their mean depth
+  const segs: Seg[] = []; let inkLen = 0, cx = 0, cy = 0;
+  const lens: number[] = [];
+  for (let i = 0; i < run.edges.length; i++) {
+    const e = run.edges[i], v = vis(e).map(pr1); let l = 0;
+    for (let j = 1; j < v.length; j++) { const d = Math.hypot(v[j][0] - v[j - 1][0], v[j][1] - v[j - 1][1]); l += d;
+      segs.push({ a: v[j - 1], b: v[j], id: i, z: (v[j][2] + v[j - 1][2]) / 2, path: !!e.onPath });
+      cx += d * (v[j][0] + v[j - 1][0]) / 2; cy += d * (v[j][1] + v[j - 1][1]) / 2; }
+    inkLen += l; if (!e.mini && l > 4) lens.push(l);
+  }
+  // composition: fill (from qualityOf), centre of ink left/right and top/bottom
+  m.fill = Math.max(run.quality.fillW!, run.quality.fillH!); m.fillMin = Math.min(run.quality.fillW!, run.quality.fillH!);
+  m.balX = Math.abs(cx / inkLen - AX) / (AX - MARGIN_X); // 0 = centred under your agent
+  m.balY = (cy / inkLen - AY) / (H - MARGIN_B - AY); // 0.5 = ink centred top to bottom
+  // structure: branches, levels, visible scales (length octaves holding at least 3 main branches), spread of lengths
+  m.branches = run.nEdges;
+  m.levels = run.K + (run.edges.some((e) => e.mini) ? 1 : 0) + (run.edges.some((e) => e.mini === 2) ? 1 : 0);
+  const oct = new Map<number, number>(); for (const l of lens) { const k = Math.floor(Math.log2(l)); oct.set(k, (oct.get(k) || 0) + 1); }
+  m.scales = [...oct.values()].filter((n) => n >= 3).length;
+  lens.sort((a, b) => a - b); m.lenSpread = Math.log2(lens[Math.floor(lens.length * 0.9)] / Math.max(1, lens[Math.floor(lens.length * 0.1)]));
+  // depth: z range relative to mid depth; the thinnest of the near / middle / far ink tiers; silhouette change under the camera move
+  let zmin = 1e9, zmax = -1e9; for (const g of segs) { zmin = Math.min(zmin, g.z); zmax = Math.max(zmax, g.z); }
+  m.zRange = (zmax - zmin) / ((zmax + zmin) / 2); // depth spanned by the hold, relative to its mid depth
+  const tiers = [0, 0, 0]; for (const g of segs) { const k = clamp01((g.z - zmin) / (zmax - zmin)); tiers[Math.min(2, Math.floor(k * 3))] += Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]); }
+  m.tierMin = Math.min(...tiers) / inkLen;
+  const occ = (pr: Proj) => { const set = new Set<string>(); for (const e of run.edges) { const v = vis(e).map(pr); for (let j = 1; j < v.length; j++) for (let k = 0; k <= 4; k++) { const x = lerp(v[j - 1][0], v[j][0], k / 4), y = lerp(v[j - 1][1], v[j][1], k / 4); set.add(Math.floor(x / 16) + "," + Math.floor(y / 16)); } } return set; };
+  const o0 = occ(pr0), o1 = occ(pr1); let inter = 0; for (const c of o0) if (o1.has(c)) inter++;
+  m.parallax = 1 - inter / (o0.size + o1.size - inter);
+  // life: peak live agents, the busiest second of dead ends, and the longest stretch with no branch growing or closing
+  m.peakLive = run.quality.maxDots!;
+  const ev = run.events.slice().sort((a, b) => a - b); let mx = 0; for (let i = 0, j = 0; i < ev.length; i++) { while (ev[i] - ev[j] > 1) j++; mx = Math.max(mx, i - j + 1); }
+  m.eventsPerSec = mx;
+  // dead air: the longest stretch before the last reach in which no branch is growing and no tip is closing
+  // (test rings and the camera still move then; this measures lulls in the search itself)
+  const act = run.edges.filter((e) => !e.mini).map((e) => [e.t0, e.arr + (e.fate === "dead" && !e.kids.length ? DEAD_CLOSE : 0)]).sort((p, q) => p[0] - q[0]);
+  let cover = STEM_T0, air = 0; for (const [a0, b0] of act) { if (a0 >= run.tWin - FINAL_G) break; if (a0 > cover) air = Math.max(air, a0 - cover); cover = Math.max(cover, b0); }
+  m.deadAir = air;
+  // clarity: the winning path's length, how far it keeps from the centre line, its clearance from other ink, and crossings
+  const wp = run.wscr.pts, end = wp[wp.length - 1];
+  m.pathLen = run.wscr.len; m.endOff = Math.abs(end[0] - AX);
+  let off = 0; for (const q of wp) off += Math.abs(q[0] - AX); m.pathOff = off / wp.length;
+  const others = segs.filter((g) => !g.path);
+  const dist2seg = (p: number[], g: Seg) => { const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1], L2 = dx * dx + dy * dy || 1; const t = clamp01(((p[0] - g.a[0]) * dx + (p[1] - g.a[1]) * dy) / L2); return Math.hypot(p[0] - g.a[0] - t * dx, p[1] - g.a[1] - t * dy); };
+  const clr: number[] = []; for (let i = Math.floor(wp.length * 0.3); i < wp.length; i++) { let d = 1e9; for (const g of others) d = Math.min(d, dist2seg(wp[i], g)); clr.push(d); }
+  clr.sort((a, b) => a - b); m.pathClear = clr.length ? clr[Math.floor(clr.length / 2)] : 99;
+  const cross = (p1: number[], p2: number[], p3: number[], p4: number[]) => { const d = (a: number[], b: number[], c: number[]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return d(p1, p2, p3) * d(p1, p2, p4) < 0 && d(p3, p4, p1) * d(p3, p4, p2) < 0; };
+  let nc = 0; for (let i = 1; i < wp.length; i++) for (const g of others) if (cross(wp[i - 1], wp[i], g.a, g.b)) nc++;
+  m.crossings = nc;
+  // clutter: the knot measure, and the share of 8 px cells where three or more branches overlap away from any junction
+  m.knot = run.quality.knot!;
+  const nodes = new Set<string>(); for (const e of run.edges) { const v = pr1(vis(e)[0]); nodes.add(Math.floor(v[0] / 8) + "," + Math.floor(v[1] / 8)); }
+  const cell = new Map<string, Set<number>>(); for (const g of segs) for (let k = 0; k <= 3; k++) { const key = Math.floor(lerp(g.a[0], g.b[0], k / 3) / 8) + "," + Math.floor(lerp(g.a[1], g.b[1], k / 3) / 8); if (!cell.has(key)) cell.set(key, new Set()); cell.get(key)!.add(g.id); }
+  let dense = 0; for (const [key, v] of cell) if (v.size >= 3 && !nodes.has(key)) dense++; m.overlap = dense / Math.max(1, cell.size);
+  // the ending: how far the result travels (share of the slot's height) and its duration
+  m.returnRise = (end[1] - AY) / (H - MARGIN_B - AY); m.returnDur = run.dRet;
+  // budgets from sampled frames: primitives, ink and orange at the hold
+  let pmax = 0; for (let j = 1; j <= M_SAMPLES; j++) pmax = Math.max(pmax, sceneAt(run, run.tWin * j / M_SAMPLES, { w: W }).prims.length);
+  m.primsMax = pmax;
+  const hold = sceneAt(run, run.tStill, { w: W }).prims; let ink = 0, org = 0;
+  for (const p of hold) { let a = 0; if (p.k === "line") { let l = 0; for (let i = 1; i < p.pts.length; i++) l += Math.hypot(p.pts[i][0] - p.pts[i - 1][0], p.pts[i][1] - p.pts[i - 1][1]); a = l * p.w; } else if (p.k === "dot") a = Math.PI * p.r * p.r; else if (p.k === "ring") a = TAU * p.r * p.w; else continue; if (p.c === "accent") org += a * p.a; else ink += a * p.a; }
+  m.ink = ink / (W * H); m.orange = org / (W * H);
+  // rev 2b: capSide. Dead-end caps are where the fine detail is (a long bare rib carries one, a worked branch many).
+  // The hold's caps are counted left and right of the first fork on screen; capSide is the lighter side over the
+  // heavier. Long bare ribs on one side with all the fine growth on the other score low, though the ink centroid
+  // (balX) may still sit centred. Banded for Fan only.
+  { const forkX = pr1(run.edges[0].pts[run.edges[0].pts.length - 1])[0]; let lft = 0, rgt = 0;
+    for (const p of hold) if (p.k === "ring" && p.fill === "bg" && p.r < 4) { if (p.x < forkX) lft++; else rgt++; }
+    m.capSide = Math.min(lft, rgt) / Math.max(1, Math.max(lft, rgt)); }
+  return m;
+}
+
+/** Acceptance bands: [floor, ceiling] per measure, with form overrides (Form.bands). A run outside any band is never
+    returned by planRun: no sparse, lopsided, flat or quiet run, and no thicket, knot or storm. */
+export const BANDS: Record<string, [number, number]> = {
+  // composition: fills the slot, hangs balanced under your agent, ink not piled at the top or the bottom
+  fill: [0.86, 1.01], fillMin: [0.6, 1.01], balX: [0, 0.3], balY: [0.3, 0.68],
+  // structure: enough branches and at least four visible scales of the motif (floor), not a thicket (ceiling)
+  branches: [80, 150], scales: [4, 8],
+  // depth: the hold spans real depth and uses near, middle and far; the camera move changes the silhouette
+  zRange: [0.45, 1.3], tierMin: [0.04, 1], parallax: [0.3, 0.97],
+  // life: enough agents to read as a team, no long lull, not a storm of closings
+  peakLive: [8, 26], eventsPerSec: [4, 16], deadAir: [0, 0.9],
+  // clarity: a long winning path, off the centre line, clear of other ink, crossing little
+  pathLen: [300, 1e9], endOff: [40, 1e9], pathOff: [25, 1e9], pathClear: [4, 1e9], crossings: [0, 4],
+  // clutter and budgets
+  knot: [0, 4.5], overlap: [0, 0.06], returnRise: [0.45, 1.01], primsMax: [0, 520], ink: [0, 0.0085], orange: [0, 0.0045],
+};
+export function bandsFor(F: Form): Record<string, [number, number]> { return Object.assign({}, BANDS, F.bands || {}); }
+export function outOfBand(m: Measures, F: Form): string[] { const b = bandsFor(F), out: string[] = []; for (const k in b) if (m[k] !== undefined && (m[k] < b[k][0] || m[k] > b[k][1])) out.push(k); return out; }
+
 /** Deterministic. Tries the seed's own attempt first, then deterministic re-rolls of the same seed; run.attempt tells
     which passed (0 = first time). Falls back to a curated seed of the same form; null only if that fails too. */
-export const MAX_ATTEMPTS = 24;
-export function planRun(fi: number, seed: number, opts?: { phone?: boolean }): Run | null {
-  for (let a = 0; a < MAX_ATTEMPTS; a++) { const r = tryBuild(fi, seed, a, opts); if (!("fail" in r) && r.quality.pass) return r; }
+export const MAX_ATTEMPTS = 40;
+export function planRun(fi: number, seed: number, opts?: { phone?: boolean }, from = 0): Run | null {
+  for (let a = from; a < MAX_ATTEMPTS; a++) {
+    const r = tryBuild(fi, seed, a, opts);
+    if ("fail" in r || !r.quality.pass) continue;
+    r.m = measureRun(r); r.outOfBand = outOfBand(r.m, FORMS[fi]);
+    if (!r.outOfBand.length) return r;
+  }
   // never leave the slot empty: fall back to a curated seed of the same form
   const c = CURATED[fi]; if (c && c.indexOf(seed) < 0) return planRun(fi, c[Math.abs(seed | 0) % c.length], opts);
   return null;
@@ -501,16 +608,32 @@ function guideLines(run: Run, t: number, pr: Proj, items: { z: number; p: Prim }
 }
 
 // ------------------------------------------------------------------ curated seeds (pass every check; each looked at)
-export const CURATED: number[][] = [
-  [2, 3, 6, 7, 8, 10, 11, 13, 14, 16, 17, 18], // Umbel
-  [1, 2, 4, 5, 7, 8, 9, 10, 13, 14, 16, 17], // Lattice
-  [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 16], // Fan
-  [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 15], // Fountain
-  [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14], // Bloom
-  [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14], // Delta
+export const CURATED: number[][] = [ // rev 2: re-curated under the bands; pairwise silhouette IoU < 0.42 at the hold
+  [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 18], // Umbel
+  [3, 4, 5, 6, 9, 10, 11, 13, 14, 15, 19, 20], // Lattice
+  [1, 3, 9, 10, 12, 13, 16, 20, 21, 23, 27, 29], // Fan (rev 2b: runs bare on one side replaced)
+  [1, 2, 3, 4, 5, 7, 8, 10, 13, 15, 18, 19], // Fountain
+  [1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 13, 14], // Bloom
+  [1, 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, 16], // Delta
 ];
 
-/** The still the build draws into the page and reduced motion keeps: Fountain, curated seed 4, at its hold (of the twelve,
-    the most balanced under the heading: an even canopy, and a path of four arches that ends low on the right, towards
-    the statements; reviews/shots/fractal/still-candidates-fountain.png). */
-export const STILL_RUN = { form: 3, seed: 4 } as const;
+/** The still the build draws into the page and reduced motion keeps: the art director's pick (STILL_PICK in scene.js,
+    form 6 there), Delta, curated seed 4, at its hold. Delta is form 5 in this list of six. */
+/** For each curated seed, the attempt planRun's full search accepts it at (tests/web/lab-scene.test.ts proves every
+    entry). Every attempt before it fails, so starting there returns the identical run after planning once: the full
+    search costs up to about 120 ms for some seeds, which a visitor should not pay for. */
+export const CURATED_ATTEMPT: number[][] = [
+  [17, 1, 11, 0, 13, 0, 4, 4, 0, 15, 16, 10], // Umbel
+  [2, 19, 8, 19, 20, 1, 6, 13, 13, 0, 9, 0], // Lattice
+  [8, 2, 0, 0, 2, 7, 39, 0, 11, 7, 1, 1], // Fan
+  [13, 0, 13, 4, 11, 1, 29, 10, 5, 10, 31, 0], // Fountain
+  [5, 0, 3, 0, 10, 0, 1, 0, 3, 11, 0, 1], // Bloom
+  [1, 4, 0, 4, 7, 2, 1, 5, 3, 3, 0, 0], // Delta
+];
+/** What the site plans: a curated seed starts at its known attempt; any other seed searches from the first. */
+export function planCurated(fi: number, seed: number): Run | null {
+  const i = CURATED[fi].indexOf(seed);
+  return planRun(fi, seed, undefined, i >= 0 ? CURATED_ATTEMPT[fi][i] : 0);
+}
+
+export const STILL_RUN = { form: 5, seed: 4 } as const;

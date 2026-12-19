@@ -3,22 +3,14 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { AX, AY, CURATED, FORMS, H, STILL_RUN, W, planRun, sceneAt, type Prim, type Run } from "../../apps/web/src/home/lab/scene.ts";
+import { AX, AY, BANDS, CURATED, CURATED_ATTEMPT, FORMS, H, STILL_RUN, W, bandsFor, measureRun, outOfBand, planCurated, planRun, sceneAt, type Prim, type Run } from "../../apps/web/src/home/lab/scene.ts";
 
 // The lab figure (apps/web/src/home/lab/) is a port of the art director's discovery figure,
 // reviews/figure-spec/fractal/scene.js, whose QA (qa.mjs) these tests carry over: over 30 seeds per form and every
 // curated seed, the run is deterministic, stays in frame, keeps its timing and its three-agent ending, staggers its
-// dead ends, and shows orange only as agents until the answer returns, then as one path. The site keeps six of the
-// prototype's seven forms; each keeps its number in the prototype's list (Form.id), which seeds its randomness.
-
-test("six forms, each with twelve curated seeds, seeded by its number in the prototype's list", () => {
-  assert.deepEqual(FORMS.map((f) => f.name), ["Umbel", "Lattice", "Fan", "Fountain", "Bloom", "Delta"]);
-  assert.deepEqual(FORMS.map((f) => f.id), [0, 1, 2, 3, 5, 6]);
-  assert.equal(CURATED.length, FORMS.length);
-  for (const seeds of CURATED) assert.equal(new Set(seeds).size, 12);
-  // Each curated seed plans as itself (a deterministic re-roll of the same seed may be needed), never by falling back.
-  for (let fi = 0; fi < FORMS.length; fi++) for (const seed of CURATED[fi]) assert.equal(planned.get(`${fi}:${seed}`)!.seed, seed, `${FORMS[fi].name} ${seed}`);
-});
+// dead ends, and shows orange only as agents until the answer returns, then as one path. Rev 2 adds acceptance bands:
+// every run planRun returns, and so every curated run the site can play, is inside its form's bands. The site keeps six
+// of the prototype's seven forms; each keeps its number in the prototype's list (Form.id), which seeds its randomness.
 
 const SEEDS = 30;
 const round = (_k: string, v: unknown) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v);
@@ -35,6 +27,58 @@ for (let fi = 0; fi < FORMS.length; fi++) {
   }
 }
 const times = (run: Run, n = 16) => Array.from({ length: n + 1 }, (_, j) => (run.runLen * j) / n).concat([run.tStill, run.tWin, run.tArr + 0.01]);
+
+test("six forms, each with twelve curated seeds, seeded by its number in the prototype's list", () => {
+  assert.deepEqual(FORMS.map((f) => f.name), ["Umbel", "Lattice", "Fan", "Fountain", "Bloom", "Delta"]);
+  assert.deepEqual(FORMS.map((f) => f.id), [0, 1, 2, 3, 5, 6]);
+  assert.equal(CURATED.length, FORMS.length);
+  for (const seeds of CURATED) assert.equal(new Set(seeds).size, 12);
+  // Each curated seed plans as itself (a deterministic re-roll of the same seed may be needed), never by falling back.
+  for (let fi = 0; fi < FORMS.length; fi++) for (const seed of CURATED[fi]) assert.equal(planned.get(`${fi}:${seed}`)!.seed, seed, `${FORMS[fi].name} ${seed}`);
+});
+
+test("every curated run the site can play is inside its form's bands", () => {
+  for (let fi = 0; fi < FORMS.length; fi++) for (const seed of CURATED[fi]) {
+    const run = planned.get(`${fi}:${seed}`)!;
+    assert.deepEqual(run.outOfBand, [], `${FORMS[fi].name} ${seed}`);
+    assert.deepEqual(outOfBand(measureRun(run), FORMS[fi]), [], `${FORMS[fi].name} ${seed} re-measured`);
+  }
+});
+
+test("the site plans a curated seed once, from its known attempt, and gets the full search's run", () => {
+  for (let fi = 0; fi < FORMS.length; fi++) CURATED[fi].forEach((seed, i) => {
+    const full = planned.get(`${fi}:${seed}`)!, quick = planCurated(fi, seed)!;
+    assert.equal(full.attempt, CURATED_ATTEMPT[fi][i], `${FORMS[fi].name} ${seed} is accepted at attempt ${full.attempt}`);
+    assert.equal(quick.attempt, full.attempt);
+    for (const t of [full.tWin * 0.5, full.tStill]) assert.equal(hash(sceneAt(quick, t).prims), hash(sceneAt(full, t).prims), `${FORMS[fi].name} ${seed} at ${t}`);
+  });
+});
+
+test("the bands reject a run too sparse and a run too dense", () => {
+  const fan = FORMS.findIndex((f) => f.name === "Fan"), run = planned.get(`${fan}:${CURATED[fan][0]}`)!, m = run.m!;
+  assert.deepEqual(outOfBand(m, FORMS[fan]), []);
+  const sparse = { ...m, branches: 40, scales: 2, fill: 0.7 };
+  assert.deepEqual(outOfBand(sparse, FORMS[fan]).sort(), ["branches", "fill", "scales"]);
+  const dense = { ...m, branches: 190, knot: 7.5, overlap: 0.09, primsMax: 600 };
+  assert.deepEqual(outOfBand(dense, FORMS[fan]).sort(), ["branches", "knot", "overlap", "primsMax"]);
+  // Rev 2b: a Fan run whose fine growth all sits on one side of the first fork (capSide under 0.3) is rejected; the
+  // measure is banded for Fan only (Lattice's square galleries are lopsided by design).
+  assert.deepEqual(outOfBand({ ...m, capSide: 0.12 }, FORMS[fan]), ["capSide"]);
+  const lattice = FORMS.findIndex((f) => f.name === "Lattice"), lm = planned.get(`${lattice}:${CURATED[lattice][0]}`)!.m!;
+  assert.deepEqual(outOfBand({ ...lm, capSide: 0.12 }, FORMS[lattice]), []);
+  // Form overrides replace the default band: Fan's knot ceiling is 5.5, the default 4.5.
+  assert.deepEqual(bandsFor(FORMS[fan]).knot, [0, 5.5]); assert.deepEqual(BANDS.knot, [0, 4.5]);
+});
+
+test("each form's twelve holds are distinct (silhouette IoU under 0.42 on a 16 px grid)", () => {
+  // tools/curate.mjs's check, on the hold's lines.
+  const grid = (run: Run) => { const set = new Set<string>(); for (const p of sceneAt(run, run.tStill, { w: 560 }).prims) if (p.k === "line") for (let i = 1; i < p.pts.length; i++) for (let k = 0; k <= 3; k++) { const x = p.pts[i - 1][0] + (p.pts[i][0] - p.pts[i - 1][0]) * k / 3, y = p.pts[i - 1][1] + (p.pts[i][1] - p.pts[i - 1][1]) * k / 3; set.add(Math.floor(x / 16) + "," + Math.floor(y / 16)); } return set; };
+  const iou = (a: Set<string>, b: Set<string>) => { let i = 0; for (const c of a) if (b.has(c)) i++; return i / (a.size + b.size - i); };
+  for (let fi = 0; fi < FORMS.length; fi++) {
+    const grids = CURATED[fi].map((seed) => grid(planned.get(`${fi}:${seed}`)!));
+    for (let i = 0; i < grids.length; i++) for (let j = 0; j < i; j++) assert.ok(iou(grids[i], grids[j]) < 0.42, `${FORMS[fi].name} ${CURATED[fi][i]} and ${CURATED[fi][j]}`);
+  }
+});
 
 test("every form plans every seed; the same form, seed and time draw the same picture", () => {
   assert.equal(runs.length, FORMS.reduce((n, _, fi) => n + new Set([...Array.from({ length: SEEDS }, (_, i) => i + 1), ...CURATED[fi]]).size, 0));
@@ -97,15 +141,20 @@ test("orange is only agents (dots and rings) until the answer returns, then one 
 });
 
 test("the still is the hold of one fixed run, and the page draws exactly that", () => {
-  assert.deepEqual(STILL_RUN, { form: 3, seed: 4 });
-  const run = planned.get("3:4")!;
-  assert.equal(run.name, "Fountain");
-  assert.ok(CURATED[3].includes(4), "a curated seed");
+  assert.deepEqual(STILL_RUN, { form: 5, seed: 4 });
+  const run = planned.get("5:4")!;
+  assert.equal(run.name, "Delta");
+  assert.equal(FORMS[5].id, 6, "the prototype's STILL_PICK, form 6");
+  assert.ok(CURATED[5].includes(4), "a curated seed");
   assert.ok(run.tStill > run.tArr && run.tStill < run.tClear, "the still is in the hold");
-  const still = sceneAt(run, run.tStill, { w: 560 });
-  assert.equal(still.prims.filter((p) => p.k === "line" && p.c === "accent").length, 1, "the orange path is complete");
+  const still = sceneAt(run, run.tStill, { w: 560 }).prims;
+  assert.equal(still.filter((p) => p.k === "line" && p.c === "accent").length, 1, "the orange path is complete");
+  // what the journeys' static-frame check expects of the inline still
+  assert.ok(still.filter((p) => p.k === "line" && p.c === "text" && p.a > 0.003).length >= 30, "at least 30 grey lines");
+  assert.ok(still.filter((p) => p.k === "ring" && p.c === "text" && p.fill === "bg").length >= 5 + 1, "at least 5 dead-end caps, besides your agent's ring");
+  assert.equal(still.filter((p) => p.k === "text" && p.str === "agent").length, 1);
   const figure = readFileSync(new URL("../../apps/web/src/home/LabFigure.tsx", import.meta.url), "utf8");
-  assert.match(figure, /planRun\(STILL_RUN\.form, STILL_RUN\.seed\)/);
+  assert.match(figure, /planCurated\(STILL_RUN\.form, STILL_RUN\.seed\)/);
   assert.match(figure, /sceneAt\(still, still\.tStill, \{ w: W \}\)\.prims\.map\(svgPrim\)/, "the inline SVG is that scene");
   assert.match(figure, /t: run\.tStill/, "the live clock starts from the still");
 });
@@ -124,22 +173,20 @@ test("under 400 px wide: no label, no miniature flourishes, thicker strokes", ()
 // Parity with the art director's prototype, which is git-ignored: it is only there on a machine that has it.
 const SOURCE = new URL("../../reviews/figure-spec/fractal/scene.js", import.meta.url);
 const hasSource = existsSync(SOURCE);
-test(hasSource ? "parity: for the six kept forms the port draws what reviews/figure-spec/fractal/scene.js draws (with the one documented fix)"
+test(hasSource ? "parity: for the six kept forms and every curated seed the port plans and draws what reviews/figure-spec/fractal/scene.js does"
   : "SKIPPED PARITY: reviews/figure-spec/fractal/scene.js is not in this checkout, so the port is not compared with the prototype", { skip: !hasSource }, () => {
-  // The one change from scene.js: a cooling branch's grey copy is drawn in front of its live copy (z - 1e-6, not + 1e-6).
-  const src = readFileSync(SOURCE, "utf8");
-  assert.equal(src.split("z: z + 1e-6").length, 2, "scene.js still has the line the port changes");
   const sandbox = { module: { exports: {} as Record<string, unknown> } };
-  runInNewContext(src.replace("z: z + 1e-6", "z: z - 1e-6"), sandbox);
-  const J = sandbox.module.exports as { FORMS: { name: string }[]; CURATED: number[][]; planRun: (f: number, s: number) => Run; sceneAt: (r: Run, t: number, v: { w: number }) => unknown };
-  // The six kept forms only (the prototype also has Coral), each by its number in the prototype's list.
+  runInNewContext(readFileSync(SOURCE, "utf8"), sandbox);
+  const J = sandbox.module.exports as { FORMS: { name: string }[]; CURATED: number[][]; STILL_PICK: { form: number; seed: number }; planRun: (f: number, s: number) => Run; sceneAt: (r: Run, t: number, v: { w: number }) => unknown };
+  // The six kept forms only (the prototype keeps Coral, retired), each by its number in the prototype's list.
   for (let fi = 0; fi < FORMS.length; fi++) {
     assert.equal(J.FORMS[FORMS[fi].id].name, FORMS[fi].name);
     assert.equal(JSON.stringify(J.CURATED[FORMS[fi].id]), JSON.stringify(CURATED[fi]), `${FORMS[fi].name}'s curated seeds`); // arrays from another realm: compare by value
   }
-  for (let fi = 0; fi < FORMS.length; fi++) for (const seed of CURATED[fi].slice(0, 3)) {
-    const a = J.planRun(FORMS[fi].id, seed), b = planned.get(`${fi}:${seed}`)!;
-    assert.equal(a.runLen, b.runLen, `${FORMS[fi].name} ${seed} plans the same run`);
+  assert.equal(JSON.stringify(J.STILL_PICK), JSON.stringify({ form: FORMS[STILL_RUN.form].id, seed: STILL_RUN.seed }), "the same still");
+  for (let fi = 0; fi < FORMS.length; fi++) for (const seed of CURATED[fi]) {
+    const a = J.planRun(FORMS[fi].id, seed), b = planCurated(fi, seed)!;
+    assert.equal(a.attempt, b.attempt, `${FORMS[fi].name} ${seed} accepted at the same attempt`);
     for (const t of [a.phases[1] * 0.5, a.tWin - 0.6, a.tStill]) for (const w of [560, 320]) {
       assert.equal(JSON.stringify(J.sceneAt(a, t, { w })), JSON.stringify(sceneAt(b, t, { w })), `${FORMS[fi].name} ${seed} at ${t}, ${w} px`);
     }

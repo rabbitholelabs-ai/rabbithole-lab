@@ -207,10 +207,15 @@
   display: block;
 }
 
+/* The figure's box is 560 x 600, but the drawing hangs from your agent at the top and every form leaves some room at the
+   bottom (Delta, a wide plain, the most: its ink ends about 115 px above the box's foot at 1440). The box's foot is
+   pulled up by 9 % of its width so the statements centre on the drawing, not on empty space; forms that do reach the
+   foot draw a few px into the section's padding, which nothing clips. */
 .lab-figure {
   grid-area: fig;
   width: min(100%, 320px);
   margin-inline: auto;
+  margin-bottom: calc(min(100%, 320px) * -0.09);
 }
 
 /* The three statements as one mechanism: a hairline runs down their left, one small dot at each. While the figure
@@ -535,6 +540,7 @@
 
   .lab-figure {
     width: min(100%, 440px);
+    margin-bottom: calc(min(100%, 440px) * -0.09);
   }
 
   .lab-you-label {
@@ -582,5 +588,6 @@
     align-self: center;
     width: 100%;
     margin-inline: 0;
+    margin-bottom: -9%;
   }
 }
