@@ -300,17 +300,23 @@
   visibility: hidden;
 }
 
-.lab-still * {
-  vector-effect: non-scaling-stroke;
-}
-
+/* The still's strokes scale with the figure, as the canvas's do (lab/render.ts): each line is a casing in the page
+   colour (butt ends) under the line itself (round ends); every join is round. */
 .lf-fn {
   fill: none;
 }
 
-.lab-still path,
-.lab-still line {
+.lab-still path {
   fill: none;
+  stroke-linejoin: round;
+}
+
+.lf-knock {
+  stroke-linecap: butt;
+}
+
+.lf-line {
+  stroke-linecap: round;
 }
 
 .lf-ft {
@@ -325,6 +331,14 @@
   fill: var(--accent);
 }
 
+.lf-fm {
+  fill: var(--muted);
+}
+
+.lf-f1 {
+  fill: var(--line-1);
+}
+
 .lf-st {
   stroke: var(--text);
 }
@@ -337,9 +351,12 @@
   stroke: var(--accent);
 }
 
-.lf-round {
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.lf-sm {
+  stroke: var(--muted);
+}
+
+.lf-s1 {
+  stroke: var(--line-1);
 }
 
 /* The figure's one label. On a phone the figure is too small to carry it; the dot and its ring still say "agent". */
