@@ -89,6 +89,21 @@
   text-overflow: ellipsis;
 }
 
+/* The goal box takes no ring and no bright border when it holds the caret: the orange line that slips out beneath it
+   (motion/Burrow.tsx) is its focus mark. Its own bottom edge warms to the accent as well, so there is a mark to see
+   before any script runs and wherever the hero's ground is not drawing. */
+.ask-box:hover,
+.ask-box:focus,
+.ask-box:focus-visible {
+  outline: none;
+  border-color: var(--line-4);
+}
+
+.ask-box:focus,
+.ask-box:focus-visible {
+  border-bottom-color: color-mix(in srgb, var(--accent) 70%, var(--line-4));
+}
+
 /* A drawn caret at the start of the empty box, where typing will start: shown while the box is empty and not focused
    (the placeholder is a single space, so :placeholder-shown says "empty"), hidden once the real caret takes over or
    there is text. It blinks with a hard on and off, about once a second, while the hero's ground is live; it is steady
