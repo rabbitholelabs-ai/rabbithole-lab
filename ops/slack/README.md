@@ -19,6 +19,16 @@ To add a channel, add it to `workspace.json` and re-run.
 
 Create it once at https://api.slack.com/apps (Create New App, From a manifest) with `app-manifest.yaml`, install it to the workspace, and copy the Bot User OAuth Token from OAuth & Permissions.
 
+## Status at the end of 2026-12-18
+
+From a review the founder passed on. This file is setup instructions, not a reliable inventory of what is live; check Slack itself. Other details were not fully tested.
+
+- **Published workflows (five in the directory):** Welcome, Bug report, Experiment request, Funding tracker, Friday wins. Experiment request sends approvals only to the founder; approvals to team leads are still planned.
+- **Not in the directory, so not built or not published:** the GitHub-reaction issue workflow, Decision log, Incident, and the finance workflows (spend request, renewals).
+- **Funding:** the rolling 14-day view and the Monday reminder are not built. The "Funding tracker: state" section below is accurate.
+- **Settings:** at the last check, posting in `#announcements` was not restricted (on Pro it can only be restricted in `#general`). `@here` is limited to admins, as `@channel` and `@everyone` are.
+- **What `apply.mjs` does and does not do:** it leaves privacy and archive mismatches alone and only warns. It leaves an existing canvas alone, so a changed canvas in `workspace.json` does not reach Slack. A dry run stops at "created" for a new channel and does not show the topic, pin or canvas steps that a real run would then do. It can update a pinned post the bot made.
+
 ## By hand, once
 
 Slack only lets a person do these.
@@ -91,7 +101,7 @@ Intended, not done. Noted by the founder on 2026-12-18.
   5. Launch readiness: a checklist in `#growth-launch` with owner, date, materials, release link, rollback plan and success metric.
   6. Join and leave checklist: assigned access and handoff tasks for an owner to review. It complements Welcome and grants or removes nothing automatically.
   7. Actionable alerts: route CI, deploy and cost alerts with an owner and a runbook; review the feed drafts first and remove duplicate noise.
-- **Experiment request: more approvers.** Edit and republish the workflow so the approval message also goes to the product team lead and the core engineering team lead, as well as the founder. As of this note the draft sends approvals only to the founder and has not been published. Waits on the leads being named.
+- **Experiment request: more approvers.** Edit and republish the workflow so the approval message also goes to the product team lead and the core engineering team lead, as well as the founder. The workflow is now published and sends approvals only to the founder. Waits on the leads being named.
 
 ## Feeds that need code
 
