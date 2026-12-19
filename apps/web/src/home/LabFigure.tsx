@@ -1,18 +1,18 @@
 // The lab figure: from your agent a search grows; most branches end, one finds the answer and it returns to your agent
 // (lab/scene.ts draws it; reviews/figure-spec/fractal is its spec). The build draws one fixed run's hold (STILL_RUN:
-// Fountain, one of its curated seeds, at run.tStill) as inline SVG, so the figure is whole before any script runs; reduced motion
+// Delta, curated seed 4, at run.tStill) as inline SVG, so the figure is whole before any script runs; reduced motion
 // keeps that still. On the client a canvas draws the same primitives at the figure's real size and takes the still's
 // place. With motion allowed it plays on from the still's moment, then a new form after each clear: the six forms
 // come in a shuffled order, never the same twice running, each with a curated seed that changes from visit to visit;
-// the next run is planned while the current one plays. It runs only while on screen and the tab is in front, and
-// resumes where it stopped. `onBeat` reports which statement the run is acting out (explore, narrow, return); null
+// the next run is planned while the current one plays, once, from its known accepted attempt (planCurated). It runs
+// only while on screen and the tab is in front, and resumes where it stopped. `onBeat` reports which statement the run is acting out (explore, narrow, return); null
 // under reduced motion. Nothing a visitor can reach shows a control, a form name, a seed or a timer: the review hooks
 // (`window.__lab`, the `data-form` attribute) exist in development builds only.
 import { useEffect, useRef, useState } from "react";
 import { every, rgb } from "../motion/Drift";
 import { useAwake, useInView, usePrefersReducedMotion } from "../lib/hooks";
 import { drawPrims, type Palette } from "./lab/render";
-import { CURATED, FORMS, H, STILL_RUN, W, planRun, sceneAt, type Prim, type Run } from "./lab/scene";
+import { CURATED, FORMS, H, STILL_RUN, W, planCurated, sceneAt, type Prim, type Run } from "./lab/scene";
 
 type Beat = 0 | 1 | 2 | null;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -21,7 +21,7 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 let stillRun: Run | null = null;
 /** The fixed run the still is drawn from, planned once (on the server at build time, and once in the browser). */
 function theStillRun(): Run {
-  return (stillRun ??= planRun(STILL_RUN.form, STILL_RUN.seed) as Run);
+  return (stillRun ??= planCurated(STILL_RUN.form, STILL_RUN.seed) as Run);
 }
 
 /** The next form from a shuffled bag of all six, never the one just shown. */
@@ -96,7 +96,7 @@ export function LabFigure({ label, onBeat }: { label: string; onBeat?: (beat: Be
     const planNext = () => {
       if (st.next || !st.pick) return;
       const fi = st.pick(st.run.form);
-      st.next = planRun(fi, seedFor(fi));
+      st.next = planCurated(fi, seedFor(fi));
     };
     const advance = () => {
       if (!st.pick) { st.visit = visitNumber(); st.pick = makeBag(Math.random); }
@@ -117,7 +117,7 @@ export function LabFigure({ label, onBeat }: { label: string; onBeat?: (beat: Be
     // Development only (stripped from the build): reviews hold a chosen form, seed and moment to capture it.
     if (import.meta.env.DEV) {
       (window as unknown as { __lab?: object }).__lab = {
-        set(form: number, seed: number) { const run = planRun(form, seed); if (run) { st.run = run; st.t = 0; st.next = null; setFormName(run.name); draw(); } return run; },
+        set(form: number, seed: number) { const run = planCurated(form, seed); if (run) { st.run = run; st.t = 0; st.next = null; setFormName(run.name); draw(); } return run; },
         seek(t: number) { st.frozen = true; st.t = t; draw(); return st.run; },
         play() { st.frozen = false; },
         get run() { return st.run; },

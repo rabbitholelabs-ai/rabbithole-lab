@@ -1,6 +1,6 @@
 // The lab figure, part one: constants, small maths, the growth curves, the six forms, and how a branch's 3D path
-// and its children's directions are made. A line-for-line port of the art director's scene module
-// (reviews/figure-spec/fractal/scene.js, lines 19-194): same constants, formulas, seeded randomness and order of
+// and its children's directions are made. A line-for-line port of the art director's scene module, rev 2
+// (reviews/figure-spec/fractal/scene.js, lines 19-201): same constants, formulas, seeded randomness and order of
 // operations, so the same form, seed and time give the same primitives. Pure: no DOM, no globals, no clock.
 
 // ------------------------------------------------------------------ frame and timing constants
@@ -91,46 +91,54 @@ export type Form = {
   motif: Motif[]; first?: Motif[] | "sphere"; grow: GrowName; growShare: number; stagger: "together" | "sweep" | "order"; staggerStep: number;
   dead: { flourish: number; miniMotif?: Motif[]; stopLo: number; stopHi: number; peter?: boolean }; tempo: number;
   cam: { el: number[]; az: number[]; dist: number[] }; branches: number[]; knotMax?: number; backMax?: number; noClimbCheck?: boolean;
+  /** Acceptance bands that differ from the defaults (scene.ts BANDS), [floor, ceiling]. */
+  bands?: Record<string, [number, number]>;
 };
 
-const FAN_TILT = rad(34); // the fan's plane leans towards the viewer
+const FAN_TILT = rad(12); // the fan's plane leans towards the viewer
 const FAN_DOWN: V3 = [0, Math.cos(FAN_TILT), Math.sin(FAN_TILT)], FAN_N: V3 = [0, -Math.sin(FAN_TILT), Math.cos(FAN_TILT)];
 // cam: elevation (deg above horizontal, from -> to), azimuth sweep (deg, from -> to), distance factor (from -> to)
 export const FORMS: Form[] = [
   { id: 0, name: "Umbel", character: "reach, then every spoke opens at once like an umbrella; burst, hold, burst",
     K: 6, sched: [1, 3, 4, 5, 4, 3], stemDir: DOWN, stemShape: "bend", stem: 1.3, L0: 2.0, roll: 36, shape: "line",
-    motif: ringM(5, 40, 0.6), grow: "burst", growShare: 0.42, stagger: "together", staggerStep: 0,
-    dead: { flourish: 0.22, miniMotif: ringM(4, 46, 0.34), stopLo: 0.5, stopHi: 0.85 }, tempo: 1.05,
-    cam: { el: [40, 52], az: [-28, 24], dist: [1.0, 1.0] }, branches: [60, 200], knotMax: 6.5 },
+    motif: ringM(5, 40, 0.6), grow: "burst", growShare: 0.68, stagger: "together", staggerStep: 0,
+    dead: { flourish: 0.15, miniMotif: ringM(4, 46, 0.3), stopLo: 0.5, stopHi: 0.85 }, tempo: 1.05,
+    cam: { el: [40, 52], az: [-28, 24], dist: [1.0, 1.0] }, branches: [60, 200], knotMax: 6.5,
+    bands: { branches: [90, 170], knot: [0, 6.5], eventsPerSec: [4, 21] } },
   { id: 1, name: "Lattice", character: "tunnels in straight runs and turns square corners, at an even mechanical pace",
-    K: 7, sched: [1, 2, 4, 6, 5, 4, 3], stemDir: DOWN, stem: 1.2, L0: 1.7, roll: 90, shape: "line", maxTurn: 125, axes: true,
-    motif: [M(0, 0, 0.74, 0.6), M(90, 0, 0.74), M(90, 180, 0.74)], grow: "steady", growShare: 1.0, stagger: "together", staggerStep: 0,
-    dead: { flourish: 0, stopLo: 0.35, stopHi: 0.8 }, tempo: 0.95,
-    cam: { el: [32, 40], az: [30, 95], dist: [1.0, 0.92] }, branches: [40, 160] },
+    K: 7, sched: [1, 2, 4, 6, 6, 4, 3], stemDir: DOWN, stem: 1.2, L0: 1.7, roll: 90, shape: "line", maxTurn: 125, axes: true,
+    motif: [M(0, 0, 0.76, 0.6), M(90, 0, 0.76), M(90, 180, 0.76)], grow: "steady", growShare: 1.0, stagger: "together", staggerStep: 0,
+    dead: { flourish: 0.45, miniMotif: [M(90, 0, 0.26), M(90, 180, 0.26)], stopLo: 0.35, stopHi: 0.8 }, tempo: 0.95,
+    cam: { el: [32, 40], az: [30, 95], dist: [1.0, 0.92] }, branches: [40, 160],
+    bands: { branches: [80, 140] } },
   { id: 2, name: "Fan", character: "ribs unfold one after another in a sweep, like a hand fan opening, on a plane turning into view",
     K: 7, sched: [1, 2, 4, 6, 6, 4, 3], stemDir: FAN_DOWN, stem: 0.9, L0: 1.7, roll: 0, shape: "line", planar: FAN_N,
     motif: [M(-26, 0, 0.66), M(0, 0, 0.7, 0.6), M(26, 0, 0.66)], first: [M(-66, 0, 1), M(-44, 0, 1), M(-22, 0, 1), M(0, 0, 1, 0.6), M(22, 0, 1), M(44, 0, 1), M(66, 0, 1)],
     grow: "smooth", growShare: 0.8, stagger: "sweep", staggerStep: 0.16,
     dead: { flourish: 0.35, miniMotif: [M(-30, 0, 0.36), M(0, 0, 0.36), M(30, 0, 0.36)], stopLo: 0.4, stopHi: 0.8 }, tempo: 1.0,
-    cam: { el: [24, 32], az: [36, 6], dist: [1.0, 1.0] }, branches: [50, 200], knotMax: 5.5 },
+    cam: { el: [20, 28], az: [58, 26], dist: [1.0, 0.94] }, branches: [50, 200], knotMax: 5.5,
+    bands: { knot: [0, 5.5], capSide: [0.3, 1.01] } },
   { id: 3, name: "Fountain", character: "launches out and falls in arches, hanging at the top; each landing launches the next",
     K: 6, sched: [1, 3, 4, 5, 4, 3], stemDir: null, stem: 1.6, L0: 1.9, roll: 60, shape: "arch",
-    motif: [M(0, 0, 0.7, 0.6), M(0, -58, 0.66), M(0, 58, 0.66)], grow: "ballistic", growShare: 0.95, stagger: "order", staggerStep: 0.07,
-    dead: { flourish: 0, stopLo: 0.45, stopHi: 0.75 }, tempo: 1.08,
-    cam: { el: [16, 28], az: [-18, 12], dist: [1.0, 0.95] }, branches: [25, 90], backMax: 0.32, maxTurn: 120, noClimbCheck: true },
+    motif: [M(0, 0, 0.7, 0.6), M(0, -66, 0.66), M(0, 66, 0.66)], grow: "ballistic", growShare: 0.95, stagger: "order", staggerStep: 0.07,
+    dead: { flourish: 0.5, miniMotif: [M(0, -40, 0.4), M(0, 40, 0.4)], stopLo: 0.45, stopHi: 0.75 }, tempo: 1.08,
+    cam: { el: [12, 26], az: [-30, 22], dist: [1.05, 0.92] }, branches: [25, 110], backMax: 0.32, maxTurn: 120, noClimbCheck: true,
+    bands: { branches: [55, 100], knot: [0, 5.5] } },
   { id: 5, name: "Bloom", character: "one long stem, then a burst in every direction at once, then bursts of bursts",
     K: 5, sched: [1, 7, 7, 5, 3], stemDir: DOWN, stemShape: "bend", stem: 2.4, L0: 1.9, roll: 60, shape: "line",
-    first: "sphere", motif: ringM(3, 36, 0.52), grow: "burst", growShare: 0.5, stagger: "together", staggerStep: 0,
+    first: "sphere", motif: ringM(3, 36, 0.52), grow: "burst", growShare: 0.72, stagger: "together", staggerStep: 0,
     dead: { flourish: 0.35, miniMotif: ringM(3, 40, 0.34), stopLo: 0.55, stopHi: 0.9 }, tempo: 1.18,
-    cam: { el: [14, 34], az: [-30, 10], dist: [1.0, 1.0] }, branches: [50, 200], knotMax: 6.5 },
+    cam: { el: [14, 34], az: [-30, 10], dist: [1.0, 1.0] }, branches: [50, 200], knotMax: 6.5,
+    bands: { knot: [0, 6.5], eventsPerSec: [4, 17] } },
   { id: 6, name: "Delta", character: "flows like water down a tilted plain: one channel that keeps splitting and spreading, its speed surging",
-    K: 7, sched: [1, 3, 4, 6, 5, 4, 3], stemDir: null, stem: 1.9, L0: 1.6, roll: 0, shape: "meander", planar: "ground", minK: 0.18,
-    first: [M(-34, 0, 1), M(2, 0, 1, 0.6), M(36, 0, 1)], motif: [M(-26, 0, 0.84), M(25, 0, 0.84)],
+    K: 7, sched: [1, 3, 5, 6, 6, 4, 3], stemDir: null, stem: 1.9, L0: 1.6, roll: 0, shape: "meander", planar: "ground", minK: 0.18,
+    first: [M(-26, 0, 1), M(2, 0, 1, 0.6), M(27, 0, 1)], motif: [M(-21, 0, 0.8), M(20, 0, 0.8)],
     grow: "flow", growShare: 1.0, stagger: "order", staggerStep: 0.05,
-    dead: { flourish: 0, stopLo: 0.35, stopHi: 0.75, peter: true }, tempo: 1.0,
-    cam: { el: [42, 50], az: [-14, 10], dist: [1.05, 0.95] }, branches: [30, 140], noClimbCheck: true },
+    dead: { flourish: 0.55, miniMotif: [M(-34, 0, 0.32), M(30, 0, 0.3)], stopLo: 0.35, stopHi: 0.75, peter: true }, tempo: 1.0,
+    cam: { el: [32, 42], az: [-16, 12], dist: [1.08, 0.92] }, branches: [30, 140], noClimbCheck: true,
+    bands: { branches: [55, 95], scales: [3, 8], balY: [0.28, 0.68] } },
 ];
-export const SLOPE = rad(14); // Delta's plain tilts down towards the viewer
+export const SLOPE = rad(10); // Delta's plain tilts down towards the viewer
 export const GROUND_N = norm([0, Math.cos(SLOPE), -Math.sin(SLOPE)]); // normal of the tilted plain (channels lie in it)
 
 // ------------------------------------------------------------------ paths: 3D polylines per shape
@@ -186,6 +194,9 @@ export function childDir(F: Form, tip: Omit<Tip, "edge"> | Tip, s: Motif, r: Ran
     const AXES: V3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]];
     if (s.th === 0) return { dir: tip.dir, u: tip.u };
     const opts = AXES.filter((a) => Math.abs(dot3(a, tip.dir)) < 0.5);
+    // a horizontal run turns down half the time, so the lattice descends as well as spreads
+    const down = opts.find((a) => a[1] === 1);
+    if (down && s.ph === 0 && r() < 0.5) return { dir: down, u: tip.dir };
     const pick = opts[Math.floor(((s.ph / 180) + r() * 0.999) * opts.length / 2) % opts.length];
     return { dir: pick, u: tip.dir };
   }
