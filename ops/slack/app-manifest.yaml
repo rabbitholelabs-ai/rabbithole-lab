@@ -4,7 +4,7 @@ display_information:
   background_color: "#14110f"
 features:
   bot_user:
-    display_name: Rabbithole
+    display_name: Peek
     always_online: true
 oauth_config:
   scopes:
