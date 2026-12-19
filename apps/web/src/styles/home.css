@@ -236,104 +236,65 @@
   color: color-mix(in srgb, var(--text) 82%, var(--bg));
 }
 
-.lab-svg {
+/* The figure: a still drawn as SVG in the HTML, and a canvas that takes its place once the client has drawn it. */
+.lab-fig {
+  position: relative;
+  aspect-ratio: 560 / 600;
+}
+
+.lab-still,
+.lab-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  height: 100%;
 }
 
-.lab-ring,
-.lab-checks,
-.lab-axis,
-.lab-spoke,
-.lab-idea,
-.lab-tick,
-.lab-thread,
-.lab-you-ring {
-  fill: none;
+.lab-fig[data-drawn] .lab-still {
+  visibility: hidden;
+}
+
+.lab-still * {
   vector-effect: non-scaling-stroke;
 }
 
-.lab-ring {
-  stroke: var(--text);
-  stroke-width: 1;
-  stroke-opacity: 0.24;
-}
-
-/* The checks: fixed round each question before any idea arrives, dotted so they read as a boundary, not a level. */
-.lab-checks {
-  stroke: var(--text);
-  stroke-width: 1.2;
-  stroke-opacity: 0.4;
-  stroke-dasharray: 1 3.5;
-  stroke-linecap: round;
-}
-
-.lab-axis {
-  stroke: var(--text);
-  stroke-width: 1;
-  stroke-opacity: 0.12;
-}
-
-.lab-end {
-  fill: var(--line-3);
-}
-
-.lab-spoke {
-  stroke: var(--text);
-  stroke-width: 1;
-  stroke-opacity: 0.22;
-}
-
-.lab-idea {
-  stroke: var(--text);
-  stroke-width: 1;
-  stroke-opacity: 0.55;
-}
-
-.lab-tick {
-  stroke: var(--text);
-  stroke-width: 1.4;
-  stroke-opacity: 0.85;
-  stroke-linecap: round;
-}
-
-.lab-thread {
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.lab-q {
-  fill: var(--text);
-}
-
-/* Agents are the text colour, dimming with depth as the rings do: orange in this figure means only the thread. */
-.lab-agent {
-  fill: var(--text);
-}
-
-/* An agent on its way out: an outline. */
-.lab-agent-gone {
+.lf-fn {
   fill: none;
-  stroke: var(--text);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
 }
 
-.lab-hot {
+.lab-still path,
+.lab-still line {
+  fill: none;
+}
+
+.lf-ft {
+  fill: var(--text);
+}
+
+.lf-fb {
+  fill: var(--bg);
+}
+
+.lf-fa {
   fill: var(--accent);
 }
 
-.lab-you {
-  fill: var(--text);
+.lf-st {
+  stroke: var(--text);
 }
 
-.lab-you-ring {
-  stroke: var(--text);
-  stroke-width: 1;
+.lf-sb {
+  stroke: var(--bg);
+}
+
+.lf-sa {
+  stroke: var(--accent);
+}
+
+.lf-round {
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The figure's one label. On a phone the figure is too small to carry it; the dot and its ring still say "agent". */
@@ -518,9 +479,9 @@
   /* The heading's two lines across the top (at statement size they are wider than any right-hand column); under
      it the figure on the left, its left edge on the column's, and the statements on the right, centred against it. */
   .lab-in {
-    grid-template-columns: min(520px, 42%) minmax(0, 1fr);
+    grid-template-columns: min(560px, 46%) minmax(0, 1fr);
     grid-template-areas: "head head" "fig list";
-    column-gap: var(--s-7);
+    column-gap: var(--s-6);
     row-gap: var(--s-6);
   }
 

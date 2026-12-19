@@ -18,10 +18,13 @@ DIRECT = "I already have a precise question"
 APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
 # copy.home.ts HOME.lab: the section's heading (two sentences) and its three statements. The section has no link.
 LAB_HEADING = "A team of agents. Every result sends them deeper."
-LAB_STEPS = ["Specialists propose rival ideas.", "Failure rebuilds the team.", "Then the experiment runs, for hours."]
+LAB_STEPS = ["Many questions. One worth pursuing.", "The agents adapt while the lab sleeps.", "Start it once. Get on with your day."]
 LAB_FIGURE = re.compile(r"^A team of agents works around one question")
-# The lab figure's drawing, to compare two moments of it.
-DRAWING = "el => el.innerHTML"
+# The lab figure's drawing (its canvas, once the client has drawn it), to compare two moments of it.
+DRAWING = "el => el.querySelector('canvas').toDataURL()"
+# How much of the canvas is inked: it drew a frame, not nothing.
+CANVAS_INK = """el => { const c = el.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) > 29) n++; return n; }"""
 # The recorded studies' questions and goals (content/study.ts), none of which the homepage shows.
 STUDY_LINES = [ENCRYPTED_QUESTION, "Could three search agents find more relevant results by leaving a scent trail, as ants do?"]
 # copy.home.ts HOME.end.line, with the wordmark: the end card's accessible name.
@@ -234,7 +237,8 @@ def check_reduced_motion(browser, origin, width):
         first = figure.evaluate(DRAWING)
         page.wait_for_timeout(1000)
         assert figure.evaluate(DRAWING) == first, "The lab figure moves under reduced motion"
-        assert figure.locator(".lab-thread").count() >= 1, "The lab figure's still has no thread under reduced motion"
+        assert figure.evaluate(CANVAS_INK) > 0, "The lab figure drew no still under reduced motion"
+        assert figure.get_attribute("data-live") == "false", "The lab figure's clock runs under reduced motion"
         lit = page.locator("section#lab .lab-steps[data-beat]").count()
         assert lit == 0, "A lab statement is lit under reduced motion, as if the figure were moving"
         paths = card.locator("path").evaluate_all(

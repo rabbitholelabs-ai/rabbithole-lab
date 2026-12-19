@@ -26,9 +26,9 @@ test("the lab section states no number, names no study and links nowhere", () =>
   assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discovery/i);
   assert.deepEqual(HOME.lab.heading, ["A team of agents.", "Every result sends them deeper."]);
   assert.deepEqual(HOME.lab.statements, [
-    { title: "Specialists propose rival ideas.", text: "Reviewers try to strike each one down, against checks fixed before any idea existed." },
-    { title: "Failure rebuilds the team.", text: "When every idea falls, the checks stay. The lab writes itself new rules and replaces the specialists who did not earn a place." },
-    { title: "Then the experiment runs, for hours.", text: "On Rabbithole’s own hardware. Each result picks the next test, and all of it, failures included, comes back to your agent." },
+    { title: "Many questions. One worth pursuing.", text: "The agents draw up rival questions, weigh what each could teach, and pursue only the one with the most to gain." },
+    { title: "The agents adapt while the lab sleeps.", text: "Between cycles, they reconfigure: specialties sharpen to what the last result showed, and the team wakes rebuilt for the next layer down." },
+    { title: "Start it once. Get on with your day.", text: "It runs for hours on Rabbithole’s own hardware with no prompting, restarts or watching, and everything comes back to your agent." },
   ]);
   // The section has no link: no key for one is left, and its component draws no anchor.
   assert.deepEqual(Object.keys(HOME.lab).sort(), ["figure", "heading", "statements"]);
