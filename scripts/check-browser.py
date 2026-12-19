@@ -30,8 +30,9 @@ import browser_kit
 from browser_connector import check_code_examples, check_connect_keys, check_connect_links, check_connect_picker
 from browser_frame import check_handover, check_static_frame, check_static_goal_form, check_typing_while_code_arrives
 from browser_guidance import check_guidance
-from browser_home import (check_accessible_names, check_clients, check_empty_goal, check_goal_glow, check_goal_to_request,
-                          check_hero_ground, check_lab_section, check_no_sign_in, check_precise_question_link, check_reduced_motion)
+from browser_home import (check_accessible_names, check_bar, check_blank_box, check_clients, check_empty_goal, check_goal_glow,
+                          check_goal_glow_still, check_goal_to_request, check_hero_ground, check_lab_section,
+                          check_placeholder_screens, check_reduced_motion, check_to_agents)
 from browser_preview import check_request_check
 from browser_reports import (check_earworm_back_link, check_earworm_sample, check_encrypted_math, check_investigation,
                              check_reports_index, check_unknown_report)
@@ -115,7 +116,9 @@ def journeys():
             (f"typing while code arrives {width}", lambda b, o, w=width: check_typing_while_code_arrives(b, o, w)),
             (f"goal to request card {width}", lambda b, o, w=width: check_goal_to_request(b, o, w)),
             (f"empty goal {width}", lambda b, o, w=width: check_empty_goal(b, o, w)),
-            (f"precise question link {width}", lambda b, o, w=width: check_precise_question_link(b, o, w)),
+            (f"blank box {width}", lambda b, o, w=width: check_blank_box(b, o, w)),
+            (f"to agents {width}", lambda b, o, w=width: check_to_agents(b, o, w)),
+            (f"to agents, reduced motion {width}", lambda b, o, w=width: check_to_agents(b, o, w, "reduce")),
             (f"clients {width}", lambda b, o, w=width: check_clients(b, o, w)),
             (f"lab section {width}", lambda b, o, w=width: check_lab_section(b, o, w)),
             (f"hero ground {width}", lambda b, o, w=width: check_hero_ground(b, o, w)),
@@ -128,7 +131,9 @@ def journeys():
         ]
     out += [
         ("accessible names", check_accessible_names),
-        ("no sign-in", check_no_sign_in),
+        ("bar", check_bar),
+        ("placeholder screens", check_placeholder_screens),
+        ("goal glow, reduced motion", check_goal_glow_still),
         ("connect links", check_connect_links),
         ("code examples", check_code_examples),
         ("request check", check_request_check),

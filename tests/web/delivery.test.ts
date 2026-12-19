@@ -66,7 +66,15 @@ test("the built homepage stands before its script: headline, lead, the lab and a
   const whole = new RegExp(`^(?:${pattern})$`, "v");
   for (const goal of ["   ", " a b ", ""]) assert.ok(!whole.test(goal), `"${goal}" is refused`);
   for (const goal of ["abc", "  a b c  ", "Find a way"]) assert.ok(whole.test(goal), `"${goal}" is accepted`);
-  assert.ok(words(drawn).includes(HOME.ask.label), "the box's label is shown");
+  // The box shows no label and no example: it is named for screen readers, and a drawn caret (CSS only) stands in it.
+  assert.equal(attr(box, "aria-label"), HOME.ask.label);
+  assert.ok(!decode(drawn.replace(/<[^>]+>/g, " ")).includes(HOME.ask.label), "the box's name is not shown as text");
+  assert.equal((attr(box, "placeholder") ?? "").trim(), "", "no placeholder text");
+  assert.ok(/class="ask-caret" aria-hidden="true"/.test(drawn), "the drawn caret, hidden from screen readers");
+  // Under the box, a plain anchor down to the agents section, which carries its id in the drawing too.
+  const down = tags(drawn, "a").find((tag) => attr(tag, "class") === "ask-agents");
+  assert.equal(down && attr(down, "href"), "#your-agent");
+  assert.ok(drawn.includes('id="your-agent"'), "the agents section is drawn with its id");
 
   // Exactly one stylesheet of the app's own, ahead of the drawing.
   const sheets = tags(html, "link").filter((tag) => attr(tag, "rel") === "stylesheet" && attr(tag, "href")?.startsWith("/assets/"));
@@ -80,11 +88,11 @@ test("the 404 page, robots.txt and the sitemap are there", () => {
   assert.deepEqual(lines, ["User-agent: *", "Allow: /", `Sitemap: ${SITE}/sitemap.xml`]);
 });
 
-test("the sitemap lists the homepage, the investigation, the reports and the connect page, at their own addresses", () => {
+test("the sitemap lists the homepage, the investigation, the reports, the connect page, About and Talk to us, at their own addresses", () => {
   const xml = read(`${WEB}/public/sitemap.xml`);
   assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;|apos;)/, "a bare & is not XML");
   const listed = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => decode(m[1]));
-  const want = ["/", "/investigation", "/reports", ...REPORT_SLUGS.map((slug) => `/reports/${slug}`), "/connect"];
+  const want = ["/", "/investigation", "/reports", ...REPORT_SLUGS.map((slug) => `/reports/${slug}`), "/connect", "/about", "/talk"];
   assert.deepEqual(listed, want.map((path) => `${SITE}${path}`));
   // Each one is an address the app opens, not its not-found screen.
   for (const address of listed) assert.notEqual(parse(new URL(address).pathname, "").name, "notfound", address);

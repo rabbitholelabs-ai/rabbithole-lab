@@ -48,7 +48,7 @@ def check_unknown_path(browser, origin):
             expect(page.locator("#root")).to_have_count(0)
             expect(page.locator("main#main")).to_have_count(1)
             expect(page.get_by_role("link", name="Back to the homepage")).to_have_attribute("href", "/")
-            expect(page.get_by_role("banner").get_by_role("link", name="Connect", exact=True)).to_have_attribute("href", "/connect")
+            expect(page.get_by_role("banner").get_by_role("link", name="Sign in", exact=True)).to_have_attribute("href", "/sign-in")
     print("PASS unknown paths: status 404 with the static not-found page")
 
 
@@ -68,7 +68,7 @@ def screens(context, token):
         ("/start", "The guided start with no goal"), ("/start?goal=ant%20trails", "The guided start"),
         ("/start/request", "The request card"), ("/run/run-landmarks", "A run"), ("/connect", "Connect"),
         ("/digs", "Your digs"), (f"/lab/{LAB_ID}", "An earlier lab"), ("/lab/missing", "An unknown lab"),
-        ("/sign-in", "Sign-in, which this build shows as not found"),
+        ("/sign-in", "Sign in"), ("/about", "About"), ("/talk", "Talk to us"),
     ]
 
 
@@ -93,7 +93,7 @@ def check_no_sideways_scroll(browser, origin):
             fake_run(context, as_run("fixture", "run-narrow"), token, [])
             context.route("https://placeholder.supabase.co/functions/v1/research-api/v1/keys",
                           lambda route: route.fulfill(json={"keys": []}) if route.request.method == "GET" else route.fallback())
-            for address in ("/", "/connect", "/investigation", "/reports/encrypted-math", "/run/run-narrow"):
+            for address in ("/", "/connect", "/investigation", "/reports/encrypted-math", "/run/run-narrow", "/about", "/talk", "/sign-in"):
                 open_live(page, origin + address)
                 page.wait_for_function("() => document.querySelector('main h1')")
                 if address == "/run/run-narrow":
@@ -101,7 +101,7 @@ def check_no_sideways_scroll(browser, origin):
                 page.mouse.wheel(0, 20000)
                 page.wait_for_timeout(300)
                 assert_no_sideways(page, address)
-    print("PASS phone widths: nothing scrolls sideways at 390 and 360 on /, /connect, /investigation, a report and a run")
+    print("PASS phone widths: nothing scrolls sideways at 390 and 360 on /, /connect, /investigation, a report, a run, /about, /talk and /sign-in")
 
 
 def check_trailing_slash(browser, origin):

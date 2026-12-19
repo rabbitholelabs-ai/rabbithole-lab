@@ -41,7 +41,7 @@ test("missing code is told apart from any other failure", async () => {
 test("every screen is guarded, and its code arrives through screenCode", () => {
   const main = read("apps/web/src/main.tsx");
   const imports = main.match(/import\("\.\/routes\/[^"]+"\)/g) ?? [];
-  assert.equal(imports.length, 11, "each of the eleven screens is fetched when it is first opened");
+  assert.equal(imports.length, 13, "each of the thirteen screens is fetched when it is first opened");
   for (const line of main.split("\n").filter((l) => l.includes('import("./routes/'))) assert.match(line, /: screen\(\(\) => import\("\.\/routes\//, line);
   assert.match(main, /screenCode\(load\(\)\)/, "screen() fetches through screenCode");
   assert.match(main, /<ScreenGuard at=\{at\}>/);

@@ -130,7 +130,7 @@ def check_start_to_run(browser, origin, width):
         assert "GET /" in seen and "GET /result" in seen and all("without" not in s for s in seen), seen
         page.go_back()
         expect(page).to_have_url(origin + "/start/request")
-        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value(QUESTION)
+        expect(page.get_by_role("heading", level=1, name="Ask it precisely")).to_be_visible()
     print(f"PASS {width}px start to run page: one run started as the guest, /run/<id> read from the faked API, four facts apart")
 
 

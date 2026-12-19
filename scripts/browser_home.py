@@ -1,24 +1,30 @@
-"""The live homepage: the goal box into the guided start and the request card, the precise-question link, an empty goal,
-the research-lab section, the agents it plugs into, the hero's ground and the light around the goal box, the page at
-rest under reduced motion, and no sign-in anywhere in a default build."""
+"""The live homepage: the goal box into the guided start and the request card, an empty goal, the blank box and its
+drawn caret, the link down to the agents, the research-lab section, the agents it plugs into, the hero's ground and the
+orange line that answers the goal box, and the page at rest under reduced motion. Also the bar on every screen, and the
+three screens that are designed but not connected yet (/sign-in, /about, /talk; docs/placeholders.md)."""
 
 import re
+from pathlib import Path
 from urllib.parse import quote
 
 from playwright.sync_api import expect
 
 from browser_frame import ASK, ENCRYPTED_QUESTION, SUBMIT
-from browser_kit import journey, open_live, path_of, reload_live
+from browser_kit import assert_landmarks, journey, open_live, path_of, reload_live
 
 DIG = "https://placeholder.supabase.co/functions/v1/dig"
-# copy.home.ts HOME.ask.tooShort and HOME.ask.direct.
+# copy.home.ts HOME.ask.tooShort and HOME.ask.toAgents; the agents section's id (home/Ask.tsx AGENTS).
 TOO_SHORT = "Enter at least three characters to start."
-DIRECT = "I already have a precise question"
+TO_AGENTS = "Connect your agent"
+AGENTS_ID = "your-agent"
+AGENTS_HEADING = "Plugs into the agent you already use."
+# content/placeholders.ts CONTACT_EMAIL, read from there: the address is written only in that constant.
+CONTACT_EMAIL = re.search(r'CONTACT_EMAIL = "([^"]+)"', (Path(__file__).resolve().parents[1] / "apps/web/src/content/placeholders.ts").read_text()).group(1)
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
 APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
 # copy.home.ts HOME.lab: the section's heading (two sentences) and its three statements. The section has no link.
 LAB_HEADING = "A team of agents. Every result sends them deeper."
-LAB_STEPS = ["Many questions. One worth pursuing.", "The agents adapt while the lab sleeps.", "Start it once. Get on with your day."]
+LAB_STEPS = ["Many questions. One to chase.", "The work changes. So does your team.", "Start it once. Leave the rest to us."]
 LAB_FIGURE = re.compile(r"^A team of agents works around one question")
 # The lab figure's drawing (its canvas, once the client has drawn it), to compare two moments of it.
 DRAWING = "el => el.querySelector('canvas').toDataURL()"
@@ -129,46 +135,71 @@ def check_empty_goal(browser, origin, width):
 
 
 def open_request(page, origin, question):
-    """Open the request card with `question` in it the way a visitor does: typed into the homepage's goal box, then the
-    precise-question link. The text rides in the history entry, never in the address."""
-    open_live(page, origin)
-    page.get_by_label(ASK).fill(question)
-    page.get_by_role("link", name=DIRECT).click()
-    expect(page).to_have_url(origin + "/start/request")
+    """Open the empty request card (the guided start's "Write the request myself" leads here, browser_guidance.py) and
+    write `question` into it."""
+    open_live(page, origin + "/start/request")
+    expect(page.get_by_role("heading", level=1, name="Ask it precisely")).to_be_visible()
+    page.get_by_role("textbox", name="Question", exact=True).fill(question)
     expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value(question)
 
 
-def check_precise_question_link(browser, origin, width):
-    """The quiet link under the goal box carries what was typed to /start/request in the history entry (never in the
-    address, so it stays out of host logs and history), prefilled and focused; Back returns to the homepage."""
-    question = "Which measurements help identify a nearby planet?"
+CARET = "#goal .ask-caret"
+CARET_SHOWN = "el => getComputedStyle(el).visibility === 'visible'"
+
+
+def check_blank_box(browser, origin, width):
+    """The goal box stands blank: no visible label and no placeholder text, but a drawn caret at its start while it is
+    empty and not focused, hidden while it is focused or holds text, and never read aloud. It is still named for screen
+    readers. Under the box, no precise-question link."""
     with journey(browser, origin, width) as (_, page):
         open_live(page, origin)
-        link = page.get_by_role("link", name=DIRECT)
-        expect(link).to_have_attribute("href", "/start/request")
-        page.get_by_label(ASK).fill("  " + question + "  ")
+        field = page.get_by_label(ASK)
+        expect(field).to_have_count(1)
+        expect(page.locator("label", has_text=ASK)).to_have_count(0)
+        expect(page.get_by_text(ASK, exact=True)).to_have_count(0)
+        assert (field.get_attribute("placeholder") or "").strip() == "", "the goal box shows placeholder text"
+        caret = page.locator(CARET)
+        expect(caret).to_have_attribute("aria-hidden", "true")
+        assert caret.evaluate("el => getComputedStyle(el).userSelect") == "none"
+        page.locator("h1").click()  # the box empty and not focused
+        assert caret.evaluate(CARET_SHOWN), "no caret in the empty, unfocused box"
+        field.focus()
+        assert not caret.evaluate(CARET_SHOWN), "the drawn caret shows beside the real one"
+        field.fill("Nearby planets")
+        field.blur()
+        assert not caret.evaluate(CARET_SHOWN), "the drawn caret shows over typed text"
+        field.fill("")
+        field.blur()
+        assert caret.evaluate(CARET_SHOWN), "the caret did not come back to the emptied box"
+        expect(page.get_by_role("link", name=re.compile(r"precise question", re.I))).to_have_count(0)
+    print(f"PASS {width}px blank box: no label or placeholder text, a drawn caret only while empty and unfocused")
+
+
+def check_to_agents(browser, origin, width, motion="no-preference"):
+    """"Connect your agent" under the goal box is a real anchor to #your-agent: it goes down to the agents section and
+    puts the keyboard on its heading, smoothly where motion is allowed and in one jump under reduced motion."""
+    with journey(browser, origin, width, motion=motion) as (_, page):
+        open_live(page, origin)
+        link = page.locator(".ask").get_by_role("link", name=TO_AGENTS, exact=True)
+        expect(link).to_have_attribute("href", f"#{AGENTS_ID}")
+        assert link.evaluate("el => el.getBoundingClientRect().height") >= 44, "the link is shorter than 44px"
+        section = page.locator(f"section#{AGENTS_ID}")
+        expect(section).to_have_count(1)
+        heading = section.get_by_role("heading", level=2, name=AGENTS_HEADING)
         link.click()
-        expect(page).to_have_url(origin + "/start/request")
-        assert path_of(page) == "/start/request", f"The typed text reached the address: {path_of(page)}"
-        expect(page.get_by_role("heading", level=1, name="Ask it precisely")).to_be_visible()
-        editor = page.get_by_role("textbox", name="Question", exact=True)
-        expect(editor).to_have_value(question)
-        expect(editor).to_be_focused()
-        # A reload keeps the entry, so the card keeps the question.
-        reload_live(page)
-        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value(question)
-        assert path_of(page) == "/start/request", path_of(page)
-        page.go_back()
-        expect(page).to_have_url(origin + "/")
-        # With nothing typed it is a plain link to the empty card.
-        page.get_by_label(ASK).fill("")
-        page.get_by_role("link", name=DIRECT).click()
-        expect(page).to_have_url(origin + "/start/request")
-        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value("")
-        # An old-style address with the question in it is not read: the card opens empty.
-        open_live(page, origin + "/start/request?question=" + quote(question, safe=""))
-        expect(page.get_by_role("textbox", name="Question", exact=True)).to_have_value("")
-    print(f"PASS {width}px precise-question link: the typed goal rides in the history entry to /start/request and fills the card")
+        if motion == "reduce":
+            # One jump: on screen at once, in the very next frame.
+            page.wait_for_timeout(50)
+            expect(heading).to_be_in_viewport()
+        else:
+            page.wait_for_timeout(60)
+            mid = page.evaluate("scrollY")
+            target = section.evaluate("el => el.getBoundingClientRect().top + scrollY")
+            assert mid < target - 10, f"the page jumped instead of scrolling ({mid} of {target})"
+            expect(heading).to_be_in_viewport(timeout=3000)
+        expect(heading).to_be_focused()
+        assert path_of(page) == f"/#{AGENTS_ID}", path_of(page)
+    print(f"PASS {width}px to agents ({motion}): the anchor goes down to the agents section and focuses its heading")
 
 
 def check_clients(browser, origin, width):
@@ -196,7 +227,7 @@ def check_clients(browser, origin, width):
         expect(page.locator("#connect-chatgpt")).to_have_attribute("aria-pressed", "true")
         expect(page.get_by_role("heading", name="ChatGPT", exact=True)).to_be_focused()
         page.go_back()
-        page.get_by_role("link", name=re.compile(r"^Connect your agent\b")).click()
+        page.locator(f"section#{AGENTS_ID}").get_by_role("link", name=re.compile(r"^Connect your agent\b")).click()
         expect(page).to_have_url(origin + "/connect")
         expect(page.get_by_role("heading", level=1, name="Connect your agent")).to_be_visible()
     print(f"PASS {width}px clients: five agents open their setup or status on /connect (ChatGPT chosen at #chatgpt), one link opens the page")
@@ -241,6 +272,9 @@ def check_reduced_motion(browser, origin, width):
         assert figure.get_attribute("data-live") == "false", "The lab figure's clock runs under reduced motion"
         lit = page.locator("section#lab .lab-steps[data-beat]").count()
         assert lit == 0, "A lab statement is lit under reduced motion, as if the figure were moving"
+        tails = card.locator(".ec-tail").evaluate_all("els => els.map(el => el.getAttribute('d'))")
+        page.wait_for_timeout(500)
+        assert card.locator(".ec-tail").evaluate_all("els => els.map(el => el.getAttribute('d'))") == tails, "An end-card ribbon end creeps under reduced motion"
         paths = card.locator("path").evaluate_all(
             "els => els.map(el => ({ offset: parseFloat(getComputedStyle(el).strokeDashoffset) || 0, dash: getComputedStyle(el).strokeDasharray, pl: el.getAttribute('pathLength') }))")
         assert len(paths) == 4, f"The end card has {len(paths)} ribbon paths"
@@ -258,7 +292,8 @@ def check_accessible_names(browser, origin):
     with journey(browser, origin, 1280) as (context, page):
         fake_guide(context, [(200, {"question": "Which observations should we compare?", "options": ["Timing", "Brightness"]})])
         open_live(page, origin)
-        expect(page.get_by_role("link", name="Connect your agent", exact=True)).to_have_count(1)
+        # Under the goal box, under the agents row, and in the footer: each named by its words alone.
+        expect(page.get_by_role("link", name="Connect your agent", exact=True)).to_have_count(3)
         open_live(page, origin + "/connect")
         expect(page.get_by_role("link", name="Choose your app", exact=True)).to_have_count(1)
         open_live(page, origin + "/start?goal=Nearby%20planets")
@@ -326,43 +361,119 @@ def check_hero_ground(browser, origin, width):
     print(f"PASS {width}px hero ground: the canvas {'runs on under' if width >= 640 else 'ends with'} the hero")
 
 
-ORANGE_NEAR_BOX = """([canvas, box]) => {
-  const c = canvas.getBoundingClientRect(), b = box.getBoundingClientRect(), k = canvas.width / c.width, pad = 90;
-  const x = Math.max(0, Math.floor((b.left - c.left - pad) * k)), y = Math.max(0, Math.floor((b.top - c.top - pad) * k));
-  const w = Math.min(canvas.width - x, Math.ceil((b.width + 2 * pad) * k)), h = Math.min(canvas.height - y, Math.ceil((b.height + 2 * pad) * k));
+# Orange pixels on the hero canvas in a band of the row's width (inset by `inset` px each side), from `top` to `bottom`
+# px relative to the row's bottom edge (negative: above it).
+ORANGE_BAND = """([canvas, row, edge, top, bottom, inset]) => {
+  const c = canvas.getBoundingClientRect(), b = row.getBoundingClientRect(), k = canvas.width / c.width;
+  const ref = edge === 'top' ? b.top : b.bottom;
+  const x = Math.max(0, Math.floor((b.left - c.left + inset) * k)), y = Math.max(0, Math.floor((ref - c.top + top) * k));
+  const w = Math.max(1, Math.floor((b.width - 2 * inset) * k)), h = Math.max(1, Math.ceil((bottom - top) * k));
   const d = canvas.getContext('2d').getImageData(x, y, w, h).data; let n = 0;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 12 && d[i] > 150 && d[i] - d[i + 2] > 80 && d[i] - d[i + 1] > 40) n++;
   return n; }"""
 
 
 def check_goal_glow(browser, origin, width):
-    """With motion allowed, the goal box holding the caret spills a little orange into the hero's grid around it, and
-    it is gone again soon after the caret leaves. (Under reduced motion the hero is one still frame: nothing to see.)"""
+    """With motion allowed, the goal box holding the caret answers with one thin orange line that comes out from under
+    the row: orange appears just below the row's bottom edge near its centre within a second, none above the row's top
+    edge, and it is gone after the box loses focus. (Under reduced motion it is simply present while focused.)"""
     with journey(browser, origin, width, motion="no-preference") as (_, page):
         open_live(page, origin)
         canvas = page.locator(f"{HERO} canvas").element_handle()
-        box = page.locator("form#goal").element_handle()
+        row = page.locator("#goal .ask-row").element_handle()
+        under = [canvas, row, "bottom", 1, 9, 0]
+        under_middle = lambda: page.evaluate(ORANGE_BAND, [canvas, row, "bottom", 1, 9, 0])
+        above = lambda: page.evaluate(ORANGE_BAND, [canvas, row, "top", -40, -1, -40])
         page.wait_for_timeout(600)
-        assert page.evaluate(ORANGE_NEAR_BOX, [canvas, box]) == 0, "Orange around the goal box before it was focused"
+        assert under_middle() == 0, "Orange under the goal box before it was focused"
         page.get_by_label(ASK).focus()
-        page.wait_for_function(f"(args) => ({ORANGE_NEAR_BOX})(args) > 0", arg=[canvas, box], timeout=2000)
+        page.wait_for_function(f"(args) => ({ORANGE_BAND})(args) > 0", arg=under, timeout=1000)
+        page.wait_for_timeout(900)
+        assert above() == 0, "The goal box's orange reaches above the row's top edge"
         page.get_by_label(ASK).blur()
-        page.wait_for_function(f"(args) => ({ORANGE_NEAR_BOX})(args) === 0", arg=[canvas, box], timeout=2000)
-    print(f"PASS {width}px goal glow: orange runs out from the focused goal box and is gone after it loses focus")
+        page.wait_for_function(f"(args) => ({ORANGE_BAND})(args) === 0", arg=under, timeout=1500)
+    print(f"PASS {width}px goal glow: one orange line out from under the focused row, none above it, gone after blur")
 
 
-def check_no_sign_in(browser, origin):
-    """A default build (VITE_RH_AUTH unset, as in production) shows nothing about signing in: no link in the bar or the
-    footer, and /sign-in is the app's not-found screen."""
+def check_goal_glow_still(browser, origin):
+    """Under reduced motion the line does not grow: with the box focused it is simply there in the still frame."""
+    with journey(browser, origin, 1440, motion="reduce") as (_, page):
+        open_live(page, origin)
+        canvas = page.locator(f"{HERO} canvas").element_handle()
+        row = page.locator("#goal .ask-row").element_handle()
+        under = [canvas, row, "bottom", 1, 9, 0]
+        assert page.evaluate(ORANGE_BAND, under) == 0
+        page.get_by_label(ASK).focus()
+        page.wait_for_timeout(100)
+        assert page.evaluate(ORANGE_BAND, under) > 0, "no line under the focused box under reduced motion"
+        page.get_by_label(ASK).blur()
+        page.wait_for_timeout(100)
+        assert page.evaluate(ORANGE_BAND, under) == 0, "the line stays after blur under reduced motion"
+    print("PASS goal glow, reduced motion: the line is present while focused, with no growth")
+
+
+# The bar on every screen: three quiet links and the "Sign in" button; on phones only the wordmark and the button.
+BAR = [("About", "/about"), ("Reports", "/reports"), ("Talk to us", "/talk")]
+FOOTER = [("About", "/about"), ("Reports", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
+          ("Talk to us", "/talk"), ("Sign in", "/sign-in"), ("API reference", "/api/openapi.json")]
+SCREENS = ["/", "/reports", "/reports/encrypted-math", "/investigation", "/connect", "/digs", "/start", "/start/request",
+           "/about", "/talk", "/sign-in", "/reports/nope"]
+
+
+def check_bar(browser, origin):
+    """Every screen's bar: About, Reports, Talk to us, then "Sign in" as the hairline button (never orange); no
+    "Start a dig" and no "Connect". Under 640px the links leave the bar for the footer. The footer row is the same on
+    every screen, with "Connect your agent" written out."""
     for width in (390, 1440):
         with journey(browser, origin, width) as (_, page):
-            for address in ("/", "/connect"):
+            for address in SCREENS:
                 open_live(page, origin + address)
-                expect(page.get_by_role("link", name=re.compile(r"sign in", re.I))).to_have_count(0)
+                page.wait_for_function("() => document.querySelector('main h1')")
+                bar = page.get_by_role("banner")
+                links = bar.get_by_role("link").evaluate_all(
+                    "els => els.filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').map(el => [el.textContent.trim(), el.getAttribute('href')])")
+                want = ([["Rabbithole", "/"]] + ([list(x) for x in BAR] if width >= 640 else []) + [["Sign in", "/sign-in"]])
+                assert links == want, f"{address} at {width}px: the bar holds {links}"
+                button = bar.get_by_role("link", name="Sign in", exact=True)
+                assert "btn-quiet" in (button.get_attribute("class") or ""), "Sign in is not the bar's hairline button"
+                assert button.evaluate("el => getComputedStyle(el).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
+                expect(bar.get_by_role("link", name="Start a dig")).to_have_count(0)
+                expect(bar.get_by_role("link", name="Connect", exact=True)).to_have_count(0)
+                assert page.locator("main .btn:not(.btn-quiet)").count() <= 1, f"{address} has more than one orange primary"
+                footer = page.get_by_role("contentinfo").get_by_role("link").evaluate_all("els => els.map(el => [el.textContent.trim(), el.getAttribute('href')])")
+                assert footer == [list(x) for x in FOOTER], f"{address}: the footer holds {footer}"
             open_live(page, origin + "/sign-in")
-            expect(page.get_by_role("heading", level=1)).to_contain_text("does not exist")
-            expect(page).to_have_title("Page not found | Rabbithole")
-            expect(page.locator("meta[name=robots][content=noindex]")).to_have_count(1)
-            expect(page.get_by_label("Email")).to_have_count(0)
-            expect(page.get_by_role("link", name=re.compile(r"sign in", re.I))).to_have_count(0)
-    print("PASS no sign-in: no link in the bar or the footer, and /sign-in is the not-found screen")
+            expect(page.get_by_role("banner").get_by_role("link", name="Sign in", exact=True)).to_have_attribute("aria-current", "page")
+            if width >= 640:
+                open_live(page, origin + "/about")
+                expect(page.get_by_role("banner").get_by_role("link", name="About", exact=True)).to_have_attribute("aria-current", "page")
+    print("PASS bar: About, Reports, Talk to us and the Sign in button on every screen (the button alone on phones); the footer row")
+
+
+def check_placeholder_screens(browser, origin):
+    """/sign-in, /about and /talk each open with one main and one h1 (designed, not connected: docs/placeholders.md).
+    Sign-in's form sends nothing; Talk to us writes to CONTACT_EMAIL."""
+    with journey(browser, origin, 1280) as (context, page):
+        sent = []
+        context.on("request", lambda request: sent.append(request.url) if request.method == "POST" else None)
+        open_live(page, origin + "/sign-in")
+        expect(page).to_have_title("Sign in | Rabbithole")
+        expect(page.get_by_role("heading", level=1, name="Sign in")).to_be_visible()
+        assert_landmarks(page, "Sign in")
+        page.get_by_label("Email").fill("someone@example.org")
+        page.get_by_role("button", name="Email me a sign-in link").click()
+        page.wait_for_timeout(300)
+        assert path_of(page) == "/sign-in" and not sent, f"the sign-in form did something: {path_of(page)} {sent}"
+        open_live(page, origin + "/about")
+        expect(page).to_have_title("About | Rabbithole")
+        expect(page.get_by_role("heading", level=1, name="About Rabbithole")).to_be_visible()
+        expect(page.get_by_role("heading", level=2)).to_have_text(["What we do", "How it works", "Talk to us"])
+        assert_landmarks(page, "About")
+        page.get_by_role("main").get_by_role("link", name="Talk to us", exact=True).click()
+        expect(page).to_have_url(origin + "/talk")
+        expect(page).to_have_title("Talk to us | Rabbithole")
+        expect(page.get_by_role("heading", level=1, name="Talk to us")).to_be_visible()
+        assert_landmarks(page, "Talk to us")
+        mail = page.get_by_role("main").get_by_role("link", name=CONTACT_EMAIL, exact=True)
+        expect(mail).to_have_attribute("href", f"mailto:{CONTACT_EMAIL}")
+    print("PASS placeholder screens: /sign-in sends nothing, /about and /talk open, the address is CONTACT_EMAIL")

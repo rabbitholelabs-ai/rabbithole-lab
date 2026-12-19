@@ -40,8 +40,9 @@ for labels and small print.
 
 ## Colour discipline
 
-Orange appears on results, on the survivor, and on the one primary button per screen. The top bar's "Start a dig" is a
-hairline button so that each screen keeps its own primary. Nothing else is coloured. State is carried by words, not by
+Orange appears on results, on the survivor, and on the one primary button per screen. The top bar's "Sign in" is a
+hairline button so that each screen keeps its own primary. In the hero, the goal box answers the pointer and the caret
+with one thin orange line that slips out from under it, the button's own colour. Nothing else is coloured. State is carried by words, not by
 coloured pills.
 
 ## Surfaces
@@ -81,8 +82,8 @@ coloured pills.
 ### The animations
 
 - **Burrow** (`motion/Burrow.tsx`): the hero's living background. A cell grid where small pixel figures build and
-  clear, tunnels dig down like roots, dust drifts. Drawn in the hairline greys, never in orange, and never across a
-  word or a control.
+  clear, tunnels dig down like roots, dust drifts. Drawn in the hairline greys and never across a word or a control;
+  its one orange is the thin line that answers the goal box.
 - **Ground** (`motion/Ground.tsx`): soil written as monospace type, a few grains changing while on screen. It lies
   faintly behind the end card.
 

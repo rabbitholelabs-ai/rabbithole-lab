@@ -26,10 +26,11 @@ test("the lab section states no number, names no study and links nowhere", () =>
   assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discovery/i);
   assert.deepEqual(HOME.lab.heading, ["A team of agents.", "Every result sends them deeper."]);
   assert.deepEqual(HOME.lab.statements, [
-    { title: "Many questions. One worth pursuing.", text: "The agents draw up rival questions, weigh what each could teach, and pursue only the one with the most to gain." },
-    { title: "The agents adapt while the lab sleeps.", text: "Between cycles, they reconfigure: specialties sharpen to what the last result showed, and the team wakes rebuilt for the next layer down." },
-    { title: "Start it once. Get on with your day.", text: "It runs for hours on Rabbithole’s own hardware with no prompting, restarts or watching, and everything comes back to your agent." },
+    { title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs." },
+    { title: "The work changes. So does your team.", text: "Learn. Adapt. Repeat. Until completion." },
+    { title: "Start it once. Leave the rest to us.", text: "Hours of research. Results straight back to your agent." },
   ]);
+
   // The section has no link: no key for one is left, and its component draws no anchor.
   assert.deepEqual(Object.keys(HOME.lab).sort(), ["figure", "heading", "statements"]);
   assert.doesNotMatch(read("apps/web/src/home/Lab.tsx"), /<A\b|<a\b|href=/);
@@ -47,6 +48,22 @@ test("the agents row lists five agents, each with its own place on the connect p
   for (const app of HOME.clients.apps) assert.equal(picker.get(app.id), app.name, `${app.id} is a picker id on /connect, under the same name`);
 });
 
-test("the hero's lead", () => {
-  assert.equal(HOME.hero.lead, "A goal goes in. A question gets tested. Results come back.");
+test("the hero's lead is the owner's line, the one place the site says breakthrough", () => {
+  assert.equal(HOME.hero.lead, "Give your AI the freedom to experiment and discover your next breakthrough.");
+  // AGENTS.md: a candidate or a result is never called proven, a discovery, globally novel or a breakthrough. The
+  // hero's line about the visitor's own next breakthrough is the one exception; nothing else on the homepage says it.
+  const { hero, ...rest } = HOME;
+  assert.doesNotMatch(JSON.stringify(rest), /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b/i);
+  assert.doesNotMatch(hero.title, /breakthrough/i);
+});
+
+test("the goal box shows no label and no example: the box stands blank, named for screen readers", () => {
+  assert.equal(HOME.ask.label, "What is your goal?");
+  const ask = read("apps/web/src/home/Ask.tsx");
+  assert.doesNotMatch(ask, /<label\b/, "no visible label");
+  assert.match(ask, /aria-label=\{C\.label\}/);
+  assert.match(ask, /placeholder=" "/, "the placeholder is one space, only so :placeholder-shown can tell the box is empty");
+  assert.match(ask, /className="ask-caret" aria-hidden="true"/);
+  assert.equal(HOME.ask.toAgents, "Connect your agent");
+  assert.doesNotMatch(JSON.stringify(HOME.ask), /precise question/i);
 });
