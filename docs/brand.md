@@ -67,9 +67,8 @@ coloured pills.
 
 - **Wordmark:** the word "Rabbithole" in Lora 400 (`apps/web/src/ui/Wordmark.tsx`).
   On the end card it is 78 film units with -0.026em tracking, between the two ribbons.
-- **Icon:** the hero animation's own pixel rabbit (the first glyph in `apps/web/src/motion/Drift.tsx`) in the text
-  colour on a `--bg` rounded square, its nose the one `--accent` pixel, drawn on a whole-unit grid so it stays
-  crisp at 16 and 32 pixels (`apps/web/public/icon.svg`; a test keeps the two rabbits the same). The apple-touch icon fills its square with the page colour; the phone rounds it.
+- **Icon:** the Orbit mark: two arcs in the text colour circling one `--accent` dot, on a `--bg` square
+  (`apps/web/public/icon.svg`; the owner's artwork, kept as drawn). The apple-touch icon fills its square with the page colour; the phone rounds it.
 - **Share image:** the end card on the page colour, 1200 × 630 (`apps/web/public/og.png`).
 
 ## Motion
@@ -87,12 +86,11 @@ coloured pills.
 - **Ground** (`motion/Ground.tsx`): soil written as monospace type, a few grains changing while on screen. It lies
   faintly behind the end card.
 
-- **The lab** (`home/LabFigure.tsx`, `home/lab-scene.ts`): the homepage's research lab drawn to the art director's
-  spec (`reviews/figure-spec/`): a time axis from your agent down to a vanishing point, one ring per cycle of the lab
-  in true perspective, the team of agents on each ring grouping by specialisation, and one orange thread spiralling
-  through each cycle's chosen question. A 12-second cycle: questions proposed and one chosen, the team sleeps and
-  reconfigures, the camera falls one cycle down the axis. Nothing rotates or drifts. Hairlines, dots and one orange;
-  its still is drawn into the HTML and is what reduced motion shows.
+- **The lab** (`home/LabFigure.tsx`, `home/lab/`): a search that grows from your agent, drawn to the art director's
+  fractal spec (`reviews/figure-spec/fractal/`). Each growing branch is led by an orange dot; most end in a small
+  hollow cap and cool to grey; one finds the answer, and the result runs back up its path to the agent, which turns
+  that path orange. Seven growth forms on curated seeds, in shuffled order. Hairlines, dots and that one orange path;
+  its still (one fixed run at its hold) is drawn into the HTML and is what reduced motion shows.
 
 The end card (`home/EndCard.tsx`) is complete on first paint; its one motion is the film's last: each ribbon's free
 end creeps its final 11 degrees, once, linear, over 2 seconds, when the card is first seen.

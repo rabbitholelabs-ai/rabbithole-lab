@@ -58,10 +58,10 @@ test("the share image is 1200 by 630, as the head of index.html says, and descri
   assert.doesNotMatch(alt ?? "", /rabbit leaps|soil/i, "the alt text describes the new image");
 });
 
-test("the icon is the hero's own pixel rabbit on the page colour, and the rendered icons are their sizes", () => {
+test("the icon is the Orbit mark on the page colour, and the rendered icons are their sizes", () => {
   const svg = read(`${WEB}/public/icon.svg`);
-  const [square, ...cells] = tags(svg, "rect");
-  assert.ok(square && cells.length, "a square and the rabbit's pixels");
+  const square = tags(svg, "rect")[0], arcs = tags(svg, "path"), dot = tags(svg, "circle")[0];
+  assert.ok(square && dot, "a square and a centre dot");
   assert.equal(attr(square, "fill")?.toLowerCase(), TOKENS.get("--bg"));
   const side = Number(attr(square, "width"));
   assert.equal(Number(attr(square, "height")), side);
@@ -69,23 +69,19 @@ test("the icon is the hero's own pixel rabbit on the page colour, and the render
   const used = new Set((svg.match(/#[0-9a-f]{6}/gi) ?? []).map((hex) => hex.toLowerCase()));
   assert.deepEqual([...used].sort(), [TOKENS.get("--bg"), TOKENS.get("--accent"), TOKENS.get("--text")].sort());
 
-  // The same rabbit the hero draws (motion/Drift.tsx, the first glyph): every pixel in its place, the nose in the accent.
-  const row = /\["([.#c]{9})"(?:,\s*"([.#c]{9})"){8}\]/.exec(read(`${WEB}/src/motion/Drift.tsx`));
-  assert.ok(row, "the hero's rabbit glyph is where this test looks for it");
-  const glyph = [...row[0].matchAll(/"([.#c]{9})"/g)].map((m) => m[1]);
-  assert.equal(glyph.length, 9);
-  const unit = Number(attr(cells[0], "height")), left = (side - 9 * unit) / 2;
-  assert.ok(Number.isInteger(unit) && Number.isInteger(left), "the pixels sit on whole units, centred in the square");
-  const drawn = glyph.map(() => Array<string>(9).fill("."));
-  const group = (fill: string) => new RegExp(`<g fill="${fill}">(.*?)</g>`, "i").exec(svg)?.[1] ?? "";
-  for (const [ink, mark] of [[TOKENS.get("--text")!, "#"], [TOKENS.get("--accent")!, "c"]] as const) {
-    for (const cell of tags(group(ink), "rect")) {
-      const x = (Number(attr(cell, "x")) - left) / unit, y = (Number(attr(cell, "y")) - left) / unit, w = Number(attr(cell, "width")) / unit;
-      assert.equal(Number(attr(cell, "height")), unit);
-      for (let c = x; c < x + w; c++) drawn[y][c] = mark;
-    }
-  }
-  assert.deepEqual(drawn.map((cellsInRow) => cellsInRow.join("")), glyph);
+  // Two arcs drawn in the text colour around one accent dot at the centre: the owner's Orbit mark.
+  assert.equal(arcs.length, 2, "two arcs");
+  const group = /<g ([^>]*)>/.exec(svg)?.[0] ?? "";
+  assert.equal(attr(group, "stroke")?.toLowerCase(), TOKENS.get("--text"));
+  assert.equal(attr(group, "fill"), "none");
+  assert.equal(attr(dot, "fill")?.toLowerCase(), TOKENS.get("--accent"));
+  assert.equal(Number(attr(dot, "cx")), side / 2);
+  assert.equal(Number(attr(dot, "cy")), side / 2);
+  // The second arc is the first turned half way round the centre, so the mark has no up or down.
+  const nums = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const [a, b] = arcs.map((arc) => nums(attr(arc, "d") ?? ""));
+  assert.deepEqual([a[0], a[1]], [side - b[0], side - b[1]], "the arcs start opposite each other");
+  assert.ok(!/\swidth=|\sheight=/.test(svg.slice(0, svg.indexOf(">"))), "the root has no fixed size: the generator sets it");
 
   assert.deepEqual(pngSize(bytes(`${WEB}/public/apple-touch-icon.png`)), { width: 180, height: 180 });
 
