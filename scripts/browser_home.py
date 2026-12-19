@@ -36,6 +36,11 @@ DRAWING = "el => el.querySelector('canvas').toDataURL()"
 # How much of the canvas is inked: it drew a frame, not nothing.
 CANVAS_INK = """el => { const c = el.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) > 29) n++; return n; }"""
+# The canvas's own ground against the page's: its corner pixel and the body's computed background, both as [r, g, b].
+# The production build shortens the page colour to three hex digits, which the canvas once misread as a navy box.
+CANVAS_GROUND = """el => { const c = el.querySelector('canvas'), d = c.getContext('2d').getImageData(1, 1, 1, 1).data;
+  const page = getComputedStyle(document.body).backgroundColor.match(/\\d+/g).slice(0, 3).map(Number);
+  return [[d[0], d[1], d[2]], page]; }"""
 # The recorded studies' questions and goals (content/study.ts), none of which the homepage shows.
 STUDY_LINES = [ENCRYPTED_QUESTION, "Could three search agents find more relevant results by leaving a scent trail, as ants do?"]
 # copy.home.ts HOME.end.line, with the wordmark: the end card's accessible name.
@@ -357,6 +362,8 @@ def check_lab_section(browser, origin, width):
         assert drawn in ("agent", ""), f"The lab figure shows text other than its one label: {drawn!r}"
         assert section.locator("button, input, select, textarea, [role=button], [role=slider]").count() == 0, "a control in the lab section"
         first = figure.evaluate(DRAWING)
+        ground, paper = figure.evaluate(CANVAS_GROUND)
+        assert ground == paper, f"The lab figure's canvas is not the page's colour: {ground} on {paper}"
         page.wait_for_timeout(2500)
         assert figure.evaluate(DRAWING) != first, "The lab figure does not move on screen"
         expect(section.locator(".lab-step[data-on]")).to_have_count(1)
