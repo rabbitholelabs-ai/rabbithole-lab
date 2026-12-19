@@ -1,16 +1,23 @@
 // The goal box. Before any script arrives it is a plain form: the browser opens the guided start with the goal in the
 // address (/start?goal=…), and checks the three-character minimum itself. Once the page is live it does the same
 // without a reload, and says so in words when the goal is too short.
-// The top bar's button points at /#goal: arriving there, or pressing it again, puts the cursor in the box (nav.tsx's
-// toAnchor focuses the form itself; the form hands the focus on to its box).
+// The box stands blank, with no label or placeholder on show: a drawn caret blinks at its start while it is empty and
+// not focused (CSS only, styles/home.css), so it looks ready to type in. Its name is the label, given to screen readers.
+// `/#goal` (the sign-in screen's way on, older links) puts the cursor in the box: nav.tsx's toAnchor focuses the form
+// itself, and the form hands the focus on to its box.
+// Under it, "Connect your agent" goes down the page to the agents the lab plugs into (#your-agent): a plain anchor
+// without script; with it, a smooth scroll where motion is allowed, and the keyboard on that section's heading.
 import { type FormEvent, type MouseEvent, useEffect, useId, useRef, useState } from "react";
-import { FEATURED, HOME } from "../content/copy.home";
-import { A, go } from "../nav";
+import { HOME } from "../content/copy.home";
+import { moveFocus } from "../lib/focus";
+import { go } from "../nav";
 
 const C = HOME.ask;
 /** The box's id, the same in the page the build draws and the live one, so typing carries across (main.tsx). */
 export const GOAL_BOX = "topic";
 const MIN = 3;
+/** The agents section's id (home/Clients.tsx). Not one of the old hashes legacy() moves elsewhere (route.ts). */
+export const AGENTS = "your-agent";
 /** Without script the browser checks this too: three characters that are not spaces, anywhere in the goal. */
 const THREE = "\\s*\\S\\s*\\S\\s*\\S[\\s\\S]*";
 
@@ -54,19 +61,22 @@ export function Ask() {
     go(`/start?goal=${encodeURIComponent(goal)}`);
   };
 
-  const direct = (e: MouseEvent<HTMLAnchorElement>) => {
-    const question = text.trim();
-    if (!question || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const toAgents = (e: MouseEvent<HTMLAnchorElement>) => {
+    const section = document.getElementById(AGENTS);
+    if (!section || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    // In the history entry, never the address: typed text stays out of host logs and the browser's history list.
-    go("/start/request", { state: { question } });
+    if (location.hash !== `#${AGENTS}`) history.pushState(history.state, "", `#${AGENTS}`);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    const heading = section.querySelector<HTMLElement>("h2") ?? section;
+    if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+    moveFocus(heading);
   };
 
   return (
     <div className="ask">
       <form id="goal" ref={form} className="ask-form" action="/start" method="get" onSubmit={submit}
         onFocus={(e) => { if (e.target === e.currentTarget) box.current?.focus({ preventScroll: true }); }}>
-        <label className="ask-label" htmlFor={GOAL_BOX}>{C.label}</label>
         <div className="ask-row">
           <input
             ref={box}
@@ -81,12 +91,15 @@ export function Ask() {
             title={C.tooShort}
             autoComplete="off"
             enterKeyHint="go"
-            placeholder={FEATURED.goal}
+            placeholder=" "
+            aria-label={C.label}
             aria-invalid={note ? true : undefined}
             aria-describedby={note ? noteId : undefined}
             value={text}
             onChange={(e) => { setText(e.target.value); setNote(""); }}
           />
+          {/* Drawn while the box is empty and not focused (the placeholder is one space, so :placeholder-shown can tell). */}
+          <span className="ask-caret" aria-hidden="true" />
           <button type="submit" className="btn ask-go" aria-label={C.submit}>
             <span aria-hidden="true">→</span>
           </button>
@@ -94,8 +107,7 @@ export function Ask() {
       </form>
       {/* Always in the page, so a message never moves what is under it. */}
       <p id={noteId} className="ask-note" role="status">{note}</p>
-      {/* A plain link without script; with it, what is typed in the box goes along in the history entry, to start the request card. */}
-      <A className="ask-direct" href="/start/request" onClick={direct}>{C.direct}</A>
+      <a className="ask-agents" href={`#${AGENTS}`} onClick={toAgents}>{C.toAgents}</a>
     </div>
   );
 }

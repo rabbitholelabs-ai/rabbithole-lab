@@ -69,21 +69,14 @@
   text-align: left;
 }
 
-/* Scrolled to from the top bar's button (/#goal). The margin is nearly a screen tall, so where the hero fits on the
+/* Scrolled to from older links to /#goal. The margin is nearly a screen tall, so where the hero fits on the
    screen the page stops at its very top; on a taller hero the box still lands in view, with what fits above it. */
 .ask-form {
   scroll-margin-top: calc(100vh - 160px);
 }
 
-.ask-label {
-  display: block;
-  margin-bottom: var(--s-2);
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-}
-
 .ask-row {
+  position: relative;
   display: flex;
   gap: var(--s-2);
 }
@@ -96,8 +89,42 @@
   text-overflow: ellipsis;
 }
 
-.ask-box::placeholder {
-  text-overflow: ellipsis;
+/* A drawn caret at the start of the empty box, where typing will start: shown while the box is empty and not focused
+   (the placeholder is a single space, so :placeholder-shown says "empty"), hidden once the real caret takes over or
+   there is text. It blinks with a hard on and off, about once a second, while the hero's ground is live; it is steady
+   without script, under reduced motion and off screen. Never read aloud, never selectable. */
+.ask-caret {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--s-3) + 1px);
+  width: 1.5px;
+  height: 1.25em;
+  background: var(--text);
+  transform: translateY(-50%);
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ask-box:placeholder-shown:not(:focus) + .ask-caret {
+  visibility: visible;
+  animation: ask-blink 1060ms steps(1, end) infinite;
+}
+
+.hero:has(> .mo-burrow[data-live="false"]) .ask-caret {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-box:placeholder-shown:not(:focus) + .ask-caret {
+    animation: none;
+  }
+}
+
+@keyframes ask-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .ask-go {
@@ -123,7 +150,8 @@
   pointer-events: none;
 }
 
-.ask-direct {
+/* Down the page to the agents the lab plugs into. */
+.ask-agents {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -138,7 +166,7 @@
     text-decoration-color var(--t-fast) var(--ease);
 }
 
-.ask-direct:hover {
+.ask-agents:hover {
   color: var(--text);
   text-decoration-color: var(--muted);
 }

@@ -1,6 +1,6 @@
 // /start/request: the request card. Its draft rides in the history entry (the guided start puts it there), so Back
-// and a reload land on the same card. With no draft it is the "write the request myself" form, empty or with the
-// question the homepage sent along, also in the history entry (`{ question }`), never in the address.
+// and a reload land on the same card. With no draft it is the "write the request myself" form, empty or with a
+// question carried in the history entry (`{ question }`), never in the address.
 import { useState } from "react";
 import { newCard } from "../api/runlogic";
 import { RequestCard } from "../app/request/RequestCard";
@@ -11,7 +11,7 @@ import type { Composing } from "./Start";
 import "../app/app.css";
 import "../styles/start.css";
 
-/** What the homepage's "I already have a precise question" puts in the history entry: what the visitor had typed. */
+/** A question riding in the history entry (`{ question }`), as older entries carry it: it fills the empty card. */
 type Asked = { question: string };
 
 function saved(): Composing {
