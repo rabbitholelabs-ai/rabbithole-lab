@@ -17,6 +17,8 @@ export type Route =
   | { name: "digs" }
   | { name: "lab"; id: string }
   | { name: "signin" }
+  | { name: "about" }
+  | { name: "talk" }
   | { name: "notfound" };
 
 /** The recorded reports, by the name their address carries. */
@@ -41,6 +43,8 @@ export const APP_PATHS: readonly string[] = [
   "/digs",
   "/lab/:id",
   "/sign-in",
+  "/about",
+  "/talk",
 ];
 
 const NOT_FOUND: Route = { name: "notfound" };
@@ -70,6 +74,8 @@ export function parse(pathname: string, search: string): Route {
       case "connect": return { name: "connect" };
       case "digs": return { name: "digs" };
       case "sign-in": return { name: "signin" };
+      case "about": return { name: "about" };
+      case "talk": return { name: "talk" };
       default: return NOT_FOUND;
     }
   }
@@ -136,6 +142,8 @@ export function href(route: Route): string {
     case "digs": return "/digs";
     case "lab": return `/lab/${encodeURIComponent(route.id)}`;
     case "signin": return "/sign-in";
+    case "about": return "/about";
+    case "talk": return "/talk";
     case "notfound": return "/404";
   }
 }

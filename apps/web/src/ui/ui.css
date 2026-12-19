@@ -62,7 +62,7 @@
   text-decoration: none;
 }
 
-/* Under 640px these two live in the footer. */
+/* Under 640px these live in the footer. */
 .topbar-links {
   display: none;
 }
@@ -87,6 +87,10 @@
 .topbar-primary {
   padding-inline: var(--s-3);
   font-size: var(--fs-sm);
+}
+
+.topbar-primary[aria-current="page"] {
+  border-color: var(--muted);
 }
 
 /* ---- Footer ---- */

@@ -54,7 +54,7 @@
   padding-inline: var(--s-4);
 }
 
-/* ---- The bar: the wordmark home, and the two links the app's bar has ---- */
+/* ---- The bar: the wordmark home, the three links and the "Sign in" button the app's bar has ---- */
 
 .nf-bar-in {
   display: flex;
@@ -88,6 +88,22 @@
 
 .nf-nav:hover {
   color: var(--text);
+}
+
+/* As in the app's bar: under 640px only the wordmark and the button stay. */
+.nf-nav {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .nf-nav {
+    display: inline-flex;
+  }
+}
+
+.nf-quiet.nf-bar-btn {
+  padding-inline: var(--s-3);
+  font-size: var(--fs-sm);
 }
 
 /* ---- The words ---- */
