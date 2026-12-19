@@ -94,10 +94,13 @@ test("the icon is the Orbit mark on the page colour, and the rendered icons are 
   assert.equal(offset + size, ico.length, "the image runs to the end of the file");
   assert.deepEqual(pngSize(ico.subarray(offset)), { width: 32, height: 32 });
 
-  // Both pages point at all three.
+  // Both pages point at all three, each address carrying the icon's version. Browsers keep a site's icon in a cache of
+  // their own that ignores the server's headers, so a visitor who saw an earlier icon keeps it until the address
+  // changes: change ICON_VERSION (here and in both pages) whenever the icon's artwork changes.
+  const ICON_VERSION = "orbit";
   for (const page of [`${WEB}/index.html`, `${WEB}/404.html`]) {
     const links = tags(read(page), "link");
-    const icon = (rel: string, href: string) => links.some((tag) => attr(tag, "rel") === rel && attr(tag, "href") === href);
+    const icon = (rel: string, href: string) => links.some((tag) => attr(tag, "rel") === rel && attr(tag, "href") === `${href}?v=${ICON_VERSION}`);
     assert.ok(icon("icon", "/favicon.ico"), `${page}: favicon.ico`);
     assert.ok(icon("icon", "/icon.svg"), `${page}: icon.svg`);
     assert.ok(icon("apple-touch-icon", "/apple-touch-icon.png"), `${page}: apple-touch-icon.png`);
