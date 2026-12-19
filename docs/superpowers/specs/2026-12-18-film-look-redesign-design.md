@@ -153,9 +153,9 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    deeper with every result, with no example, no result and no link. The heading (an `h2`, two sentences on two
    lines): "A team built around your question. Reshaped by every discovery." (the owner's wording; AGENTS.md) Three statements in a list, each a serif `h3` and one
    plain sentence or two, joined by one hairline down their left with a small dot at each: "Many questions. One
-   to chase." / "The work changes. So does your team." / "Start it once. Leave the rest to us." Under the first
-   and third, one quiet line of names in the mono face, a list each: what the lab reads (OpenAlex · arXiv · Crossref ·
-   PubMed · DataCite) and how it reaches your agent (MCP · TypeScript SDK · HTTP API), all real and connected. From 1024px
+   to chase." / "The work changes. So does your team." / "Start it once. Leave the rest to us." Under the first,
+   one quiet line of names in the mono face, a list: what the lab reads (OpenAlex · arXiv · Crossref · PubMed ·
+   DataCite), all real and connected. (A second line under the third, of interfaces, was removed by the owner.) From 1024px
    up the heading runs across the top (at statement size its second line is wider than any right-hand column), the
    figure (560px wide at 1440) stands under it on the left, its left edge on the column's, and the statements sit on
    the right, centred against it; narrower, heading, figure (440px from 640px, at most 320px under it), statements.

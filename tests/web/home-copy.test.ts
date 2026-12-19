@@ -76,18 +76,18 @@ test("the goal box shows no label and no example: the box stands blank, named fo
   assert.doesNotMatch(JSON.stringify(HOME.ask), /precise question/i);
 });
 
-test("the lab's lines of names are true: what the lab reads, and how it reaches your agent", () => {
+test("the lab's one line of names is true: what the lab reads", () => {
   const [first, second, third] = HOME.lab.statements;
-  assert.ok("sources" in first && !("sources" in second) && !("channels" in second) && "channels" in third);
+  // Only the first statement carries names. The owner removed the line of interfaces under the third.
+  assert.ok("sources" in first && !("sources" in second) && !("sources" in third));
+  for (const step of HOME.lab.statements) assert.ok(!("channels" in step), "a line of interfaces is back under a statement");
+  assert.doesNotMatch(JSON.stringify(HOME.lab), /TypeScript SDK|HTTP API|"MCP"/);
   // The paper indexes are the contract's SOURCES; DataCite is the dataset registry read when include_datasets is on
   // (supabase/functions/_shared/research/sources.ts).
   assert.deepEqual(new Set(first.sources.names.map((name) => name.toLowerCase())), new Set([...SOURCES, "datacite"]));
   assert.match(read("supabase/functions/_shared/research/sources.ts"), /api\.datacite\.org/);
   assert.equal(first.sources.label, "Paper indexes and data sources");
-  // The three interfaces: packages/mcp-server, packages/sdk-typescript and the research API.
-  assert.deepEqual(third.channels.names, ["MCP", "TypeScript SDK", "HTTP API"]);
-  assert.equal(third.channels.label, "Ways it reaches your agent");
   // Drawn as lists by the component, never typed there.
   const lab = read("apps/web/src/home/Lab.tsx");
-  for (const name of [...first.sources.names, ...third.channels.names]) assert.ok(!lab.includes(name), `Lab.tsx types "${name}"`);
+  for (const name of first.sources.names) assert.ok(!lab.includes(name), `Lab.tsx types "${name}"`);
 });

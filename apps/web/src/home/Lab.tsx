@@ -32,7 +32,7 @@ export function Lab() {
             <li key={step.title} className="lab-step" data-on={beat === i ? "" : undefined}>
               <h3 className="lab-step-title">{step.title}</h3>
               <p className="lab-step-text">{step.text}</p>
-              <Names list={"sources" in step ? step.sources : "channels" in step ? step.channels : null} />
+              <Names list={"sources" in step ? step.sources : null} />
             </li>
           ))}
         </ul>
