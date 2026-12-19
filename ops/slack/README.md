@@ -49,6 +49,13 @@ Slack only lets a person do these.
 5. **Funding tracker.** In `#growth`, create a list named Funding tracker with fields: Funder, Track (Government, VC and angel, Crowdfunding), Stage (Researching, Drafting, Submitted, In review, Won, Lost), Owner, Deadline (date), Amount, Link. Save a view "Due in 14 days". A workflow from a link in `#growth` takes those fields in a form and adds a row. A second workflow, scheduled Mondays at 9:00, posts to `#growth`: "Funding deadlines in the next 14 days" with the link to that view.
 6. **Friday wins.** Scheduled Fridays at 15:00. Posts to `#wins`: "What did we ship, sign or win this week? Reply in this thread. It becomes the investor update."
 
+**Finance** (added 2026-12-18; `#finance` is open to everyone at the founder's request)
+
+1. **Spend request.** A workflow from a link in `#finance`. Form: The service (text), Monthly cost in dollars (number), Team (Product, Core engineering, Growth), Why (long text). Posts the answers to `#finance`, then sends the founder a message with an Approve button. On Approve, replies in the thread and adds a row to the spending sheet (Google Sheets step, "Add a row").
+2. **Renewals.** Scheduled for the first Monday of each month at 9:00. Posts to `#finance`: "Renewing in the next 30 days" with the link to the spending sheet.
+3. **Receipts.** `#finance`, channel settings, Integrations, "Send emails to this channel" gives the channel an email address. Forward the billing address to it.
+4. **Usage alerts.** In OpenAI, Supabase, Vercel and the GPU provider, set a monthly budget and send its alert email to the address `#feed-alerts` gets the same way.
+
 ## Planned changes
 
 Intended, not done. Noted by the founder on 2026-12-18.

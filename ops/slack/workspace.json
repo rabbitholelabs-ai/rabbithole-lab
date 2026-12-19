@@ -10,7 +10,7 @@
       "name": "general",
       "topic": "Anything that concerns everyone.",
       "purpose": "Anything that concerns the whole company.",
-      "pin": "*Welcome to Rabbithole*\nRabbithole gives an AI agent a research lab: it reviews the field, derives a question worth testing, and runs the experiment once a budget is approved.\n\n• Site: https://rabbitholelabs.dev\n• Code: https://github.com/rohit661x/rabbithole-lab (read `AGENTS.md` first)\n• Teams: `#product`, `#core`, `#growth`. Join your team's channels; the prefix tells you whose they are.\n• Reply in threads. Mark a decision with :decision: and it is copied to `#decisions`.\n• *No secrets in Slack.* No API keys, tokens, passwords or `.env` contents, in any channel or DM.\n• Only the founder deploys, runs migrations and holds keys. To propose a change, hand over a patch based on the latest `main`."
+      "pin": "*Welcome to Rabbithole*\nRabbithole gives an AI agent a research lab: it reviews the field, derives a question worth testing, and runs the experiment once a budget is approved.\n\n• Site: https://rabbitholelabs.dev\n• Code: https://github.com/rohit661x/rabbithole-lab (read `AGENTS.md` first)\n• Teams: `#product`, `#core`, `#growth`. Join your team's channels; the prefix tells you whose they are.\n• Reply in threads. Mark a decision with :decision: and it is copied to `#decisions`.\n• *No secrets in Slack.* No API keys, tokens, passwords, `.env` contents, card numbers or bank details, in any channel or DM.\n• Anything paid goes through the spend request form in `#finance` first.\n• Only the founder deploys, runs migrations and holds keys. To propose a change, hand over a patch based on the latest `main`."
     },
     {
       "name": "wins",
@@ -34,6 +34,12 @@
       "private": true,
       "topic": "Founder and team leads: hiring, money, people.",
       "purpose": "The founder and team leads."
+    },
+    {
+      "name": "finance",
+      "topic": "What we pay for, what it costs, who asked for it. No card or bank numbers.",
+      "purpose": "Spending, subscriptions and paid services.",
+      "pin": "*Finance*\nEvery paid service Rabbithole uses is a row in the spending sheet: https://docs.google.com/spreadsheets/d/1GzvfJhmxU1xV8pcn1I3r_CVsyriv2OD8wr9QSDvsQd8/edit\n\n• Before starting anything paid, use the spend request form in this channel: the service, the monthly cost, your team, and why. It starts after the founder approves.\n• Receipts and invoices are forwarded here.\n• On the first Monday of each month, a post lists what renews in the next 30 days.\n• Usage warnings from OpenAI, Supabase, Vercel and GPU compute go to `#feed-alerts`.\n• *Never post a card number, bank detail or login here or anywhere in Slack.* Remove account numbers from an invoice before sharing it."
     },
     {
       "name": "product",
@@ -125,9 +131,44 @@
     }
   ],
   "groups": [
-    { "handle": "product-team", "name": "Product", "channels": ["product", "product-design", "product-bugs", "product-feedback", "feed-ship"] },
-    { "handle": "core-team", "name": "Core engineering", "channels": ["core", "core-experiments", "core-infra", "feed-alerts"] },
-    { "handle": "growth-team", "name": "Growth", "channels": ["growth", "growth-launch", "growth-gov", "growth-crowdfunding", "growth-materials"] },
-    { "handle": "team-leads", "name": "Team leads", "channels": ["leads"] }
+    {
+      "handle": "product-team",
+      "name": "Product",
+      "channels": [
+        "product",
+        "product-design",
+        "product-bugs",
+        "product-feedback",
+        "feed-ship"
+      ]
+    },
+    {
+      "handle": "core-team",
+      "name": "Core engineering",
+      "channels": [
+        "core",
+        "core-experiments",
+        "core-infra",
+        "feed-alerts"
+      ]
+    },
+    {
+      "handle": "growth-team",
+      "name": "Growth",
+      "channels": [
+        "growth",
+        "growth-launch",
+        "growth-gov",
+        "growth-crowdfunding",
+        "growth-materials"
+      ]
+    },
+    {
+      "handle": "team-leads",
+      "name": "Team leads",
+      "channels": [
+        "leads"
+      ]
+    }
   ]
 }
