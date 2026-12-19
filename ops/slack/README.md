@@ -75,6 +75,14 @@ Do not assume, when designing storage: automatic capture, access for people outs
 
 Intended, not done. Noted by the founder on 2026-12-18.
 
+- **Next steps, listed by the founder on 2026-12-18. Order: 1, then 3, then 4. Check plan costs before adding paid workflows.**
+  1. Funding deadlines and follow-ups: a weekly owner review in `#growth`. The tracker is manual; the rolling 14-day view and reminder are not built.
+  2. Decision and bug handoff: capture context and source links in `#decisions`; create GitHub issues under each reactor's own account. Both need feasibility work.
+  3. Incident intake: a manual form for severity, impact, owner and thread link; updates, resolution and postmortem tracked in `#feed-alerts`.
+  4. Feedback triage: a form and list in `#product-feedback` with source, impact, owner, status and review date; link related bugs or decisions, do not duplicate them. (The feedback form was cut earlier on 2026-12-18; this brings it back with a list.)
+  5. Launch readiness: a checklist in `#growth-launch` with owner, date, materials, release link, rollback plan and success metric.
+  6. Join and leave checklist: assigned access and handoff tasks for an owner to review. It complements Welcome and grants or removes nothing automatically.
+  7. Actionable alerts: route CI, deploy and cost alerts with an owner and a runbook; review the feed drafts first and remove duplicate noise.
 - **Experiment request: more approvers.** Edit and republish the workflow so the approval message also goes to the product team lead and the core engineering team lead, as well as the founder. As of this note the draft sends approvals only to the founder and has not been published. Waits on the leads being named.
 
 ## Feeds that need code
