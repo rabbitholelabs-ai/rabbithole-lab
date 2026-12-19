@@ -2,7 +2,7 @@
 import { A } from "../nav";
 import "./ui.css";
 
-export const ALPHA = "Rabbithole is in alpha. The lab reads titles and abstracts, not full papers, and AI review is not proof.";
+export const ALPHA = "Rabbithole is in alpha.";
 
 export function Footer() {
   return (

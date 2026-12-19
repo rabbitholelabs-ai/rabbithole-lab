@@ -21,13 +21,21 @@ export const HOME = {
   },
   lab: {
     // The heading's two sentences, each on its own line from the wide width up.
-    heading: ["A team of agents.", "Every result sends them deeper."],
+    heading: ["A team built around your question.", "Reshaped by every discovery."],
     statements: [
-      { title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs." },
+      {
+        title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs.",
+        // The contract's paper indexes (packages/contracts SOURCES) and the dataset registry read with include_datasets.
+        sources: { label: "Paper indexes and data sources", names: ["OpenAlex", "arXiv", "Crossref", "PubMed", "DataCite"] },
+      },
       { title: "The work changes. So does your team.", text: "Learn. Adapt. Repeat. Until completion." },
-      { title: "Start it once. Leave the rest to us.", text: "Hours of research. Results straight back to your agent." },
+      {
+        title: "Start it once. Leave the rest to us.", text: "Hours of research. Results straight back to your agent.",
+        // The three interfaces: packages/mcp-server, packages/sdk-typescript and the research API.
+        channels: { label: "Ways it reaches your agent", names: ["MCP", "TypeScript SDK", "HTTP API"] },
+      },
     ],
-    figure: "A team of agents works around one question on level after level going down, with one thread of evidence running through.",
+    figure: "Your agent sends out a team of agents that branch through a search; most branches end, one finds the answer, and it returns to your agent.",
   },
   clients: {
     heading: "Plugs into the agent you already use.",
