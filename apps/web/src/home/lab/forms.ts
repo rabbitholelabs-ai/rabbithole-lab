@@ -1,4 +1,4 @@
-// The lab figure, part one: constants, small maths, the growth curves, the seven forms, and how a branch's 3D path
+// The lab figure, part one: constants, small maths, the growth curves, the six forms, and how a branch's 3D path
 // and its children's directions are made. A line-for-line port of the art director's scene module
 // (reviews/figure-spec/fractal/scene.js, lines 19-194): same constants, formulas, seeded randomness and order of
 // operations, so the same form, seed and time give the same primitives. Pure: no DOM, no globals, no clock.
@@ -68,13 +68,12 @@ export const GROW = {
   steady: (u: number) => { u = clamp01(u); return lerp(u, S(u), 0.25); }, // Lattice: even, mechanical pace
   smooth: (u: number) => S(u), // Fan: each rib unfolds smoothly
   ballistic: (u: number) => { u = clamp01(u); return u + 0.11 * Math.sin(TAU * u); }, // Fountain: fast launch, hangs, falls fast
-  bud: (u: number) => { u = clamp01(u); return 1 - (1 - u) ** 1.6; }, // Coral: slow continuous budding
   flow: (u: number) => { u = clamp01(u); return u - 0.045 * Math.sin(2 * TAU * u); }, // Delta: speed surges and slackens like water
 };
 export type GrowName = keyof typeof GROW;
 export function invertGrow(g: (u: number) => number, f: number) { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (g(m) < f) lo = m; else hi = m; } return (lo + hi) / 2; }
 
-// ------------------------------------------------------------------ the seven forms
+// ------------------------------------------------------------------ the six forms (the prototype has a seventh, not used here)
 /** A motif child: angle off the parent (deg), roll about the parent (deg), length ratio, preference to live. */
 export type Motif = { th: number; ph: number; ratio: number; pri: number };
 /** A first-wave child in an absolute direction (Bloom's sphere). */
@@ -85,9 +84,11 @@ const ringM = (n: number, th: number, ratio: number, off = 0, pri = 0.5) => rang
 
 export type Shape = "line" | "arch" | "bend" | "meander";
 export type Form = {
-  name: string; character: string; K: number; sched: number[]; stemDir: V3 | null; stemShape?: Shape; stem: number; L0: number;
+  /** The form's number in the prototype's list of seven; it seeds the form's randomness, so every curated run is
+      unchanged now that the list holds six. */
+  id: number; name: string; character: string; K: number; sched: number[]; stemDir: V3 | null; stemShape?: Shape; stem: number; L0: number;
   roll: number; shape: Shape; maxTurn?: number; axes?: boolean; planar?: V3 | "ground"; minK?: number;
-  motif: Motif[]; first?: Motif[] | "sphere"; grow: GrowName; growShare: number; stagger: "together" | "sweep" | "order" | "random"; staggerStep: number;
+  motif: Motif[]; first?: Motif[] | "sphere"; grow: GrowName; growShare: number; stagger: "together" | "sweep" | "order"; staggerStep: number;
   dead: { flourish: number; miniMotif?: Motif[]; stopLo: number; stopHi: number; peter?: boolean }; tempo: number;
   cam: { el: number[]; az: number[]; dist: number[] }; branches: number[]; knotMax?: number; backMax?: number; noClimbCheck?: boolean;
 };
@@ -96,38 +97,33 @@ const FAN_TILT = rad(34); // the fan's plane leans towards the viewer
 const FAN_DOWN: V3 = [0, Math.cos(FAN_TILT), Math.sin(FAN_TILT)], FAN_N: V3 = [0, -Math.sin(FAN_TILT), Math.cos(FAN_TILT)];
 // cam: elevation (deg above horizontal, from -> to), azimuth sweep (deg, from -> to), distance factor (from -> to)
 export const FORMS: Form[] = [
-  { name: "Umbel", character: "reach, then every spoke opens at once like an umbrella; burst, hold, burst",
+  { id: 0, name: "Umbel", character: "reach, then every spoke opens at once like an umbrella; burst, hold, burst",
     K: 6, sched: [1, 3, 4, 5, 4, 3], stemDir: DOWN, stemShape: "bend", stem: 1.3, L0: 2.0, roll: 36, shape: "line",
     motif: ringM(5, 40, 0.6), grow: "burst", growShare: 0.42, stagger: "together", staggerStep: 0,
     dead: { flourish: 0.22, miniMotif: ringM(4, 46, 0.34), stopLo: 0.5, stopHi: 0.85 }, tempo: 1.05,
     cam: { el: [40, 52], az: [-28, 24], dist: [1.0, 1.0] }, branches: [60, 200], knotMax: 6.5 },
-  { name: "Lattice", character: "tunnels in straight runs and turns square corners, at an even mechanical pace",
+  { id: 1, name: "Lattice", character: "tunnels in straight runs and turns square corners, at an even mechanical pace",
     K: 7, sched: [1, 2, 4, 6, 5, 4, 3], stemDir: DOWN, stem: 1.2, L0: 1.7, roll: 90, shape: "line", maxTurn: 125, axes: true,
     motif: [M(0, 0, 0.74, 0.6), M(90, 0, 0.74), M(90, 180, 0.74)], grow: "steady", growShare: 1.0, stagger: "together", staggerStep: 0,
     dead: { flourish: 0, stopLo: 0.35, stopHi: 0.8 }, tempo: 0.95,
     cam: { el: [32, 40], az: [30, 95], dist: [1.0, 0.92] }, branches: [40, 160] },
-  { name: "Fan", character: "ribs unfold one after another in a sweep, like a hand fan opening, on a plane turning into view",
+  { id: 2, name: "Fan", character: "ribs unfold one after another in a sweep, like a hand fan opening, on a plane turning into view",
     K: 7, sched: [1, 2, 4, 6, 6, 4, 3], stemDir: FAN_DOWN, stem: 0.9, L0: 1.7, roll: 0, shape: "line", planar: FAN_N,
     motif: [M(-26, 0, 0.66), M(0, 0, 0.7, 0.6), M(26, 0, 0.66)], first: [M(-66, 0, 1), M(-44, 0, 1), M(-22, 0, 1), M(0, 0, 1, 0.6), M(22, 0, 1), M(44, 0, 1), M(66, 0, 1)],
     grow: "smooth", growShare: 0.8, stagger: "sweep", staggerStep: 0.16,
     dead: { flourish: 0.35, miniMotif: [M(-30, 0, 0.36), M(0, 0, 0.36), M(30, 0, 0.36)], stopLo: 0.4, stopHi: 0.8 }, tempo: 1.0,
     cam: { el: [24, 32], az: [36, 6], dist: [1.0, 1.0] }, branches: [50, 200], knotMax: 5.5 },
-  { name: "Fountain", character: "launches out and falls in arches, hanging at the top; each landing launches the next",
+  { id: 3, name: "Fountain", character: "launches out and falls in arches, hanging at the top; each landing launches the next",
     K: 6, sched: [1, 3, 4, 5, 4, 3], stemDir: null, stem: 1.6, L0: 1.9, roll: 60, shape: "arch",
     motif: [M(0, 0, 0.7, 0.6), M(0, -58, 0.66), M(0, 58, 0.66)], grow: "ballistic", growShare: 0.95, stagger: "order", staggerStep: 0.07,
     dead: { flourish: 0, stopLo: 0.45, stopHi: 0.75 }, tempo: 1.08,
     cam: { el: [16, 28], az: [-18, 12], dist: [1.0, 0.95] }, branches: [25, 90], backMax: 0.32, maxTurn: 120, noClimbCheck: true },
-  { name: "Coral", character: "buds continuously; tips split in two and wander, the finest and slowest grower",
-    K: 8, sched: [1, 2, 3, 5, 6, 5, 4, 3], stemDir: DOWN, stem: 1.1, L0: 1.5, roll: 90, shape: "bend",
-    motif: [M(28, 0, 0.82), M(28, 180, 0.82)], grow: "bud", growShare: 1.0, stagger: "random", staggerStep: 0.45,
-    dead: { flourish: 0.85, miniMotif: [M(32, 0, 0.42), M(32, 180, 0.42)], stopLo: 0.5, stopHi: 0.9 }, tempo: 1.0,
-    cam: { el: [34, 40], az: [-12, 18], dist: [1.18, 0.9] }, branches: [70, 230] },
-  { name: "Bloom", character: "one long stem, then a burst in every direction at once, then bursts of bursts",
+  { id: 5, name: "Bloom", character: "one long stem, then a burst in every direction at once, then bursts of bursts",
     K: 5, sched: [1, 7, 7, 5, 3], stemDir: DOWN, stemShape: "bend", stem: 2.4, L0: 1.9, roll: 60, shape: "line",
     first: "sphere", motif: ringM(3, 36, 0.52), grow: "burst", growShare: 0.5, stagger: "together", staggerStep: 0,
     dead: { flourish: 0.35, miniMotif: ringM(3, 40, 0.34), stopLo: 0.55, stopHi: 0.9 }, tempo: 1.18,
     cam: { el: [14, 34], az: [-30, 10], dist: [1.0, 1.0] }, branches: [50, 200], knotMax: 6.5 },
-  { name: "Delta", character: "flows like water down a tilted plain: one channel that keeps splitting and spreading, its speed surging",
+  { id: 6, name: "Delta", character: "flows like water down a tilted plain: one channel that keeps splitting and spreading, its speed surging",
     K: 7, sched: [1, 3, 4, 6, 5, 4, 3], stemDir: null, stem: 1.9, L0: 1.6, roll: 0, shape: "meander", planar: "ground", minK: 0.18,
     first: [M(-34, 0, 1), M(2, 0, 1, 0.6), M(36, 0, 1)], motif: [M(-26, 0, 0.84), M(25, 0, 0.84)],
     grow: "flow", growShare: 1.0, stagger: "order", staggerStep: 0.05,
@@ -146,7 +142,7 @@ export function pathOf(p0: V3, dir: V3, len: number, shape: Shape, r: Rand, mini
     for (let i = 0; i <= n; i++) { const u = i / n; pts.push([p0[0] + dir[0] * len * u, p0[1] + dir[1] * len * u + g * len * u * u, p0[2] + dir[2] * len * u]); }
     endDir = norm([dir[0], dir[1] + 2 * g, dir[2]]);
   } else if (shape === "bend" || shape === "meander") {
-    // bend: one gentle bow sideways (Coral wanders); meander: an S in the plane (Delta channels)
+    // bend: one gentle bow sideways (Umbel and Bloom stems); meander: an S in the plane (Delta channels)
     const n = mini ? 3 : 10, side = shape === "meander" ? norm(cross(GROUND_N, dir)) : perp(dir);
     const amp = (shape === "meander" ? 0.07 : 0.09) * len * (r() < 0.5 ? -1 : 1), per = shape === "meander" ? 1 : 0.5;
     for (let i = 0; i <= n; i++) { const u = i / n, off = amp * Math.sin(TAU * per * u); pts.push(add(add(p0, mul(dir, len * u)), mul(side, off))); }
