@@ -28,9 +28,8 @@ LAB_STEPS = ["Many questions. One to chase.", "The work changes. So does your te
 LAB_FIGURE = "Your agent sends out a team of agents that branch through a search; most branches end, one finds the answer, and it returns to your agent."
 LAB_SENTENCES = ["Rabbithole turns ideas into questions. Questions into experiment specs.", "Learn. Adapt. Repeat. Until completion.",
                  "Hours of research. Results straight back to your agent."]
-# The quiet lines of names under the first and third statements, with their lists' names (copy.home.ts).
-LAB_NAMES = [("Paper indexes and data sources", ["OpenAlex", "arXiv", "Crossref", "PubMed", "DataCite"]), None,
-             ("Ways it reaches your agent", ["MCP", "TypeScript SDK", "HTTP API"])]
+# The quiet line of names under the first statement, with its list's name (copy.home.ts). The others carry none.
+LAB_NAMES = [("Paper indexes and data sources", ["OpenAlex", "arXiv", "Crossref", "PubMed", "DataCite"]), None, None]
 # The lab figure's drawing (its canvas, once the client has drawn it), to compare two moments of it.
 DRAWING = "el => el.querySelector('canvas').toDataURL()"
 # How much of the canvas is inked: it drew a frame, not nothing.
