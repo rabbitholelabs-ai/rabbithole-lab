@@ -37,7 +37,7 @@ export const HOME = {
     // connect page's picker (tests/web/home-copy.test.ts). We invent no logos.
     apps: [
       { id: "claude", name: "Claude" },
-      { id: "chatgpt", name: "ChatGPT" },
+      { id: "chatgpt", name: "ChatGPT" }, // a placeholder: it cannot connect yet (docs/placeholders.md)
       { id: "cursor", name: "Cursor" },
       { id: "gemini", name: "Gemini CLI" },
       { id: "other", name: "Any MCP app" },

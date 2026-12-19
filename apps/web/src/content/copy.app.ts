@@ -81,7 +81,7 @@ export const LAB = {
   home: "Back to the homepage",
 };
 
-/** The sign-in screen (routes/SignIn.tsx), shown only with VITE_RH_AUTH=1. */
+/** The sign-in screen (routes/SignIn.tsx). Designed ahead of authentication: see docs/placeholders.md. */
 export const SIGN_IN = {
   title: "Sign in",
   lead: "One account for your digs and your keys, on every device.",
@@ -89,4 +89,40 @@ export const SIGN_IN = {
   send: "Email me a sign-in link",
   newHere: "New here? The same link creates your account.",
   guest: "Continue without an account",
+} as const;
+
+/** /about (routes/About.tsx). A template until the company's own words are written: see docs/placeholders.md.
+    "What we do" is the founder's definition (AGENTS.md), lightly edited; where company facts will go, nothing is said. */
+export const ABOUT = {
+  title: "About Rabbithole",
+  lead: "A research lab for the AI agent you already use.",
+  what: {
+    title: "What we do",
+    lines: [
+      "Rabbithole is an autonomous, recursive research laboratory that gives AI agents the ability to conduct original scientific research.",
+      "It generates technically rigorous research questions, designs and runs long experiments on its own computational infrastructure, and uses what it finds to guide the investigations that follow.",
+      "Through MCP, a single agent can start and manage several investigations and receive the evidence and the experimental history in the environment it already works in.",
+    ],
+  },
+  how: {
+    title: "How it works",
+    lines: [
+      "You give your own agent a goal.",
+      "Rabbithole reviews the field and derives a question worth testing.",
+      "You approve the test with a budget and compute hours, and launch it once.",
+      "The experiment runs on Rabbithole’s own hardware, each result shaping the next test, and the results and the run history come back to your agent.",
+    ],
+    more: "See one investigation, start to finish",
+  },
+  talk: {
+    title: "Talk to us",
+    line: "Questions about the lab, or a goal you would like it to take on.",
+    link: "Talk to us",
+  },
+} as const;
+
+/** /talk (routes/Talk.tsx). Its address is a placeholder (content/placeholders.ts, docs/placeholders.md). */
+export const TALK = {
+  title: "Talk to us",
+  line: "Write to us about the lab, a goal you would like it to take on, or anything else.",
 } as const;

@@ -430,3 +430,17 @@
 .doc-body > .doc-result:last-child .rows:last-child {
   border-bottom-color: transparent;
 }
+
+/* ---- /about (routes/About.tsx) ---- */
+
+/* How it works: the four steps, numbered quietly. */
+.about-steps {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.about-steps li::marker {
+  color: var(--muted);
+}
