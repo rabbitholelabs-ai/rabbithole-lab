@@ -23,9 +23,14 @@ CONTACT_EMAIL = re.search(r'CONTACT_EMAIL = "([^"]+)"', (Path(__file__).resolve(
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
 APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
 # copy.home.ts HOME.lab: the section's heading (two sentences) and its three statements. The section has no link.
-LAB_HEADING = "A team of agents. Every result sends them deeper."
+LAB_HEADING = "A team built around your question. Reshaped by every discovery."
 LAB_STEPS = ["Many questions. One to chase.", "The work changes. So does your team.", "Start it once. Leave the rest to us."]
-LAB_FIGURE = re.compile(r"^A team of agents works around one question")
+LAB_FIGURE = "Your agent sends out a team of agents that branch through a search; most branches end, one finds the answer, and it returns to your agent."
+LAB_SENTENCES = ["Rabbithole turns ideas into questions. Questions into experiment specs.", "Learn. Adapt. Repeat. Until completion.",
+                 "Hours of research. Results straight back to your agent."]
+# The quiet lines of names under the first and third statements, with their lists' names (copy.home.ts).
+LAB_NAMES = [("Paper indexes and data sources", ["OpenAlex", "arXiv", "Crossref", "PubMed", "DataCite"]), None,
+             ("Ways it reaches your agent", ["MCP", "TypeScript SDK", "HTTP API"])]
 # The lab figure's drawing (its canvas, once the client has drawn it), to compare two moments of it.
 DRAWING = "el => el.querySelector('canvas').toDataURL()"
 # How much of the canvas is inked: it drew a frame, not nothing.
@@ -310,8 +315,10 @@ def check_accessible_names(browser, origin):
 
 def check_lab_section(browser, origin, width):
     """The research-lab section: its two-sentence heading, three statements in a list, a figure, and no link; the
-    homepage shows no measurement and no study's question. With motion allowed the figure moves on screen (two
-    moments a second apart differ), lights the statement it acts out, and rests off screen."""
+    homepage shows no measurement and no study's question. Its visible text is exactly the heading, the statements and
+    the figure's one label: no control, readout, form name or seed. The review hook stays out of this (production)
+    build: no `window.__lab`, no `data-form`. With motion allowed the figure moves on screen (two moments 2.5 s apart
+    differ: playback holds the still for about 1.55 s first), lights the statement it acts out, and rests off screen."""
     with journey(browser, origin, width, motion="no-preference") as (_, page):
         open_live(page, origin)
         section = page.locator("section#lab")
@@ -329,10 +336,28 @@ def check_lab_section(browser, origin, width):
         expect(figure).to_have_count(1)
         expect(figure).to_have_attribute("aria-label", LAB_FIGURE)
         assert re.search(r"\d", figure.get_attribute("aria-label") or "") is None
+        assert page.evaluate("typeof window.__lab") == "undefined", "the figure's review hook reached the production build"
+        assert figure.get_attribute("data-form") is None, "the figure names its form in the production build"
+        expect(figure).to_have_attribute("class", re.compile(r"\blab-fig\b"))
         figure.scroll_into_view_if_needed()
         expect(figure).to_have_attribute("data-live", "true")
+        visible = """(el, skip) => { const out = []; const walk = (n) => { for (const c of n.childNodes) {
+            if (c.nodeType === 3) { const t = c.textContent.trim(), p = c.parentElement;
+              if (t && p && p.getClientRects().length && getComputedStyle(p).visibility !== 'hidden') out.push(t); }
+            else if (c.nodeType === 1 && !(skip && c.matches(skip))) walk(c); } }; walk(el); return out.join(' ').replace(/\\s+/g, ' '); }"""
+        words = section.evaluate(visible, ".lab-fig")
+        expected = " ".join([LAB_HEADING] + [x for title, text, names in zip(LAB_STEPS, LAB_SENTENCES, LAB_NAMES)
+                                             for x in [title, text] + (names[1] if names else [])])
+        for names in filter(None, LAB_NAMES):
+            items = section.get_by_role("list", name=names[0]).get_by_role("listitem")
+            expect(items).to_have_text(names[1])
+        assert words == expected, f"The lab section shows more than its words: {words!r}"
+        # Once the canvas has taken over, the label is painted, not text; while the inline still shows, it is text.
+        drawn = figure.evaluate(visible, None)
+        assert drawn in ("agent", ""), f"The lab figure shows text other than its one label: {drawn!r}"
+        assert section.locator("button, input, select, textarea, [role=button], [role=slider]").count() == 0, "a control in the lab section"
         first = figure.evaluate(DRAWING)
-        page.wait_for_timeout(1000)
+        page.wait_for_timeout(2500)
         assert figure.evaluate(DRAWING) != first, "The lab figure does not move on screen"
         expect(section.locator(".lab-step[data-on]")).to_have_count(1)
         page.evaluate("scrollTo(0, 0)")
@@ -386,13 +411,20 @@ def check_goal_glow(browser, origin, width):
         above = lambda: page.evaluate(ORANGE_BAND, [canvas, row, "top", -40, -1, -40])
         page.wait_for_timeout(600)
         assert under_middle() == 0, "Orange under the goal box before it was focused"
-        page.get_by_label(ASK).focus()
+        field = page.get_by_label(ASK)
+        rest = field.evaluate("el => getComputedStyle(el).borderTopColor")
+        field.click()
+        expect(field).to_be_focused()
+        ring = field.evaluate("el => ({ outline: getComputedStyle(el).outlineStyle, top: getComputedStyle(el).borderTopColor })")
+        assert ring["outline"] == "none", f"The goal box draws an outline on focus: {ring}"
+        assert ring["top"] == rest, f"The goal box's top border changes on focus: {rest} to {ring['top']}"
         page.wait_for_function(f"(args) => ({ORANGE_BAND})(args) > 0", arg=under, timeout=1000)
         page.wait_for_timeout(900)
         assert above() == 0, "The goal box's orange reaches above the row's top edge"
+        page.mouse.move(2, 2)  # the click left the pointer over the box, which holds the line too
         page.get_by_label(ASK).blur()
         page.wait_for_function(f"(args) => ({ORANGE_BAND})(args) === 0", arg=under, timeout=1500)
-    print(f"PASS {width}px goal glow: one orange line out from under the focused row, none above it, gone after blur")
+    print(f"PASS {width}px goal glow: no ring or bright border on focus; one orange line out from under the row, none above it, gone after blur")
 
 
 def check_goal_glow_still(browser, origin):

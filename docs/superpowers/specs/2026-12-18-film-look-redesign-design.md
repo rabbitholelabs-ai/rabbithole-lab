@@ -105,18 +105,17 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    · · · the hero animation: grid, pixel figures, tunnels, soil along the bottom · · ·
    · · · the ground mirrored under the hero's edge, fading out · · ·
 
-   A team of agents.
-   Every result sends them deeper.
+   A team built around your question.
+   Reshaped by every discovery.
 
-        agent ◉                          │ Many questions. One to chase.
-     .----o--|----o----.                 │ Rabbithole turns ideas into questions. Questions into …
-    o    ( ·:· )        o   (levels      │
-     '-------|-----o---'     receding    │ The work changes. So does your team.
-       o  .--|--.  o         into the    │ Learn. Adapt. Repeat. Until completion.
-          ( ·:· )            dark; one   │
-          '--|--'            orange      │ Start it once. Leave the rest to us.
-            (·)              thread      │ Hours of research. Results straight back to your agent.
-                             spirals down)
+            ◉ agent                      │ Many questions. One to chase.
+           /|\                           │ Rabbithole turns ideas into questions. Questions into …
+          / | \    (a search grows from   │
+        o/  |  \o   the agent; most       │ The work changes. So does your team.
+        /\  o  /\   branches end in a     │ Learn. Adapt. Repeat. Until completion.
+       o  ●    o  o  cap, one finds, and  │
+                     its path back turns  │ Start it once. Leave the rest to us.
+                     orange)              │ Hours of research. Results straight back to your agent.
 
    Plugs into the agent you already use.
    Claude   ChatGPT   Cursor   Gemini CLI   Any MCP app
@@ -124,7 +123,7 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
 
             ───────◠  Rabbithole  ◡───────
             Accelerating scientific discovery.
-   About · Reports · Connect your agent · Your digs · Talk to us · Sign in · API reference    alpha sentence
+   About · Reports · Connect your agent · Your digs · Talk to us · Sign in · API reference    Rabbithole is in alpha.
 ```
 
 0. **The bar.** The same on every screen: the wordmark home, then About (`/about`), Reports and Talk to us (`/talk`)
@@ -147,31 +146,29 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    under the middle of the row, runs along its underside both ways a few pixels outside it and curls up its two
    ends on the row's own corner radius, fading to nothing before the top corners (700ms, the site's easing); the
    soil beneath brightens a little as it passes. It holds while the pointer stays or the box has focus and retreats
-   the way it came in 400ms. Under reduced motion it is simply present while the box has focus.
+   the way it came in 400ms. Under reduced motion it is simply present while the box has focus. The box itself
+   takes no focus ring and no brighter border: holding the caret, only its bottom edge warms to the accent.
 2. **The research lab.** The owner moved the study off the homepage (it lives in Reports and on
    `/investigation`); this section says what the lab is, a team of agents that remakes itself and goes one level
    deeper with every result, with no example, no result and no link. The heading (an `h2`, two sentences on two
-   lines): "A team of agents. Every result sends them deeper." Three statements in a list, each a serif `h3` and one
+   lines): "A team built around your question. Reshaped by every discovery." (the owner's wording; AGENTS.md) Three statements in a list, each a serif `h3` and one
    plain sentence or two, joined by one hairline down their left with a small dot at each: "Many questions. One
-   to chase." / "The work changes. So does your team." / "Start it once. Leave the rest to us." From 1024px
+   to chase." / "The work changes. So does your team." / "Start it once. Leave the rest to us." Under the first
+   and third, one quiet line of names in the mono face, a list each: what the lab reads (OpenAlex · arXiv · Crossref ·
+   PubMed · DataCite) and how it reaches your agent (MCP · TypeScript SDK · HTTP API), all real and connected. From 1024px
    up the heading runs across the top (at statement size its second line is wider than any right-hand column), the
    figure (560px wide at 1440) stands under it on the left, its left edge on the column's, and the statements sit on
    the right, centred against it; narrower, heading, figure (440px from 640px, at most 320px under it), statements.
-   The figure (`LabFigure`, drawn by the pure `lab-scene.ts`) is built to the art director's spec,
-   `reviews/figure-spec/figure-spec.md`, as a faithful port of its generator `gen/figure.py`: a vertical axis of time
-   from your agent (the film's dot-with-ring, the one label "agent") down to a true vanishing point marked with the
-   film's tunnel crosshair; one ring per cycle of the lab, in true perspective (32 at rest, from 250px across to
-   3px, rounding out from 0.33 to 1.08 as they recede), the active cycle's ring the one emphasised ring; on each ring
-   the team of nine agents, grouped by specialisation (clusters joined by a brighter arc, leads larger), more
-   specialised cycle by cycle; and one orange thread, a spiral through each cycle's chosen question, with its head.
-   One 12 s cycle plays the three statements: seven candidate questions leave their agents, are weighed, six dim and
-   the thread grows to the chosen one (0 to 4.6 s); the team sleeps, its next configuration ripples down the future
-   rings, it wakes (4.6 to 8.4 s); the camera falls one cycle down the axis in 2.5 s and holds (8.4 to 12 s). Nothing
-   rotates, drifts or follows the pointer. The statement being acted out is lit at those switch times; without script
-   or under reduced motion none is lit. The build draws the spec's still (cycle 2 at 4.5 s) as inline SVG; on the
-   client a canvas draws the same primitives at the figure's size (with the spec's phone simplification under 640px),
-   once under reduced motion, at 30 frames a second otherwise, paused off screen and in a hidden tab. No number
-   anywhere in the section.
+   The figure (`LabFigure`, drawn by the pure `home/lab/forms.ts`, `scene.ts` and `render.ts`, a port of the art
+   director's discovery figure, `reviews/figure-spec/fractal/`) is a search that grows from your agent (the dot with
+   its ring and the one label "agent"): branches grow outward, each growing branch led by an orange dot; most end
+   in a small hollow cap and cool to grey; one finds the answer, the result runs back up its path to the agent, and
+   that path turns orange and holds before the figure clears. Six growth forms (Umbel, Lattice, Fan, Fountain, Bloom,
+   Delta) play from a shuffled bag, never the same twice running, each on curated seeds (16 to 22.5 s a run). Its three phases (the search spreading, the branches ending and narrowing to one, the answer returning) light
+   the three statements in turn. Nothing follows the pointer. The build draws one fixed run at its hold as inline SVG; that still is what shows without script and under reduced motion, with no
+   statement lit. On the client a canvas takes over, paused off screen and in a hidden tab. No control, readout,
+   form name, seed or debug text ships: the review hook (`window.__lab`, `data-form`) exists only in development
+   builds. No number anywhere in the section.
 3. **Plugs into the agent you already use.** The heading is a serif statement. Five agents with their marks in
    one row (Claude, ChatGPT, Cursor, Gemini CLI, Any MCP app), each opening its own setup or status on
    `/connect#<id>`, and one link to the connect page. GitHub Copilot stays on the connect page's picker but leaves
@@ -185,7 +182,8 @@ us (a placeholder address, `CONTACT_EMAIL`), and ChatGPT in the agents row (its 
    `--rib-top` through `--accent` to `--rib-end`, and the line "Accelerating scientific discovery." Each ribbon's
    free end tapers to a hairline over its last 88 units (the film cuts it square; at the page's size the cut read as
    unfinished), and the end creeps its last 11 degrees once, taper and all, when the card is first seen. The monospace soil texture (`Ground`) sits behind it at low opacity. Below, one row of
-   links and the alpha sentence.
+   links and the one-sentence note "Rabbithole is in alpha." (the owner dropped its second sentence; the same
+   facts stay where the product screens and reports state them).
 
 Everything else on today's homepage leaves it: the seven-step replay, the recorded-digs viewer, the experiment
 section, the agents chat and investigations tabs, Scent Trails, the record and notebook, the FAQ.

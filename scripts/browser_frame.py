@@ -37,14 +37,17 @@ def check_static_frame(browser, origin, width):
         expect(page.get_by_label(ASK)).to_have_attribute("name", "goal")
         expect(page.get_by_label(ASK)).to_be_visible()
         expect(page.locator("#lab")).to_be_visible()
-        # The lab figure is drawn whole in the HTML: the still of its shaft of rings to the vanishing point, the
-        # agents on them, and the one orange thread with its head.
+        # The lab figure is drawn whole in the HTML: one fixed run of the search at its hold: the grey branches, the
+        # dead ends' caps, the one orange path back to the agent, the finder and the label. The counts are modest
+        # floors any form's still meets, so a change of form or seed does not break the check.
         figure = page.locator("#lab [role=img]")
         expect(figure).to_be_visible()
-        drawn_figure = figure.evaluate("""el => ({ rings: el.querySelectorAll('svg path.lf-st').length,
-            dots: el.querySelectorAll('svg circle.lf-ft').length, thread: el.querySelectorAll('svg .lf-sa').length,
-            head: el.querySelectorAll('svg circle.lf-fa').length })""")
-        assert drawn_figure["rings"] >= 64 and drawn_figure["dots"] >= 100 and drawn_figure["thread"] >= 1 and drawn_figure["head"] == 1, \
+        drawn_figure = figure.evaluate("""el => ({ grey: el.querySelectorAll('svg path.lf-st.lf-line').length,
+            orange: el.querySelectorAll('svg path.lf-sa.lf-line').length, finder: el.querySelectorAll('svg circle.lf-fa').length,
+            caps: el.querySelectorAll('svg circle.lf-fb.lf-st').length,
+            labels: [...el.querySelectorAll('text.lab-you-label')].map(t => t.textContent.trim()) })""")
+        assert drawn_figure["grey"] >= 30 and drawn_figure["orange"] == 1 and drawn_figure["finder"] == 1 \
+            and drawn_figure["caps"] >= 5 and drawn_figure["labels"] == ["agent"], \
             f"The lab figure is not drawn whole without script: {drawn_figure}"
         # Without script no statement is dimmed or lit: all three read in full.
         expect(page.locator("#lab .lab-steps[data-beat], #lab .lab-step[data-on]")).to_have_count(0)
