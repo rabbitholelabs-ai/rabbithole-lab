@@ -1,29 +1,69 @@
-// The lab figure: a shaft of time down to its vanishing point (lab-scene.ts draws it; reviews/figure-spec is its
-// spec). The build draws the still `scene(STILL)` as inline SVG, so the figure is whole before any script runs. On the
-// client a canvas draws the same primitives at the figure's real size and takes the still's place: once under reduced
-// motion, and at 30 frames a second otherwise, while the figure is on screen and the tab is in front, starting from
-// the still's moment so nothing jumps. `onBeat` reports which statement the figure is acting out; it stays null under
-// reduced motion and until the first boundary after the clock starts.
+// The lab figure: from your agent a search grows; most branches end, one finds the answer and it returns to your agent
+// (lab/scene.ts draws it; reviews/figure-spec/fractal is its spec). The build draws one fixed run's hold (Coral, its
+// first curated seed, at run.tStill) as inline SVG, so the figure is whole before any script runs; reduced motion
+// keeps that still. On the client a canvas draws the same primitives at the figure's real size and takes the still's
+// place. With motion allowed it plays on from the still's moment, then a new form after each clear: the seven forms
+// come in a shuffled order, never the same twice running, each with a curated seed that changes from visit to visit;
+// the next run is planned while the current one plays. It runs only while on screen and the tab is in front, and
+// resumes where it stopped. `onBeat` reports which statement the run is acting out (explore, narrow, return); null
+// under reduced motion. Nothing a visitor can reach shows a control, a form name, a seed or a timer: the review hooks
+// (`window.__lab`, the `data-form` attribute) exist in development builds only.
 import { useEffect, useRef, useState } from "react";
 import { every, rgb } from "../motion/Drift";
 import { useAwake, useInView, usePrefersReducedMotion } from "../lib/hooks";
-import { STILL, VIEW_H, VIEW_W, phaseOf, scene, type Ink, type Prim } from "./lab-scene";
+import { drawPrims, type Palette } from "./lab/render";
+import { CURATED, FORMS, H, STILL_RUN, W, planRun, sceneAt, type Prim, type Run } from "./lab/scene";
 
 type Beat = 0 | 1 | 2 | null;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+let stillRun: Run | null = null;
+/** The fixed run the still is drawn from, planned once (on the server at build time, and once in the browser). */
+function theStillRun(): Run {
+  return (stillRun ??= planRun(STILL_RUN.form, STILL_RUN.seed) as Run);
+}
+
+/** The next form from a shuffled bag of all seven, never the one just shown. */
+function makeBag(rand: () => number) {
+  let bag: number[] = [];
+  return (last: number) => {
+    if (!bag.length) {
+      bag = FORMS.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (bag[0] === last) bag.push(bag.shift()!);
+    }
+    return bag.shift()!;
+  };
+}
+
+/** This visit's number (it moves every form to another of its curated seeds from one visit to the next). */
+function visitNumber() {
+  try {
+    const n = (Number(localStorage.getItem("rh-lab-visit")) || 0) + 1;
+    localStorage.setItem("rh-lab-visit", String(n));
+    return n;
+  } catch {
+    return Math.floor(Math.random() * 12);
+  }
+}
+
+const idle = (fn: () => void) => {
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 2000 }); else setTimeout(fn, 0);
+};
 
 export function LabFigure({ label, onBeat }: { label: string; onBeat?: (beat: Beat) => void }) {
   const [ref, seen] = useInView<HTMLDivElement>();
   const awake = useAwake();
   const reduced = usePrefersReducedMotion();
   const canvas = useRef<HTMLCanvasElement | null>(null);
-  const clock = useRef(STILL);
   const [drawn, setDrawn] = useState(false);
+  const [formName, setFormName] = useState<string | undefined>(undefined);
   const live = seen && awake && !reduced;
+  // The run playing and its clock survive pauses: the figure resumes where it stopped.
+  const play = useRef<{ run: Run; t: number; next: Run | null; pick: ((last: number) => number) | null; shown: number[]; visit: number; frozen: boolean } | null>(null);
   const beatRef = useRef<Beat>(null);
-  const started = useRef(false);
-  const frozen = useRef(false);
   const report = useRef(onBeat);
   report.current = onBeat;
 
@@ -31,113 +71,109 @@ export function LabFigure({ label, onBeat }: { label: string; onBeat?: (beat: Be
     const host = ref.current, el = canvas.current;
     const ctx = el?.getContext("2d");
     if (!host || !el || !ctx) return;
-    const ink: Record<Ink | "muted", string> = { bg: rgb(host, "--bg"), text: rgb(host, "--text"), accent: rgb(host, "--accent"), muted: rgb(host, "--muted") };
+    const pal: Palette = { bg: rgb(host, "--bg"), text: rgb(host, "--text"), muted: rgb(host, "--muted"), accent: rgb(host, "--accent"), "line-1": rgb(host, "--line-1") };
     const mono = getComputedStyle(host).getPropertyValue("--font-mono").trim();
+    if (!play.current) { const run = theStillRun(); play.current = { run, t: run.tStill, next: null, pick: null, shown: [], visit: 0, frozen: false }; }
+    const st = play.current;
     let width = 0, dpr = 1;
 
     const fit = () => {
       width = host.clientWidth;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       el.width = Math.round(width * dpr);
-      el.height = Math.round(((width * VIEW_H) / VIEW_W) * dpr);
+      el.height = Math.round(((width * H) / W) * dpr);
     };
     const draw = () => {
       if (!width) return;
-      const scale = width / VIEW_W, frame = scene(clock.current, scale);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = `rgb(${ink.bg})`;
-      ctx.fillRect(0, 0, el.width, el.height);
+      const scale = width / W, frame = sceneAt(st.run, st.t, { w: width });
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-      paint(ctx, frame.prims, ink, scale, mono);
-      // The page lights a statement only once the running figure has crossed its first boundary.
-      let beat: Beat = null;
-      if (!reduced) {
-        if (frame.phase !== phaseOf(STILL)) started.current = true;
-        beat = started.current ? frame.phase : null;
-      }
+      drawPrims(ctx, frame.prims, pal, mono);
+      const beat: Beat = reduced ? null : frame.phase;
       if (beat !== beatRef.current) { beatRef.current = beat; report.current?.(beat); }
+    };
+    // The next run: the next form from the bag, with a curated seed for this visit; planned when the page is idle.
+    const seedFor = (fi: number) => { const c = CURATED[fi], times = st.shown.filter((f) => f === fi).length; return c[(st.visit * 7 + fi * 3 + times) % c.length]; };
+    const planNext = () => {
+      if (st.next || !st.pick) return;
+      const fi = st.pick(st.run.form);
+      st.next = planRun(fi, seedFor(fi));
+    };
+    const advance = () => {
+      if (!st.pick) { st.visit = visitNumber(); st.pick = makeBag(Math.random); }
+      planNext();
+      st.run = st.next ?? theStillRun(); st.next = null; st.t = 0; st.shown.push(st.run.form);
+      setFormName(st.run.name);
+      idle(planNext);
     };
 
     fit();
     draw();
     setDrawn(true);
-    // Development only (stripped from the build): reviews pause the figure at a chosen moment to capture it.
-    if (import.meta.env.DEV) (window as unknown as { __labAt?: (t: number) => void }).__labAt = (t: number) => { frozen.current = true; clock.current = t; draw(); };
+    setFormName(st.run.name);
     const resize = new ResizeObserver(() => { if (host.clientWidth !== width) { fit(); draw(); } });
     resize.observe(host);
-    // The label's face may arrive after the first frame; draw again when it has.
     document.fonts?.ready.then(draw);
-    const stop = live ? every(30, (dt) => { if (frozen.current) return; clock.current += dt / 1000; draw(); }) : undefined;
+    if (live && !st.pick) idle(() => { if (!st.pick) { st.visit = visitNumber(); st.pick = makeBag(Math.random); planNext(); } });
+    // Development only (stripped from the build): reviews hold a chosen form, seed and moment to capture it.
+    if (import.meta.env.DEV) {
+      (window as unknown as { __lab?: object }).__lab = {
+        set(form: number, seed: number) { const run = planRun(form, seed); if (run) { st.run = run; st.t = 0; st.next = null; setFormName(run.name); draw(); } return run; },
+        seek(t: number) { st.frozen = true; st.t = t; draw(); return st.run; },
+        play() { st.frozen = false; },
+        get run() { return st.run; },
+        get t() { return st.t; },
+      };
+    }
+    const stop = live ? every(60, (dt) => {
+      if (st.frozen) return;
+      st.t += dt / 1000;
+      if (st.t >= st.run.runLen) advance();
+      draw();
+    }) : undefined;
     return () => { stop?.(); resize.disconnect(); };
   }, [live, reduced, ref]);
 
   useEffect(() => { if (reduced && beatRef.current !== null) { beatRef.current = null; report.current?.(null); } }, [reduced]);
 
+  const still = theStillRun();
   return (
-    <div ref={ref} className="lab-fig" role="img" aria-label={label} data-live={live} data-drawn={drawn || undefined}>
-      <svg className="lab-still" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} aria-hidden="true" focusable="false">
-        {scene(STILL).prims.map(svgPrim)}
+    <div ref={ref} className="lab-fig" role="img" aria-label={label} data-live={live} data-drawn={drawn || undefined} data-form={import.meta.env.DEV ? (formName ?? still.name) : undefined}>
+      <svg className="lab-still" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+        {sceneAt(still, still.tStill, { w: W }).prims.map(svgPrim)}
       </svg>
       <canvas ref={canvas} className="lab-canvas" aria-hidden="true" />
     </div>
   );
 }
 
-/** Draws the primitives on a canvas already scaled to figure units; strokes are css px, as in the SVG. */
-function paint(ctx: CanvasRenderingContext2D, prims: Prim[], ink: Record<Ink | "muted", string>, scale: number, mono: string) {
-  const css = (w: number) => w / scale;
-  const colour = (i: Ink, a = 1) => `rgba(${ink[i]},${a})`;
-  for (const p of prims) {
-    if (p.k === "ring") {
-      ctx.beginPath();
-      ctx.ellipse(p.cx, p.cy, p.rx, p.ry, 0, p.front ? 0 : Math.PI, p.front ? Math.PI : 2 * Math.PI);
-      ctx.strokeStyle = colour("text", p.o); ctx.lineWidth = css(p.w); ctx.lineCap = "butt";
-      ctx.stroke();
-    } else if (p.k === "line") {
-      ctx.beginPath(); ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2);
-      ctx.strokeStyle = colour("text", p.o); ctx.lineWidth = css(p.w); ctx.lineCap = "butt";
-      ctx.stroke();
-    } else if (p.k === "poly") {
-      ctx.beginPath(); ctx.moveTo(p.pts[0], p.pts[1]);
-      for (let i = 2; i < p.pts.length; i += 2) ctx.lineTo(p.pts[i], p.pts[i + 1]);
-      ctx.strokeStyle = colour(p.ink, p.o); ctx.lineWidth = css(p.w);
-      ctx.lineCap = p.round ? "round" : "butt"; ctx.lineJoin = p.round ? "round" : "miter";
-      ctx.stroke();
-    } else if (p.k === "dot") {
-      ctx.beginPath(); ctx.arc(p.cx, p.cy, p.r, 0, 2 * Math.PI);
-      const stroke = () => { if (p.stroke && p.w) { ctx.strokeStyle = colour(p.stroke, p.so ?? 1); ctx.lineWidth = css(p.w); ctx.stroke(); } };
-      if (p.under) stroke();
-      if (p.fill) { ctx.fillStyle = colour(p.fill, p.fo ?? 1); ctx.fill(); }
-      if (!p.under) stroke();
-    } else if (mono) {
-      ctx.font = `400 13px ${mono}`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = `rgb(${ink.muted})`; ctx.fillText(p.text, p.x, p.y);
-    }
-  }
-}
+const FILL: Record<string, string> = { bg: "lf-fb", text: "lf-ft", accent: "lf-fa", muted: "lf-fm", "line-1": "lf-f1" };
+const STROKE: Record<string, string> = { bg: "lf-sb", text: "lf-st", accent: "lf-sa", muted: "lf-sm", "line-1": "lf-s1" };
+const pathOf = (pts: number[][]) => pts.map((p, i) => `${i ? "L" : "M"}${r1(p[0])} ${r1(p[1])}`).join("");
 
-const FILL: Record<Ink, string> = { bg: "lf-fb", text: "lf-ft", accent: "lf-fa" };
-const STROKE: Record<Ink, string> = { bg: "lf-sb", text: "lf-st", accent: "lf-sa" };
-
-/** One primitive as SVG, for the still the build draws (strokes stay css px: non-scaling, in home.css). */
+/** One primitive as SVG, drawn by the same rules as the canvas renderer (lab/render.ts). */
 function svgPrim(p: Prim, i: number) {
-  switch (p.k) {
-    case "ring":
-      return <path key={i} className="lf-st" d={`M${r1(p.cx - p.rx)} ${r1(p.cy)}A${r1(p.rx)} ${r1(p.ry)} 0 0 ${p.front ? 0 : 1} ${r1(p.cx + p.rx)} ${r1(p.cy)}`} strokeOpacity={r3(p.o)} strokeWidth={r3(p.w)} />;
-    case "line":
-      return <line key={i} className="lf-st" x1={r1(p.x1)} y1={r1(p.y1)} x2={r1(p.x2)} y2={r1(p.y2)} strokeOpacity={r3(p.o)} strokeWidth={r3(p.w)} />;
-    case "poly": {
-      let d = `M${r1(p.pts[0])} ${r1(p.pts[1])}`;
-      for (let j = 2; j < p.pts.length; j += 2) d += `L${r1(p.pts[j])} ${r1(p.pts[j + 1])}`;
-      return <path key={i} className={`${STROKE[p.ink]}${p.round ? " lf-round" : ""}`} d={d} strokeOpacity={r3(p.o)} strokeWidth={r3(p.w)} />;
-    }
-    case "dot":
-      return (
-        <circle key={i} className={`${p.fill ? FILL[p.fill] : "lf-fn"}${p.stroke ? ` ${STROKE[p.stroke]}` : ""}`} cx={r1(p.cx)} cy={r1(p.cy)} r={Math.round(p.r * 100) / 100}
-          fillOpacity={p.fill && p.fo !== undefined && p.fo < 1 ? r3(p.fo) : undefined} strokeOpacity={p.stroke && (p.so ?? 1) < 1 ? r3(p.so ?? 1) : undefined}
-          strokeWidth={p.stroke && p.w ? r3(p.w) : undefined} paintOrder={p.under ? "stroke" : undefined} />
-      );
-    case "label":
-      return <text key={i} className="lab-you-label" x={p.x} y={p.y} textAnchor="end">{p.text}</text>;
+  if (p.k === "line") {
+    if (p.a <= 0.003 || p.pts.length < 2) return null;
+    const d = pathOf(p.pts);
+    return (
+      <g key={i}>
+        {p.knock > 0 && <path className="lf-sb lf-knock" d={d} strokeWidth={r3(p.w + p.knock)} />}
+        <path className={`${STROKE[p.c]} lf-line`} d={d} strokeWidth={r3(p.w)} strokeOpacity={p.a < 1 ? r3(p.a) : undefined} />
+      </g>
+    );
   }
+  if (p.k === "dot") {
+    if (p.a <= 0.003) return null;
+    return (
+      <g key={i}>
+        {p.knock > 0 && <circle className="lf-fb" cx={r1(p.x)} cy={r1(p.y)} r={r3(p.r + p.knock)} fillOpacity={p.a < 1 ? r3(p.a) : undefined} />}
+        <circle className={FILL[p.c]} cx={r1(p.x)} cy={r1(p.y)} r={r3(p.r)} fillOpacity={p.a < 1 ? r3(p.a) : undefined} />
+      </g>
+    );
+  }
+  if (p.k === "ring") {
+    if (p.a <= 0.003) return null;
+    return <circle key={i} className={`${p.fill === "bg" ? "lf-fb" : "lf-fn"} ${STROKE[p.c]}`} cx={r1(p.x)} cy={r1(p.y)} r={r3(p.r)} strokeWidth={r3(p.w)} strokeOpacity={p.a < 1 ? r3(p.a) : undefined} />;
+  }
+  return <text key={i} className="lab-you-label" x={p.x} y={p.y} textAnchor="end">{p.str}</text>;
 }

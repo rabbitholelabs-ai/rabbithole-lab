@@ -1,87 +1,131 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CYCLE, KEYS, PHASE_AT, STILL, VP, phaseOf, ringEllipse, scene, type Prim } from "../../apps/web/src/home/lab-scene.ts";
+import { runInNewContext } from "node:vm";
+import { AX, AY, CURATED, FORMS, H, STILL_RUN, W, planRun, sceneAt, type Prim, type Run } from "../../apps/web/src/home/lab/scene.ts";
 
-// The lab figure (home/lab-scene.ts) is a port of the art director's generator, reviews/figure-spec/gen/figure.py,
-// whose numbers are the spec (figure-spec.md). These tests hold the port to them.
+// The lab figure (apps/web/src/home/lab/) is a port of the art director's discovery figure,
+// reviews/figure-spec/fractal/scene.js, whose QA (qa.mjs) these tests carry over: over 30 seeds per form and every
+// curated seed, the run is deterministic, stays in frame, keeps its timing and its three-agent ending, staggers its
+// dead ends, and shows orange only as agents until the answer returns, then as one path.
 
-const near = (a: number, b: number, tol: number, what: string) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} is not within ${tol} of ${b}`);
-const rings = (prims: Prim[]) => prims.filter((p): p is Extract<Prim, { k: "ring" }> => p.k === "ring" && p.front);
-
-test("the projection matches the spec's ring table to within half a pixel", () => {
-  // figure-spec.md section 2, rings at rest: [u, centre y, rx, ry].
-  const table = [[0, 141.4, 250.0, 81.5], [1, 234.7, 189.5, 93.7], [2, 291.4, 153.4, 92.0], [3, 330.4, 129.1, 86.9], [10, 443.9, 61.8, 54.7], [16, 478.0, 42.8, 40.6]];
-  for (const [u, cy, rx, ry] of table) {
-    const e = ringEllipse(u);
-    near(e.cx, 280, 0.5, `ring ${u} centre x`);
-    near(e.cy, cy, 0.5, `ring ${u} centre y`); near(e.rx, rx, 0.5, `ring ${u} rx`); near(e.ry, ry, 0.5, `ring ${u} ry`);
+const SEEDS = 30;
+const round = (_k: string, v: unknown) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v);
+const hash = (prims: Prim[]) => createHash("sha1").update(JSON.stringify(prims, round)).digest("hex");
+const runs: Run[] = [];
+const planned = new Map<string, Run>();
+for (let fi = 0; fi < FORMS.length; fi++) {
+  const seeds = new Set([...Array.from({ length: SEEDS }, (_, i) => i + 1), ...CURATED[fi]]);
+  for (const seed of seeds) {
+    const run = planRun(fi, seed);
+    assert.ok(run, `${FORMS[fi].name} ${seed} plans`);
+    runs.push(run);
+    planned.set(`${fi}:${seed}`, run);
   }
-  // True perspective: the step from ring to ring rises (0.758, 0.809, 0.842) and the rings round out (to about 1.08).
-  const ratios = [0, 1, 2].map((u) => ringEllipse(u + 1).rx / ringEllipse(u).rx);
-  [0.758, 0.809, 0.842].forEach((r, i) => near(ratios[i], r, 0.005, `rx ratio ${i}`));
-  assert.deepEqual([VP.x, VP.y], [280, 559]);
+}
+const times = (run: Run, n = 16) => Array.from({ length: n + 1 }, (_, j) => (run.runLen * j) / n).concat([run.tStill, run.tWin, run.tArr + 0.01]);
+
+test("every form plans every seed; the same form, seed and time draw the same picture", () => {
+  assert.equal(runs.length, FORMS.reduce((n, _, fi) => n + new Set([...Array.from({ length: SEEDS }, (_, i) => i + 1), ...CURATED[fi]]).size, 0));
+  for (const run of runs.filter((_, i) => i % 3 === 0)) {
+    const again = planRun(run.form, run.seed)!;
+    for (const t of [run.tWin * 0.6, run.tStill]) assert.equal(hash(sceneAt(again, t, { w: 560 }).prims), hash(sceneAt(run, t, { w: 560 }).prims), `${run.name} ${run.seed} at ${t}`);
+  }
 });
 
-test("the still: 32 rings down to the vanishing point, one emphasised, the thread reached", () => {
-  const f = scene(STILL);
-  const rs = rings(f.prims);
-  assert.equal(rs.length, 32);
-  assert.ok(Math.min(...rs.map((r) => r.rx)) <= 4, "the smallest ring is at most 4 css px");
-  for (const r of rs.filter((r) => r.rx < 40)) assert.ok(r.ry / r.rx >= 0.95 && r.ry / r.rx <= 1.1, `ring rx ${r.rx} rounds out`);
-  const emphasised = rs.filter((r) => Math.abs(r.w - 1.25) < 1e-9 && Math.abs(r.o - 0.42) < 1e-9);
-  assert.equal(emphasised.length, 1, "exactly one emphasised ring");
-  for (const r of rs) if (r !== emphasised[0]) assert.ok(r.o <= 0.27, "every other ring at most 0.27");
-  assert.equal(f.prims.filter((p) => p.k === "label").length, 1, "one label");
-  assert.ok(f.prims.length <= 400, `${f.prims.length} primitives`);
-});
-
-test("the build's still and reduced motion are the scene at the spec's still time", () => {
-  assert.equal(STILL, 2 * CYCLE + 4.5);
-  assert.deepEqual(scene(STILL), scene(STILL));
-  const figure = readFileSync(new URL("../../apps/web/src/home/LabFigure.tsx", import.meta.url), "utf8");
-  assert.match(figure, /scene\(STILL\)\.prims\.map\(svgPrim\)/, "the inline SVG is scene(STILL)");
-  assert.match(figure, /useRef\(STILL\)/, "the clock starts at the still");
-});
-
-test("the statements switch at 4.6 s and 8.4 s of each 12 s cycle", () => {
-  assert.deepEqual(PHASE_AT, [0, 4.6, 8.4]);
-  const cases: [number, number][] = [[0, 0], [4.59, 0], [4.6, 1], [8.39, 1], [8.4, 2], [11.99, 2], [12, 0]];
-  for (const [tc, beat] of cases) assert.equal(phaseOf(5 * CYCLE + tc), beat, `cycle time ${tc}`);
-  assert.deepEqual(KEYS.map((t) => scene(t).phase), [0, 1, 2]);
-});
-
-test("orange is the thread alone, one connected line and its head, at every moment of a cycle", () => {
-  for (let i = 0; i <= 288; i++) {
-    const t = 2 * CYCLE + i / 24, f = scene(t);
-    const accent = f.prims.filter((p) => (p.k === "poly" && p.ink === "accent") || (p.k === "dot" && (p.fill === "accent" || p.stroke === "accent")));
-    const heads = accent.filter((p) => p.k === "dot");
-    assert.equal(heads.length, 1, `one head at ${t}`);
-    const lines = accent.filter((p): p is Extract<Prim, { k: "poly" }> => p.k === "poly");
-    // Consecutive segments meet end to start: one spiral.
-    for (let j = 1; j < lines.length; j++) {
-      const a = lines[j - 1].pts, b = lines[j].pts;
-      near(Math.hypot(a[a.length - 2] - b[0], a[a.length - 1] - b[1]), 0, 0.01, `thread joins at ${t}`);
+test("everything drawn stays inside the frame, and your agent never moves", () => {
+  for (const run of runs) for (const t of times(run)) {
+    const { prims } = sceneAt(run, t, { w: 560 });
+    for (const p of prims) {
+      if (p.k === "line") for (const q of p.pts) assert.ok(q[0] >= 2 && q[0] <= W - 2 && q[1] >= 2 && q[1] <= H - 2, `${run.name} ${run.seed} line at ${t}`);
+      else if (p.k === "dot" || p.k === "ring") assert.ok(p.x - p.r >= 0 && p.x + p.r <= W && p.y - p.r >= 0 && p.y + p.r <= H, `${run.name} ${run.seed} ${p.k} at ${t}`);
     }
-    // The head sits at the thread's end.
-    const last = lines.at(-1)?.pts, head = heads[0] as Extract<Prim, { k: "dot" }>;
-    if (last) near(Math.hypot(last[last.length - 2] - head.cx, last[last.length - 1] - head.cy), 0, 0.01, `head at the end at ${t}`);
-    assert.ok(f.prims.length <= 400, `${f.prims.length} primitives at ${t}`);
-    assert.ok(rings(f.prims).length <= 40, `rings at ${t}`);
+    assert.ok(prims.some((p) => p.k === "dot" && p.x === AX && p.y === AY && p.c === "text"), "your agent's dot");
+    assert.ok(prims.length <= 600, `${prims.length} primitives`);
   }
 });
 
-test("the end of a cycle holds still and hands over to the next without a jump", () => {
-  assert.deepEqual(scene(2 * CYCLE + 11.4), scene(2 * CYCLE + 11.99));
-  const a = scene(3 * CYCLE - 1e-9), b = scene(3 * CYCLE);
-  assert.equal(a.prims.length, b.prims.length);
+test("each run lasts 16 to 22.5 s, its three phases come in order, and it ends with three agents", () => {
+  for (const run of runs) {
+    assert.ok(run.runLen >= 16 && run.runLen <= 22.5, `${run.name} ${run.seed} runs ${run.runLen}`);
+    const [p0, p1, p2] = run.phases;
+    assert.ok(p0 === 0 && p1 > p0 + 2 && p2 > p1 + 2 && p2 < run.runLen, `${run.name} ${run.seed} phases ${run.phases}`);
+    assert.equal(sceneAt(run, p1 - 0.01).phase, 0); assert.equal(sceneAt(run, p1).phase, 1);
+    assert.equal(sceneAt(run, p2 - 0.01).phase, 1); assert.equal(sceneAt(run, p2).phase, 2);
+    // The last wave: three probes; two close 0.75 s and 0.4 s before the last arrival, the third finds the answer.
+    const probes = run.edges.filter((e) => e.final);
+    const closes = probes.filter((e) => e.fate === "dead").map((e) => run.tWin - e.arr).sort((a, b) => b - a);
+    assert.ok(probes.length >= 3 && closes.length >= 2, `${run.name} ${run.seed} ending`);
+    assert.ok(Math.abs(closes[0] - 0.75) <= 0.02 && Math.abs(closes[1] - 0.4) <= 0.02, `${run.name} ${run.seed} closes ${closes}`);
+    assert.equal(probes.filter((e) => e.fate === "win").length, 1);
+  }
 });
 
-test("on a phone: no label, five candidates, fewer rings", () => {
-  const wide = scene(2 * CYCLE + 3), phone = scene(2 * CYCLE + 3, 320 / 560);
-  assert.equal(phone.prims.filter((p) => p.k === "label").length, 0);
-  const marks = (f: ReturnType<typeof scene>) => f.prims.filter((p) => p.k === "dot" && p.fill === "bg").length;
-  assert.equal(marks(wide), 7); // at 3 s all seven candidates are out, none yet replaced by the thread's head
-  assert.equal(marks(phone), 5);
-  assert.ok(rings(phone.prims).length < rings(wide.prims).length);
+test("no more than three dead ends close in any 100 ms, and the first closes before 5 s", () => {
+  for (const run of runs) {
+    const ev = run.events.slice().sort((a, b) => a - b);
+    for (let i = 3; i < ev.length; i++) assert.ok(ev[i] - ev[i - 3] >= 0.1 - 1e-6, `${run.name} ${run.seed} closings at ${ev[i]}`);
+    assert.ok(run.firstDead <= 5, `${run.name} ${run.seed} first dead end at ${run.firstDead}`);
+  }
+});
+
+test("orange is only agents (dots and rings) until the answer returns, then one path from your agent to the finder", () => {
+  for (const run of runs) {
+    for (const t of times(run, 24)) {
+      const lines = sceneAt(run, t, { w: 560 }).prims.filter((p) => p.k === "line" && p.c === "accent") as Extract<Prim, { k: "line" }>[];
+      if (t <= run.tRet) assert.equal(lines.length, 0, `${run.name} ${run.seed} orange line at ${t}`);
+      else if (t >= run.tArr && t <= run.tClear) {
+        assert.equal(lines.length, 1, `${run.name} ${run.seed} one path at ${t}`);
+        const [x, y] = lines[0].pts[0];
+        assert.ok(Math.hypot(x - AX, y - AY) < 0.01, "the path starts at your agent");
+        const end = lines[0].pts[lines[0].pts.length - 1], finder = run.wscr.pts[run.wscr.pts.length - 1];
+        assert.ok(Math.hypot(end[0] - finder[0], end[1] - finder[1]) < 0.01, "and ends at the finder");
+      }
+    }
+  }
+});
+
+test("the still is the hold of one fixed run, and the page draws exactly that", () => {
+  assert.deepEqual(STILL_RUN, { form: 4, seed: 1 });
+  const run = planned.get("4:1")!;
+  assert.equal(run.name, "Coral");
+  assert.ok(run.tStill > run.tArr && run.tStill < run.tClear, "the still is in the hold");
+  const still = sceneAt(run, run.tStill, { w: 560 });
+  assert.equal(still.prims.filter((p) => p.k === "line" && p.c === "accent").length, 1, "the orange path is complete");
+  const figure = readFileSync(new URL("../../apps/web/src/home/LabFigure.tsx", import.meta.url), "utf8");
+  assert.match(figure, /planRun\(STILL_RUN\.form, STILL_RUN\.seed\)/);
+  assert.match(figure, /sceneAt\(still, still\.tStill, \{ w: W \}\)\.prims\.map\(svgPrim\)/, "the inline SVG is that scene");
+  assert.match(figure, /t: run\.tStill/, "the live clock starts from the still");
+});
+
+test("under 400 px wide: no label, no miniature flourishes, thicker strokes", () => {
+  for (const run of runs.filter((_, i) => i % 5 === 0)) {
+    const wide = sceneAt(run, run.tStill, { w: 560 }).prims, phone = sceneAt(run, run.tStill, { w: 320 }).prims;
+    assert.equal(wide.filter((p) => p.k === "text").length, 1);
+    assert.equal(phone.filter((p) => p.k === "text").length, 0);
+    assert.ok(phone.length <= wide.length);
+    const path = (ps: Prim[]) => ps.find((p) => p.k === "line" && p.c === "accent") as Extract<Prim, { k: "line" }>;
+    assert.ok(path(phone).w > path(wide).w * 1.3);
+  }
+});
+
+// Parity with the art director's prototype, which is git-ignored: it is only there on a machine that has it.
+const SOURCE = new URL("../../reviews/figure-spec/fractal/scene.js", import.meta.url);
+const hasSource = existsSync(SOURCE);
+test(hasSource ? "parity: the port draws what reviews/figure-spec/fractal/scene.js draws (with the one documented fix)"
+  : "SKIPPED PARITY: reviews/figure-spec/fractal/scene.js is not in this checkout, so the port is not compared with the prototype", { skip: !hasSource }, () => {
+  // The one change from scene.js: a cooling branch's grey copy is drawn in front of its live copy (z - 1e-6, not + 1e-6).
+  const src = readFileSync(SOURCE, "utf8");
+  assert.equal(src.split("z: z + 1e-6").length, 2, "scene.js still has the line the port changes");
+  const sandbox = { module: { exports: {} as Record<string, unknown> } };
+  runInNewContext(src.replace("z: z + 1e-6", "z: z - 1e-6"), sandbox);
+  const J = sandbox.module.exports as { planRun: (f: number, s: number) => Run; sceneAt: (r: Run, t: number, v: { w: number }) => unknown };
+  for (let fi = 0; fi < FORMS.length; fi++) for (const seed of CURATED[fi].slice(0, 3)) {
+    const a = J.planRun(fi, seed), b = planned.get(`${fi}:${seed}`)!;
+    assert.equal(a.runLen, b.runLen, `${FORMS[fi].name} ${seed} plans the same run`);
+    for (const t of [a.phases[1] * 0.5, a.tWin - 0.6, a.tStill]) for (const w of [560, 320]) {
+      assert.equal(JSON.stringify(J.sceneAt(a, t, { w })), JSON.stringify(sceneAt(b, t, { w })), `${FORMS[fi].name} ${seed} at ${t}, ${w} px`);
+    }
+  }
 });
