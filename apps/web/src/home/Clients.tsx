@@ -7,13 +7,14 @@ import mcp from "../assets/clients/mcp.svg?raw";
 import chatgpt from "../assets/clients/openai.svg?raw";
 import { HOME } from "../content/copy.home";
 import { A } from "../nav";
+import { AGENTS } from "./Ask";
 
 const W = HOME.clients;
 const MARKS: Record<(typeof W.apps)[number]["id"], string> = { claude, chatgpt, cursor, gemini, other: mcp };
 
 export function Clients() {
   return (
-    <section className="home-band clients" aria-labelledby="clients-title">
+    <section id={AGENTS} className="home-band clients" aria-labelledby="clients-title">
       <div className="home-col">
         <h2 id="clients-title" className="statement">{W.heading}</h2>
         <ul className="clients-row" aria-label={W.label}>

@@ -22,7 +22,7 @@ The engine behind the review half is one durable research run, reachable through
 - One contract for every interface: `packages/contracts`. Change it first, in its own commit, with tests.
 - The review contract (K1 prior work plus three criteria) is frozen and hashed before any candidate exists. A run may revise its strategy and team, never its criteria.
 - Four separate facts per run: execution status, research outcome, report completeness, stop reason. Never merge them into one word.
-- "Passed" means a candidate cleared AI review against the evidence inspected. Never call it proven, a discovery, globally novel or a breakthrough. Every report carries the standard limitations.
+- "Passed" means a candidate cleared AI review against the evidence inspected. A candidate or a result is never called proven, a discovery, globally novel or a breakthrough. The hero's line about the visitor's own next breakthrough is the owner's wording and is the one exception. Every report carries the standard limitations.
 - Sources shown to people come only from search results, never from model text. Citations that do not resolve to a stored source are dropped and counted.
 - Over-limit requests are refused (`unsupported_constraint`), never silently capped.
 - Every paid call reserves its worst-case cost first and settles afterwards. Prices are OpenAI's published Standard rates for the deployed models (`packages/contracts/src/pricing.ts`); update them if the models change.

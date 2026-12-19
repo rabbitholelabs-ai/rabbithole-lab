@@ -1,8 +1,6 @@
 // The homepage's words. The homepage states no measurement and names no study: the recorded studies live in Reports
 // and on /investigation (tests/web/home-copy.test.ts).
 // The head of index.html carries `meta` word for word (tests/web/delivery.test.ts).
-import { ENCRYPTED } from "./study.ts";
-
 export const HOME = {
   meta: {
     title: "Rabbithole: give your agent a research lab",
@@ -10,13 +8,16 @@ export const HOME = {
   },
   hero: {
     title: "Give your agent a research lab.",
-    lead: "A goal goes in. A question gets tested. Results come back.",
+    // The owner's wording, and the one place the site says "breakthrough" (AGENTS.md): the visitor's own, never a result.
+    lead: "Give your AI the freedom to experiment and discover your next breakthrough.",
   },
   ask: {
+    // The box's accessible name. It is not shown: the box stands blank, with a drawn caret, ready to type in.
     label: "What is your goal?",
     submit: "Dig in",
     tooShort: "Enter at least three characters to start.",
-    direct: "I already have a precise question",
+    // Under the box: down the page to the agents it plugs into (HOME.clients, id `your-agent`).
+    toAgents: "Connect your agent",
   },
   lab: {
     // The heading's two sentences, each on its own line from the wide width up.
@@ -46,6 +47,3 @@ export const HOME = {
     line: "Accelerating scientific discovery.",
   },
 } as const;
-
-/** The recorded study whose goal the goal box shows as its example. */
-export const FEATURED = ENCRYPTED;
