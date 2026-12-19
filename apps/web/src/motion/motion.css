@@ -1,0 +1,48 @@
+/* The kept animations: the hero's living ground (Burrow.tsx) and the soil drawn as type (Ground.tsx).
+   Both sit behind the words, take no pointer and are hidden from screen readers. Their colours are read from the
+   tokens by the scripts that draw them; the faintness of each place is set where it is used (styles/home.css). */
+
+/* ---- Burrow: one canvas filling its positioned parent, under everything in it ---- */
+
+.mo-burrow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mo-burrow canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Ground: soil as monospace type ----
+   As text (the build's drawing) and as a canvas (the live page) it looks the same: the mono face, small, on a 13px
+   line, the grains set .2em apart, in the text colour. The place it lies in sets its opacity. */
+
+.strata {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 13px;
+  letter-spacing: 0.2em;
+  color: var(--text);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A canvas does not stretch between its insets the way text does, so it is told to fill its box. It spaces the
+   grains itself, and type drawn on a canvas would also take the box's tracking, so the box has none. */
+canvas.strata {
+  width: 100%;
+  height: 100%;
+  letter-spacing: 0;
+}

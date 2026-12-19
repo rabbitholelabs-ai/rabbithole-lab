@@ -1,0 +1,446 @@
+/* The document screens: the investigation, the reports index and the reports.
+   They read like a well-set research note: one reading column, serif headings, plain rows, a hairline between parts,
+   and the result as the only orange. Built on the kit in base.css; only what a document needs is added here. */
+
+/* ---- The column ---- */
+
+.doc {
+  font-size: var(--fs-md);
+  line-height: 1.65;
+}
+
+.doc p {
+  text-wrap: pretty;
+}
+
+/* The top of a document: a quiet line, the title, the lead or the result, and what was counted. */
+.doc-head {
+  display: grid;
+  gap: var(--s-4);
+  padding-bottom: var(--s-6);
+}
+
+.doc-kicker {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---- Parts ---- */
+
+/* Each part of a document: space above and below, and one hairline on top. */
+.doc-section {
+  padding-block: var(--s-6);
+  border-top: 1px solid var(--line-1);
+  scroll-margin-top: var(--s-4);
+}
+
+.doc-h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+  font-family: var(--font-serif);
+  font-size: calc(var(--fs-lg) * 1.35);
+  line-height: 1.2;
+  letter-spacing: -0.004em;
+}
+
+/* A step's heading with who acts beside it: two elements, so each is read on its own. */
+.doc-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+}
+
+/* The part's number: there for the reader who counts, quiet for the one who does not. */
+.doc-num {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Who acts in a step, said once beside its heading. */
+.doc-place {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.doc-h3 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+/* A part's text and groups, one under the other. */
+.doc-body {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  color: color-mix(in srgb, var(--text) 88%, var(--bg));
+}
+
+.doc-group {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* At most one small label over a group. */
+.doc-label {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.doc-small {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.doc-em {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* A question or a goal, in the serif. */
+.doc-quote {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.doc-next {
+  color: var(--text);
+}
+
+/* A link inside a sentence or a row. */
+.doc-inline {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.doc-inline:hover {
+  text-decoration-color: var(--text);
+}
+
+/* A plain list: one item a line, divided by hairlines. */
+.doc-list {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.doc-list > li {
+  padding-block: var(--s-2);
+  border-top: 1px solid var(--line-1);
+}
+
+/* ---- Verdicts, in words ---- */
+
+.doc-verdict {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rows .doc-verdict {
+  font-weight: 400;
+}
+
+.doc-verdict[data-verdict="fail"] {
+  color: var(--coral);
+}
+
+.doc-verdict[data-verdict="unknown"] {
+  color: var(--muted);
+}
+
+.doc-status {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.doc-status[data-status="struck"],
+.doc-status[data-status="unreviewed"] {
+  color: var(--muted);
+}
+
+.doc-error {
+  color: var(--coral);
+}
+
+/* ---- The result: the one orange on the page ---- */
+
+.doc-result {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.doc-result-number {
+  margin-top: var(--s-1);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1.1;
+}
+
+.doc-result-measure {
+  color: var(--text);
+}
+
+.doc-result .doc-verdict {
+  margin-top: var(--s-1);
+}
+
+.doc-result .doc-group {
+  margin-top: var(--s-3);
+}
+
+/* ---- The contents of a report ---- */
+
+.doc-toc {
+  display: grid;
+  gap: var(--s-2);
+  padding-bottom: var(--s-6);
+}
+
+.doc-toc ol {
+  display: grid;
+}
+
+.doc-toc a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding-block: var(--s-1);
+  color: color-mix(in srgb, var(--text) 88%, var(--bg));
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.doc-toc a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.25em;
+}
+
+.doc-toc .doc-num {
+  font-size: var(--fs-sm);
+}
+
+/* ---- The review ---- */
+
+.doc-round {
+  display: grid;
+  gap: var(--s-5);
+  padding-top: var(--s-3);
+}
+
+.doc-round-head {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.doc-idea {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.doc-idea-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--s-4);
+  row-gap: var(--s-1);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+.doc-idea-head .doc-num {
+  margin-right: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}
+
+.doc-careful {
+  padding-top: var(--s-3);
+  color: var(--text);
+}
+
+/* The ideas of a dig and how each fared, with the lesson kept between them. */
+.doc-tally {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.doc-tally > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.doc-tally > li:not(.doc-tally-note) > :first-child {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+.doc-tally > .doc-tally-note {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* ---- The runs ---- */
+
+.doc-runs {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.doc-run {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.doc-run-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+/* ---- The download ---- */
+
+.doc-download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding-top: var(--s-2);
+}
+
+/* Both labels share one place, so the button keeps its width while it says the download has started. */
+.doc-swap {
+  display: inline-grid;
+}
+
+.doc-swap > span {
+  grid-area: 1 / 1;
+}
+
+.doc-swap > [data-on="false"] {
+  visibility: hidden;
+}
+
+/* ---- Lists of reports ---- */
+
+.doc-section > .doc-entries {
+  margin-top: var(--s-4);
+}
+
+.doc-entries {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.doc-entries > li {
+  border-top: 1px solid var(--line-1);
+}
+
+.doc-entry {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-4);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.doc-entry-q {
+  font-family: var(--font-serif);
+  font-size: calc(var(--fs-lg) * 1.2);
+  line-height: 1.3;
+  text-wrap: pretty;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.doc-entry:hover .doc-entry-q {
+  text-decoration-color: var(--line-3);
+}
+
+.doc-entry-line {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---- The way on, at the foot of the investigation ---- */
+
+.doc-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-1);
+}
+
+/* ---- Widths ---- */
+
+@media (max-width: 639px) {
+  /* Touch widths: every contents link is a full-height target. */
+  .doc-toc a {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .doc-section {
+    padding-block: var(--s-5);
+  }
+}
+
+/* ---- One line between parts, not two ---- */
+
+/* Rows that end a part leave the closing line to the next part's hairline. */
+.doc-body > .rows:last-child,
+.doc-body > :last-child > .rows:last-child,
+.doc-body > .doc-list:last-child,
+.doc-body > :last-child > .doc-list:last-child,
+.doc-body > .doc-tally:last-child,
+.doc-body > :last-child > .doc-tally:last-child,
+.doc-body > .doc-result:last-child .rows:last-child {
+  border-bottom-color: transparent;
+}
+
+/* ---- /about (routes/About.tsx) ---- */
+
+/* How it works: the four steps, numbered quietly. */
+.about-steps {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.about-steps li::marker {
+  color: var(--muted);
+}

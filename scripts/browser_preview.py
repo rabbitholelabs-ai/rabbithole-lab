@@ -1,46 +1,38 @@
-"""Exercise the editable request card against a simulated guest and preview API."""
+"""The request card's free check against a faked guest and preview API, and its help on narrow screens."""
 
 from playwright.sync_api import expect
 
-from browser_frame import open_live
 from browser_guest import mock_guest
+from browser_home import open_request
+from browser_kit import API, assert_no_sideways, journey, open_live
 
 
-def check_preview(browser, origin, make_page):
+def check_request_check(browser, origin):
     question = "Which measurements help identify a nearby planet?"
-    fixture_host = "https://placeholder.supabase.co"
-    preview_path = "/functions/v1/research-api/v1/runs/preview"
-    context = browser.new_context(service_workers="block", reduced_motion="reduce")
-    failures = []
-    attempts = []
-    page = make_page(context, origin, failures)
-    token, guest_requests = mock_guest(context)
+    attempts, wrong = [], []
+    with journey(browser, origin, 1280, 720) as (context, page):
+        token, signups = mock_guest(context)
 
-    def preview(route):
-        request = route.request
-        if request.method != "POST":
-            return route.fallback()
-        if request.headers.get("authorization") != f"Bearer {token}":
-            failures.append("Preview did not use the simulated guest credential")
-            return route.abort()
-        body = request.post_data_json
-        attempts.append(body)
-        if len(attempts) == 1:
-            return route.fulfill(status=422, json={"error": {
-                "code": "invalid_request", "message": "Fixture could not validate this draft.",
-                "retryable": False,
-            }})
-        normalized = {
-            **body, "context": body.get("context"),
-            "budget": {**body["budget"], "max_duration_seconds": 600, "max_searches": 24},
-        }
-        return route.fulfill(json={"mode": "preview", "request": normalized})
+        def preview(route):
+            request = route.request
+            if request.method != "POST":
+                return route.fallback()
+            if request.headers.get("authorization") != f"Bearer {token}" or request.headers.get("x-rabbithole-client") != "web":
+                wrong.append(f"Preview sent {request.headers.get('authorization')} as client {request.headers.get('x-rabbithole-client')}")
+            body = request.post_data_json
+            attempts.append(body)
+            if len(attempts) == 1:
+                return route.fulfill(status=422, json={"error": {
+                    "code": "invalid_request", "message": "Fixture could not validate this draft.", "retryable": False,
+                }})
+            normalized = {
+                **body, "context": body.get("context"),
+                "budget": {**body["budget"], "max_duration_seconds": 600, "max_searches": 24},
+            }
+            return route.fulfill(json={"mode": "preview", "request": normalized})
 
-    context.route(fixture_host + preview_path, preview)
-    try:
-        open_live(page, origin)
-        page.get_by_label("What is your goal?").fill(question)
-        page.get_by_role("button", name="I already have a precise question").first.click()
+        context.route(API + "/v1/runs/preview", preview)
+        open_request(page, origin, question)
         editor = page.get_by_role("textbox", name="Question", exact=True)
         expect(editor).to_have_value(question)
         help_button = page.get_by_role("button", name="How the lab works")
@@ -49,10 +41,11 @@ def check_preview(browser, origin, make_page):
         for width in (320, 360, 390):
             page.set_viewport_size({"width": width, "height": 640})
             expect(steps).to_be_hidden()
-            expect(editor).to_be_in_viewport(ratio=1)
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            expect(editor).to_be_in_viewport()
+            assert_no_sideways(page, "The request card")
         help_button.press("Enter")
         expect(steps).to_be_visible()
+        expect(help_button).to_have_attribute("aria-expanded", "true")
         help_button.press("Enter")
         expect(steps).to_be_hidden()
         expect(editor).to_have_value(question)
@@ -65,6 +58,7 @@ def check_preview(browser, origin, make_page):
         expect(caps).to_contain_text("The alpha API accepts caps up to $2.00.")
         page.get_by_role("button", name="Use PubMed only for papers + DataCite for datasets").click()
         expect(page.get_by_role("checkbox", name="PubMed", exact=True)).to_be_checked()
+        expect(page.get_by_role("checkbox", name="arXiv", exact=True)).not_to_be_checked()
         expect(page.get_by_role("checkbox", name="Find datasets for proposed tests on DataCite")).to_be_checked()
         card = page.get_by_role("region", name="Request check")
         card.get_by_role("button", name="Check request").click()
@@ -73,14 +67,18 @@ def check_preview(browser, origin, make_page):
         card.get_by_role("button", name="Check again").click()
         expect(card.get_by_text(question, exact=True)).to_be_visible()
         expect(card.get_by_text("Rabbithole confirmed these settings.", exact=False)).to_be_visible()
-        assert guest_requests == ["signup"], "Expected one simulated guest signup"
-        assert len(attempts) == 2 and attempts[0] == attempts[1], "Retry changed the submitted draft"
         expect(card.get_by_text("PubMed · DataCite dataset search enabled", exact=True)).to_be_visible()
+        expect(card.get_by_text("$0.50 maximum · Up to 2 cycles, 24 searches and 10 min", exact=True)).to_be_visible()
+        assert not wrong, wrong
+        assert signups == ["signup"], "Expected one guest sign-up"
+        assert len(attempts) == 2 and attempts[0] == attempts[1], "Retry changed the submitted draft"
         assert attempts[1]["constraints"]["allowed_sources"] == ["pubmed"]
         assert attempts[1]["constraints"]["include_datasets"] is True
         assert attempts[1]["question"] == question
-    finally:
-        context.close()
-        if failures:
-            raise AssertionError("\n".join(failures))
-    print("PASS manual request: draft preserved after 422, two previews, one simulated guest")
+        assert attempts[1]["budget"] == {"max_cost_usd": "0.50", "max_cycles": 2}
+        assert attempts[1]["metadata"] == {"origin": "direct"}
+        # Any edit clears the confirmed settings.
+        editor.press("End")
+        editor.press_sequentially(" Now")
+        expect(card.get_by_text("Check the scope and limits for free before you start the dig.", exact=True)).to_be_visible()
+    print("PASS request card: draft kept after a 422, two identical previews, one guest, narrow-screen help folds")

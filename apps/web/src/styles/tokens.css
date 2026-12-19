@@ -1,0 +1,63 @@
+/* The design tokens, taken from the launch film's own theme file.
+   This is the only file that names a colour or a font family (tests/web/tokens.test.ts).
+   Everything else reads these through var(--…). */
+
+:root {
+  color-scheme: dark;
+
+  /* Palette */
+  --bg: #111111;
+  --lift: #1c1b1a;
+  --text: #f6f4ef;
+  --muted: #86817d;
+  --line-1: #313131;
+  --line-2: #454241;
+  --line-3: #55504c;
+  /* A control's edge (fields, selects, check boxes, quiet buttons): 3.6:1 on --bg, as WCAG 1.4.11 asks of controls. */
+  --line-4: #6f6a65;
+  --accent: #e5763b;
+  --dot: #de8a5a;
+  --coral: #ea856b;
+  /* The end card's ribbon runs from this warm top through --accent to this rose end, as measured in the film. */
+  --rib-top: #e89556;
+  --rib-end: #df6267;
+
+  /* Type: Lora for headlines, questions and the wordmark; Inter for body and controls; Plex Mono for numbers. */
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Sizes follow the film: its serif never drops below 0.85 of its largest line, so a homepage statement stays close to the display size. */
+  --fs-wordmark: clamp(2.25rem, 6.1vw, 5.5rem);
+  --fs-display: clamp(2.5rem, 4.75vw, 4.25rem);
+  --fs-statement: clamp(2rem, 4vw, 3.625rem);
+  --fs-title: clamp(1.75rem, 3vw, 2.5rem);
+  /* A step's title in a homepage list (the lab's three beats). */
+  --fs-beat: clamp(1.5rem, 1rem + 1.5vw, 1.75rem);
+  --fs-lead: clamp(1.125rem, 1.8vw, 1.625rem);
+  --fs-lg: 1.25rem;
+  --fs-md: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.8125rem;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 40px;
+  --s-6: 64px;
+  --s-7: 104px;
+  --s-8: 168px;
+
+  /* Shape and motion */
+  --r: 4px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 150ms;
+  --t: 400ms;
+  --t-slow: 1200ms;
+
+  /* Measures */
+  --w-page: 1312px;
+  --w-read: 680px;
+}

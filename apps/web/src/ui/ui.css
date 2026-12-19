@@ -1,0 +1,170 @@
+/* The shared chrome: the wordmark, the top bar, the footer and the not-found screen.
+   Quiet and precise, as the film's frames are: the serif wordmark, small grey links, one orange button. */
+
+/* ---- Wordmark ---- */
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.wordmark-bar {
+  font-size: 1.375rem;
+}
+
+.wordmark-card {
+  font-size: var(--fs-display);
+  letter-spacing: -0.012em;
+}
+
+/* ---- Skip link ---- */
+
+/* Off screen until the keyboard reaches it, then over the bar's top left corner. */
+.skip {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  z-index: 10;
+  background: var(--bg);
+  transform: translateY(-200%);
+}
+
+.skip:focus,
+.skip:focus-visible {
+  transform: none;
+}
+
+/* ---- Top bar ---- */
+
+.topbar-in,
+.footer-in {
+  width: min(var(--w-page), 100%);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+}
+
+.topbar-in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 72px;
+}
+
+.topbar-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Under 640px these live in the footer. */
+.topbar-links {
+  display: none;
+}
+
+.topbar-links a,
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.topbar-links a:hover,
+.footer-links a:hover,
+.topbar-links a[aria-current="page"] {
+  color: var(--text);
+}
+
+.topbar-primary {
+  padding-inline: var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.topbar-primary[aria-current="page"] {
+  border-color: var(--muted);
+}
+
+/* ---- Footer ---- */
+
+.footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line-1);
+}
+
+.footer-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-block: var(--s-4) var(--s-5);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-4);
+}
+
+.footer-alpha {
+  max-width: 40em;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ---- Not found ---- */
+
+.notfound-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+}
+
+/* ---- Widths ---- */
+
+@media (min-width: 640px) {
+  .topbar-in,
+  .footer-in {
+    padding-inline: var(--s-5);
+  }
+
+  .topbar-in {
+    gap: var(--s-5);
+  }
+
+  .topbar-links {
+    display: flex;
+    gap: var(--s-4);
+  }
+
+  .footer-links a {
+    min-height: 0;
+  }
+
+  .footer-in {
+    padding-block: var(--s-5) var(--s-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-in {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-5);
+  }
+
+  .footer-alpha {
+    max-width: 32em;
+    text-align: right;
+  }
+}

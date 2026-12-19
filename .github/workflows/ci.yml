@@ -42,13 +42,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://placeholder.supabase.co
           VITE_SUPABASE_KEY: placeholder
-      - name: Install pinned browser test dependencies
-        run: |
-          python3 -m venv "$RUNNER_TEMP/browser-venv"
-          "$RUNNER_TEMP/browser-venv/bin/python" -m pip install -r scripts/browser-requirements.txt
-          "$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps --only-shell chromium
-      - name: Exercise the public lab journey in Chromium
-        run: '"$RUNNER_TEMP/browser-venv/bin/python" scripts/check-browser.py'
+      # The built homepage's checks skip while `npm test` runs before the build; run them against the build.
+      - name: Check the built homepage
+        run: node --test tests/web/delivery.test.ts
       - run: npm run build:sdk
       - run: npm run build:mcp
       - name: Audit recorded reports offline
@@ -60,8 +56,37 @@ jobs:
         env:
           DENO_NO_PACKAGE_JSON: 1 # otherwise Deno also downloads the frontend's dependencies
 
+  # The browser journeys take about six minutes, so they run beside the checks, in a job of their own.
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: journeys-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install locked project dependencies into a fresh cache
+        run: npm ci --cache "$RUNNER_TEMP/rabbithole-npm"
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://placeholder.supabase.co
+          VITE_SUPABASE_KEY: placeholder
+      - name: Install pinned browser test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-venv"
+          "$RUNNER_TEMP/browser-venv/bin/python" -m pip install -r scripts/browser-requirements.txt
+          "$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps --only-shell chromium
+      - name: Exercise the public lab journey in Chromium
+        run: '"$RUNNER_TEMP/browser-venv/bin/python" scripts/check-browser.py'
+
   deploy:
-    needs: checks
+    needs: [checks, journeys]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

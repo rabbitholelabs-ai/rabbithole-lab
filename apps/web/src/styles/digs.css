@@ -1,0 +1,50 @@
+/* Your digs and the earlier-lab record: plain lists under hairlines, state in words. */
+
+.digs {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.digs li {
+  display: grid;
+  gap: var(--s-1);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.digs a {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.digs a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.25em;
+}
+
+/* A run where a candidate passed: its outcome is a result. */
+.digs [data-passed] {
+  color: var(--accent);
+}
+
+.lab-status {
+  font-weight: 500;
+}
+
+.lab-status[data-status="survived"],
+.lab-stamp[data-won] {
+  color: var(--accent);
+}
+
+.lab-claim {
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+/* A full-height target on touch widths. */
+.digs a {
+  display: block;
+  padding-block: var(--s-1);
+}

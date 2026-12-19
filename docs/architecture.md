@@ -31,7 +31,7 @@ Rabbithole is a research lab that agents and people can call. One service owns t
 | `supabase/migrations/` | Legacy public schema, plus the private `research` schema and `rh_*` functions | |
 | `packages/sdk-typescript/` | `@rabbithole/sdk`: `runs.create/get/result/cancel/events/list/waitForResult` | contracts |
 | `packages/mcp-server/` | `@rabbithole/mcp`: stdio MCP server, request preview and four run lifecycle tools, backed by the SDK | contracts, SDK |
-| `src/` | Website: homepage, request preparation, run report page, "Connect your agent" (API keys), legacy lab viewer | contracts, SDK |
+| `apps/web/` | Website: homepage, request preparation, run report page, "Connect your agent" (API keys), earlier labs as read-only records | contracts, SDK |
 | `evals/` | Fixed question set, runner and scorer | SDK, contracts |
 | `tests/` | Contract tests, execution tests (PGlite), research stage tests with fakes, web logic tests | |
 

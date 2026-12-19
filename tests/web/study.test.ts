@@ -1,35 +1,30 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { exampleRoute, STUDY_EXAMPLES } from "../../src/example-route.ts";
-import { DOC, ORIGIN, studyMarkdown } from "../../src/home/study-markdown.ts";
-import { ENCRYPTED, reviewOf, runHoursLong, STUDIES, type Study, studyUrl, totalHours, TRAILS } from "../../src/home/study.ts";
+import { ENCRYPTED, reviewOf, runHoursLong, STUDIES, studyUrl, totalHours, TRAILS } from "../../apps/web/src/content/study.ts";
+import { REPORTS, STAGE } from "../../apps/web/src/content/copy.docs.ts";
+import { capital, fill, historyGot, ideaTally, runsWord } from "../../apps/web/src/content/study-markdown.ts";
+import { parse, REPORT_SLUGS } from "../../apps/web/src/route.ts";
 
+// The two recorded studies: every fact the site states about them, and where each one's report lives.
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const headings = (markdown: string) => markdown.split("\n").filter((line) => /^#{1,3} /.test(line));
-/** Each piece is present, and they come in this order. */
-function inOrder(text: string, pieces: string[]) {
-  let at = 0;
-  for (const piece of pieces) {
-    const found = text.indexOf(piece, at);
-    assert.ok(found >= 0, `"${piece}" is missing or out of order`);
-    at = found + piece.length;
-  }
-}
-/** The words the site may not use about its own product. */
-const HEDGE = /preview|illustrat|simulated|coming|not run/i;
-/** Everything a study's record holds: the study, its review, and the one total the site adds up from its runs. */
-const record = (study: Study) => JSON.stringify(study) + JSON.stringify(reviewOf(study) ?? null) + totalHours(study);
 
 test("each recorded study has a report at its own address", () => {
-  assert.deepEqual(STUDIES.map((study) => study.slug), [...STUDY_EXAMPLES]);
+  assert.deepEqual(STUDIES.map((study) => study.slug), REPORT_SLUGS.filter((slug) => slug !== "earworms"));
   for (const study of STUDIES) {
-    assert.equal(studyUrl(study), `/?example=${study.slug}`);
-    for (const dev of [true, false]) assert.equal(exampleRoute(studyUrl(study).slice(1), dev), study.slug);
+    assert.equal(studyUrl(study), `/reports/${study.slug}`);
+    assert.deepEqual(parse(studyUrl(study), ""), { name: "report", slug: study.slug });
   }
-  const route = read("src/PublicExample.tsx");
-  assert.match(route, /STUDIES\.find\(\(s\) => s\.slug === route\)/);
+  const route = read("apps/web/src/routes/Report.tsx");
+  assert.match(route, /STUDIES\.find\(\(s\) => s\.slug === slug\)/);
   assert.match(route, /<StudyReport study=\{study\} \/>/);
+  assert.match(route, /<NotFound what="report" \/>/, "a slug with no report is the not-found screen");
+  assert.match(route, /screenCode\(import\("\.\/Run"\)\)/, "the sample's run page loads like any screen, with the standard failure");
+});
+
+test("the reports index lists the three reports, in order", () => {
+  assert.deepEqual(REPORTS.order, ["encrypted-math", "scent-trails", "earworms"]);
+  assert.deepEqual([...REPORTS.order].sort(), [...REPORT_SLUGS].sort());
 });
 
 test("the featured study states the recorded facts, and no others", () => {
@@ -50,6 +45,18 @@ test("the featured study states the recorded facts, and no others", () => {
   assert.deepEqual(ENCRYPTED.checks.map((c) => [c.name, c.verdict]), [["Median precision", "pass"], ["Rare errors", "pass"], ["Boundary errors", "pass"]]);
   assert.equal(ENCRYPTED.next, null);
   assert.ok(reviewOf(ENCRYPTED), "its review is on record");
+});
+
+// Carried over from the homepage's old investigation section (now on /investigation and the report): the featured
+// study's review and run history, in the report's own words.
+test("the featured study's review and run history read as the record holds them", () => {
+  const review = reviewOf(ENCRYPTED);
+  assert.ok(review);
+  assert.equal(review.ideas.length, 2);
+  assert.deepEqual(["survived", "struck"].map((status) => review.ideas.filter((idea) => idea.status === status).length), [1, 1]);
+  assert.equal(ideaTally(review), "Two ideas proposed. One struck down. One survived.");
+  assert.equal(historyGot(ENCRYPTED), "Three runs, 19 to 20 hours of compute.");
+  assert.doesNotMatch(`${ideaTally(review)} ${historyGot(ENCRYPTED)}`, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discovery/i);
 });
 
 test("the study that fell short states the recorded facts, and no others", () => {
@@ -76,53 +83,13 @@ test("every run says what the lab changed, and the last run is where it stopped"
   }
 });
 
-test("the featured report holds the whole investigation, in order", () => {
-  const study = ENCRYPTED, review = reviewOf(study)!, markdown = studyMarkdown(study);
-  assert.deepEqual(headings(markdown), [
-    `# ${study.question}`, `## ${DOC.goal}`, `## ${DOC.review}`, "### Round 1", "### Round 2", `## ${DOC.question}`, `## ${DOC.experiment}`,
-    `## ${DOC.runs}`, "### Run 1 · 15 hours", "### Run 2 · 2 hours", "### Run 3 · 2 to 3 hours", `## ${DOC.result}`, "## Run history", `## ${DOC.received}`,
-  ]);
-  inOrder(markdown, [
-    study.goal,
-    "61 sources in 12 searches", ...review.ideas.map((idea) => idea.name), DOC.careful,
-    ...study.example.map((row) => row.sum),
-    study.plan!, ...study.methods.map((m) => m.name), ...study.constant, ...study.checks.map((c) => c.target), DOC.launch,
-    ...study.runs.flatMap((run) => [run.step.saw, run.step.changed, run.step.because].filter((line): line is string => line !== null)),
-    study.result.number, study.result.measure, study.result.target, study.result.word,
-    "One launch, three runs, 19 to 20 hours of compute. No new prompts, no manual restarts.",
-    `${ORIGIN}/?example=encrypted-math`,
-  ]);
-  for (const idea of review.ideas) assert.ok(markdown.includes(idea.hypothesis), `${idea.id} keeps its claim`);
-  for (const lesson of review.lessons) assert.ok(markdown.includes(lesson), "a lesson the lab learned");
-  for (const criterion of review.criteria) assert.ok(markdown.includes(criterion.question), `${criterion.id} says what it asks`);
-});
-
-test("the result that fell short gets the same report, with only what its record holds", () => {
-  const study = TRAILS, markdown = studyMarkdown(study);
-  assert.deepEqual(headings(markdown), [`# ${study.goal}`, `## ${DOC.goal}`, `## ${DOC.review}`, `## ${DOC.experiment}`, `## ${DOC.result}`, `## ${DOC.received}`]);
-  inOrder(markdown, [
-    study.goal, "26 sources", "Two Read Echo", "5,500 questions",
-    study.result.number, study.result.measure, study.result.target, study.result.word,
-    ...study.checks.map((c) => `${c.name}: ${c.said}`), study.next!,
-    `${ORIGIN}/?example=scent-trails`,
-  ]);
-  for (const absent of ["Round 1", "Run 1", "Run history", "searches", "hours"]) assert.ok(!markdown.includes(absent), `"${absent}" is not on record for this study`);
-});
-
-test("a report never hedges and never states a number its record does not hold", () => {
-  for (const study of STUDIES) {
-    const markdown = studyMarkdown(study), held = record(study);
-    assert.doesNotMatch(markdown, HEDGE, study.slug);
-    const numbers = markdown.match(/\d+(?:[.,]\d+)*/g) ?? [];
-    assert.ok(numbers.length > 0);
-    for (const number of numbers) assert.ok(held.includes(number), `${study.slug}: ${number} is not in the record`);
-  }
-  for (const path of ["src/home/StudyReport.tsx", "src/home/study-markdown.ts", "src/home/study.ts"]) assert.doesNotMatch(read(path), HEDGE, path);
-});
-
-test("the page and the Markdown copy share their words", () => {
-  const page = read("src/home/StudyReport.tsx");
-  for (const key of ["goal", "review", "question", "experiment", "runs", "result", "received"]) assert.ok(page.includes(`title: DOC.${key},`), `the page titles a part with DOC.${key}`);
-  assert.match(page, /studyMarkdown\(study\)/, "the download is the same document");
-  assert.equal(ORIGIN, "https://rabbitholelabs.dev");
+test("the investigation tells the featured study in seven steps, in the replay's words", () => {
+  const counts = { runs: runsWord(ENCRYPTED), Runs: capital(runsWord(ENCRYPTED)) };
+  assert.deepEqual(STAGE.steps.map((step) => fill(step.name, counts)), ["The goal", "The dig", "The question", "Launch", "Two methods", "Three runs", "The return"]);
+  assert.deepEqual(STAGE.steps.map((step) => step.place), ["Your agent’s chat", "Rabbithole’s lab", "Your agent’s chat", null, "Rabbithole’s own hardware", null, "Your agent’s chat"]);
+  assert.equal(fill(STAGE.rest, counts), "One goal, one launch, three runs on Rabbithole’s own hardware, and the result back in the agent’s chat.");
+  const page = read("apps/web/src/routes/Investigation.tsx");
+  assert.match(page, /const study = ENCRYPTED/, "every fact comes from the recorded study");
+  assert.doesNotMatch(page, /\b\d{2,}\b/, "the page types no number of its own");
+  assert.doesNotMatch(read("apps/web/src/content/copy.docs.ts"), /\b(three|Three) runs\b/, "the run count comes from the study");
 });

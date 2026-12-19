@@ -1,7 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "apps/web/dist",
+  "trailingSlash": false,
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api/:path*" }
+    { "source": "/api/:path*", "destination": "https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api/:path*" },
+    { "source": "/investigation", "destination": "/index.html" },
+    { "source": "/reports", "destination": "/index.html" },
+    { "source": "/reports/:slug", "destination": "/index.html" },
+    { "source": "/start", "destination": "/index.html" },
+    { "source": "/start/request", "destination": "/index.html" },
+    { "source": "/run/:id", "destination": "/index.html" },
+    { "source": "/connect", "destination": "/index.html" },
+    { "source": "/digs", "destination": "/index.html" },
+    { "source": "/lab/:id", "destination": "/index.html" },
+    { "source": "/sign-in", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/talk", "destination": "/index.html" }
   ],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

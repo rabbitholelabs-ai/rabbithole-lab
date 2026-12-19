@@ -1,0 +1,8 @@
+{
+  "name": "@rabbithole/fixtures",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The recorded sample run (report and events) the website's fixture mode, the offline evals and their tests read.",
+  "exports": { ".": "./src/fixtures.ts" }
+}

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { reportProblems, type RunEvent, type RunView, STOP_REASONS, validateRequest } from "../../packages/contracts/src/index.ts";
-import { fixture, FIXTURE_IDS } from "../../src/fixtures.ts";
+import { fixture, FIXTURE_IDS } from "../../packages/fixtures/src/fixtures.ts";
 import {
   addPhrase, ALPHA_LIMITS, elapsed, apiBaseFrom, CAPS, candidateGroups, candidateNote, cardFromPrepared, cardToRequest, checkCard, CYCLES, lastWorkingPhase,
   mergeEvents, newCard, priorComparison, progress, PROPOSED_TESTS, runTitle, shownLimitations, snippets, soFar, statusLine, STOP_REASON, stopReasonText, uncertainty, willWont,
-} from "../../src/runlogic.ts";
+} from "../../apps/web/src/api/runlogic.ts";
 
 const q = "Why do some songs get stuck in your head for hours?";
 

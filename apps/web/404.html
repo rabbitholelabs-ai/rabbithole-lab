@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | Rabbithole</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lora:wght@400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lora:wght@400&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/src/styles/notfound.css">
+</head>
+<!-- The host serves this page, with status 404, for every address that does not exist. It runs no script of its own
+     (only the font sheet's onload, which lets the fonts arrive without holding up the page, as index.html does).
+     It says what the app's own not-found screen says (src/ui/NotFound.tsx), in the same words.
+     Its styles are src/styles/notfound.css. -->
+<body class="nf">
+<header class="nf-bar">
+  <div class="nf-in nf-bar-in">
+    <a class="nf-home" href="/">Rabbithole</a>
+    <a class="nf-nav" href="/about">About</a>
+    <a class="nf-nav" href="/reports">Reports</a>
+    <a class="nf-nav" href="/talk">Talk to us</a>
+    <a class="nf-quiet nf-bar-btn" href="/sign-in">Sign in</a>
+  </div>
+</header>
+<main id="main" class="nf-in nf-main">
+  <h1 class="nf-title">This page does not exist.</h1>
+  <p class="nf-lead">Go back to the homepage, or read one investigation from its goal to its result.</p>
+  <p class="nf-ways">
+    <a class="nf-quiet" href="/">Back to the homepage</a>
+    <a class="nf-link" href="/reports/encrypted-math">Open the encrypted-math report</a>
+  </p>
+</main>
+</body>
+</html>

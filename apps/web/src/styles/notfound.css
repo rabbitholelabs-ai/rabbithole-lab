@@ -1,0 +1,215 @@
+/* The page for an address that does not exist (404.html). It is static: no script runs on it.
+   It looks like the app's own not-found screen (src/ui/NotFound.tsx): the wordmark in the bar, a serif title, one
+   line of plain text and two quiet links, on the dark page. No orange: this page has no primary action.
+   tokens.css is imported here, not linked from the page, so that it is copied into this page's own stylesheet.
+   It names no colour and no font family (tests/web/tokens.test.ts). Every class starts with `nf-`. */
+@import "./tokens.css";
+
+:where(.nf) *,
+:where(.nf) *::before,
+:where(.nf) *::after {
+  box-sizing: border-box;
+}
+
+/* Zero-specificity resets, so each rule below sets its own margins. */
+:where(.nf) :where(h1, p) {
+  margin: 0;
+  font-weight: 400;
+}
+
+.nf {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.nf) a {
+  color: inherit;
+}
+
+:where(.nf) :focus {
+  outline: none;
+}
+
+:where(.nf) :focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 3px;
+  border-radius: var(--r);
+}
+
+/* The column every screen of the site sits in. */
+.nf-in {
+  width: min(var(--w-page), 100%);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+}
+
+/* ---- The bar: the wordmark home, the three links and the "Sign in" button the app's bar has ---- */
+
+.nf-bar-in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 72px;
+}
+
+.nf-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.nf-nav {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.nf-nav:hover {
+  color: var(--text);
+}
+
+/* As in the app's bar: under 640px only the wordmark and the button stay. */
+.nf-nav {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .nf-nav {
+    display: inline-flex;
+  }
+}
+
+.nf-quiet.nf-bar-btn {
+  padding-inline: var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+/* ---- The words ---- */
+
+.nf-main {
+  flex: 1 0 auto;
+  padding-block: var(--s-6) var(--s-7);
+}
+
+.nf-title {
+  max-width: var(--w-read);
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.nf-lead {
+  max-width: min(36em, var(--w-read));
+  margin-top: var(--s-3);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text) 74%, var(--bg));
+  text-wrap: pretty;
+}
+
+.nf-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  margin-top: var(--s-5);
+}
+
+/* The hairline button, as everywhere on the site that is not a screen's one primary. */
+.nf-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-4);
+  border-radius: var(--r);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.nf-quiet:hover {
+  border-color: var(--muted);
+}
+
+/* A text link with a trailing arrow. A full-height target on touch widths. */
+.nf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.nf-link::after {
+  content: "→";
+  content: "→" / "";
+  display: inline-block;
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.nf-link:hover {
+  text-decoration-color: var(--text);
+}
+
+.nf-link:hover::after {
+  transform: translateX(3px);
+}
+
+/* ---- Widths: 640px and 1024px, as the rest of the site ---- */
+
+@media (min-width: 640px) {
+  .nf-in {
+    padding-inline: var(--s-5);
+  }
+
+  .nf-bar-in {
+    gap: var(--s-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .nf-main {
+    padding-block: var(--s-7) var(--s-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf *,
+  .nf *::before,
+  .nf *::after {
+    transition: none !important;
+  }
+}

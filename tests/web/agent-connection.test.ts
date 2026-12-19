@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkAgentConnection } from "../../src/agentConnection.ts";
+import { checkAgentConnection } from "../../apps/web/src/api/agentConnection.ts";
 import { handle } from "../../supabase/functions/research-api/router.ts";
 import { ALICE_KEY, BASE, setup } from "../api/harness.ts";
 
