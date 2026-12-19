@@ -66,8 +66,8 @@ const camK = (run: Run, t: number) => S(t / run.tWin);
 // ------------------------------------------------------------------ planning one run
 type Cand = { tip: Tip; s: Spec; path: { pts: V3[]; endDir: V3 }; tip2: Omit<Tip, "edge">; hit: number; score: number };
 function tryBuild(fi: number, seed: number, attempt: number, opts?: { phone?: boolean }): Run | Fail {
-  const r: Rand = mulberry32(hashSeed(fi, seed, attempt));
   const F = FORMS[fi], phone = !!(opts && opts.phone);
+  const r: Rand = mulberry32(hashSeed(F.id, seed, attempt)); // seeded by the form's own number (see Form.id)
   const sched = F.sched.slice();
   const early = r() < 0.2; // about one run in five finds early
   if (early) { const pk = sched.indexOf(Math.max(...sched)); sched.splice(Math.max(1, pk), 1); sched[sched.length - 1] = 3; }
@@ -225,12 +225,11 @@ function tryBuild(fi: number, seed: number, attempt: number, opts?: { phone?: bo
     waves.push({ g, W: Wt, D, G });
     const gen = edges.map((e, i) => i).filter((i) => edges[i].gen === g && !edges[i].mini);
     // start offsets inside the wave: together (Umbel, Bloom, Lattice), a sweep across siblings (Fan),
-    // in launch order (Fountain, Delta), or scattered so growth is continuous (Coral)
+    // or in launch order (Fountain, Delta)
     const startOf = (i: number) => {
       const e = edges[i];
       if (F.stagger === "sweep") { const sib = edges[e.parent].kids.filter((k) => !edges[k].mini); const order = sib.slice().sort((a, b) => (edges[a].sib as number) - (edges[b].sib as number)).indexOf(i); return order * F.staggerStep; }
       if (F.stagger === "order") { const sib = edges[e.parent].kids.filter((k) => !edges[k].mini); return sib.indexOf(i) * F.staggerStep + r() * 0.03; }
-      if (F.stagger === "random") return r() * F.staggerStep;
       return r() * 0.04;
     };
     if (!final) {
@@ -507,10 +506,11 @@ export const CURATED: number[][] = [
   [1, 2, 4, 5, 7, 8, 9, 10, 13, 14, 16, 17], // Lattice
   [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 16], // Fan
   [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 15], // Fountain
-  [1, 2, 3, 4, 5, 7, 8, 9, 10, 13, 14, 17], // Coral
   [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14], // Bloom
   [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14], // Delta
 ];
 
-/** The still the build draws into the page and reduced motion keeps: Coral, its first curated seed, at its hold. */
-export const STILL_RUN = { form: 4, seed: 1 } as const;
+/** The still the build draws into the page and reduced motion keeps: Fountain, curated seed 4, at its hold (of the twelve,
+    the most balanced under the heading: an even canopy, and a path of four arches that ends low on the right, towards
+    the statements; reviews/shots/fractal/still-candidates-fountain.png). */
+export const STILL_RUN = { form: 3, seed: 4 } as const;

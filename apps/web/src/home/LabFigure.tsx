@@ -1,8 +1,8 @@
 // The lab figure: from your agent a search grows; most branches end, one finds the answer and it returns to your agent
-// (lab/scene.ts draws it; reviews/figure-spec/fractal is its spec). The build draws one fixed run's hold (Coral, its
-// first curated seed, at run.tStill) as inline SVG, so the figure is whole before any script runs; reduced motion
+// (lab/scene.ts draws it; reviews/figure-spec/fractal is its spec). The build draws one fixed run's hold (STILL_RUN:
+// Fountain, one of its curated seeds, at run.tStill) as inline SVG, so the figure is whole before any script runs; reduced motion
 // keeps that still. On the client a canvas draws the same primitives at the figure's real size and takes the still's
-// place. With motion allowed it plays on from the still's moment, then a new form after each clear: the seven forms
+// place. With motion allowed it plays on from the still's moment, then a new form after each clear: the six forms
 // come in a shuffled order, never the same twice running, each with a curated seed that changes from visit to visit;
 // the next run is planned while the current one plays. It runs only while on screen and the tab is in front, and
 // resumes where it stopped. `onBeat` reports which statement the run is acting out (explore, narrow, return); null
@@ -24,7 +24,7 @@ function theStillRun(): Run {
   return (stillRun ??= planRun(STILL_RUN.form, STILL_RUN.seed) as Run);
 }
 
-/** The next form from a shuffled bag of all seven, never the one just shown. */
+/** The next form from a shuffled bag of all six, never the one just shown. */
 function makeBag(rand: () => number) {
   let bag: number[] = [];
   return (last: number) => {
@@ -136,8 +136,10 @@ export function LabFigure({ label, onBeat }: { label: string; onBeat?: (beat: Be
   useEffect(() => { if (reduced && beatRef.current !== null) { beatRef.current = null; report.current?.(null); } }, [reduced]);
 
   const still = theStillRun();
+  // In development only: the form on show, for review. The build drops the whole object, key and all.
+  const review = import.meta.env.DEV ? { "data-form": formName ?? still.name } : null;
   return (
-    <div ref={ref} className="lab-fig" role="img" aria-label={label} data-live={live} data-drawn={drawn || undefined} data-form={import.meta.env.DEV ? (formName ?? still.name) : undefined}>
+    <div ref={ref} className="lab-fig" role="img" aria-label={label} data-live={live} data-drawn={drawn || undefined} {...review}>
       <svg className="lab-still" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
         {sceneAt(still, still.tStill, { w: W }).prims.map(svgPrim)}
       </svg>
