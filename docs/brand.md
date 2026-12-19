@@ -86,11 +86,12 @@ coloured pills.
 - **Ground** (`motion/Ground.tsx`): soil written as monospace type, a few grains changing while on screen. It lies
   faintly behind the end card.
 
-- **The lab** (`home/LabFigure.tsx`, `home/lab-scene.ts`): the homepage's research lab as a shaft of levels seen at
-  an angle, each a ring with a team of agents round one question and a dotted ring of checks. Ideas are struck at
-  the checks, the team changes, one orange thread spirals down to the next level and the shaft sinks, a 14-second
-  turn; slower under it the shaft turns. Hairlines, dots and one orange, nothing else; its still is drawn into the
-  HTML and is what reduced motion shows.
+- **The lab** (`home/LabFigure.tsx`, `home/lab-scene.ts`): the homepage's research lab drawn to the art director's
+  spec (`reviews/figure-spec/`): a time axis from your agent down to a vanishing point, one ring per cycle of the lab
+  in true perspective, the team of agents on each ring grouping by specialisation, and one orange thread spiralling
+  through each cycle's chosen question. A 12-second cycle: questions proposed and one chosen, the team sleeps and
+  reconfigures, the camera falls one cycle down the axis. Nothing rotates or drifts. Hairlines, dots and one orange;
+  its still is drawn into the HTML and is what reduced motion shows.
 
 The end card (`home/EndCard.tsx`) is complete on first paint; its one motion is the film's last: each ribbon's free
 end creeps its final 11 degrees, once, linear, over 2 seconds, when the card is first seen.
