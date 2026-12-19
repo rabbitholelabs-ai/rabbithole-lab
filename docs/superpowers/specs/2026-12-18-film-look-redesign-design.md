@@ -96,26 +96,26 @@ Taken from the film's own theme file.
 ## The homepage
 
 ```
-Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig )
+Rabbithole                         About   Reports   Talk to us   ( Sign in )
 
               Give your agent a research lab.
-     A goal goes in. A question gets tested. Results come back.
-              [ What is your goal?                         → ]
-              I already have a precise question
+     Give your AI the freedom to experiment and discover your next breakthrough.
+              [ |                                          → ]
+              Connect your agent
    · · · the hero animation: grid, pixel figures, tunnels, soil along the bottom · · ·
    · · · the ground mirrored under the hero's edge, fading out · · ·
 
    A team of agents.
    Every result sends them deeper.
 
-        agent ◉                          │ Many questions. One worth pursuing.
-     .----o--|----o----.                 │ Reviewers try to strike each one down, against …
+        agent ◉                          │ Many questions. One to chase.
+     .----o--|----o----.                 │ Rabbithole turns ideas into questions. Questions into …
     o    ( ·:· )        o   (levels      │
-     '-------|-----o---'     receding    │ The agents adapt while the lab sleeps.
-       o  .--|--.  o         into the    │ When every idea falls, the checks stay. …
+     '-------|-----o---'     receding    │ The work changes. So does your team.
+       o  .--|--.  o         into the    │ Learn. Adapt. Repeat. Until completion.
           ( ·:· )            dark; one   │
-          '--|--'            orange      │ Start it once. Get on with your day.
-            (·)              thread      │ On Rabbithole’s own hardware. Each result picks …
+          '--|--'            orange      │ Start it once. Leave the rest to us.
+            (·)              thread      │ Hours of research. Results straight back to your agent.
                              spirals down)
 
    Plugs into the agent you already use.
@@ -124,29 +124,36 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
 
             ───────◠  Rabbithole  ◡───────
             Accelerating scientific discovery.
-   Reports · Connect · Your digs · [Sign in] · API reference        alpha sentence
-
-   [ ] only in a build with VITE_RH_AUTH=1; off in production.
+   About · Reports · Connect your agent · Your digs · Talk to us · Sign in · API reference    alpha sentence
 ```
 
-0. **The bar.** The wordmark home, Reports and Connect, and "Start a dig" as a quiet hairline button (`/#goal`),
-   never orange, so each screen keeps its one primary. The button is absent on `/start` and `/start/request`,
-   where the visitor is already starting a dig. A build with `VITE_RH_AUTH=1` adds a quiet "Sign in" link after
-   Connect (and in the footer), current on `/sign-in`; on phones the bar still keeps only the wordmark and the
-   button. Production builds leave the flag off, so nothing about signing in shows on the live site.
-1. **Hero.** The existing headline in Lora and a three-beat lead ("A goal goes in. A question gets tested.
-   Results come back."). The goal box, and under it the quiet link "I already have a precise question" to
-   `/start/request`. The hero animation (`Burrow`) behind it, reading the new tokens. One primary button (the
-   goal box's arrow). Three things the owner asked for after seeing the preview: the soil runs along the whole
-   bottom, banked up either side of the goal box and dipping low beneath it; no line closes the hero, instead
-   the ground is mirrored under its edge and fades out, handing over to the next section; and while the goal
-   box is under the pointer or holds the caret, its orange runs a short way out along the grid lines around it.
+0. **The bar.** The same on every screen: the wordmark home, then About (`/about`), Reports and Talk to us (`/talk`)
+   as quiet links, and "Sign in" (`/sign-in`) as the bar's hairline button, never orange, so each screen keeps its
+   one primary; each is marked current on its own screen. There is no "Start a dig" in the bar and no "Connect":
+   the connect page is always named in full, "Connect your agent" (the footer, the homepage). On phones the bar
+   keeps the wordmark and the button; the links are in the footer, whose row is About, Reports, Connect your
+   agent, Your digs, Talk to us, Sign in, API reference. The static `404.html` draws the same bar.
+1. **Hero.** The existing headline in Lora and the owner's lead, "Give your AI the freedom to experiment and
+   discover your next breakthrough." (the one place the site says "breakthrough": AGENTS.md). The goal box stands
+   blank: no visible label (its name, "What is your goal?", is for screen readers) and no placeholder text, but a
+   drawn caret blinking at its start while it is empty and not focused (CSS only; steady under reduced motion and
+   off screen; hidden once the box is focused or holds text). Under it the quiet link "Connect your agent", a real
+   anchor to `#your-agent` (the agents section): a smooth scroll where motion is allowed, one jump otherwise, and
+   the keyboard on that section's heading. The request card is reached from the guided start's "Write the request
+   myself". The hero animation (`Burrow`) behind it. One primary button (the goal box's arrow). The soil runs along
+   the whole bottom, banked up either side of the goal box and dipping low beneath it; no line closes the hero, the
+   ground is mirrored under its edge (a little stronger since the owner's fourth round) and fades out. When the
+   pointer comes over the goal box or it takes focus, one thin orange line (1.5px, `--accent`) slips out from
+   under the middle of the row, runs along its underside both ways a few pixels outside it and curls up its two
+   ends on the row's own corner radius, fading to nothing before the top corners (700ms, the site's easing); the
+   soil beneath brightens a little as it passes. It holds while the pointer stays or the box has focus and retreats
+   the way it came in 400ms. Under reduced motion it is simply present while the box has focus.
 2. **The research lab.** The owner moved the study off the homepage (it lives in Reports and on
    `/investigation`); this section says what the lab is, a team of agents that remakes itself and goes one level
    deeper with every result, with no example, no result and no link. The heading (an `h2`, two sentences on two
    lines): "A team of agents. Every result sends them deeper." Three statements in a list, each a serif `h3` and one
    plain sentence or two, joined by one hairline down their left with a small dot at each: "Many questions. One
-   worth pursuing." / "The agents adapt while the lab sleeps." / "Start it once. Get on with your day." From 1024px
+   to chase." / "The work changes. So does your team." / "Start it once. Leave the rest to us." From 1024px
    up the heading runs across the top (at statement size its second line is wider than any right-hand column), the
    figure (560px wide at 1440) stands under it on the left, its left edge on the column's, and the statements sit on
    the right, centred against it; narrower, heading, figure (440px from 640px, at most 320px under it), statements.
@@ -170,13 +177,14 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
    `/connect#<id>`, and one link to the connect page. GitHub Copilot stays on the connect page's picker but leaves
    this row at the owner's request.
 
-**Design only until later work.** Two parts are drawn ahead of what stands behind them. ChatGPT is in the agents
-row, but its connection (OAuth sign-in) is later work; meanwhile `/connect#chatgpt` says plainly that Rabbithole
-does not offer it yet. Signing in is designed (the bar's link and `/sign-in`) but authentication is later work: the
-form does nothing when sent, and the whole design stays behind `VITE_RH_AUTH`, off in production.
+**Designed, not built or connected.** Every such part is listed in [`docs/placeholders.md`](../../placeholders.md):
+the sign-in screen (the form sends nothing; authentication is later work), the About page (template text), Talk to
+us (a placeholder address, `CONTACT_EMAIL`), and ChatGPT in the agents row (its OAuth connection is later work;
+`/connect#chatgpt` says so plainly).
 4. **End card and footer.** The film's end card drawn live: the wordmark between two ribbons that run from
-   `--rib-top` through `--accent` to `--rib-end`, and whose tips creep once, and the line "Accelerating
-   scientific discovery." The monospace soil texture (`Ground`) sits behind it at low opacity. Below, one row of
+   `--rib-top` through `--accent` to `--rib-end`, and the line "Accelerating scientific discovery." Each ribbon's
+   free end tapers to a hairline over its last 88 units (the film cuts it square; at the page's size the cut read as
+   unfinished), and the end creeps its last 11 degrees once, taper and all, when the card is first seen. The monospace soil texture (`Ground`) sits behind it at low opacity. Below, one row of
    links and the alpha sentence.
 
 Everything else on today's homepage leaves it: the seven-step replay, the recorded-digs viewer, the experiment
@@ -191,12 +199,14 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/reports` | The three recorded reports, one line each | new |
 | `/reports/<slug>` | A recorded report (`encrypted-math`, `scent-trails`, `earworms`) | `StudyReport`, `PublicExample` |
 | `/start?goal=<text>` | Guided start. The homepage goal box is a plain form that submits here, so it works before any script loads. | `Start` |
-| `/start/request` | The request card. Its draft rides in `history.state`, as today, so Back and reload land on the right step. The guided start opens it in place of its own history entry, so Back from the card skips the guide. The homepage's precise-question link carries the typed text in `history.state` too, never in the address (it would land in host logs and the browser's history list). | `Request` |
+| `/start/request` | The request card. Its draft rides in `history.state`, as today, so Back and reload land on the right step. The guided start opens it in place of its own history entry, so Back from the card skips the guide. A `{ question }` entry in `history.state` still fills the empty card, never the address (it would land in host logs and the browser's history list). | `Request` |
 | `/run/<id>` | The run page | `RunPage` |
 | `/connect` | Connect an agent: seven apps (`/connect#<app>` opens that app's steps), keys, the connection test, four example tabs (prompt, MCP, SDK, curl; `#example-prompt`, `#example-mcp`, `#example-sdk`, `#example-curl`), and four FAQ entries | `Connect`, `Agents`, `Faq` |
 | `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
 | `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
-| `/sign-in` | With `VITE_RH_AUTH=1`: "Sign in", one email field, "Email me a sign-in link" (sends nothing yet), "Continue without an account". Otherwise, production included, the app's not-found screen. | new, design only |
+| `/sign-in` | "Sign in", one email field, "Email me a sign-in link" (sends nothing yet), "Continue without an account". On the live site; a placeholder until authentication exists. | new, placeholder |
+| `/about` | "About Rabbithole": a lead, then What we do (the founder's definition), How it works (the four steps) and Talk to us. A template: nothing about the company until its own words exist. | new, placeholder |
+| `/talk` | "Talk to us": one line and the address (`CONTACT_EMAIL`, a placeholder until there is a mailbox). | new, placeholder |
 | anything else | The static 404 page, restyled | `404.html` |
 
 - Old addresses redirect in the browser, keeping the history clean: `/?run=<id>` to `/run/<id>`,
