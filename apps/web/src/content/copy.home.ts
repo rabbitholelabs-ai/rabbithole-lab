@@ -23,9 +23,9 @@ export const HOME = {
     // The heading's two sentences, each on its own line from the wide width up.
     heading: ["A team of agents.", "Every result sends them deeper."],
     statements: [
-      { title: "Many questions. One worth pursuing.", text: "The agents draw up rival questions, weigh what each could teach, and pursue only the one with the most to gain." },
-      { title: "The agents adapt while the lab sleeps.", text: "Between cycles, they reconfigure: specialties sharpen to what the last result showed, and the team wakes rebuilt for the next layer down." },
-      { title: "Start it once. Get on with your day.", text: "It runs for hours on Rabbithole’s own hardware with no prompting, restarts or watching, and everything comes back to your agent." },
+      { title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs." },
+      { title: "The work changes. So does your team.", text: "Learn. Adapt. Repeat. Until completion." },
+      { title: "Start it once. Leave the rest to us.", text: "Hours of research. Results straight back to your agent." },
     ],
     figure: "A team of agents works around one question on level after level going down, with one thread of evidence running through.",
   },

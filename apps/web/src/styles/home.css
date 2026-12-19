@@ -231,11 +231,13 @@
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.015em;
+  text-wrap: balance;
   transition: color var(--t) var(--ease);
 }
 
 .lab-step-text {
   max-width: 30em;
+  text-wrap: pretty;
   margin-top: var(--s-2);
   color: color-mix(in srgb, var(--text) 74%, var(--bg));
   line-height: 1.55;
@@ -426,22 +428,10 @@
   stroke-width: 6;
 }
 
-/* Whole from the first paint; the tips creep their last 11 degrees once, when the card is first seen. */
-.ec-tip {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ec[data-grow] .ec-tip {
-    animation: ec-grow 2000ms linear both;
-  }
-}
-
-@keyframes ec-grow {
-  from {
-    stroke-dashoffset: 1;
-  }
+/* Each ribbon's end: one filled outline that tapers to a hairline (home/EndCard.tsx). Whole from the first paint; the
+   end creeps its last 11 degrees once, by script, when the card is first seen. */
+.ec-tail {
+  stroke: none;
 }
 
 /* The wordmark, thinned by a hairline in the page colour as the film thins it. */
