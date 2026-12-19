@@ -56,6 +56,21 @@ Slack only lets a person do these.
 3. **Receipts.** `#finance`, channel settings, Integrations, "Send emails to this channel" gives the channel an email address. Forward the billing address to it.
 4. **Usage alerts.** In OpenAI, Supabase, Vercel and the GPU provider, set a monthly budget and send its alert email to the address `#feed-alerts` gets the same way.
 
+## Funding tracker: state on 2026-12-18
+
+Recorded for the later storage and database design. Reported by the founder; not checked from this repo.
+
+- The Funding tracker Slack list in `#growth` is the central application log, and it is filled by hand. Nothing detects applications automatically.
+- Fields: Funder, Track, Stage, Owner, Deadline, Amount, Source message link (text), Submitted date (date), Application or program (text), Application details or link (text). The last four are optional.
+- The published Funding tracker form (started from a link) fills all ten fields. It is featured and bookmarked in `#growth`, `#growth-crowdfunding`, `#growth-gov`, `#growth-vc`, `#growth-launch` and `#growth-materials`.
+- The list is empty. No earlier applications were found in those channels to backfill.
+- The list is invite-only, shared with `#growth`. The workflow has Can edit on it. Whether a person outside `#growth` can submit the form has not been tested.
+- The list has a Download option. Its format has not been verified.
+- Slack says creating and publishing workflows becomes a paid feature when the trial ends on 2027-01-16.
+- `#growth-vc` is now public.
+
+Do not assume, when designing storage: automatic capture, access for people outside `#growth`, or a known export format.
+
 ## Planned changes
 
 Intended, not done. Noted by the founder on 2026-12-18.

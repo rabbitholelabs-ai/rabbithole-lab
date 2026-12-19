@@ -66,7 +66,7 @@ Public unless marked. Prefixes sort the sidebar by team.
 | `#growth` | Growth team home |
 | `#growth-launch` | Launch users, content, the film, social |
 | `#growth-gov` | Government funding and grants |
-| `#growth-vc` (private) | VC and angel investing: names, terms, conversations |
+| `#growth-vc` | VC and angel investing. Made public by the founder on 2026-12-18 |
 | `#growth-crowdfunding` | The crowdfunding campaign |
 | `#growth-materials` | The index of source material every application draws on |
 | `#feed-ship` | GitHub pushes and pull requests, Vercel deploys |

@@ -84,7 +84,7 @@
       "name": "growth",
       "topic": "Growth team home: launch, content, funding.",
       "purpose": "Growth team home.",
-      "pin": "*Growth*\nLaunch users, content, and funding on three tracks.\n\n• `#growth-gov`: government funding and grants\n• `#growth-vc`: VC and angel investing (private; ask the founder to be added)\n• `#growth-crowdfunding`: the crowdfunding campaign\n• `#growth-launch`: launch users, content, the film\n• `#growth-materials`: the index of source material every application draws on\n\nEvery application gets a row in the funding tracker (the list in this channel). Mondays, check what is due in the next 14 days."
+      "pin": "*Growth*\nLaunch users, content, and funding on three tracks.\n\n• `#growth-gov`: government funding and grants\n• `#growth-vc`: VC and angel investing\n• `#growth-crowdfunding`: the crowdfunding campaign\n• `#growth-launch`: launch users, content, the film\n• `#growth-materials`: the index of source material every application draws on\n\nEvery application gets a row in the Funding tracker list in this channel. Nothing is captured automatically: run the Funding tracker form (bookmarked in each growth channel) when you start or submit one. Mondays, check what is due in the next 14 days."
     },
     {
       "name": "growth-launch",
@@ -98,8 +98,7 @@
     },
     {
       "name": "growth-vc",
-      "private": true,
-      "topic": "VC and angel investing. Names and terms stay here.",
+      "topic": "VC and angel investing.",
       "purpose": "VC and angel investing."
     },
     {
