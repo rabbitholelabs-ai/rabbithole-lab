@@ -39,9 +39,13 @@ export const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 /** 0 below `a`, 1 above `b`, a soft step between. */
 export const ease = (a: number, b: number, n: number) => { const t = clamp01((n - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-/** A colour token (a six-digit hex in tokens.css) as "r,g,b", ready for rgba(). */
+/** A colour token (a hex in tokens.css) as "r,g,b", ready for rgba(). The production build's CSS minifier writes a
+    token whose pairs repeat in three digits (the page colour's six digits become three), so the short form is expanded
+    first. */
 export function rgb(el: Element, token: string) {
-  const n = parseInt(getComputedStyle(el).getPropertyValue(token).trim().slice(1, 7), 16) || 0;
+  let hex = getComputedStyle(el).getPropertyValue(token).trim().slice(1);
+  if (hex.length === 3 || hex.length === 4) hex = hex.slice(0, 3).split("").map((c) => c + c).join("");
+  const n = parseInt(hex.slice(0, 6), 16) || 0;
   return `${n >> 16},${(n >> 8) & 255},${n & 255}`;
 }
 /** The mono face at 11px, read from the tokens. Empty when the token is missing: then no grain is drawn. */
