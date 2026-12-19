@@ -89,7 +89,7 @@ coloured pills.
 - **The lab** (`home/LabFigure.tsx`, `home/lab/`): a search that grows from your agent, drawn to the art director's
   fractal spec (`reviews/figure-spec/fractal/`). Each growing branch is led by an orange dot; most end in a small
   hollow cap and cool to grey; one finds the answer, and the result runs back up its path to the agent, which turns
-  that path orange. Seven growth forms on curated seeds, in shuffled order. Hairlines, dots and that one orange path;
+  that path orange. Six growth forms (Umbel, Lattice, Fan, Fountain, Bloom, Delta) on curated seeds, in shuffled order. Hairlines, dots and that one orange path;
   its still (one fixed run at its hold) is drawn into the HTML and is what reduced motion shows.
 
 The end card (`home/EndCard.tsx`) is complete on first paint; its one motion is the film's last: each ribbon's free

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { HOME } from "../../apps/web/src/content/copy.home.ts";
+import { SOURCES } from "../../packages/contracts/src/request.ts";
 
 // The homepage's words. It says what the lab does and names no study: the recorded studies, their numbers and their
 // results live in Reports and on /investigation (AGENTS.md: every measurement comes from a recorded study).
@@ -23,19 +24,26 @@ test("the lab section states no number, names no study and links nowhere", () =>
   const said = JSON.stringify(HOME.lab);
   assert.doesNotMatch(said, /\d/, "a digit in the lab section");
   for (const name of STUDY_NAMES) assert.doesNotMatch(said, new RegExp(name, "i"), `the lab section names "${name}"`);
-  assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discovery/i);
-  assert.deepEqual(HOME.lab.heading, ["A team of agents.", "Every result sends them deeper."]);
-  assert.deepEqual(HOME.lab.statements, [
+  // AGENTS.md: the heading's "Reshaped by every discovery." is the owner's wording and one of two exceptions; nothing
+  // else in the section says discovery, and nothing says proven, proof, breakthrough or novel.
+  assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b/i);
+  const { heading, ...rest } = HOME.lab;
+  assert.doesNotMatch(JSON.stringify(rest), /discover/i);
+  assert.equal(heading.filter((line) => /discovery/i.test(line)).join(), "Reshaped by every discovery.");
+  assert.deepEqual(HOME.lab.heading, ["A team built around your question.", "Reshaped by every discovery."]);
+  assert.deepEqual(HOME.lab.statements.map(({ title, text }) => ({ title, text })), [
     { title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs." },
     { title: "The work changes. So does your team.", text: "Learn. Adapt. Repeat. Until completion." },
     { title: "Start it once. Leave the rest to us.", text: "Hours of research. Results straight back to your agent." },
   ]);
+
 
   // The section has no link: no key for one is left, and its component draws no anchor.
   assert.deepEqual(Object.keys(HOME.lab).sort(), ["figure", "heading", "statements"]);
   assert.doesNotMatch(read("apps/web/src/home/Lab.tsx"), /<A\b|<a\b|href=/);
   // The figure's name is one sentence.
   assert.equal(HOME.lab.figure.match(/[.!?](\s|$)/g)?.length, 1);
+  assert.equal(HOME.lab.figure, "Your agent sends out a team of agents that branch through a search; most branches end, one finds the answer, and it returns to your agent.");
 });
 
 test("the agents row lists five agents, each with its own place on the connect page's picker", () => {
@@ -66,4 +74,20 @@ test("the goal box shows no label and no example: the box stands blank, named fo
   assert.match(ask, /className="ask-caret" aria-hidden="true"/);
   assert.equal(HOME.ask.toAgents, "Connect your agent");
   assert.doesNotMatch(JSON.stringify(HOME.ask), /precise question/i);
+});
+
+test("the lab's lines of names are true: what the lab reads, and how it reaches your agent", () => {
+  const [first, second, third] = HOME.lab.statements;
+  assert.ok("sources" in first && !("sources" in second) && !("channels" in second) && "channels" in third);
+  // The paper indexes are the contract's SOURCES; DataCite is the dataset registry read when include_datasets is on
+  // (supabase/functions/_shared/research/sources.ts).
+  assert.deepEqual(new Set(first.sources.names.map((name) => name.toLowerCase())), new Set([...SOURCES, "datacite"]));
+  assert.match(read("supabase/functions/_shared/research/sources.ts"), /api\.datacite\.org/);
+  assert.equal(first.sources.label, "Paper indexes and data sources");
+  // The three interfaces: packages/mcp-server, packages/sdk-typescript and the research API.
+  assert.deepEqual(third.channels.names, ["MCP", "TypeScript SDK", "HTTP API"]);
+  assert.equal(third.channels.label, "Ways it reaches your agent");
+  // Drawn as lists by the component, never typed there.
+  const lab = read("apps/web/src/home/Lab.tsx");
+  for (const name of [...first.sources.names, ...third.channels.names]) assert.ok(!lab.includes(name), `Lab.tsx types "${name}"`);
 });
