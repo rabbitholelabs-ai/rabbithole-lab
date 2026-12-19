@@ -108,13 +108,13 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
    A team of agents.
    Every result sends them deeper.
 
-        agent ◉                          │ Specialists propose rival ideas.
+        agent ◉                          │ Many questions. One worth pursuing.
      .----o--|----o----.                 │ Reviewers try to strike each one down, against …
     o    ( ·:· )        o   (levels      │
-     '-------|-----o---'     receding    │ Failure rebuilds the team.
+     '-------|-----o---'     receding    │ The agents adapt while the lab sleeps.
        o  .--|--.  o         into the    │ When every idea falls, the checks stay. …
           ( ·:· )            dark; one   │
-          '--|--'            orange      │ Then the experiment runs, for hours.
+          '--|--'            orange      │ Start it once. Get on with your day.
             (·)              thread      │ On Rabbithole’s own hardware. Each result picks …
                              spirals down)
 
@@ -145,25 +145,26 @@ Rabbithole                         Reports   Connect   [Sign in]   ( Start a dig
    `/investigation`); this section says what the lab is, a team of agents that remakes itself and goes one level
    deeper with every result, with no example, no result and no link. The heading (an `h2`, two sentences on two
    lines): "A team of agents. Every result sends them deeper." Three statements in a list, each a serif `h3` and one
-   plain sentence or two, joined by one hairline down their left with a small dot at each: "Specialists propose rival
-   ideas." / "Failure rebuilds the team." / "Then the experiment runs, for hours." From 1024px up the heading runs
-   across the top (at statement size its second line is wider than any right-hand column), the figure stands under
-   it on the left, its left edge on the column's, and the statements sit on the right, centred against it; narrower,
-   heading, figure (at most 320px under 640px), statements. The figure (`LabFigure`, drawn by the pure
-   `lab-scene.ts`): the lab as a shaft seen from above at an angle, one thin elliptical ring per level, each deeper
-   ring smaller, closer to the last and fainter, receding to one dark point on a vertical axis; on each level a team
-   of five agents (dots in the text colour, dimming with depth) round a centre point (the question), and a dotted ring of checks
-   round that point. The level being worked plays three beats in a 14-second turn, one per statement: ideas grow in
-   from the agents and stop at the checks, each struck with a short bar; the struck ideas clear, the checks stay, one
-   agent empties to an outline and goes, and a new one arrives where the thread landed; that agent's idea reaches the
-   question in orange, the thread climbs the axis to your agent (the film's dot-with-ring, with the figure's one
-   label, "agent"), the orange thread spirals down the shaft wall to the next ring, and the whole shaft sinks one
-   level as the deepest ring draws itself in and the top one fades. Under it the shaft turns once every 150 seconds,
-   and on a pointer the hole leans a little towards it. While the figure moves, the statement it acts out stands
-   a little brighter and its dot lights (the others stay above 10:1 and 7:1); without script or under reduced motion
-   all three are equal. Orange in the figure is only the thread: its line, its head and the question it reached. The figure is SVG drawn
-   by React: the build draws its still into `index.html`, reduced motion keeps that still, and its clock (30 frames a
-   second) stops off screen and in a hidden tab. No number anywhere in the section.
+   plain sentence or two, joined by one hairline down their left with a small dot at each: "Many questions. One
+   worth pursuing." / "The agents adapt while the lab sleeps." / "Start it once. Get on with your day." From 1024px
+   up the heading runs across the top (at statement size its second line is wider than any right-hand column), the
+   figure (560px wide at 1440) stands under it on the left, its left edge on the column's, and the statements sit on
+   the right, centred against it; narrower, heading, figure (440px from 640px, at most 320px under it), statements.
+   The figure (`LabFigure`, drawn by the pure `lab-scene.ts`) is built to the art director's spec,
+   `reviews/figure-spec/figure-spec.md`, as a faithful port of its generator `gen/figure.py`: a vertical axis of time
+   from your agent (the film's dot-with-ring, the one label "agent") down to a true vanishing point marked with the
+   film's tunnel crosshair; one ring per cycle of the lab, in true perspective (32 at rest, from 250px across to
+   3px, rounding out from 0.33 to 1.08 as they recede), the active cycle's ring the one emphasised ring; on each ring
+   the team of nine agents, grouped by specialisation (clusters joined by a brighter arc, leads larger), more
+   specialised cycle by cycle; and one orange thread, a spiral through each cycle's chosen question, with its head.
+   One 12 s cycle plays the three statements: seven candidate questions leave their agents, are weighed, six dim and
+   the thread grows to the chosen one (0 to 4.6 s); the team sleeps, its next configuration ripples down the future
+   rings, it wakes (4.6 to 8.4 s); the camera falls one cycle down the axis in 2.5 s and holds (8.4 to 12 s). Nothing
+   rotates, drifts or follows the pointer. The statement being acted out is lit at those switch times; without script
+   or under reduced motion none is lit. The build draws the spec's still (cycle 2 at 4.5 s) as inline SVG; on the
+   client a canvas draws the same primitives at the figure's size (with the spec's phone simplification under 640px),
+   once under reduced motion, at 30 frames a second otherwise, paused off screen and in a hidden tab. No number
+   anywhere in the section.
 3. **Plugs into the agent you already use.** The heading is a serif statement. Five agents with their marks in
    one row (Claude, ChatGPT, Cursor, Gemini CLI, Any MCP app), each opening its own setup or status on
    `/connect#<id>`, and one link to the connect page. GitHub Copilot stays on the connect page's picker but leaves
