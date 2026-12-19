@@ -49,6 +49,14 @@ Slack only lets a person do these.
 5. **Funding tracker.** In `#growth`, create a list named Funding tracker with fields: Funder, Track (Government, VC and angel, Crowdfunding), Stage (Researching, Drafting, Submitted, In review, Won, Lost), Owner, Deadline (date), Amount, Link. Save a view "Due in 14 days". A workflow from a link in `#growth` takes those fields in a form and adds a row. A second workflow, scheduled Mondays at 9:00, posts to `#growth`: "Funding deadlines in the next 14 days" with the link to that view.
 6. **Friday wins.** Scheduled Fridays at 15:00. Posts to `#wins`: "What did we ship, sign or win this week? Reply in this thread. It becomes the investor update."
 
+**Incidents** (added 2026-12-18)
+
+1. **Incident.** A workflow from a link in `#incidents`. Form: What is happening (long text), Severity (SEV1, SEV2, SEV3), Who is affected (long text), Owner (person), Link to the alert or thread (text, optional). Posts the answers to `#incidents` and mentions the owner. Updates, the resolution and the postmortem go in that post's thread.
+
+**Member setup** (added 2026-12-18)
+
+The Start here canvas in `#general` is the checklist every member works through: Claude, ChatGPT, GitHub, Google, then profile and two-factor. Add its link to the Welcome workflow's DM. The founder sends the Claude and OpenAI organization invitations and shares the Drive folder; nothing here does that automatically.
+
 **Finance** (added 2026-12-18; `#finance` is open to everyone at the founder's request)
 
 1. **Spend request.** A workflow from a link in `#finance`. Form: The service (text), Monthly cost in dollars (number), Team (Product, Core engineering, Growth), Why (long text). Posts the answers to `#finance`, then sends the founder a message with an Approve button. On Approve, replies in the thread and adds a row to the spending sheet (Google Sheets step, "Add a row").
@@ -67,7 +75,7 @@ Recorded for the later storage and database design. Reported by the founder; not
 - The list is invite-only, shared with `#growth`. The workflow has Can edit on it. Whether a person outside `#growth` can submit the form has not been tested.
 - The list has a Download option. Its format has not been verified.
 - Slack says creating and publishing workflows becomes a paid feature when the trial ends on 2027-01-16.
-- `#growth-vc` is now public.
+- `#growth-vc` and `#leads` are public, by the founder's choice.
 
 Do not assume, when designing storage: automatic capture, access for people outside `#growth`, or a known export format.
 

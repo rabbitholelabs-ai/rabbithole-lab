@@ -55,7 +55,7 @@ Public unless marked. Prefixes sort the sidebar by team.
 | `#wins` | Shipped work, users, money in, press |
 | `#decisions` | A copy of every message marked as a decision, with a link back |
 | `#random` | Not work |
-| `#leads` (private) | The founder and team leads: hiring, money, people |
+| `#leads` (public since 2026-12-18) | The founder and team leads: hiring, money, people |
 | `#product` | Product team home: website, API, SDK, MCP, reports |
 | `#product-design` | Design work and reviews, against `docs/brand.md` |
 | `#product-bugs` | One post per bug, from the bug form |

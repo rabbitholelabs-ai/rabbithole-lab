@@ -10,7 +10,8 @@
       "name": "general",
       "topic": "Anything that concerns everyone.",
       "purpose": "Anything that concerns the whole company.",
-      "pin": "*Welcome to Rabbithole*\nRabbithole gives an AI agent a research lab: it reviews the field, derives a question worth testing, and runs the experiment once a budget is approved.\n\n• Site: https://rabbitholelabs.dev\n• Code: https://github.com/rohit661x/rabbithole-lab (read `AGENTS.md` first)\n• Teams: `#product`, `#core`, `#growth`. Join your team's channels; the prefix tells you whose they are.\n• Reply in threads. Mark a decision with :decision: and it is copied to `#decisions`.\n• *No secrets in Slack.* No API keys, tokens, passwords, `.env` contents, card numbers or bank details, in any channel or DM.\n• Anything paid goes through the spend request form in `#finance` first.\n• Only the founder deploys, runs migrations and holds keys. To propose a change, hand over a patch based on the latest `main`."
+      "pin": "*Welcome to Rabbithole*\nRabbithole gives an AI agent a research lab: it reviews the field, derives a question worth testing, and runs the experiment once a budget is approved.\n\n• Site: https://rabbitholelabs.dev\n• Code: https://github.com/rohit661x/rabbithole-lab (read `AGENTS.md` first)\n• Teams: `#product`, `#core`, `#growth`. Join your team's channels; the prefix tells you whose they are.\n• *New here? Open the Start here canvas in this channel* and set up your four accounts: Claude, ChatGPT, GitHub, Google.\n• Reply in threads. Mark a decision with :decision: and it is copied to `#decisions`.\n• *No secrets in Slack.* No API keys, tokens, passwords, `.env` contents, card numbers or bank details, in any channel or DM.\n• Anything paid goes through the spend request form in `#finance` first.\n• Only the founder deploys, runs migrations and holds keys. To propose a change, hand over a patch based on the latest `main`.",
+      "canvas": "# Start here\n\nDo these four once. Tick each when done, and tell the founder in a DM if any invitation has not arrived.\n\n- [ ] **Claude.** Accept the invitation to the company Claude organization, under your own email. This is what lets usage show per person; a personal Claude subscription cannot be read.\n- [ ] **ChatGPT.** Accept the invitation to the company OpenAI organization, under your own email.\n- [ ] **GitHub.** Have an account, and connect it to Slack the first time Slack asks. Without it the bug form cannot open an issue under your name.\n- [ ] **Google.** Use an account that has been given access to the shared Drive folder and the spending sheet, so the links in #growth-materials and #finance open.\n\nThen:\n\n- [ ] Set your Slack name to your real name, add a photo, and put your team in the title field.\n- [ ] Turn on two-factor sign-in for Slack.\n- [ ] Read the pinned post in your team's home channel: #product, #core or #growth.\n\nRules that never change: no keys, passwords, card or bank numbers anywhere in Slack. Anything paid goes through the spend request form in #finance first.\n"
     },
     {
       "name": "wins",
@@ -31,8 +32,7 @@
     },
     {
       "name": "leads",
-      "private": true,
-      "topic": "Founder and team leads: hiring, money, people.",
+      "topic": "Founder and team leads: planning and coordination. Open to read.",
       "purpose": "The founder and team leads."
     },
     {
@@ -114,6 +114,13 @@
       "canvas": "# Source material\n\nFiles live in the shared Google Drive folder. One current version of each; replace, do not duplicate.\n\n**Drive folder:** add the link here\n\n| Document | Link | Owner | Last updated |\n| --- | --- | --- | --- |\n| Pitch deck | | | |\n| One-pager | | | |\n| Launch film | | | |\n| Product description | | | |\n| Founder and team bios | | | |\n| Financials and budget | | | |\n| Government proposal drafts | | | |\n| Crowdfunding page copy | | | |\n| Logos and brand kit | | | |\n"
     },
     {
+      "name": "incidents",
+      "topic": "Something is broken for users, or money or data is at risk. One thread per incident.",
+      "purpose": "Incidents: report, updates, resolution, postmortem.",
+      "pin": "*Incidents*\nOpen one with the incident form in this channel when something is broken for users, or money or data is at risk. If you are unsure, open one.\n\n• *SEV1*: users cannot use the product, or data or money is at risk. Tell the founder directly as well.\n• *SEV2*: the product works but something important is degraded.\n• *SEV3*: minor, with a workaround.\n\nOne thread per incident. The owner posts updates in the thread, then *Resolved* with what fixed it. Within three days the owner adds a postmortem to the thread, using the template in this channel's canvas. Mark lasting changes with :decision:.\n\nAutomatic alerts stay in `#feed-alerts`. If an alert turns out to be real, open an incident here and link the alert.",
+      "canvas": "# Postmortem template\n\nCopy this into the incident's thread or a new canvas. Blameless: describe what the system allowed, not who slipped.\n\n**Incident:** one line\n\n**Severity:** SEV1, SEV2 or SEV3\n\n**Owner:**\n\n**Started / detected / resolved:** times, with time zone\n\n**Impact:** who was affected and how\n\n## What happened\n\n## How we found out\n\n## What fixed it\n\n## Why it happened\n\n## What we are changing\n\n| Change | Owner | Due |\n| --- | --- | --- |\n| | | |\n"
+    },
+    {
       "name": "feed-ship",
       "topic": "GitHub pushes and pull requests, Vercel deploys. Machines only.",
       "purpose": "Automatic posts about code and deploys."
@@ -138,7 +145,8 @@
         "product-design",
         "product-bugs",
         "product-feedback",
-        "feed-ship"
+        "feed-ship",
+        "incidents"
       ]
     },
     {
@@ -148,7 +156,8 @@
         "core",
         "core-experiments",
         "core-infra",
-        "feed-alerts"
+        "feed-alerts",
+        "incidents"
       ]
     },
     {
