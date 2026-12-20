@@ -25,7 +25,8 @@ const PAGES = [
   "apps/web/src/docs/StudyReport.tsx",
   "apps/web/src/docs/parts.tsx",
   "apps/web/src/docs/Download.tsx",
-  "apps/web/src/docs/ReportList.tsx",
+  "apps/web/src/docs/Counts.tsx",
+  "apps/web/src/content/library.ts",
   "apps/web/src/routes/Investigation.tsx",
   "apps/web/src/routes/Reports.tsx",
   "apps/web/src/routes/Report.tsx",
@@ -90,6 +91,9 @@ test("the page and the Markdown copy share their words", () => {
   const page = read("apps/web/src/docs/StudyReport.tsx");
   for (const key of ["goal", "review", "question", "experiment", "runs", "result", "received"]) assert.ok(page.includes(`title: DOC.${key},`), `the page titles a part with DOC.${key}`);
   assert.match(page, /<Download study=\{study\} \/>/, "the report offers its Markdown copy");
+  // A post's parts are titled without numbers, and its Markdown copy is offered at the end, with what else can be checked.
+  assert.doesNotMatch(page, /doc-num" aria-hidden/, "no part numbers in the headings");
+  assert.ok(page.indexOf("<CheckIt study={study} />") > page.indexOf("{parts.map((part) => (\n        <section"), "the download comes after the parts");
   const download = read("apps/web/src/docs/Download.tsx");
   assert.match(download, /studyMarkdown\(study\)/, "the download is the same document");
   assert.match(download, /`rabbithole-\$\{study\.slug\}\.md`/, "the file keeps its old name");

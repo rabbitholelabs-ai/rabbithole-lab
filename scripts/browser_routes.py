@@ -21,7 +21,7 @@ def check_legacy_addresses(browser, origin):
     """Each old address opens its new one in a fresh tab without adding a history entry: Back never passes through
     the old address."""
     with journey(browser, origin, 1280) as (context, page):
-        page.goto(origin + "/reports")
+        page.goto(origin + "/library")
         first_entry = page.evaluate("history.length")
     for old, new in LEGACY:
         with journey(browser, origin, 1280) as (context, page):
@@ -37,7 +37,7 @@ def check_legacy_addresses(browser, origin):
 
 def check_unknown_path(browser, origin):
     """An address the app does not hold gets the static 404 page with status 404, not the app."""
-    for path in ("/no-such-page", "/run/a/b", "/reports/earworms/extra", "/assets/"):
+    for path in ("/no-such-page", "/run/a/b", "/library/earworms/extra", "/reports/a/b", "/assets/"):
         # The host drops a trailing slash first (`/assets/` → `/assets`), so both forms are asked for on purpose.
         with journey(browser, origin, 1280, local=(path, path.rstrip("/")), console_ok=("status of 404",)) as (_, page):
             response = page.goto(origin + path)
@@ -62,9 +62,9 @@ def screens(context, token):
     context.route("https://placeholder.supabase.co/functions/v1/research-api/v1/keys",
                   lambda route: route.fulfill(json={"keys": []}) if route.request.method == "GET" else route.fallback())
     return [
-        ("/", "The homepage"), ("/investigation", "The investigation"), ("/reports", "The reports index"),
-        ("/reports/encrypted-math", "The encrypted-math report"), ("/reports/scent-trails", "The scent-trails report"),
-        ("/reports/earworms", "The earworm sample"), ("/reports/nope", "An unknown report"),
+        ("/", "The homepage"), ("/investigation", "The investigation"), ("/library", "The Technical Library"),
+        ("/library/encrypted-math", "The encrypted-math post"), ("/library/scent-trails", "The scent-trails post"),
+        ("/library/earworms", "The earworm sample"), ("/library/nope", "An unknown post"),
         ("/start", "The guided start with no goal"), ("/start?goal=ant%20trails", "The guided start"),
         ("/start/request", "The request card"), ("/run/run-landmarks", "A run"), ("/connect", "Connect"),
         ("/digs", "Your digs"), (f"/lab/{LAB_ID}", "An earlier lab"), ("/lab/missing", "An unknown lab"),
@@ -86,14 +86,14 @@ def check_landmarks(browser, origin):
 
 
 def check_no_sideways_scroll(browser, origin):
-    """At 390 and 360 wide, the homepage, Connect, the investigation, a report and a run page fit the screen."""
+    """At 390 and 360 wide, the homepage, Connect, the investigation, the library, a post and a run page fit the screen."""
     for width in (390, 360):
         with journey(browser, origin, width, 800) as (context, page):
             token = seed_guest(context)
             fake_run(context, as_run("fixture", "run-narrow"), token, [])
             context.route("https://placeholder.supabase.co/functions/v1/research-api/v1/keys",
                           lambda route: route.fulfill(json={"keys": []}) if route.request.method == "GET" else route.fallback())
-            for address in ("/", "/connect", "/investigation", "/reports/encrypted-math", "/run/run-narrow", "/about", "/talk", "/sign-in"):
+            for address in ("/", "/connect", "/investigation", "/library", "/library/encrypted-math", "/library/scent-trails", "/run/run-narrow", "/about", "/talk", "/sign-in"):
                 open_live(page, origin + address)
                 page.wait_for_function("() => document.querySelector('main h1')")
                 if address == "/run/run-narrow":
@@ -101,15 +101,15 @@ def check_no_sideways_scroll(browser, origin):
                 page.mouse.wheel(0, 20000)
                 page.wait_for_timeout(300)
                 assert_no_sideways(page, address)
-    print("PASS phone widths: nothing scrolls sideways at 390 and 360 on /, /connect, /investigation, a report, a run, /about, /talk and /sign-in")
+    print("PASS phone widths: nothing scrolls sideways at 390 and 360 on /, /connect, /investigation, /library, two posts, a run, /about, /talk and /sign-in")
 
 
 def check_trailing_slash(browser, origin):
     """The host drops one trailing slash with a permanent redirect (vercel.json `trailingSlash: false`), so an app
     path written with one opens its screen at the bare address."""
-    with journey(browser, origin, 1280, local=("/connect/", "/reports/encrypted-math/")) as (_, page):
+    with journey(browser, origin, 1280, local=("/connect/", "/library/encrypted-math/")) as (_, page):
         for slashed, bare, heading in (("/connect/", "/connect", "Connect your agent"),
-                                       ("/reports/encrypted-math/", "/reports/encrypted-math", None)):
+                                       ("/library/encrypted-math/", "/library/encrypted-math", None)):
             response = open_live(page, origin + slashed)
             assert response.status == 200, f"{slashed} answered {response.status}"
             assert response.request.redirected_from is not None, f"{slashed} was not redirected"
@@ -121,7 +121,7 @@ def check_trailing_slash(browser, origin):
                 expect(page.get_by_role("heading", level=1, name=heading)).to_be_visible()
             else:
                 expect(page.locator("main h1")).to_have_count(1)
-    print("PASS trailing slash: /connect/ and a report with a slash land on their bare addresses with a 308")
+    print("PASS trailing slash: /connect/ and a post with a slash land on their bare addresses with a 308")
 
 
 # A screen whose code is fetched only when it is first opened (main.tsx), and its words when that code is missing

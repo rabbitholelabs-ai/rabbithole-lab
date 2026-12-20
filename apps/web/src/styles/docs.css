@@ -204,39 +204,6 @@
   margin-top: var(--s-3);
 }
 
-/* ---- The contents of a report ---- */
-
-.doc-toc {
-  display: grid;
-  gap: var(--s-2);
-  padding-bottom: var(--s-6);
-}
-
-.doc-toc ol {
-  display: grid;
-}
-
-.doc-toc a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--s-2);
-  padding-block: var(--s-1);
-  color: color-mix(in srgb, var(--text) 88%, var(--bg));
-  text-decoration: none;
-  transition: color var(--t-fast) var(--ease);
-}
-
-.doc-toc a:hover {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--line-3);
-  text-underline-offset: 0.25em;
-}
-
-.doc-toc .doc-num {
-  font-size: var(--fs-sm);
-}
-
 /* ---- The review ---- */
 
 .doc-round {
@@ -351,49 +318,6 @@
   visibility: hidden;
 }
 
-/* ---- Lists of reports ---- */
-
-.doc-section > .doc-entries {
-  margin-top: var(--s-4);
-}
-
-.doc-entries {
-  border-bottom: 1px solid var(--line-1);
-}
-
-.doc-entries > li {
-  border-top: 1px solid var(--line-1);
-}
-
-.doc-entry {
-  display: grid;
-  gap: var(--s-2);
-  padding-block: var(--s-4);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.doc-entry-q {
-  font-family: var(--font-serif);
-  font-size: calc(var(--fs-lg) * 1.2);
-  line-height: 1.3;
-  text-wrap: pretty;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--t-fast) var(--ease);
-}
-
-.doc-entry:hover .doc-entry-q {
-  text-decoration-color: var(--line-3);
-}
-
-.doc-entry-line {
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
 /* ---- The way on, at the foot of the investigation ---- */
 
 .doc-ways {
@@ -404,13 +328,271 @@
   border-top: 1px solid var(--line-1);
 }
 
+/* ---- A post in the Technical Library (docs/StudyReport.tsx) ---- */
+
+/* Below 1024px a post is one reading column. From 1024px the column keeps its place and the contents stand in the
+   margin to its right, following the reader down. */
+.post {
+  max-width: var(--w-read);
+}
+
+.post-head {
+  gap: var(--s-4);
+}
+
+/* "Technical Library / Study · Cryptography": where the post sits, and what kind of work it is. */
+.post-kicker {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.post-up {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.25em;
+  transition: color var(--t-fast) var(--ease), text-decoration-color var(--t-fast) var(--ease);
+}
+
+.post-up:hover {
+  color: var(--text);
+  text-decoration-color: var(--line-4);
+}
+
+.post-sep {
+  margin-inline: var(--s-2);
+  color: var(--line-4);
+}
+
+.post-outcome {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+
+.post-outcome-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+}
+
+.post-number {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.post-measure {
+  color: var(--text);
+}
+
+.post-measure .doc-verdict {
+  font-weight: 400;
+}
+
+.post-measure .doc-verdict[data-verdict="pass"] {
+  color: var(--muted);
+}
+
+.post-counts {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+/* Further down, the result is said again in white: the top already gave it in orange. */
+.post .doc-section .doc-result-number {
+  color: var(--text);
+}
+
+/* The contents: only from 1024px. */
+.post-rail {
+  display: none;
+}
+
+.post-rail ol {
+  display: grid;
+}
+
+.post-rail a {
+  display: block;
+  padding-block: var(--s-1);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.post-rail a:hover,
+.post-rail a[aria-current] {
+  color: var(--text);
+}
+
+.post-rail > p {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line-1);
+}
+
+/* The run history, on the film's thin line: one dot per run, the last one bright. */
+.post #history .rows {
+  border-bottom: 0;
+}
+
+.post #history .rows > * {
+  position: relative;
+  padding-left: var(--s-5);
+  border-top: 0;
+}
+
+.post #history .rows > *::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-3);
+}
+
+.post #history .rows > :first-child::after {
+  top: 50%;
+}
+
+.post #history .rows > :last-child::after {
+  bottom: 50%;
+}
+
+.post #history .rows > *::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.post #history .rows > :last-child::before {
+  background: var(--text);
+}
+
+/* What a reader can check: one row each, the way to it at the right. The rows end the part, so less space follows. */
+.post #check {
+  padding-bottom: var(--s-4);
+}
+
+.post-takes > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-4);
+  border-top: 1px solid var(--line-1);
+}
+
+.post-takes .doc-download {
+  padding-top: 0;
+  column-gap: 0;
+}
+
+/* One piece of a counts line never breaks inside itself. */
+.counts-piece {
+  white-space: nowrap;
+}
+
+.post-take {
+  color: var(--text);
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+}
+
+.post-next {
+  display: grid;
+  gap: var(--s-3);
+  padding-block: var(--s-6) 0;
+}
+
+.post-next-link {
+  display: grid;
+  gap: var(--s-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.post-next-title {
+  font-family: var(--font-serif);
+  font-size: calc(var(--fs-lg) * 1.35);
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.post-next-link:hover .post-next-title {
+  text-decoration-color: var(--line-3);
+}
+
+.post-end {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line-1);
+}
+
+.post-end-line {
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  .post {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--w-read) - 2 * var(--s-5))) minmax(200px, 1fr);
+    align-items: start;
+    max-width: var(--w-page);
+  }
+
+  .post > * {
+    grid-column: 2;
+  }
+
+  .post > .post-rail {
+    display: block;
+    grid-column: 3;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: var(--s-5);
+    align-self: start;
+    max-width: calc(220px + var(--s-6));
+    padding-left: var(--s-6);
+    padding-top: var(--s-1);
+  }
+}
+
 /* ---- Widths ---- */
 
 @media (max-width: 639px) {
-  /* Touch widths: every contents link is a full-height target. */
-  .doc-toc a {
-    min-height: 44px;
+  /* Touch widths: the way back to the library and the ways to what a reader can check are full-height targets. */
+  .post-up,
+  .post-take-link {
+    display: inline-flex;
     align-items: center;
+    min-height: 44px;
   }
 
   .doc-section {

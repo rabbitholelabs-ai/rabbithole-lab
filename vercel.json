@@ -3,11 +3,15 @@
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/reports", "destination": "/library", "permanent": true },
+    { "source": "/reports/:slug", "destination": "/library/:slug", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://vkgwylcynvnntirqfdbr.supabase.co/functions/v1/research-api/:path*" },
     { "source": "/investigation", "destination": "/index.html" },
-    { "source": "/reports", "destination": "/index.html" },
-    { "source": "/reports/:slug", "destination": "/index.html" },
+    { "source": "/library", "destination": "/index.html" },
+    { "source": "/library/:slug", "destination": "/index.html" },
     { "source": "/start", "destination": "/index.html" },
     { "source": "/start/request", "destination": "/index.html" },
     { "source": "/run/:id", "destination": "/index.html" },

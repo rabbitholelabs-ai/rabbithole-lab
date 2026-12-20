@@ -29,7 +29,7 @@ export function NotFound({ what = "page" }: { what?: string }) {
           </div>
           <p className="notfound-ways">
             <A className="btn-quiet" href="/">Back to the homepage</A>
-            <A className="link" href="/reports/encrypted-math">Open the encrypted-math report</A>
+            <A className="link" href="/library/encrypted-math">Open the encrypted-math report</A>
           </p>
         </div>
       </main>

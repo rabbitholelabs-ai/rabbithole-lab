@@ -1,5 +1,5 @@
-// Every word the document screens show that the Markdown copy does not: the investigation's seven steps, the reports
-// index and the report page's own lines. Words the page shares with the Markdown copy come from study-markdown.ts
+// Every word the document screens show that the Markdown copy does not: the investigation's seven steps, the Technical
+// Library's index and a post's own lines. Words the page shares with the Markdown copy come from study-markdown.ts
 // (DOC, PARTS), so the two never say one thing in two ways. Facts come from study.ts and specimens.ts, never from here.
 // Text in {braces} is a placeholder the page fills in; counts ({runs}) come from the study, never typed here. Plain TypeScript, so node can read it in a test.
 
@@ -44,23 +44,37 @@ export const SAYS = {
   resultLabel: "Result",
 } as const;
 
-/** The reports index. */
+/** The Technical Library's index (/library). Words marked PROPOSAL came from the storyboard
+    (reviews/mockups/technical-library) and are the owner's to reword. */
 export const REPORTS = {
   title: "Technical Library",
-  lead: "One recorded study, from the goal to the result.",
-  // The reports the site lists and links, in order. The owner took the scent-trails study and the earworm sample off
-  // the list (2026-12-20): their addresses still open, but nothing on the site, the sitemap or llms.txt points at them.
+  // PROPOSAL.
+  lead: "The lab’s work, published with everything needed to check it.",
+  // The posts the library lists and links, newest first: the first leads the page, the rest hang from its line as rows.
+  // The owner took the scent-trails study and the earworm sample off the list (2026-12-20): their addresses still open,
+  // but nothing on the site, the sitemap or llms.txt points at them.
   order: ["encrypted-math"],
-  sample: "Sample report",
-  listLabel: "The reports",
-  /** The one way in to /investigation, under the lead. */
-  investigation: "One investigation, start to finish",
+  /** The posts, for screen readers. */
+  listLabel: "Posts",
+  /** The one word that says what kind of work a post is. PROPOSAL. */
+  kinds: { study: "Study", writeup: "Write-up", artifact: "Artifact" },
+  /** The way in to a post, by its kind. PROPOSAL. */
+  read: { study: "Read the study", writeup: "Read the write-up", artifact: "Open the artifact" },
+  /** A study's counts, in one mono line: "61 sources · 12 searches · 3 runs · 19 to 20 hours". PROPOSAL. */
+  counts: { sources: "{n} sources", searches: "{n} searches", runs: "{n} runs" },
 } as const;
 
 /** Words only the report page has. */
 export const PAGE = {
   contents: "In this report",
-  more: "More from the record",
+  /** The end of a post: what a reader can take away and check. PROPOSAL, each of the five. */
+  check: "Check it yourself",
+  record: "The full record",
+  recordSays: "Every part of this report, as Markdown.",
+  next: "Next in the library",
+  end: "Build on this with us.",
+  /** The end's one button, in the bar's words. */
+  talk: "Talk to us",
   download: "Download Markdown",
   started: "Download started",
   failed: "Couldn’t start the download. Try again.",

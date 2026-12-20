@@ -35,7 +35,7 @@ from browser_home import (check_accessible_names, check_bar, check_blank_box, ch
                           check_placeholder_screens, check_reduced_motion, check_to_agents)
 from browser_preview import check_request_check
 from browser_reports import (check_earworm_back_link, check_earworm_sample, check_encrypted_math, check_investigation,
-                             check_reports_index, check_unknown_report)
+                             check_moved_addresses, check_reports_index, check_unknown_report)
 from browser_routes import (check_landmarks, check_legacy_addresses, check_no_sideways_scroll, check_screen_code_missing,
                             check_trailing_slash, check_unknown_path)
 from browser_run import check_digs, check_lab, check_running_run, check_start_to_run, check_unknown_run
@@ -62,9 +62,37 @@ def app_paths():
     return [re.compile(re.sub(r":[A-Za-z]+", "[^/]+", re.escape(s).replace("\\:", ":"))) for s in sources]
 
 
+def redirects():
+    """vercel.json's permanent redirects, as (pattern, destination template) pairs: `/reports/:slug` matches one segment
+    and hands it to `/library/:slug`."""
+    out = []
+    for rule in json.loads((ROOT / "vercel.json").read_text()).get("redirects", []):
+        if not rule.get("permanent"):
+            raise SystemExit(f"vercel.json redirect {rule['source']} is not permanent")
+        names = re.findall(r":([A-Za-z]+)", rule["source"])
+        pattern = re.compile(re.sub(r":[A-Za-z]+", "([^/]+)", re.escape(rule["source"]).replace("\\:", ":")))
+        out.append((pattern, names, rule["destination"]))
+    return out
+
+
+REDIRECTS = redirects()
+
+
+def redirected(path):
+    """Where vercel.json sends a path for good, or None."""
+    for pattern, names, destination in REDIRECTS:
+        match = pattern.fullmatch(path)
+        if match:
+            for name, value in zip(names, match.groups()):
+                destination = destination.replace(f":{name}", value)
+            return destination
+    return None
+
+
 class Host(SimpleHTTPRequestHandler):
-    """The host's rules: one trailing slash is dropped with a 308 (vercel.json `trailingSlash: false`), a file is served
-    as it is, an app path gets index.html, anything else 404.html with 404."""
+    """The host's rules: one trailing slash is dropped with a 308 (vercel.json `trailingSlash: false`), a moved path is
+    sent on to its new one with a 308 (vercel.json `redirects`, all permanent), a file is served as it is, an app path
+    gets index.html, anything else 404.html with 404."""
 
     def log_message(self, format, *args):
         pass
@@ -75,6 +103,13 @@ class Host(SimpleHTTPRequestHandler):
         if len(path) > 1 and path.endswith("/"):
             self.send_response(308)
             self.send_header("Location", parts.path.rstrip("/") + (f"?{parts.query}" if parts.query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        to = redirected(path)
+        if to:
+            self.send_response(308)
+            self.send_header("Location", to + (f"?{parts.query}" if parts.query else ""))
             self.send_header("Content-Length", "0")
             self.end_headers()
             return None
@@ -141,8 +176,9 @@ def journeys():
         ("unknown run", check_unknown_run),
         ("digs", check_digs),
         ("lab", check_lab),
-        ("reports index", check_reports_index),
-        ("encrypted-math report", check_encrypted_math),
+        ("library index", check_reports_index),
+        ("encrypted-math post", check_encrypted_math),
+        ("moved addresses", check_moved_addresses),
         ("earworm sample", check_earworm_sample),
         ("earworm back link", check_earworm_back_link),
         ("unknown report", check_unknown_report),
@@ -162,6 +198,7 @@ def main():
     if not (DIST / "index.html").is_file() or not (DIST / "404.html").is_file():
         raise SystemExit(f"Build the frontend with the CI placeholder settings first ({DIST} has no index.html and 404.html).")
     browser_kit.APP_PATHS[:] = app_paths()
+    browser_kit.MOVED_PATHS[:] = [pattern for pattern, _, _ in REDIRECTS]
     results = []
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Host, directory=str(DIST))) as server:
         thread = threading.Thread(target=server.serve_forever)

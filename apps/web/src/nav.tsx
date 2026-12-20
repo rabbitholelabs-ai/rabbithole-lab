@@ -2,7 +2,7 @@
 // reads it, and Back and Forward work because the browser keeps the list. src/route.ts says what an address names.
 import { type AnchorHTMLAttributes, type MouseEvent, useMemo, useSyncExternalStore } from "react";
 import { moveFocus } from "./lib/focus";
-import { parse, type Route, step } from "./route";
+import { moved, parse, type Route, step } from "./route";
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
@@ -14,7 +14,7 @@ let arriving = false;
     already open adds no entry: it only goes to its anchor, if it has one. Another site, or a path the app does not
     hold (the API, a static file), is a plain page load. */
 export function go(to: string, opts: { replace?: boolean; state?: unknown } = {}): void {
-  const url = new URL(to, location.href);
+  const url = within(new URL(to, location.href));
   if (url.origin !== location.origin || parse(url.pathname, url.search).name === "notfound") {
     location.assign(url.href);
     return;
@@ -30,6 +30,13 @@ export function go(to: string, opts: { replace?: boolean; state?: unknown } = {}
   } else if (url.hash) {
     toAnchor(url.hash);
   }
+}
+
+/** The same address, at its new path if the site has moved it (src/route.ts `moved()`). Another site is left alone. */
+function within(url: URL): URL {
+  const to = url.origin === location.origin ? moved(url.pathname) : null;
+  if (to) url.pathname = to;
+  return url;
 }
 
 /** Scrolls to the element a hash names and puts the keyboard on it. False when there is no such element. */
@@ -67,7 +74,8 @@ export function useRoute(): Route {
   const at = useSyncExternalStore(subscribe, address, () => "/");
   return useMemo(() => {
     const url = new URL(at, "http://site");
-    return parse(url.pathname, url.search);
+    // A history entry from before a path moved (Back to /reports/…) opens the new screen.
+    return parse(moved(url.pathname) ?? url.pathname, url.search);
   }, [at]);
 }
 
@@ -80,7 +88,7 @@ export function A({ href, onClick, ...rest }: Props) {
     onClick?.(e);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if ((rest.target && rest.target !== "_self") || rest.download !== undefined) return;
-    const url = new URL(href, location.href);
+    const url = within(new URL(href, location.href));
     if (url.origin !== location.origin || parse(url.pathname, url.search).name === "notfound") return;
     e.preventDefault();
     go(url.pathname + url.search + url.hash);

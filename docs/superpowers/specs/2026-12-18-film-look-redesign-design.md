@@ -194,8 +194,8 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 |---|---|---|
 | `/` | Homepage | `Home.tsx` |
 | `/investigation` | The featured study's seven steps as one quiet page, read top to bottom. No player. | `Stage.tsx` |
-| `/reports` | The three recorded reports, one line each | new |
-| `/reports/<slug>` | A recorded report (`encrypted-math`, `scent-trails`, `earworms`) | `StudyReport`, `PublicExample` |
+| `/library` | The Technical Library (2026-12-20; was `/reports`). The newest listed post leads the page (kind and field in mono, the question in the large serif, the result as the one orange, the counts in one mono line, one way in); older posts hang below it as rows. One thin line, the film's, enters from the left edge, turns down beside the posts and ends in a dot at the newest one's result; it draws itself once on arrival (about a second) and is simply there under reduced motion. No dates, no bylines, no filters. One post is listed (`encrypted-math`). | `Reports`, `content/library.ts` |
+| `/library/<slug>` | A post (`encrypted-math`, `scent-trails`, `earworms`; the last two unlisted). A study's report as a document: "Technical Library / Study · field", the question, the result, the counts in one line; parts titled without numbers; from 1024px the contents stand at the right and mark the part in view, below 1024px they are not drawn; at the end "Check it yourself" (the Markdown download, the review, the run history), the next listed post when there is one, and "Talk to us". The earworm sample is the run page in sample mode. | `StudyReport`, `PublicExample` |
 | `/start?goal=<text>` | Guided start. The homepage goal box is a plain form that submits here, so it works before any script loads. | `Start` |
 | `/start/request` | The request card. Its draft rides in `history.state`, as today, so Back and reload land on the right step. The guided start opens it in place of its own history entry, so Back from the card skips the guide. A `{ question }` entry in `history.state` still fills the empty card, never the address (it would land in host logs and the browser's history list). | `Request` |
 | `/run/<id>` | The run page | `RunPage` |
@@ -208,11 +208,14 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | anything else | The static 404 page, restyled | `404.html` |
 
 - Old addresses redirect in the browser, keeping the history clean: `/?run=<id>` to `/run/<id>`,
-  `/?example=<slug>` to `/reports/<slug>`, `/?start=<topic>` to `/start?goal=<topic>`, `/?ask=1` to
+  `/?example=<slug>` to `/library/<slug>`, `/?start=<topic>` to `/start?goal=<topic>`, `/?ask=1` to
   `/start/request`, `/?dig=<id>` to `/lab/<id>`, and the old hash anchors to their new pages (`#connect` and
   `#agents` to `/connect`, `#connect-<app>` to `/connect#<app>`, `#example-*` to `/connect#example-*`,
-  `#replay` to `/investigation`, `#digs` to `/digs`, `#record` and `#get-title` to `/reports`).
-- `/run/<id>`, `/reports/<slug>` and `/lab/<id>` always arrive as the app (status 200). An unknown report shows
+  `#replay` to `/investigation`, `#digs` to `/digs`, `#record` and `#get-title` to `/library`).
+- `/reports` and `/reports/<slug>` moved to `/library` and `/library/<slug>`: the host answers each with a permanent
+  redirect (vercel.json `redirects`), and the app moves them in place too (`moved()` in `route.ts`). A study's record
+  (what went back to the agent, and its Markdown copy) keeps naming `/reports/<slug>`, which still leads to the post.
+- `/run/<id>`, `/library/<slug>` and `/lab/<id>` always arrive as the app (status 200). An unknown report shows
   "This page does not exist.", the static 404 page's words; an unknown lab shows "This lab does not exist.". A run
   page never says whether a run exists: one this browser cannot read shows the old site's private-dig words
   ("This dig is private to the account that started it."), whether or not it exists. By design.
