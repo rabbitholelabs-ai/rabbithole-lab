@@ -433,14 +433,36 @@
 
 /* ---- /about (routes/About.tsx) ---- */
 
-/* How it works: the four steps, numbered quietly. */
-/* /about: the film under the lead, the column's width, on a hairline. It never plays by itself. Before it starts the
-   poster is clean, the whole of it one button, with a small label in its lower-left corner. */
+/* /about: the film under the lead. It is the page's one picture, so it stands wider than the reading column, centred on
+   it, on a hairline with a registration tick outside each corner (the film's own construction lines). It never plays
+   by itself. Before it starts the poster is clean, the whole of it one button: a small label in its lower-left corner
+   and its length in the lower-right. */
 .about-film {
+  --film-w: min(1040px, 100vw - 2 * var(--s-4));
   position: relative;
-  margin-top: var(--s-3);
-  border: 1px solid var(--line-1);
+  width: var(--film-w);
+  margin: var(--s-5) calc(50% - var(--film-w) / 2) var(--s-3);
+  border: 1px solid var(--line-2);
   background: var(--bg);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.about-film::before {
+  --tick: 14px;
+  --ink: var(--line-3);
+  content: "";
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) top left / var(--tick) 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top left / 1px var(--tick) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top right / var(--tick) 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top right / 1px var(--tick) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom left / var(--tick) 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom left / 1px var(--tick) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom right / var(--tick) 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom right / 1px var(--tick) no-repeat;
 }
 
 .about-film-video {
@@ -455,9 +477,9 @@
   inset: 0;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
+  justify-content: space-between;
   width: 100%;
-  padding: var(--s-3);
+  padding: var(--s-4);
   border: 0;
   background: none;
   color: var(--text);
@@ -473,28 +495,16 @@
   line-height: 1;
 }
 
+.about-film-length {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1;
+}
+
 .about-film-start:focus-visible .about-film-watch {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-
-/* Only where there is a pointer that hovers: on a touch screen a tap would leave the underline behind. */
-@media (hover: hover) {
-  .about-film-start:hover .about-film-watch {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
-
-/* On a phone the poster is small, so the label is too. */
-@media (max-width: 639px) {
-  .about-film-start {
-    padding: var(--s-2) var(--s-3);
-  }
-
-  .about-film-watch {
-    font-size: var(--fs-xs);
-  }
 }
 
 .about-film-start:focus-visible {
@@ -502,13 +512,34 @@
   outline-offset: 2px;
 }
 
-.about-steps {
-  display: grid;
-  gap: var(--s-2);
-  padding-left: 1.4em;
-  list-style: decimal;
+/* Only where there is a pointer that hovers: on a touch screen a tap would leave the hover state behind. */
+@media (hover: hover) {
+  .about-film:hover {
+    border-color: var(--line-4);
+  }
+
+  .about-film-start:hover .about-film-watch {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
-.about-steps li::marker {
-  color: var(--muted);
+/* On a phone the poster is the column's width and small, so its label, its length and its ticks are too. */
+@media (max-width: 639px) {
+  .about-film {
+    margin-top: var(--s-4);
+  }
+
+  .about-film::before {
+    --tick: 8px;
+    inset: -6px;
+  }
+
+  .about-film-start {
+    padding: var(--s-2) var(--s-3);
+  }
+
+  .about-film-watch {
+    font-size: var(--fs-xs);
+  }
 }

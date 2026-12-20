@@ -46,7 +46,7 @@ export const SAYS = {
 
 /** The reports index. */
 export const REPORTS = {
-  title: "Reports",
+  title: "Technical Library",
   lead: "One recorded study, from the goal to the result.",
   // The reports the site lists and links, in order. The owner took the scent-trails study and the earworm sample off
   // the list (2026-12-20): their addresses still open, but nothing on the site, the sitemap or llms.txt points at them.

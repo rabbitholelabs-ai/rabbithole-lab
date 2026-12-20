@@ -99,7 +99,7 @@ Taken from the film's own theme file.
 Rabbithole                         About   Reports   Talk to us   ( Sign in )
 
               Give your agent a research lab.
-     Give your AI the freedom to experiment and discover your next breakthrough.
+     Give your AI the freedom to pursue your next breakthrough
               [ |                                          → ]
               Connect your agent
    · · · the hero animation: grid, pixel figures, tunnels, soil along the bottom · · ·
@@ -203,7 +203,7 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
 | `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
 | `/sign-in` | "Join the lab" with a small α mark, a lead, one email field, "Send me an access link" (sends nothing yet), and one line about the link. No guest link (removed by the owner). The bar's button to it reads "Request lab access". On the live site; a placeholder until authentication exists. | new, placeholder |
-| `/about` | "About Rabbithole": a lead, then What we do (the founder's definition), How it works (the four steps) and Talk to us. A template: nothing about the company until its own words exist. | new, placeholder |
+| `/about` | "About Rabbithole": a lead, then What we do (the founder's definition), (How it works was removed by the owner on 2026-12-21) and Talk to us. A template: nothing about the company until its own words exist. | new, placeholder |
 | `/talk` | "Talk to us": one line and the address (`CONTACT_EMAIL`, a placeholder until there is a mailbox). | new, placeholder |
 | anything else | The static 404 page, restyled | `404.html` |
 

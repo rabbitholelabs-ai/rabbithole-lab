@@ -57,7 +57,8 @@ test("the agents row lists five agents, each with its own place on the connect p
 });
 
 test("the hero's lead is the owner's line, the one place the site says breakthrough", () => {
-  assert.equal(HOME.hero.lead, "Give your AI the freedom to experiment and discover your next breakthrough.");
+  assert.equal(HOME.hero.lead, "Give your AI the freedom to pursue your next breakthrough");
+  assert.doesNotMatch(HOME.hero.lead, /\.$/, "the lead carries no full stop (the owner's request)");
   // AGENTS.md: a candidate or a result is never called proven, a discovery, globally novel or a breakthrough. The
   // hero's line about the visitor's own next breakthrough is the one exception; nothing else on the homepage says it.
   const { hero, ...rest } = HOME;
