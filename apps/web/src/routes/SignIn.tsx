@@ -1,4 +1,4 @@
-// /sign-in: the sign-in screen, designed ahead of authentication (a placeholder until authentication exists: docs/placeholders.md).
+// /sign-in: the screen that asks for alpha access, designed ahead of accounts (a placeholder until authentication exists: docs/placeholders.md).
 // One email field and one button. Sending the form does nothing yet: no request, nothing stored, no message.
 import { type FormEvent, useId } from "react";
 import { SIGN_IN } from "../content/copy.app";
@@ -22,7 +22,6 @@ export function SignIn() {
             <input id={email} className="field" type="email" name="email" autoComplete="email" required />
             <button type="submit" className="btn signin-send">{SIGN_IN.send}</button>
           </form>
-          <p className="signin-new">{SIGN_IN.newHere}</p>
           <A className="link signin-guest" href="/#goal">{SIGN_IN.guest}</A>
         </div>
       </main>

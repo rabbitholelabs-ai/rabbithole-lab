@@ -1,5 +1,5 @@
 // The bar at the top of every screen: a skip link, the wordmark home, three quiet links (About, Reports, Talk to us)
-// and "Sign in" as a hairline button. The orange button is kept for each screen's own primary, so the bar's button is
+// and "Request lab access" as a hairline button. The orange button is kept for each screen's own primary, so the bar's button is
 // never orange. Under 640px the links live in the footer, and the bar keeps the wordmark and the button.
 // The sign-in screen is designed but not connected yet (docs/placeholders.md).
 import type { MouseEvent } from "react";
@@ -31,7 +31,7 @@ export function TopBar() {
             <A href="/reports" aria-current={at === "reports" ? "page" : at === "report" ? "true" : undefined}>Reports</A>
             <A href="/talk" aria-current={at === "talk" ? "page" : undefined}>Talk to us</A>
           </nav>
-          <A className="btn-quiet topbar-primary" href="/sign-in" aria-current={at === "signin" ? "page" : undefined}>Sign in</A>
+          <A className="btn-quiet topbar-primary" href="/sign-in" aria-current={at === "signin" ? "page" : undefined}>Request lab access</A>
         </div>
       </header>
     </>

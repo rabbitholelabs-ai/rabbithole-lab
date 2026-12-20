@@ -450,16 +450,16 @@ def check_goal_glow_still(browser, origin):
     print("PASS goal glow, reduced motion: the line is present while focused, with no growth")
 
 
-# The bar on every screen: three quiet links and the "Sign in" button; on phones only the wordmark and the button.
+# The bar on every screen: three quiet links and the "Request lab access" button; on phones only the wordmark and the button.
 BAR = [("About", "/about"), ("Reports", "/reports"), ("Talk to us", "/talk")]
 FOOTER = [("About", "/about"), ("Reports", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
-          ("Talk to us", "/talk"), ("Sign in", "/sign-in"), ("API reference", "/api/openapi.json")]
+          ("Talk to us", "/talk"), ("Request lab access", "/sign-in"), ("API reference", "/api/openapi.json")]
 SCREENS = ["/", "/reports", "/reports/encrypted-math", "/investigation", "/connect", "/digs", "/start", "/start/request",
            "/about", "/talk", "/sign-in", "/reports/nope"]
 
 
 def check_bar(browser, origin):
-    """Every screen's bar: About, Reports, Talk to us, then "Sign in" as the hairline button (never orange); no
+    """Every screen's bar: About, Reports, Talk to us, then "Request lab access" as the hairline button (never orange); no
     "Start a dig" and no "Connect". Under 640px the links leave the bar for the footer. The footer row is the same on
     every screen, with "Connect your agent" written out."""
     for width in (390, 1440):
@@ -470,10 +470,10 @@ def check_bar(browser, origin):
                 bar = page.get_by_role("banner")
                 links = bar.get_by_role("link").evaluate_all(
                     "els => els.filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').map(el => [el.textContent.trim(), el.getAttribute('href')])")
-                want = ([["Rabbithole", "/"]] + ([list(x) for x in BAR] if width >= 640 else []) + [["Sign in", "/sign-in"]])
+                want = ([["Rabbithole", "/"]] + ([list(x) for x in BAR] if width >= 640 else []) + [["Request lab access", "/sign-in"]])
                 assert links == want, f"{address} at {width}px: the bar holds {links}"
-                button = bar.get_by_role("link", name="Sign in", exact=True)
-                assert "btn-quiet" in (button.get_attribute("class") or ""), "Sign in is not the bar's hairline button"
+                button = bar.get_by_role("link", name="Request lab access", exact=True)
+                assert "btn-quiet" in (button.get_attribute("class") or ""), "Request lab access is not the bar's hairline button"
                 assert button.evaluate("el => getComputedStyle(el).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
                 expect(bar.get_by_role("link", name="Start a dig")).to_have_count(0)
                 expect(bar.get_by_role("link", name="Connect", exact=True)).to_have_count(0)
@@ -481,11 +481,11 @@ def check_bar(browser, origin):
                 footer = page.get_by_role("contentinfo").get_by_role("link").evaluate_all("els => els.map(el => [el.textContent.trim(), el.getAttribute('href')])")
                 assert footer == [list(x) for x in FOOTER], f"{address}: the footer holds {footer}"
             open_live(page, origin + "/sign-in")
-            expect(page.get_by_role("banner").get_by_role("link", name="Sign in", exact=True)).to_have_attribute("aria-current", "page")
+            expect(page.get_by_role("banner").get_by_role("link", name="Request lab access", exact=True)).to_have_attribute("aria-current", "page")
             if width >= 640:
                 open_live(page, origin + "/about")
                 expect(page.get_by_role("banner").get_by_role("link", name="About", exact=True)).to_have_attribute("aria-current", "page")
-    print("PASS bar: About, Reports, Talk to us and the Sign in button on every screen (the button alone on phones); the footer row")
+    print("PASS bar: About, Reports, Talk to us and the Request lab access button on every screen (the button alone on phones); the footer row")
 
 
 def check_placeholder_screens(browser, origin):
@@ -495,11 +495,11 @@ def check_placeholder_screens(browser, origin):
         sent = []
         context.on("request", lambda request: sent.append(request.url) if request.method == "POST" else None)
         open_live(page, origin + "/sign-in")
-        expect(page).to_have_title("Sign in | Rabbithole")
-        expect(page.get_by_role("heading", level=1, name="Sign in")).to_be_visible()
-        assert_landmarks(page, "Sign in")
+        expect(page).to_have_title("Request lab access | Rabbithole")
+        expect(page.get_by_role("heading", level=1, name="Request lab access")).to_be_visible()
+        assert_landmarks(page, "Request lab access")
         page.get_by_label("Email").fill("someone@example.org")
-        page.get_by_role("button", name="Email me a sign-in link").click()
+        page.get_by_role("button", name="Request access").click()
         page.wait_for_timeout(300)
         assert path_of(page) == "/sign-in" and not sent, f"the sign-in form did something: {path_of(page)} {sent}"
         open_live(page, origin + "/about")

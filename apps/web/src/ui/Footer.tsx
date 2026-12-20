@@ -14,7 +14,7 @@ export function Footer() {
           <A href="/connect">Connect your agent</A>
           <A href="/digs">Your digs</A>
           <A href="/talk">Talk to us</A>
-          <A href="/sign-in">Sign in</A>
+          <A href="/sign-in">Request lab access</A>
           <a href="/api/openapi.json">API reference</a>
         </nav>
         <p className="footer-alpha">{ALPHA}</p>
