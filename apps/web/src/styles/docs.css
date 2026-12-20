@@ -434,15 +434,72 @@
 /* ---- /about (routes/About.tsx) ---- */
 
 /* How it works: the four steps, numbered quietly. */
-/* /about: the film under the lead, the column's width, on a hairline. It never plays by itself. */
+/* /about: the film under the lead, the column's width, on a hairline. It never plays by itself. Before it starts the
+   poster is clean, the whole of it one button, with a small label in its lower-left corner. */
 .about-film {
+  position: relative;
+  margin-top: var(--s-3);
+  border: 1px solid var(--line-1);
+  background: var(--bg);
+}
+
+.about-film-video {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  margin-top: var(--s-3);
-  border: 1px solid var(--line-1);
-  background: var(--bg);
+}
+
+.about-film-start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--s-3);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.about-film-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  line-height: 1;
+}
+
+.about-film-start:focus-visible .about-film-watch {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Only where there is a pointer that hovers: on a touch screen a tap would leave the underline behind. */
+@media (hover: hover) {
+  .about-film-start:hover .about-film-watch {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* On a phone the poster is small, so the label is too. */
+@media (max-width: 639px) {
+  .about-film-start {
+    padding: var(--s-2) var(--s-3);
+  }
+
+  .about-film-watch {
+    font-size: var(--fs-xs);
+  }
+}
+
+.about-film-start:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 .about-steps {

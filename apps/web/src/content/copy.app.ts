@@ -99,7 +99,8 @@ export const ABOUT = {
   title: "About Rabbithole",
   lead: "A research lab for the AI agent you already use.",
   // The film under the lead (public/film.mp4 and its poster). The label is what a screen reader hears for the player.
-  film: { label: "The Rabbithole film: 26 seconds, with sound.", src: "/film.mp4", poster: "/film-poster.jpg" },
+  // `watch` is the small label in the poster's corner: the whole poster is its button, and pressing it starts the film.
+  film: { label: "The Rabbithole film: 26 seconds, with sound.", watch: "Watch the film", src: "/film.mp4", poster: "/film-poster.jpg" },
   what: {
     title: "What we do",
     lines: [
