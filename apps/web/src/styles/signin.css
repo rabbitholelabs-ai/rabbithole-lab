@@ -1,6 +1,20 @@
 /* /sign-in (routes/SignIn.tsx): a heading, a lead, one email field and its button, one quiet line and one link, in the
    reading column. Values come from tokens.css. */
 
+/* The alpha sign beside the title: the mono face, small, raised, on a hairline tile. */
+.signin-mark {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.4em;
+  line-height: 1.6;
+  vertical-align: 0.55em;
+}
+
 .signin-lead {
   margin-top: var(--s-3);
 }
@@ -22,6 +36,12 @@
   margin-top: var(--s-3);
 }
 
+
+.signin-new {
+  margin-top: var(--s-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
 
 .signin-guest {
   margin-top: var(--s-5);
