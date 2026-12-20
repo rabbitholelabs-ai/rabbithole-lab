@@ -33,12 +33,12 @@ def check_reports_index(browser, origin):
     /investigation (the only way in to it). The two unlisted reports are not linked from it."""
     with journey(browser, origin, 1280) as (_, page):
         open_live(page, origin + "/reports")
-        expect(page.get_by_role("heading", level=1, name="Reports")).to_be_visible()
+        expect(page.get_by_role("heading", level=1, name="Technical Library")).to_be_visible()
         links = page.get_by_role("list", name="The reports").get_by_role("link")
         expect(links).to_have_count(1)
         assert links.evaluate_all("els => els.map(el => el.getAttribute('href'))") == ["/reports/encrypted-math"]
         assert page.locator("main a[href='/reports/scent-trails'], main a[href='/reports/earworms']").count() == 0
-        expect(page).to_have_title("Reports | Rabbithole")
+        expect(page).to_have_title("Technical Library | Rabbithole")
         assert_landmarks(page, "The reports index")
         investigation = page.get_by_role("main").get_by_role("link", name="One investigation, start to finish", exact=True)
         expect(investigation).to_have_count(1)

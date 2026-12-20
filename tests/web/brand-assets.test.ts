@@ -123,7 +123,7 @@ test("the 404 page runs no script and says what the app's not-found screen says"
   assert.ok(lead && app.includes(`>${lead}<`), `the lead is the app's: "${lead}"`);
 
   const links = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], decode(m[2]).trim()]);
-  assert.deepEqual(links, [["/", "Rabbithole"], ["/about", "About"], ["/reports", "Reports"], ["/talk", "Talk to us"], ["/sign-in", "Request lab access"], ["/", "Back to the homepage"], ["/reports/encrypted-math", "Open the encrypted-math report"]]);
+  assert.deepEqual(links, [["/", "Rabbithole"], ["/about", "About"], ["/reports", "Technical Library"], ["/talk", "Talk to us"], ["/sign-in", "Request lab access"], ["/", "Back to the homepage"], ["/reports/encrypted-math", "Open the encrypted-math report"]]);
   // The bar's three links and its button are the app's bar's (ui/TopBar.tsx); the rest are the not-found screen's own.
   const bar = read(`${WEB}/src/ui/TopBar.tsx`);
   for (const [href, words] of links.slice(1, 5)) assert.match(bar, new RegExp(`href="${href}"[^>]*>${words}<`), `the app's bar has "${words}" too`);

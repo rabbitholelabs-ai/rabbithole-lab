@@ -10,7 +10,7 @@ export function Footer() {
       <div className="footer-in">
         <nav className="footer-links" aria-label="More">
           <A href="/about">About</A>
-          <A href="/reports">Reports</A>
+          <A href="/reports">Technical Library</A>
           <A href="/connect">Connect your agent</A>
           <A href="/digs">Your digs</A>
           <A href="/talk">Talk to us</A>

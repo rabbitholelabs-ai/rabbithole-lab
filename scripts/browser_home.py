@@ -451,8 +451,8 @@ def check_goal_glow_still(browser, origin):
 
 
 # The bar on every screen: three quiet links and the "Request lab access" button; on phones only the wordmark and the button.
-BAR = [("About", "/about"), ("Reports", "/reports"), ("Talk to us", "/talk")]
-FOOTER = [("About", "/about"), ("Reports", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
+BAR = [("About", "/about"), ("Technical Library", "/reports"), ("Talk to us", "/talk")]
+FOOTER = [("About", "/about"), ("Technical Library", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
           ("Talk to us", "/talk"), ("Request lab access", "/sign-in"), ("API reference", "/api/openapi.json")]
 SCREENS = ["/", "/reports", "/reports/encrypted-math", "/investigation", "/connect", "/digs", "/start", "/start/request",
            "/about", "/talk", "/sign-in", "/reports/nope"]
@@ -505,8 +505,20 @@ def check_placeholder_screens(browser, origin):
         open_live(page, origin + "/about")
         expect(page).to_have_title("About | Rabbithole")
         expect(page.get_by_role("heading", level=1, name="About Rabbithole")).to_be_visible()
-        expect(page.get_by_role("heading", level=2)).to_have_text(["What we do", "How it works", "Talk to us"])
+        expect(page.get_by_role("heading", level=2)).to_have_text(["What we do", "Talk to us"])
         assert_landmarks(page, "About")
+        # The film: a clean poster that is one button, labelled in its lower-left corner; no controls until it is pressed.
+        film, start = page.locator("video.about-film-video"), page.get_by_role("button", name="Watch the film", exact=True)
+        expect(start).to_have_count(1)
+        assert film.evaluate("v => v.paused && !v.controls"), "the film shows controls or plays before it is asked to"
+        frame, label = page.locator(".about-film").bounding_box(), page.locator(".about-film-watch").bounding_box()
+        button = start.bounding_box()
+        assert abs(button["width"] - frame["width"]) < 3 and abs(button["height"] - frame["height"]) < 3, "the whole poster is not the button"
+        assert label["x"] - frame["x"] < 40 and frame["y"] + frame["height"] - (label["y"] + label["height"]) < 40, "the label is not in the lower-left corner"
+        start.click()
+        expect(start).to_have_count(0)
+        assert film.evaluate("v => v.controls"), "the browser's controls did not appear once the film started"
+        film.evaluate("v => v.pause()")
         page.get_by_role("main").get_by_role("link", name="Talk to us", exact=True).click()
         expect(page).to_have_url(origin + "/talk")
         expect(page).to_have_title("Talk to us | Rabbithole")

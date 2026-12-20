@@ -94,33 +94,24 @@ export const SIGN_IN = {
 } as const;
 
 /** /about (routes/About.tsx). A template until the company's own words are written: see docs/placeholders.md.
-    "What we do" is the founder's definition (AGENTS.md), lightly edited; where company facts will go, nothing is said. */
+    "What we do" and the "Talk to us" line are the owner's own words (2026-12-21); the leads carry no full stop, at the owner's request. */
 export const ABOUT = {
   title: "About Rabbithole",
-  lead: "A research lab for the AI agent you already use.",
+  lead: "A research lab for the AI agent you already use",
   // The film under the lead (public/film.mp4 and its poster). The label is what a screen reader hears for the player.
-  film: { label: "The Rabbithole film: 26 seconds, with sound.", src: "/film.mp4", poster: "/film-poster.jpg" },
+  // `watch` is the small label in the poster's corner: the whole poster is its button, and pressing it starts the film.
+  film: { label: "The Rabbithole film: 26 seconds, with sound.", watch: "Watch the film", length: "0:26", src: "/film.mp4", poster: "/film-poster.jpg" },
   what: {
     title: "What we do",
     lines: [
-      "Rabbithole is an autonomous, recursive research laboratory that gives AI agents the ability to conduct original scientific research.",
-      "It generates technically rigorous research questions, designs and runs long experiments on its own computational infrastructure, and uses what it finds to guide the investigations that follow.",
-      "Through MCP, a single agent can start and manage several investigations and receive the evidence and the experimental history in the environment it already works in.",
+      "Rabbithole is an autonomous, recursive research and engineering laboratory that conducts original scientific research, develops reproducible technical artifacts, and partners with companies on research and development.",
+      "Its AI agents formulate technically rigorous research questions, design and execute long-running experiments on dedicated computational infrastructure, and use their findings to guide subsequent investigations. Each investigation produces evidence and reproducible artifacts that researchers and engineering teams can independently verify, extend, and build upon.",
+      "Through MCP, a single agent can launch and manage multiple investigations in parallel, access their experimental histories, and integrate the resulting evidence and artifacts directly into its existing workflow.",
     ],
-  },
-  how: {
-    title: "How it works",
-    lines: [
-      "You give your own agent a goal.",
-      "Rabbithole reviews the field and derives a question worth testing.",
-      "You approve the test with a budget and compute hours, and launch it once.",
-      "The experiment runs on Rabbithole’s own hardware, each result shaping the next test, and the results and the run history come back to your agent.",
-    ],
-    more: "See one investigation, start to finish",
   },
   talk: {
     title: "Talk to us",
-    line: "Questions about the lab, or a goal you would like it to take on.",
+    line: "Ask us about the lab, propose a research or engineering challenge, or explore an R&D partnership.",
     link: "Talk to us",
   },
 } as const;

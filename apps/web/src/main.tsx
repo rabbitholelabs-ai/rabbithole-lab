@@ -81,7 +81,7 @@ const SITE = "Rabbithole";
 const TITLES: Record<Route["name"], string> = {
   home: "Rabbithole: give your agent a research lab",
   investigation: `One investigation | ${SITE}`,
-  reports: `Reports | ${SITE}`,
+  reports: `Technical Library | ${SITE}`,
   report: `Report | ${SITE}`,
   start: `Guided start | ${SITE}`,
   request: `Your request | ${SITE}`,

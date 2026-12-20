@@ -28,7 +28,7 @@ export function TopBar() {
           <A className="topbar-home" href="/"><Wordmark /></A>
           <nav className="topbar-links" aria-label="Site">
             <A href="/about" aria-current={at === "about" ? "page" : undefined}>About</A>
-            <A href="/reports" aria-current={at === "reports" ? "page" : at === "report" ? "true" : undefined}>Reports</A>
+            <A href="/reports" aria-current={at === "reports" ? "page" : at === "report" ? "true" : undefined}>Technical Library</A>
             <A href="/talk" aria-current={at === "talk" ? "page" : undefined}>Talk to us</A>
           </nav>
           <A className="btn-quiet topbar-primary" href="/sign-in" aria-current={at === "signin" ? "page" : undefined}>Request lab access</A>
