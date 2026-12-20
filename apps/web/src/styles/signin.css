@@ -1,4 +1,4 @@
-/* /sign-in (routes/SignIn.tsx): a heading, a lead, one email field and its button, one quiet line and one link, in the
+/* /sign-in (routes/SignIn.tsx): a heading, a lead, one email field and its button, and one quiet line, in the
    reading column. Values come from tokens.css. */
 
 /* The alpha sign beside the title: the mono face, small, raised, on a hairline tile. */
@@ -41,8 +41,4 @@
   margin-top: var(--s-3);
   color: var(--muted);
   font-size: var(--fs-sm);
-}
-
-.signin-guest {
-  margin-top: var(--s-5);
 }
