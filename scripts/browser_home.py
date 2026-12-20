@@ -495,11 +495,11 @@ def check_placeholder_screens(browser, origin):
         sent = []
         context.on("request", lambda request: sent.append(request.url) if request.method == "POST" else None)
         open_live(page, origin + "/sign-in")
-        expect(page).to_have_title("Request lab access | Rabbithole")
-        expect(page.get_by_role("heading", level=1, name="Request lab access")).to_be_visible()
+        expect(page).to_have_title("Join the lab | Rabbithole")
+        expect(page.get_by_role("heading", level=1, name="Join the lab α")).to_be_visible()
         assert_landmarks(page, "Request lab access")
         page.get_by_label("Email").fill("someone@example.org")
-        page.get_by_role("button", name="Request access").click()
+        page.get_by_role("button", name="Send me an access link").click()
         page.wait_for_timeout(300)
         assert path_of(page) == "/sign-in" and not sent, f"the sign-in form did something: {path_of(page)} {sent}"
         open_live(page, origin + "/about")
