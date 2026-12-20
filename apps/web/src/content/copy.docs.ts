@@ -47,8 +47,10 @@ export const SAYS = {
 /** The reports index. */
 export const REPORTS = {
   title: "Reports",
-  lead: "Two recorded studies, from the goal to the result, and a sample report adapted from the public earworm lab.",
-  order: ["encrypted-math", "scent-trails", "earworms"],
+  lead: "One recorded study, from the goal to the result.",
+  // The reports the site lists and links, in order. The owner took the scent-trails study and the earworm sample off
+  // the list (2026-12-20): their addresses still open, but nothing on the site, the sitemap or llms.txt points at them.
+  order: ["encrypted-math"],
   sample: "Sample report",
   listLabel: "The reports",
   /** The one way in to /investigation, under the lead. */

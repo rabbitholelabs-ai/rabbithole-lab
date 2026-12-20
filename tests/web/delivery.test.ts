@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { HOME } from "../../apps/web/src/content/copy.home.ts";
 import { parse, REPORT_SLUGS } from "../../apps/web/src/route.ts";
+import { REPORTS } from "../../apps/web/src/content/copy.docs.ts";
 
 // What a crawler, a link preview, a browser tab and an unknown address get: the head of index.html, the homepage the
 // build draws into it, the static 404 page, the files in public/ and the host's settings.
@@ -92,7 +93,7 @@ test("the sitemap lists the homepage, the investigation, the reports, the connec
   const xml = read(`${WEB}/public/sitemap.xml`);
   assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;|apos;)/, "a bare & is not XML");
   const listed = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => decode(m[1]));
-  const want = ["/", "/investigation", "/reports", ...REPORT_SLUGS.map((slug) => `/reports/${slug}`), "/connect", "/about", "/talk"];
+  const want = ["/", "/investigation", "/reports", ...REPORTS.order.map((slug) => `/reports/${slug}`), "/connect", "/about", "/talk"];
   assert.deepEqual(listed, want.map((path) => `${SITE}${path}`));
   // Each one is an address the app opens, not its not-found screen.
   for (const address of listed) assert.notEqual(parse(new URL(address).pathname, "").name, "notfound", address);

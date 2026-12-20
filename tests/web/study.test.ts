@@ -22,9 +22,12 @@ test("each recorded study has a report at its own address", () => {
   assert.match(route, /screenCode\(import\("\.\/Run"\)\)/, "the sample's run page loads like any screen, with the standard failure");
 });
 
-test("the reports index lists the three reports, in order", () => {
-  assert.deepEqual(REPORTS.order, ["encrypted-math", "scent-trails", "earworms"]);
-  assert.deepEqual([...REPORTS.order].sort(), [...REPORT_SLUGS].sort());
+test("the reports index lists one report; the two the owner took off the list keep their addresses", () => {
+  assert.deepEqual(REPORTS.order, ["encrypted-math"]);
+  for (const slug of REPORTS.order) assert.ok((REPORT_SLUGS as readonly string[]).includes(slug), `${slug} is a report`);
+  // Unlisted, not deleted: an old link to either still opens its report.
+  for (const slug of ["scent-trails", "earworms"]) assert.ok((REPORT_SLUGS as readonly string[]).includes(slug), `${slug} still opens`);
+  assert.doesNotMatch(REPORTS.lead, /earworm|sample|Two/);
 });
 
 test("the featured study states the recorded facts, and no others", () => {

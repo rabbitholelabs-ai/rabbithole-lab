@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { REPORT_SLUGS } from "../../apps/web/src/route.ts";
+import { REPORTS } from "../../apps/web/src/content/copy.docs.ts";
 
 // The share image, the icons, the static 404 page and the files that hand out the site's addresses. The share image's
 // source (scripts/og.html) stands alone, so it writes its colours out: they must stay the tokens' own.
@@ -152,7 +153,8 @@ test("the files that hand out addresses use the new ones", () => {
     assert.doesNotMatch(text, /\?example=/, `${path} has no /?example= address`);
   }
   const llms = read(`${WEB}/public/llms.txt`);
-  for (const slug of REPORT_SLUGS) assert.ok(llms.includes(`https://rabbitholelabs.dev/reports/${slug}`), `llms.txt links /reports/${slug}`);
+  // llms.txt links the reports the site lists, and none it does not.
+  for (const slug of REPORT_SLUGS) assert.equal(llms.includes(`https://rabbitholelabs.dev/reports/${slug}`), (REPORTS.order as readonly string[]).includes(slug), `llms.txt and /reports/${slug}`);
   for (const path of [`${WEB}/index.html`, `${WEB}/404.html`, "scripts/og.html", `${WEB}/public/robots.txt`, `${WEB}/public/sitemap.xml`, `${WEB}/public/llms.txt`]) {
     assert.doesNotMatch(read(path), /vercel\.app|supabase\.co/, `${path} names no old host`);
   }

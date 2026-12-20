@@ -12,7 +12,7 @@ import { reviewOf, type Study, studyUrl, totalHours } from "../content/study";
 import { A, toAnchor } from "../nav";
 import { Download } from "./Download";
 import { Checks, Example, History, Label, Methods, Result, Runs } from "./parts";
-import { ReportList } from "./ReportList";
+import { ReportList, listedBesides } from "./ReportList";
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -211,10 +211,12 @@ export function StudyReport({ study }: { study: Study }) {
         </section>
       ))}
 
-      <aside className="doc-section" aria-labelledby="doc-more-title">
-        <h2 id="doc-more-title" className="doc-h2">{PAGE.more}</h2>
-        <ReportList except={study.slug} label={PAGE.more} numbers />
-      </aside>
+      {listedBesides(study.slug) > 0 && (
+        <aside className="doc-section" aria-labelledby="doc-more-title">
+          <h2 id="doc-more-title" className="doc-h2">{PAGE.more}</h2>
+          <ReportList except={study.slug} label={PAGE.more} numbers />
+        </aside>
+      )}
     </main>
   );
 }

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { LIMITS } from "../../packages/contracts/src/limits.ts";
 import { MCP_TOOLS } from "../../packages/contracts/src/mcp.ts";
-import { REPORT_SLUGS } from "../../apps/web/src/route.ts";
+import { REPORTS } from "../../apps/web/src/content/copy.docs.ts";
 
 // llms.txt is what an agent reads to learn what Rabbithole is and where to call it. Its facts are the contract's: the
 // tools, the limits and the addresses. Ported from the old site's delivery test.
@@ -25,8 +25,8 @@ test("llms.txt states the contract's limits", () => {
   assert.ok(llms.includes(`${range(cost, "USD")}, ${range(time, "seconds")}, ${range(cycles, "cycles")} and ${range(searches, "searches")}`), "the limits differ from packages/contracts");
 });
 
-test("llms.txt links every report at its new address, and no old one", () => {
-  for (const slug of REPORT_SLUGS) assert.ok(llms.includes(`(${SITE}/reports/${slug})`), slug);
+test("llms.txt links every listed report at its new address, and no old one", () => {
+  for (const slug of REPORTS.order) assert.ok(llms.includes(`(${SITE}/reports/${slug})`), slug);
   assert.doesNotMatch(llms, /\/\?example=/);
 });
 

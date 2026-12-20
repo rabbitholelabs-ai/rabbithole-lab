@@ -1,5 +1,6 @@
 // The recorded reports as a list: each one's question in the serif, and one quiet line with its kind, its field and
-// how it came out, in words. The reports index shows all three; a report shows the others under "More from the record".
+// how it came out, in words. The reports index shows the listed ones (REPORTS.order); a report shows the other listed
+// ones under "More from the record", or nothing when there are none.
 import { REPORTS } from "../content/copy.docs";
 import { SPECIMENS } from "../content/specimens";
 import { DOC, ideaTally } from "../content/study-markdown";
@@ -23,6 +24,9 @@ function entries(numbers: boolean): Entry[] {
   if (SAMPLE) all.push({ slug: "earworms", href: "/reports/earworms", question: SAMPLE.question, line: `${REPORTS.sample} · ${SAMPLE.field} · ${ideaTally(SAMPLE)}` });
   return REPORTS.order.flatMap((slug) => all.filter((entry) => entry.slug === slug));
 }
+
+/** How many listed reports there are besides `except`: a report page draws "More from the record" only when there are some. */
+export const listedBesides = (except?: string) => REPORTS.order.filter((slug) => slug !== except).length;
 
 /** `except` leaves out the report already open. */
 export function ReportList({ except, label, numbers = false }: { except?: string; label: string; numbers?: boolean }) {
