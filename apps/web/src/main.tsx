@@ -89,7 +89,7 @@ const TITLES: Record<Route["name"], string> = {
   connect: `Connect your agent | ${SITE}`,
   digs: `Your digs | ${SITE}`,
   lab: `Lab | ${SITE}`,
-  signin: `Sign in | ${SITE}`,
+  signin: `Join the lab | ${SITE}`,
   about: `About | ${SITE}`,
   talk: `Talk to us | ${SITE}`,
   notfound: `Page not found | ${SITE}`,

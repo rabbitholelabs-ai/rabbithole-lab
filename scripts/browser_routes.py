@@ -48,7 +48,7 @@ def check_unknown_path(browser, origin):
             expect(page.locator("#root")).to_have_count(0)
             expect(page.locator("main#main")).to_have_count(1)
             expect(page.get_by_role("link", name="Back to the homepage")).to_have_attribute("href", "/")
-            expect(page.get_by_role("banner").get_by_role("link", name="Sign in", exact=True)).to_have_attribute("href", "/sign-in")
+            expect(page.get_by_role("banner").get_by_role("link", name="Request lab access", exact=True)).to_have_attribute("href", "/sign-in")
     print("PASS unknown paths: status 404 with the static not-found page")
 
 
@@ -68,7 +68,7 @@ def screens(context, token):
         ("/start", "The guided start with no goal"), ("/start?goal=ant%20trails", "The guided start"),
         ("/start/request", "The request card"), ("/run/run-landmarks", "A run"), ("/connect", "Connect"),
         ("/digs", "Your digs"), (f"/lab/{LAB_ID}", "An earlier lab"), ("/lab/missing", "An unknown lab"),
-        ("/sign-in", "Sign in"), ("/about", "About"), ("/talk", "Talk to us"),
+        ("/sign-in", "Request lab access"), ("/about", "About"), ("/talk", "Talk to us"),
     ]
 
 

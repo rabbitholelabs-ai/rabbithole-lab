@@ -54,7 +54,7 @@
   padding-inline: var(--s-4);
 }
 
-/* ---- The bar: the wordmark home, the three links and the "Sign in" button the app's bar has ---- */
+/* ---- The bar: the wordmark home, the three links and the "Request lab access" button the app's bar has ---- */
 
 .nf-bar-in {
   display: flex;
