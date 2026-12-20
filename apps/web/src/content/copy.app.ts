@@ -81,13 +81,13 @@ export const LAB = {
   home: "Back to the homepage",
 };
 
-/** The sign-in screen (routes/SignIn.tsx). Designed ahead of authentication: see docs/placeholders.md. */
+/** The screen that asks for alpha access (routes/SignIn.tsx, at /sign-in). Designed ahead of accounts: see docs/placeholders.md.
+ The bar's button (ui/TopBar.tsx), the footer's link and 404.html carry the same title. */
 export const SIGN_IN = {
-  title: "Sign in",
-  lead: "One account for your digs and your keys, on every device.",
+  title: "Request lab access",
+  lead: "Rabbithole is in alpha. Leave your email for early access.",
   email: "Email",
-  send: "Email me a sign-in link",
-  newHere: "New here? The same link creates your account.",
+  send: "Request access",
   guest: "Continue without an account",
 } as const;
 

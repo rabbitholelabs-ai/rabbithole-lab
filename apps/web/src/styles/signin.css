@@ -22,11 +22,6 @@
   margin-top: var(--s-3);
 }
 
-.signin-new {
-  margin-top: var(--s-3);
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
 
 .signin-guest {
   margin-top: var(--s-5);
