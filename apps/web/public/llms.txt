@@ -51,10 +51,10 @@ Paths are relative to https://rabbitholelabs.dev/api.
 
 Limits for one dig: a spending cap of 0.05 to 2.00 USD (default 0.50), 60 to 1800 seconds (default 600), 1 to 3 cycles (default 2) and 4 to 40 searches (default 24). A question is 10 to 400 characters. A request over a limit is refused with `unsupported_constraint`. It is never silently capped.
 
-## Reports
+## Technical Library
 
 - [Encrypted-math report](https://rabbitholelabs.dev/reports/encrypted-math): the recorded study "Rounding together", in cryptography. The goal: find a way to make encrypted calculations more accurate. The question: could rounding numbers together make encrypted math more accurate, using the same number of bits? Rabbithole reviews 61 sources in 12 searches. One launch, three runs, 19 to 20 hours of compute. The result: a median precision gain of at least 0.5 bit. The target is met, and rare errors and boundary errors both pass.
-- [All reports](https://rabbitholelabs.dev/reports): the listed reports, one line each.
+- [Technical Library](https://rabbitholelabs.dev/reports): the listed reports, one line each.
 - [The investigation](https://rabbitholelabs.dev/investigation): the encrypted-math study's seven steps, from its goal to its result, on one page.
 - [Homepage](https://rabbitholelabs.dev/): the goal box, what the research lab does, and the agents it plugs into.
 

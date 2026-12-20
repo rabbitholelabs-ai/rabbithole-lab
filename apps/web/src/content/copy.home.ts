@@ -9,7 +9,7 @@ export const HOME = {
   hero: {
     title: "Give your agent a research lab.",
     // The owner's wording, and the one place the site says "breakthrough" (AGENTS.md): the visitor's own, never a result.
-    lead: "Give your AI the freedom to experiment and discover your next breakthrough.",
+    lead: "Give your AI the freedom to pursue your next breakthrough",
   },
   ask: {
     // The box's accessible name. It is not shown: the box stands blank, with a drawn caret, ready to type in.

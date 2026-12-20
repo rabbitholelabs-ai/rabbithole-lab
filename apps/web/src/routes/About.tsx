@@ -1,4 +1,4 @@
-// /about: what Rabbithole is and how it works, in the document style. A TEMPLATE until the company's own words exist
+// /about: what Rabbithole is, in the document style, with the film under its lead. A TEMPLATE until the company's own words exist
 // (a placeholder: docs/placeholders.md): it states only the founder's definition and the product's sequence, nothing about the
 // company, its team, funding, dates or place.
 import { useRef, useState } from "react";
@@ -33,6 +33,7 @@ function Film() {
             <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true" focusable="false"><path d="M0 0 10 6 0 12Z" fill="currentColor" /></svg>
             {ABOUT.film.watch}
           </span>
+          <span className="about-film-length" aria-hidden="true">{ABOUT.film.length}</span>
         </button>
       )}
     </div>
@@ -52,13 +53,6 @@ export function About() {
         <section className="doc-section" aria-labelledby="about-what">
           <h2 id="about-what" className="doc-h2">{ABOUT.what.title}</h2>
           <div className="doc-body">{ABOUT.what.lines.map((line) => <p key={line}>{line}</p>)}</div>
-        </section>
-        <section className="doc-section" aria-labelledby="about-how">
-          <h2 id="about-how" className="doc-h2">{ABOUT.how.title}</h2>
-          <div className="doc-body">
-            <ol className="about-steps">{ABOUT.how.lines.map((line) => <li key={line}>{line}</li>)}</ol>
-            <p><A className="link" href="/investigation">{ABOUT.how.more}</A></p>
-          </div>
         </section>
         <section className="doc-section" aria-labelledby="about-talk">
           <h2 id="about-talk" className="doc-h2">{ABOUT.talk.title}</h2>

@@ -413,8 +413,8 @@
 
 /* ---- Plugs into your agent ---- */
 
+/* No rule above it: the space and the heading part it from the lab section (the owner asked whether the line was needed). */
 .clients {
-  border-top: 1px solid var(--line-1);
   padding-bottom: var(--s-6);
 }
 

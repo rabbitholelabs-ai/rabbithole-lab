@@ -13,7 +13,7 @@ from browser_kit import LIVE, assert_landmarks, assert_no_sideways, check_one_sh
 
 # copy.home.ts HOME.hero.title, HOME.hero.lead and HOME.ask.label, HOME.ask.submit (the arrow button's name).
 TITLE = "Give your agent a research lab."
-LEAD = "Give your AI the freedom to experiment and discover your next breakthrough."
+LEAD = "Give your AI the freedom to pursue your next breakthrough"
 ASK = "What is your goal?"
 SUBMIT = "Dig in"
 GOAL = "Find a way to make encrypted calculations more accurate."

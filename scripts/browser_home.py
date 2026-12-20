@@ -451,8 +451,8 @@ def check_goal_glow_still(browser, origin):
 
 
 # The bar on every screen: three quiet links and the "Request lab access" button; on phones only the wordmark and the button.
-BAR = [("About", "/about"), ("Reports", "/reports"), ("Talk to us", "/talk")]
-FOOTER = [("About", "/about"), ("Reports", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
+BAR = [("About", "/about"), ("Technical Library", "/reports"), ("Talk to us", "/talk")]
+FOOTER = [("About", "/about"), ("Technical Library", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
           ("Talk to us", "/talk"), ("Request lab access", "/sign-in"), ("API reference", "/api/openapi.json")]
 SCREENS = ["/", "/reports", "/reports/encrypted-math", "/investigation", "/connect", "/digs", "/start", "/start/request",
            "/about", "/talk", "/sign-in", "/reports/nope"]
@@ -505,7 +505,7 @@ def check_placeholder_screens(browser, origin):
         open_live(page, origin + "/about")
         expect(page).to_have_title("About | Rabbithole")
         expect(page.get_by_role("heading", level=1, name="About Rabbithole")).to_be_visible()
-        expect(page.get_by_role("heading", level=2)).to_have_text(["What we do", "How it works", "Talk to us"])
+        expect(page.get_by_role("heading", level=2)).to_have_text(["What we do", "Talk to us"])
         assert_landmarks(page, "About")
         # The film: a clean poster that is one button, labelled in its lower-left corner; no controls until it is pressed.
         film, start = page.locator("video.about-film-video"), page.get_by_role("button", name="Watch the film", exact=True)
