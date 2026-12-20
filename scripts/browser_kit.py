@@ -41,7 +41,7 @@ def make_page(context, origin, failures, local=(), console_ok=()):
         url = urlsplit(request.url)
         if request.method == "GET":
             if (url.scheme, url.netloc) == ("http", host) and (
-                app_path(url.path) or url.path in ("/index.html", "/icon.svg", "/favicon.ico", *local)
+                app_path(url.path) or url.path in ("/index.html", "/icon.svg", "/favicon.ico", "/film-poster.jpg", "/film.mp4", *local)
                 or url.path.startswith("/assets/")
             ):
                 return route.continue_()
