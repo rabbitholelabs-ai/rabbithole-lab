@@ -91,7 +91,6 @@ export const SIGN_IN = {
   email: "Email",
   send: "Send me an access link",
   newHere: "Your first link creates your account. Every link after brings you back.",
-  guest: "Explore as a guest",
 } as const;
 
 /** /about (routes/About.tsx). A template until the company's own words are written: see docs/placeholders.md.

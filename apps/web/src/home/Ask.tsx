@@ -3,7 +3,7 @@
 // without a reload, and says so in words when the goal is too short.
 // The box stands blank, with no label or placeholder on show: a drawn caret blinks at its start while it is empty and
 // not focused (CSS only, styles/home.css), so it looks ready to type in. Its name is the label, given to screen readers.
-// `/#goal` (the sign-in screen's way on, older links) puts the cursor in the box: nav.tsx's toAnchor focuses the form
+// `/#goal` (older links) puts the cursor in the box: nav.tsx's toAnchor focuses the form
 // itself, and the form hands the focus on to its box.
 // Under it, "Connect your agent" goes down the page to the agents the lab plugs into (#your-agent): a plain anchor
 // without script; with it, a smooth scroll where motion is allowed, and the keyboard on that section's heading.

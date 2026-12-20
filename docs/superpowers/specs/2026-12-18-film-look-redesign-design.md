@@ -202,7 +202,7 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/connect` | Connect an agent: seven apps (`/connect#<app>` opens that app's steps), keys, the connection test, four example tabs (prompt, MCP, SDK, curl; `#example-prompt`, `#example-mcp`, `#example-sdk`, `#example-curl`), and four FAQ entries | `Connect`, `Agents`, `Faq` |
 | `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
 | `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
-| `/sign-in` | "Sign in", one email field, "Email me a sign-in link" (sends nothing yet), "Continue without an account". On the live site; a placeholder until authentication exists. | new, placeholder |
+| `/sign-in` | "Join the lab" with a small α mark, a lead, one email field, "Send me an access link" (sends nothing yet), and one line about the link. No guest link (removed by the owner). The bar's button to it reads "Request lab access". On the live site; a placeholder until authentication exists. | new, placeholder |
 | `/about` | "About Rabbithole": a lead, then What we do (the founder's definition), How it works (the four steps) and Talk to us. A template: nothing about the company until its own words exist. | new, placeholder |
 | `/talk` | "Talk to us": one line and the address (`CONTACT_EMAIL`, a placeholder until there is a mailbox). | new, placeholder |
 | anything else | The static 404 page, restyled | `404.html` |

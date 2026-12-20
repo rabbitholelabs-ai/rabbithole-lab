@@ -2,7 +2,6 @@
 // One email field and one button. Sending the form does nothing yet: no request, nothing stored, no message.
 import { type FormEvent, useId } from "react";
 import { SIGN_IN } from "../content/copy.app";
-import { A } from "../nav";
 import { Footer } from "../ui/Footer";
 import { TopBar } from "../ui/TopBar";
 import "../styles/signin.css";
@@ -23,7 +22,6 @@ export function SignIn() {
             <button type="submit" className="btn signin-send">{SIGN_IN.send}</button>
           </form>
           <p className="signin-new">{SIGN_IN.newHere}</p>
-          <A className="link signin-guest" href="/#goal">{SIGN_IN.guest}</A>
         </div>
       </main>
       <Footer />
