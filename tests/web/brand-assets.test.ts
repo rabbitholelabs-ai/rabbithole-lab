@@ -123,7 +123,7 @@ test("the 404 page runs no script and says what the app's not-found screen says"
   assert.ok(lead && app.includes(`>${lead}<`), `the lead is the app's: "${lead}"`);
 
   const links = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], decode(m[2]).trim()]);
-  assert.deepEqual(links, [["/", "Rabbithole"], ["/about", "About"], ["/reports", "Technical Library"], ["/talk", "Talk to us"], ["/sign-in", "Request lab access"], ["/", "Back to the homepage"], ["/reports/encrypted-math", "Open the encrypted-math report"]]);
+  assert.deepEqual(links, [["/", "Rabbithole"], ["/about", "About"], ["/library", "Technical Library"], ["/talk", "Talk to us"], ["/sign-in", "Request lab access"], ["/", "Back to the homepage"], ["/library/encrypted-math", "Open the encrypted-math report"]]);
   // The bar's three links and its button are the app's bar's (ui/TopBar.tsx); the rest are the not-found screen's own.
   const bar = read(`${WEB}/src/ui/TopBar.tsx`);
   for (const [href, words] of links.slice(1, 5)) assert.match(bar, new RegExp(`href="${href}"[^>]*>${words}<`), `the app's bar has "${words}" too`);
@@ -153,8 +153,11 @@ test("the files that hand out addresses use the new ones", () => {
     assert.doesNotMatch(text, /\?example=/, `${path} has no /?example= address`);
   }
   const llms = read(`${WEB}/public/llms.txt`);
-  // llms.txt links the reports the site lists, and none it does not.
-  for (const slug of REPORT_SLUGS) assert.equal(llms.includes(`https://rabbitholelabs.dev/reports/${slug}`), (REPORTS.order as readonly string[]).includes(slug), `llms.txt and /reports/${slug}`);
+  // llms.txt links the posts the library lists, at their /library addresses, and none it does not; and no moved address.
+  for (const slug of REPORT_SLUGS) assert.equal(llms.includes(`https://rabbitholelabs.dev/library/${slug}`), (REPORTS.order as readonly string[]).includes(slug), `llms.txt and /library/${slug}`);
+  for (const path of [`${WEB}/public/llms.txt`, `${WEB}/public/sitemap.xml`, `${WEB}/404.html`, "README.md"]) {
+    assert.doesNotMatch(read(path), /rabbitholelabs\.dev\/reports|href="\/reports/, `${path} names no /reports address`);
+  }
   for (const path of [`${WEB}/index.html`, `${WEB}/404.html`, "scripts/og.html", `${WEB}/public/robots.txt`, `${WEB}/public/sitemap.xml`, `${WEB}/public/llms.txt`]) {
     assert.doesNotMatch(read(path), /vercel\.app|supabase\.co/, `${path} names no old host`);
   }

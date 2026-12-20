@@ -20,7 +20,7 @@ import "../app/app.css";
 import "../styles/run.css";
 
 /** Where the sample report lives. Its "Copy link" hands out this address. */
-const EARWORM_EXAMPLE_URL = "/reports/earworms";
+const EARWORM_EXAMPLE_URL = "/library/earworms";
 const CLIENT: Record<string, string> = { web: "on the web", api: "through the API", sdk: "through the SDK", mcp: "by an agent over MCP" };
 
 export function Run({ id }: { id: string }) {

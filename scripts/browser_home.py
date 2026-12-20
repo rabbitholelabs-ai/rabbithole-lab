@@ -308,7 +308,7 @@ def check_accessible_names(browser, origin):
         open_live(page, origin + "/start?goal=Nearby%20planets")
         expect(page.get_by_role("button", name="Timing", exact=True)).to_have_count(1)
         # The app's not-found screen.
-        open_live(page, origin + "/reports/no-such-report")
+        open_live(page, origin + "/library/no-such-report")
         expect(page.get_by_role("link", name="Open the encrypted-math report", exact=True)).to_have_count(1)
     with journey(browser, origin, 1280, local=("/no-such-page",), console_ok=("status of 404",)) as (_, page):
         # The static 404 page draws the same arrow in its own stylesheet.
@@ -451,11 +451,11 @@ def check_goal_glow_still(browser, origin):
 
 
 # The bar on every screen: three quiet links and the "Request lab access" button; on phones only the wordmark and the button.
-BAR = [("About", "/about"), ("Technical Library", "/reports"), ("Talk to us", "/talk")]
-FOOTER = [("About", "/about"), ("Technical Library", "/reports"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
+BAR = [("About", "/about"), ("Technical Library", "/library"), ("Talk to us", "/talk")]
+FOOTER = [("About", "/about"), ("Technical Library", "/library"), ("Connect your agent", "/connect"), ("Your digs", "/digs"),
           ("Talk to us", "/talk"), ("Request lab access", "/sign-in"), ("API reference", "/api/openapi.json")]
-SCREENS = ["/", "/reports", "/reports/encrypted-math", "/investigation", "/connect", "/digs", "/start", "/start/request",
-           "/about", "/talk", "/sign-in", "/reports/nope"]
+SCREENS = ["/", "/library", "/library/encrypted-math", "/investigation", "/connect", "/digs", "/start", "/start/request",
+           "/about", "/talk", "/sign-in", "/library/nope"]
 
 
 def check_bar(browser, origin):

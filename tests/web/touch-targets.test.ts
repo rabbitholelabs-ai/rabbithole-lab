@@ -30,9 +30,12 @@ test("buttons and fields are 44px tall at every width", () => {
   for (const selector of [".btn", ".btn-quiet", ".field"]) assert.ok(tall(plain(base, selector)), `${selector} has min-height: 44px`);
 });
 
-test("under 640px, text links and a report's contents links are 44px tall", () => {
+// A post's contents list is shown only from 1024px, so it has no touch-width rule; the links a post does show on a phone
+// (back to the library, and the ways to what a reader can check) are full-height targets there.
+test("under 640px, text links and a post's own small links are 44px tall", () => {
   assert.ok(tall(under(css("styles/base.css"), 640, ".link")), ".link under 640px");
-  assert.ok(tall(under(css("styles/docs.css"), 640, ".doc-toc a")), ".doc-toc a under 640px");
+  for (const selector of [".post-up", ".post-take-link"]) assert.ok(tall(under(css("styles/docs.css"), 640, selector)), `${selector} under 640px`);
+  assert.match(css("styles/docs.css"), /\.post-rail\s*\{\s*display:\s*none;/, "the contents list is not drawn below 1024px");
 });
 
 test("the copy button is 44px tall on every touch width, tablets included (under 1024px)", () => {

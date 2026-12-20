@@ -1,4 +1,4 @@
-// /reports/<slug>: one recorded report. The two recorded studies are documents drawn here (docs/StudyReport.tsx);
+// /library/<slug>: one post in the Technical Library, a recorded report. The two recorded studies are documents drawn here (docs/StudyReport.tsx);
 // the earworm sample is the run page in sample mode, fed from the fixture data, as old PublicExample.tsx did.
 import { type ComponentType, lazy, Suspense, useEffect } from "react";
 import { PAGE } from "../content/copy.docs";

@@ -121,7 +121,7 @@ test("dollars are written whole when there are no cents", () => {
 });
 
 test("a queued launch points to a recorded study, where a full run can be watched", () => {
-  assert.deepEqual(LAUNCH_STUDY, { label: "Watch a full run on the encrypted-math study", href: "/reports/encrypted-math" });
+  assert.deepEqual(LAUNCH_STUDY, { label: "Watch a full run on the encrypted-math study", href: "/library/encrypted-math" });
 });
 
 test("the report page offers the launch and carries no hedging label", () => {

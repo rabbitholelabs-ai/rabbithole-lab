@@ -310,7 +310,7 @@ export type LaunchCheck = ({ ok: true } & LaunchCaps) | LaunchProblem;
 /** The most one launch may ask for. */
 export const LAUNCH_MAX = { budget_usd: 100_000, compute_hours: 1_000 } as const;
 /** Where a full run can be watched from launch to result: a recorded study. */
-export const LAUNCH_STUDY = { label: "Watch a full run on the encrypted-math study", href: "/reports/encrypted-math" } as const;
+export const LAUNCH_STUDY = { label: "Watch a full run on the encrypted-math study", href: "/library/encrypted-math" } as const;
 /** The line under the two fields. A problem takes its place, so no problem may be longer than it. */
 export const LAUNCH_HINT = "The budget is the most this experiment may spend. Compute hours are the most it may run.";
 

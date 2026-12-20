@@ -25,6 +25,8 @@ REST = f"https://{API_HOST}/rest/v1"
 
 # Set by check-browser.py: the app's path patterns (vercel.json's rewrites to /index.html), as regular expressions.
 APP_PATHS: list[re.Pattern] = []
+# Set by check-browser.py: the paths the host sends on for good (vercel.json's redirects), as regular expressions.
+MOVED_PATHS: list[re.Pattern] = []
 
 
 def app_path(path):
@@ -41,7 +43,7 @@ def make_page(context, origin, failures, local=(), console_ok=()):
         url = urlsplit(request.url)
         if request.method == "GET":
             if (url.scheme, url.netloc) == ("http", host) and (
-                app_path(url.path) or url.path in ("/index.html", "/icon.svg", "/favicon.ico", "/film-poster.jpg", "/film.mp4", *local)
+                app_path(url.path) or any(p.fullmatch(url.path) for p in MOVED_PATHS) or url.path in ("/index.html", "/icon.svg", "/favicon.ico", "/film-poster.jpg", "/film.mp4", *local)
                 or url.path.startswith("/assets/")
             ):
                 return route.continue_()

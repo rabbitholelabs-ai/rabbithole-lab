@@ -1,0 +1,295 @@
+/* /library: the Technical Library's index (routes/Reports.tsx).
+   The newest post leads as the page's second statement; older posts hang below it as rows. One hairline, the film's,
+   enters from the left edge of the window, turns down beside the posts and ends in a dot at the newest post's result,
+   with one dot per older post. Its pieces: the way in (.lib-in) and the turn (.lib-turn), drawn around the posts, and
+   one stretch of line per post, drawn by the post itself and cut to its own box (clip-path), so the line always meets
+   each post's dot whatever the titles' lengths. Nothing of it takes space: no layout shift, and it only ever reaches
+   past the left edge of the window, which never scrolls.
+   On arrival two covers in the page colour withdraw, left to right and then top to bottom (about a second, the film's
+   pace); under reduced motion they are never drawn. */
+
+/* ---- The column ---- */
+
+/* The text width of a reading page (the .read column less its padding). The index lines up with it on wide screens,
+   and lets a leading title run wider. */
+.lib {
+  --text-w: calc(var(--w-read) - 2 * var(--s-5));
+}
+
+.lib-col {
+  width: 100%;
+}
+
+.lib-head {
+  display: grid;
+  gap: var(--s-4);
+  max-width: var(--text-w);
+  padding-bottom: var(--s-6);
+}
+
+/* ---- The posts and their line ---- */
+
+/* --indent: the posts' own inset, which leaves room for the line on narrow screens.
+   --lx: where the line runs, from the posts' left edge (negative: to their left).
+   --r: the radius of its turn.
+   --edge: how far the posts' left edge sits from the window's. */
+.lib-posts {
+  --indent: var(--s-4);
+  --lx: -12px;
+  --r: 10px;
+  --edge: var(--s-4);
+  --ink: var(--line-3);
+  position: relative;
+  padding-left: var(--indent);
+}
+
+.lib-in {
+  position: absolute;
+  top: 0;
+  right: calc(100% - var(--indent) - var(--lx) + var(--r));
+  width: calc(var(--edge) + var(--indent) + var(--lx) - var(--r));
+  height: 1px;
+  background: var(--ink);
+}
+
+.lib-turn {
+  position: absolute;
+  top: 0;
+  left: calc(var(--indent) + var(--lx) - var(--r));
+  width: var(--r);
+  height: var(--r);
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  border-top-right-radius: var(--r);
+}
+
+/* A post's stretch of line, and its dot. The stretch runs far up (and, when more posts follow, far down) and is cut to
+   the post's own box. */
+.lib-number::after,
+.lib-row .lib-kind::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--lx) - 1px);
+  top: -2000px;
+  bottom: 50%;
+  width: 1px;
+  background: var(--ink);
+}
+
+.lib-lead[data-more] .lib-number::after,
+.lib-row:not(:last-child) .lib-kind::after {
+  bottom: -2000px;
+}
+
+.lib-number::before,
+.lib-row .lib-kind::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--lx) - 4px);
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+/* The newest post's dot is the bright one. */
+.lib-number::before {
+  background: var(--text);
+}
+
+/* ---- The newest post ---- */
+
+/* Cut below the turn, so its stretch of line starts where the turn ends. */
+.lib-lead {
+  padding-top: var(--s-5);
+  clip-path: inset(var(--r) -100vw 0 -100vw);
+}
+
+.lib-lead[data-more] {
+  padding-bottom: var(--s-6);
+}
+
+.lib-kind {
+  position: relative;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.lib-dot {
+  margin-inline: var(--s-2);
+  color: var(--line-4);
+}
+
+.lib-lead-title {
+  margin-top: var(--s-3);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+  line-height: 1.16;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.lib-lead-title a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.lib-lead-title a:hover {
+  text-decoration-color: var(--line-3);
+}
+
+.lib-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+  margin-top: var(--s-5);
+}
+
+.lib-number {
+  position: relative;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lib-measure {
+  color: var(--text);
+}
+
+.lib-counts {
+  margin-top: var(--s-3);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.lib-read {
+  margin-top: var(--s-5);
+}
+
+/* ---- Older posts ---- */
+
+.lib-rows {
+  border-bottom: 1px solid var(--line-1);
+}
+
+.lib-row {
+  border-top: 1px solid var(--line-1);
+  clip-path: inset(0 -100vw 0 -100vw);
+}
+
+.lib-row-link {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-4);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lib-row-title {
+  font-family: var(--font-serif);
+  font-size: calc(var(--fs-lg) * 1.35);
+  line-height: 1.25;
+  text-wrap: pretty;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+
+.lib-row-link:hover .lib-row-title {
+  text-decoration-color: var(--line-3);
+}
+
+.lib-row-outcome {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.lib-row-number {
+  color: var(--text);
+}
+
+/* ---- The arrival ---- */
+
+.lib-cover {
+  position: absolute;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+/* Over the way in and the turn: withdraws to the right. */
+.lib-cover-in {
+  top: -4px;
+  right: calc(100% - var(--indent) - var(--lx) - 6px);
+  width: calc(var(--edge) + var(--indent) + var(--lx) + 6px);
+  height: calc(var(--r) + 8px);
+  transform-origin: right;
+  animation: lib-withdraw-x 450ms cubic-bezier(.45, 0, .55, 1) both;
+}
+
+/* Over the line down beside the posts: withdraws downwards. */
+.lib-cover-down {
+  top: var(--r);
+  bottom: 0;
+  left: calc(var(--indent) + var(--lx) - 6px);
+  width: 12px;
+  transform-origin: bottom;
+  animation: lib-withdraw-y 650ms 450ms var(--ease) both;
+}
+
+@keyframes lib-withdraw-x {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes lib-withdraw-y {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-cover {
+    display: none;
+  }
+}
+
+/* ---- Widths ---- */
+
+@media (min-width: 640px) {
+  .lib-posts {
+    --indent: var(--s-5);
+    --lx: -16px;
+    --r: 14px;
+    --edge: var(--s-5);
+  }
+}
+
+/* From 1024 the column lines up with the reading pages' text, and the line runs in the margin to its left. */
+@media (min-width: 1024px) {
+  .lib-col {
+    width: min(820px, 50% + var(--text-w) / 2);
+    margin-left: calc(50% - var(--text-w) / 2);
+  }
+
+  .lib-posts {
+    --indent: 0px;
+    --lx: -50px;
+    --r: 40px;
+    --edge: calc(50vw - var(--text-w) / 2);
+  }
+}
