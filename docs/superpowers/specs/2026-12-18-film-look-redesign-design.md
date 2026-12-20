@@ -28,7 +28,7 @@ piece in about 20 words. Most of the clutter is volume, so most of this design i
 - No change to the research API, the contracts, the SDK, the MCP server, migrations or Edge Functions.
 - No change to the product's claims or the recorded studies' facts.
 - No new framework. It stays Vite, React and TypeScript with hand-written CSS.
-- The film is not embedded on the site (the owner said it will not be shown; its footage is uncleared).
+- The film is shown in one place, `/about`, under the lead, at the owner's request (2026-12-19): a web-sized copy (`apps/web/public/film.mp4`, about 7 MB) that plays only when asked and loads nothing but its poster until then. It is not on the homepage. Clearing its footage is the owner's call.
 - No light theme.
 
 ## Anti-goals

@@ -15,6 +15,10 @@ export function About() {
         <header className="doc-head">
           <h1 className="display">{ABOUT.title}</h1>
           <p className="lead">{ABOUT.lead}</p>
+          {/* Plays only when asked, and fetches nothing but its poster until then. */}
+          <video className="about-film" controls playsInline preload="none" poster={ABOUT.film.poster} width={1920} height={1080} aria-label={ABOUT.film.label}>
+            <source src={ABOUT.film.src} type="video/mp4" />
+          </video>
         </header>
         <section className="doc-section" aria-labelledby="about-what">
           <h2 id="about-what" className="doc-h2">{ABOUT.what.title}</h2>

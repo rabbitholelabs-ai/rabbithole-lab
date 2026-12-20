@@ -434,6 +434,17 @@
 /* ---- /about (routes/About.tsx) ---- */
 
 /* How it works: the four steps, numbered quietly. */
+/* /about: the film under the lead, the column's width, on a hairline. It never plays by itself. */
+.about-film {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-top: var(--s-3);
+  border: 1px solid var(--line-1);
+  background: var(--bg);
+}
+
 .about-steps {
   display: grid;
   gap: var(--s-2);
