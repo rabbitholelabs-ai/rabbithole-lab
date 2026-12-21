@@ -21,7 +21,7 @@ export const HOME = {
   },
   lab: {
     // The heading's two sentences, each on its own line from the wide width up.
-    heading: ["A team built around your question.", "Reshaped by every discovery."],
+    heading: ["Plug-and-play swarm intelligence.", "Built around your question."],
     statements: [
       {
         title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs.",

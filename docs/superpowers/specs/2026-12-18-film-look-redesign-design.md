@@ -105,8 +105,8 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    · · · the hero animation: grid, pixel figures, tunnels, soil along the bottom · · ·
    · · · the ground mirrored under the hero's edge, fading out · · ·
 
-   A team built around your question.
-   Reshaped by every discovery.
+   Plug-and-play swarm intelligence.
+   Built around your question.
 
             ◉ agent                      │ Many questions. One to chase.
            /|\                           │ Rabbithole turns ideas into questions. Questions into …
@@ -150,8 +150,8 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    takes no focus ring and no brighter border: holding the caret, only its bottom edge warms to the accent.
 2. **The research lab.** The owner moved the study off the homepage (it lives in Reports and on
    `/investigation`); this section says what the lab is, a team of agents that remakes itself and goes one level
-   deeper with every result, with no example, no result and no link. The heading (an `h2`, two sentences on two
-   lines): "A team built around your question. Reshaped by every discovery." (the owner's wording; AGENTS.md) Three statements in a list, each a serif `h3` and one
+   deeper with every result, with no example, no result and no link. The `h2` reads "Plug-and-play swarm intelligence.
+   Built around your question." with each sentence on its own line. Three statements in a list, each a serif `h3` and one
    plain sentence or two, joined by one hairline down their left with a small dot at each: "Many questions. One
    to chase." / "The work changes. So does your team." / "Start it once. Leave the rest to us." Under the first,
    one quiet line of names in the mono face, a list: what the lab reads (OpenAlex · arXiv · Crossref · PubMed ·
