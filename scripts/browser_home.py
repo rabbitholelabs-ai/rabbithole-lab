@@ -23,7 +23,7 @@ CONTACT_EMAIL = re.search(r'CONTACT_EMAIL = "([^"]+)"', (Path(__file__).resolve(
 # copy.home.ts HOME.clients: heading, its list label, each app and the link to the whole page.
 APPS = [("Claude", "claude"), ("ChatGPT", "chatgpt"), ("Cursor", "cursor"), ("Gemini CLI", "gemini"), ("Any MCP app", "other")]
 # copy.home.ts HOME.lab: the section's heading (two sentences) and its three statements. The section has no link.
-LAB_HEADING = "A team built around your question. Reshaped by every discovery."
+LAB_HEADING = "Plug-and-play swarm intelligence. Built around your question."
 LAB_STEPS = ["Many questions. One to chase.", "The work changes. So does your team.", "Start it once. Leave the rest to us."]
 LAB_FIGURE = "Your agent sends out a team of agents that branch through a search; most branches end, one finds the answer, and it returns to your agent."
 LAB_SENTENCES = ["Rabbithole turns ideas into questions. Questions into experiment specs.", "Learn. Adapt. Repeat. Until completion.",
