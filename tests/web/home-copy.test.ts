@@ -24,13 +24,8 @@ test("the lab section states no number, names no study and links nowhere", () =>
   const said = JSON.stringify(HOME.lab);
   assert.doesNotMatch(said, /\d/, "a digit in the lab section");
   for (const name of STUDY_NAMES) assert.doesNotMatch(said, new RegExp(name, "i"), `the lab section names "${name}"`);
-  // AGENTS.md: the heading's "Reshaped by every discovery." is the owner's wording and one of two exceptions; nothing
-  // else in the section says discovery, and nothing says proven, proof, breakthrough or novel.
-  assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b/i);
-  const { heading, ...rest } = HOME.lab;
-  assert.doesNotMatch(JSON.stringify(rest), /discover/i);
-  assert.equal(heading.filter((line) => /discovery/i.test(line)).join(), "Reshaped by every discovery.");
-  assert.deepEqual(HOME.lab.heading, ["A team built around your question.", "Reshaped by every discovery."]);
+  assert.doesNotMatch(said, /\bprove[dn]?\b|\bproof\b|breakthrough|\bnovel\b|discover/i);
+  assert.deepEqual(HOME.lab.heading, ["Plug-and-play swarm intelligence.", "Built around your question."]);
   assert.deepEqual(HOME.lab.statements.map(({ title, text }) => ({ title, text })), [
     { title: "Many questions. One to chase.", text: "Rabbithole turns ideas into questions. Questions into experiment specs." },
     { title: "The work changes. So does your team.", text: "Learn. Adapt. Repeat. Until completion." },
