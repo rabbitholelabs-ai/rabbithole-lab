@@ -117,7 +117,7 @@ RABBITHOLE_ISOLATION=container node --test "tests/harness/*.test.ts"
 RABBITHOLE_ISOLATION=container node tests/harness/faults.ts
 ```
 
-The [Harness in containers](.github/workflows/harness.yml) workflow does all of this on Linux with Docker and with rootless Podman, for every pull request that touches the harness, and keeps the test output and run records as artifacts. To start it by hand: `gh workflow run harness.yml`. To keep the records of a local run, set `RABBITHOLE_EVIDENCE_DIR=runs/evidence`.
+The [Harness in containers](.github/workflows/harness.yml) workflow runs these cases and step 5 on Linux with Docker and with rootless Podman, for every pull request that touches the harness, and keeps the test output and run records as artifacts for 90 days. Once it is on `main` it can also be started by hand: `gh workflow run harness.yml`. Where both engines are installed, `RABBITHOLE_CONTAINER_ENGINE=podman` picks Podman. To keep the records of a local run, set `RABBITHOLE_EVIDENCE_DIR=runs/evidence`.
 
 Each run leaves `runs/<run_id>/` (ignored by git): `result.json`, the append-only `events.jsonl`, `logs/` and the frozen `artifact/`. A run is `verified` only after clean execution and every check. Other endings are `verification_failed`, `invalid_submission`, `execution_failed`, `timeout`, `budget_exceeded` and `runner_error`, each with a `failure_reason`. What was tested, and what was not, is in the [milestone 1 report](docs/milestone-1-report.md).
 
