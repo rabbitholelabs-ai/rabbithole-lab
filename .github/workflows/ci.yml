@@ -37,6 +37,8 @@ jobs:
           npm_config_cache: ${{ runner.temp }}/rabbithole-npm
       - run: npm run typecheck
       - run: npm test
+        env:
+          RABBITHOLE_ISOLATION: container # the harness tests must use the real thing here, never the process fallback
       - name: Build
         run: npm run build
         env:

@@ -1,0 +1,83 @@
+# A task package: what to do, what it may cost, what to hand in, and how it is graded.
+# The harness reads this file (harness/task.ts) and refuses fields it does not know.
+schema: task.v1
+task_id: task_001
+title: Fit a line to ten noisy points
+
+instructions: |
+  inputs/data.csv holds ten points (x, y). Fit y = intercept + slope * x by ordinary least squares.
+
+  Hand in a submission that reproduces, from the inputs alone:
+    - the intercept and the slope;
+    - the prediction for every x, in the order of the file;
+    - the residuals (observed minus predicted), in the same order;
+    - the residual statistics named in the result schema below;
+    - one claim about the fit, which your own residuals must support.
+
+  The entry point is run as: python3 <entry_point> --inputs <folder> --output <folder>
+  It must write result.json into the output folder. It has no network, and the input folder is read-only.
+
+inputs:
+  - inputs/data.csv
+
+budget:
+  cost_usd: 0
+  wall_time_seconds: 10 # for each execution of the submission's code
+  human_minutes: 0
+  verification_attempts: 1
+
+permissions:
+  network: false
+
+environment:
+  definition: environment/environment.json
+
+submission:
+  # A submission is a folder with manifest.json, result.json, the entry point, and every other file the manifest lists.
+  result_schema: # JSON Schema for result.json, both the one handed in and the one regenerated during verification
+    type: object
+    additionalProperties: false
+    required: [schema, task_id, coefficients, predictions, residuals, residual_statistics, claim]
+    properties:
+      schema: { const: result.v1 }
+      task_id: { const: task_001 }
+      coefficients:
+        type: object
+        additionalProperties: false
+        required: [intercept, slope]
+        properties:
+          intercept: { type: number }
+          slope: { type: number }
+      predictions: { type: array, minItems: 10, maxItems: 10, items: { type: number } }
+      residuals: { type: array, minItems: 10, maxItems: 10, items: { type: number } }
+      residual_statistics:
+        type: object
+        additionalProperties: false
+        required: [sum_of_squares, max_absolute, standard_error, r_squared]
+        properties:
+          sum_of_squares: { type: number } # of the residuals
+          max_absolute: { type: number }
+          standard_error: { type: number } # sqrt(sum_of_squares / (n - 2))
+          r_squared: { type: number }
+      claim:
+        oneOf:
+          # "Every residual is zero", to within verifier.tolerances.exact_fit.
+          - type: object
+            additionalProperties: false
+            required: [kind]
+            properties:
+              kind: { const: exact_fit }
+          # "The line leaves real residuals, and explains at least this share of the variance."
+          - type: object
+            additionalProperties: false
+            required: [kind, r_squared_at_least]
+            properties:
+              kind: { const: noisy_linear_fit }
+              r_squared_at_least: { type: number, minimum: 0, maximum: 1 }
+
+verifier:
+  entry_point: verifier/verify.py
+  wall_time_seconds: 10
+  tolerances:
+    absolute: 1.0e-9 # every reported number against the independently computed one
+    exact_fit: 1.0e-9 # the largest residual an exact fit may leave
