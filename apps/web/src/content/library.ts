@@ -30,7 +30,7 @@ export function countsPieces(study: Study): string[] {
     study.searches !== null && fill(REPORTS.counts.searches, study.searches),
     ran && fill(REPORTS.counts.runs, study.runs.length),
     ran && totalHours(study),
-    study.sample,
+    study.sample !== null && fill(REPORTS.counts.sample, study.sample),
   ].filter((piece): piece is string => Boolean(piece));
 }
 

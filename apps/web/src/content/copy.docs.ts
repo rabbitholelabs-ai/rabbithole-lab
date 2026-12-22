@@ -61,7 +61,7 @@ export const REPORTS = {
   /** The way in to a post, by its kind. PROPOSAL. */
   read: { study: "Read the study", writeup: "Read the write-up", artifact: "Open the artifact" },
   /** A study's counts, in one mono line: "61 sources · 12 searches · 3 runs · 19 to 20 hours". PROPOSAL. */
-  counts: { sources: "{n} sources", searches: "{n} searches", runs: "{n} runs" },
+  counts: { sources: "{n} sources", searches: "{n} searches", runs: "{n} runs", sample: "tested across {n}" },
 } as const;
 
 /** Words only the report page has. */

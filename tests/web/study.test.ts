@@ -32,7 +32,7 @@ test("the library lists one post; the two the owner took off the list keep their
   // The one post's outcome and counts are the record's; a post carries no date and no byline.
   assert.deepEqual(POSTS[0].outcome, { number: "≥ 0.5 bit", measure: "Median precision gain", word: "Target met" });
   assert.equal(countsLine(ENCRYPTED), "61 sources · 12 searches · 3 runs · 19 to 20 hours");
-  assert.equal(countsLine(TRAILS), "26 sources · 5,500 questions");
+  assert.equal(countsLine(TRAILS), "26 sources · tested across 5,500 questions");
   for (const key of Object.keys(POSTS[0])) assert.doesNotMatch(key, /date|author|byline|published/i, key);
   // The next post: none after the only listed one; from an unlisted post, the newest listed one.
   assert.equal(nextPost("encrypted-math"), null);
