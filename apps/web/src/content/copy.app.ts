@@ -81,16 +81,20 @@ export const LAB = {
   home: "Back to the homepage",
 };
 
-/** The screen that asks for alpha access (routes/SignIn.tsx, at /sign-in), in the owner's words. Designed ahead of
-    accounts: see docs/placeholders.md. The bar's button, the footer's link and 404.html say "Request lab access".
-    `mark` is the small alpha sign set beside the title. */
+/** The screen that asks for alpha access (routes/SignIn.tsx, at /sign-in): the title and lead are the owner's words.
+    It adds an email to the access list and promises nothing more: there are no accounts and no email is sent yet
+    (docs/placeholders.md). The bar's button, the footer's link and 404.html say "Request lab access". `mark` is the
+    small alpha sign set beside the title. */
 export const SIGN_IN = {
   title: "Join the lab",
   mark: "α",
   lead: "Get early access to Rabbithole and take your research wherever you go.",
   email: "Email",
-  send: "Send me an access link",
-  newHere: "Your first link creates your account. Every link after brings you back.",
+  send: "Request access",
+  sending: "Sending",
+  saved: "You’re on the list. We’ll write to you when there’s a place.",
+  invalid: "Check the address and try again.",
+  failed: "That did not go through. Check your connection and try again.",
 } as const;
 
 /** /about (routes/About.tsx). A template until the company's own words are written: see docs/placeholders.md.

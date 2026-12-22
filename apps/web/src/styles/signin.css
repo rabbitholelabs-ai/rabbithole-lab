@@ -1,5 +1,5 @@
-/* /sign-in (routes/SignIn.tsx): a heading, a lead, one email field and its button, and one quiet line, in the
-   reading column. Values come from tokens.css. */
+/* /sign-in (routes/SignIn.tsx): a heading, a lead, one email field and its button, in the reading column; once the
+   email is on the list, one line stands where the form was. Values come from tokens.css. */
 
 /* The alpha sign beside the title: the mono face, small, raised, on a hairline tile. */
 .signin-mark {
@@ -36,9 +36,10 @@
   margin-top: var(--s-3);
 }
 
-
-.signin-new {
+.signin-problem {
   margin-top: var(--s-3);
-  color: var(--muted);
-  font-size: var(--fs-sm);
+}
+
+.signin-saved {
+  margin-top: var(--s-6);
 }

@@ -1,7 +1,7 @@
 """The live homepage: the goal box into the guided start and the request card, an empty goal, the blank box and its
 drawn caret, the link down to the agents, the research-lab section, the agents it plugs into, the hero's ground and the
-orange line that answers the goal box, and the page at rest under reduced motion. Also the bar on every screen, and the
-three screens that are designed but not connected yet (/sign-in, /about, /talk; docs/placeholders.md)."""
+orange line that answers the goal box, and the page at rest under reduced motion. Also the bar on every screen, the lab
+access list (/sign-in), and the two screens that are designed but not finished yet (/about, /talk; docs/placeholders.md)."""
 
 import re
 from pathlib import Path
@@ -10,7 +10,7 @@ from urllib.parse import quote
 from playwright.sync_api import expect
 
 from browser_frame import ASK, ENCRYPTED_QUESTION, SUBMIT
-from browser_kit import assert_landmarks, journey, open_live, path_of, reload_live
+from browser_kit import REST, assert_landmarks, assert_no_sideways, journey, open_live, path_of, reload_live
 
 DIG = "https://placeholder.supabase.co/functions/v1/dig"
 # copy.home.ts HOME.ask.tooShort and HOME.ask.toAgents; the agents section's id (home/Ask.tsx AGENTS).
@@ -488,20 +488,79 @@ def check_bar(browser, origin):
     print("PASS bar: About, Reports, Talk to us and the Request lab access button on every screen (the button alone on phones); the footer row")
 
 
-def check_placeholder_screens(browser, origin):
-    """/sign-in, /about and /talk each open with one main and one h1 (designed, not connected: docs/placeholders.md).
-    Sign-in's form sends nothing; Talk to us writes to CONTACT_EMAIL."""
-    with journey(browser, origin, 1280) as (context, page):
-        sent = []
-        context.on("request", lambda request: sent.append(request.url) if request.method == "POST" else None)
+def check_lab_access(browser, origin, width):
+    """/sign-in ("Join the lab"): an email goes to the access list and the form gives way to one line that says so. A
+    failure keeps the address in the box and says what to do, and pressing the button twice sends one request."""
+    saved = "You’re on the list. We’ll write to you when there’s a place."
+    with journey(browser, origin, width) as (context, page):
+        asked, answers = [], [(400, {"code": "22023", "message": "INVALID_EMAIL"}), (503, {"message": "down"}), "drop", "hold"]
+        held = []
+
+        def access_list(route):
+            if route.request.method != "POST":
+                return route.fallback()
+            asked.append(route.request.post_data_json)
+            answer = answers[min(len(asked), len(answers)) - 1]
+            if answer == "drop":
+                return route.abort()
+            if answer == "hold":
+                return held.append(route)
+            return route.fulfill(status=answer[0], json=answer[1])
+
+        context.route(f"{REST}/rpc/request_lab_access", access_list)
         open_live(page, origin + "/sign-in")
         expect(page).to_have_title("Join the lab | Rabbithole")
         expect(page.get_by_role("heading", level=1, name="Join the lab α")).to_be_visible()
         assert_landmarks(page, "Request lab access")
-        page.get_by_label("Email").fill("someone@example.org")
-        page.get_by_role("button", name="Send me an access link").click()
-        page.wait_for_timeout(300)
-        assert path_of(page) == "/sign-in" and not sent, f"the sign-in form did something: {path_of(page)} {sent}"
+        email, button = page.get_by_label("Email"), page.get_by_role("main").get_by_role("button", name="Request access", exact=True)
+        problem = page.get_by_role("main").get_by_role("alert")
+        # The page promises no link and no account: there are none yet.
+        assert not re.search(r"access link|creates your account", page.get_by_role("main").inner_text()), "the page promises a link or an account"
+
+        # Nothing typed: the browser asks for an address and nothing is sent.
+        button.click()
+        assert not asked, "an empty form was sent"
+
+        # The browser takes "ada@example"; the list does not, and says it is the address that is wrong.
+        email.fill("ada@example")
+        email.press("Enter")
+        expect(problem).to_have_text("Check the address and try again.")
+        expect(email).to_have_attribute("aria-invalid", "true")
+        expect(email).to_be_focused()
+
+        # The list is down, then the connection drops: the address stays in the box.
+        email.fill("ada@example.org")
+        for _ in range(2):
+            button.click()
+            expect(problem).to_have_text("That did not go through. Check your connection and try again.")
+            expect(email).to_have_value("ada@example.org")
+            expect(email).not_to_have_attribute("aria-invalid", "true")
+
+        # While one is on its way, a second press sends nothing.
+        email.press("Enter")
+        expect(page.get_by_role("main").get_by_role("button", name="Sending", exact=True)).to_have_attribute("aria-disabled", "true")
+        expect(problem).to_have_count(0)
+        email.press("Enter")
+        page.wait_for_timeout(200)
+        assert asked == [{"p_email": "ada@example"}] + [{"p_email": "ada@example.org"}] * 3, f"the list was sent {asked}"
+        assert_no_sideways(page, "/sign-in")
+        held[0].fulfill(status=204)
+
+        # Saved: the form gives way to the line, which has the keyboard's place and is read aloud.
+        line = page.get_by_text(saved, exact=True)
+        expect(line).to_be_visible()
+        expect(line).to_be_focused()
+        expect(page.get_by_role("main").locator("form")).to_have_count(0)
+        assert_landmarks(page, "Request lab access, saved")
+        assert_no_sideways(page, "/sign-in, saved")
+        assert path_of(page) == "/sign-in", f"the address changed to {path_of(page)}"
+    print(f"PASS lab access at {width}: an email is saved once, a refused or failed one says what to do and keeps the address")
+
+
+def check_placeholder_screens(browser, origin):
+    """/about and /talk each open with one main and one h1 (designed, not finished: docs/placeholders.md). Talk to us
+    writes to CONTACT_EMAIL."""
+    with journey(browser, origin, 1280) as (context, page):
         open_live(page, origin + "/about")
         expect(page).to_have_title("About | Rabbithole")
         expect(page.get_by_role("heading", level=1, name="About Rabbithole")).to_be_visible()
@@ -526,4 +585,4 @@ def check_placeholder_screens(browser, origin):
         assert_landmarks(page, "Talk to us")
         mail = page.get_by_role("main").get_by_role("link", name=CONTACT_EMAIL, exact=True)
         expect(mail).to_have_attribute("href", f"mailto:{CONTACT_EMAIL}")
-    print("PASS placeholder screens: /sign-in sends nothing, /about and /talk open, the address is CONTACT_EMAIL")
+    print("PASS placeholder screens: /about and /talk open, the address is CONTACT_EMAIL")

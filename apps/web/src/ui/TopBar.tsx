@@ -1,7 +1,7 @@
 // The bar at the top of every screen: a skip link, the wordmark home, three quiet links (About, Reports, Talk to us)
 // and "Request lab access" as a hairline button. The orange button is kept for each screen's own primary, so the bar's button is
 // never orange. Under 640px the links live in the footer, and the bar keeps the wordmark and the button.
-// The sign-in screen is designed but not connected yet (docs/placeholders.md).
+// That screen adds an email to the access list; accounts are later work (docs/placeholders.md).
 import type { MouseEvent } from "react";
 import { moveFocus } from "../lib/focus";
 import { A, useRoute } from "../nav";
