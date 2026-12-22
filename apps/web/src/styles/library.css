@@ -41,6 +41,10 @@
   --ink: var(--line-3);
   position: relative;
   padding-left: var(--indent);
+  /* A post's stretch of line is drawn far past its own box and cut back to it (clip-path), but a cut does not shorten
+     what the page can scroll to: without this, a second post would leave a long blank scroll under the footer.
+     Sideways stays visible, so the line still reaches the window's left edge. */
+  overflow-y: clip;
 }
 
 .lib-in {
@@ -197,6 +201,11 @@
   padding-block: var(--s-4);
   color: var(--text);
   text-decoration: none;
+}
+
+/* The row is cut to its own box (for the line), which would cut a ring drawn outside the link: draw it inside. */
+.lib-row-link:focus-visible {
+  outline-offset: -3px;
 }
 
 .lib-row-title {
