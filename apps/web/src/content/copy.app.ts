@@ -110,7 +110,7 @@ export const ABOUT = {
   },
   talk: {
     title: "Talk to us",
-    line: "Ask us about the lab, propose a research or engineering challenge, or explore an R&D partnership.",
+    line: "Ask us about the research, suggest a task to test systems on, or help reproduce a result.",
     link: "Talk to us",
   },
 } as const;
