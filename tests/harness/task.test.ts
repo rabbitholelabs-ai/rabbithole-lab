@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadTask, TaskError } from "../../harness/task.ts";
+import { requireSameInputs } from "../../harness/attempt.ts";
+import type { Run } from "../../harness/records.ts";
+import { inputsIntact, loadTask, TaskError } from "../../harness/task.ts";
 import { TASK_DIR, editJson, editText, taskCopy } from "./support.ts";
 
 const codes = (dir: string): string[] => {
@@ -39,6 +41,25 @@ test("the task hash follows the inputs, the grader and the reference; the enviro
   const environment = loadTask(taskCopy(t, (dir) => editText(join(dir, "environment/Dockerfile"), "\n", "\n\n")));
   assert.notEqual(environment.taskHash, before.taskHash);
   assert.notEqual(environment.environmentHash, before.environmentHash);
+});
+
+test("changed, added and missing inputs are all noticed", (t) => {
+  const task = loadTask(TASK_DIR);
+  const inputs = (change: (dir: string) => void): string => join(taskCopy(t, (dir) => change(join(dir, "inputs"))), "inputs");
+  assert.equal(inputsIntact(task, inputs(() => {})), true);
+  assert.equal(inputsIntact(task, inputs((dir) => editText(join(dir, "data.csv"), "1,2.9", "1,2.8"))), false);
+  assert.equal(inputsIntact(task, inputs((dir) => writeFileSync(join(dir, "more.csv"), "x"))), false);
+  assert.equal(inputsIntact(task, inputs((dir) => rmSync(join(dir, "data.csv")))), false);
+});
+
+test("a step that changed its inputs is stopped there, and the log says so", (t) => {
+  const task = loadTask(TASK_DIR);
+  const events: unknown[] = [];
+  const run = { event: (name: string, data: { unchanged: boolean }) => events.push([name, data.unchanged]) } as unknown as Run;
+  requireSameInputs(run, task, "attempt", join(TASK_DIR, "inputs"));
+  const changed = join(taskCopy(t, (dir) => editText(join(dir, "inputs/data.csv"), "1,2.9", "1,2.8")), "inputs");
+  assert.throws(() => requireSameInputs(run, task, "attempt", changed), /inputs changed/);
+  assert.deepEqual(events, [["inputs_checked", true], ["inputs_checked", false]]);
 });
 
 test("files the operating system or Python leave behind do not change the task hash", (t) => {

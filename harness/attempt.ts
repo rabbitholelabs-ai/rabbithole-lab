@@ -7,7 +7,7 @@ import { IsolationUnavailable, openRuntime, type IsolationMode } from "./isolati
 import { Run, type RunRecord } from "./records.ts";
 import { Stage } from "./stage.ts";
 import { checkSubmission } from "./submission.ts";
-import { loadTask } from "./task.ts";
+import { inputNames, inputsIntact, loadTask, type Task } from "./task.ts";
 
 const MAX_ARTIFACT_BYTES = 20_000_000;
 
@@ -39,6 +39,7 @@ export async function attempt(options: AttemptOptions): Promise<RunRecord> {
     task_id: task.spec.task_id,
     task_hash: task.taskHash,
     environment_hash: task.environmentHash,
+    inputs_hash: task.inputsHash,
     isolation_mode: options.isolation === "container" ? "container" : "process_non_isolated",
     budget,
     ...usage,
@@ -81,7 +82,7 @@ export async function attempt(options: AttemptOptions): Promise<RunRecord> {
     stage = new Stage(runsDir);
     const workspace = stage.writable("workspace");
     copyFiles(source, workspace.dir);
-    const inputs = stage.readOnly("inputs", join(task.dir, "inputs"), task.spec.inputs.map((path) => path.slice("inputs/".length)));
+    const inputs = stage.readOnly("inputs", join(task.dir, "inputs"), inputNames(task.spec));
     const output = stage.writable("output");
 
     run.event("execution_started", { step: "attempt", limit_seconds: limit });
@@ -96,6 +97,7 @@ export async function attempt(options: AttemptOptions): Promise<RunRecord> {
       limitSeconds: limit,
     });
     run.update({ attempt: run.keepExecution("attempt", execution), wall_time_seconds: execution.wallTimeSeconds });
+    requireSameInputs(run, task, "attempt", inputs.dir);
     const after = checkSubmission(join(workspace.dir, "submission"), task); // the producer may have rewritten it
     freeze(join(workspace.dir, "submission"));
 
@@ -115,6 +117,13 @@ export async function attempt(options: AttemptOptions): Promise<RunRecord> {
   } finally {
     stage?.remove();
   }
+}
+
+/** The inputs are read-only, so a change means the isolation failed and nothing that ran on them can be trusted. */
+export function requireSameInputs(run: Run, task: Task, step: string, dir: string): void {
+  const unchanged = inputsIntact(task, dir);
+  run.event("inputs_checked", { step, inputs_hash: task.inputsHash, unchanged });
+  if (!unchanged) throw new Error(`the inputs changed during the ${step}, although they were read-only`);
 }
 
 export const lastLine = (stderr: Uint8Array): string => new TextDecoder().decode(stderr).trimEnd().split("\n").at(-1)!.slice(0, 500);

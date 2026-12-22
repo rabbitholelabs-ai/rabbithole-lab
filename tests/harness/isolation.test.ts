@@ -1,15 +1,14 @@
 // What a submission can reach while it runs. Each probe is the good submission's folder with a nosier script.
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "../../harness/attempt.ts";
-import { containerArgs, containerEngine, hostControls } from "../../harness/isolation.ts";
+import { hostControls } from "../../harness/isolation.ts";
 import type { RunRecord } from "../../harness/records.ts";
-import { ATTEMPTS, ISOLATION, ROOT, TASK_DIR, assertComplete, attemptFrom, readLog, tempDir } from "./support.ts";
+import { ATTEMPTS, ISOLATION, ROOT, TASK_DIR, assertComplete, attemptFrom, containersOf, readLog, tempDir } from "./support.ts";
 
 const blocksFiles = ISOLATION === "container" || hostControls().files;
 const blocksNetwork = ISOLATION === "container" || hostControls().network;
@@ -30,9 +29,6 @@ const alive = (pid: number): boolean => {
     return false;
   }
 };
-
-const containersOf = (record: RunRecord): string =>
-  execFileSync(containerEngine()!, ["ps", "--all", "--quiet", "--filter", `label=rabbithole.run=${record.run_id}`], { encoding: "utf8" }).trim();
 
 test("the reference, the grader, other submissions and the home folder cannot be read", { skip: !blocksFiles && cannot }, async (t) => {
   const secrets = [
@@ -152,7 +148,7 @@ test("a deadline ends the run and every process it started", async (t) => {
   assert.equal(record.attempt?.exit_code, null);
   assert.ok(record.wall_time_seconds! >= 1 && record.wall_time_seconds! < 5, String(record.wall_time_seconds));
   assert.ok(elapsed < 10, `the harness needed ${elapsed} s to end a 1 s run`);
-  if (ISOLATION === "container") assert.equal(containersOf(record), "");
+  if (ISOLATION === "container") assert.equal(containersOf(record.run_id), "");
   else {
     const pid = Number(stdout);
     assert.ok(pid > 0, "the child must have started for this to mean anything");
@@ -164,7 +160,7 @@ test("a deadline ends the run and every process it started", async (t) => {
 test("a run that finishes cannot leave a process behind either", async (t) => {
   const { record, stdout } = await probe(t, CHILD);
   assert.equal(record.attempt?.exit_code, 0);
-  if (ISOLATION === "container") assert.equal(containersOf(record), "");
+  if (ISOLATION === "container") assert.equal(containersOf(record.run_id), "");
   else {
     await sleep(100);
     assert.equal(alive(Number(stdout)), false);
@@ -174,21 +170,4 @@ test("a run that finishes cannot leave a process behind either", async (t) => {
 test("the workspace is gone once the run is over", async (t) => {
   const { stdout } = await probe(t, "import os\nprint(os.getcwd())\n");
   if (ISOLATION !== "container") assert.equal(existsSync(stdout.trim()), false);
-});
-
-test("the container command shares nothing but the listed folders and takes the network away", () => {
-  const args = containerArgs({
-    runId: "run_x", name: "rabbithole-x", image: "img", network: false, user: "501:20", keepId: false,
-    mounts: [{ name: "inputs", dir: "/host/in", writable: false }, { name: "output", dir: "/host/out", writable: true }],
-    cwd: "output", script: { mount: "inputs", path: "go.py" }, args: ["--output", { mount: "output", path: "" }],
-  });
-  const text = args.join(" ");
-  assert.match(text, /--network none/);
-  assert.match(text, /--read-only/);
-  assert.match(text, /--cap-drop ALL/);
-  assert.deepEqual(args.filter((a) => a.startsWith("type=bind")), [
-    "type=bind,source=/host/in,target=/rabbithole/inputs,readonly",
-    "type=bind,source=/host/out,target=/rabbithole/output",
-  ]);
-  assert.deepEqual(args.slice(args.indexOf("img")), ["img", "python3", "-s", "-B", "/rabbithole/inputs/go.py", "--output", "/rabbithole/output"]);
 });

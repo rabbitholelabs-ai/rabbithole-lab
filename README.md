@@ -112,9 +112,12 @@ node harness/cli.ts run tasks/task_001 tests/harness/fixtures/attempts/*
 # 4. Watch the wall-time limit end a program that never finishes, and the child it started (exits 1)
 node harness/cli.ts run tasks/task_001 tests/harness/fixtures/timeout --wall-time-seconds 1
 
-# 5. Run the harness tests (also part of `npm test`)
-node --test "tests/harness/*.test.ts"
+# 5. Run the harness tests in containers (also part of `npm test`), and check that they notice a broken harness
+RABBITHOLE_ISOLATION=container node --test "tests/harness/*.test.ts"
+RABBITHOLE_ISOLATION=container node tests/harness/faults.ts
 ```
+
+The [Harness in containers](.github/workflows/harness.yml) workflow does all of this on Linux with Docker and with rootless Podman, for every pull request that touches the harness, and keeps the test output and run records as artifacts. To start it by hand: `gh workflow run harness.yml`. To keep the records of a local run, set `RABBITHOLE_EVIDENCE_DIR=runs/evidence`.
 
 Each run leaves `runs/<run_id>/` (ignored by git): `result.json`, the append-only `events.jsonl`, `logs/` and the frozen `artifact/`. A run is `verified` only after clean execution and every check. Other endings are `verification_failed`, `invalid_submission`, `execution_failed`, `timeout`, `budget_exceeded` and `runner_error`, each with a `failure_reason`. What was tested, and what was not, is in the [milestone 1 report](docs/milestone-1-report.md).
 

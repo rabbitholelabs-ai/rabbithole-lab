@@ -15,6 +15,8 @@ export interface Execution {
   finishedAt: string;
   stdout: { kept: Uint8Array; bytes: number };
   stderr: { kept: Uint8Array; bytes: number };
+  /** What the engine says it ran, in its own words. Absent for a process. */
+  container?: unknown;
 }
 
 export interface Command {

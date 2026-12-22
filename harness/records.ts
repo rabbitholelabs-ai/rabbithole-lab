@@ -30,9 +30,12 @@ export interface Isolation {
   host_files_blocked: boolean;
   python: string;
   python_matches_environment: boolean;
-  /** The container engine and image, or null for a process run. */
+  /** The rest describes the container, and is null for a process run. `image` was built from `base_image`. */
   engine: string | null;
   image: string | null;
+  base_image: string | null;
+  user: string | null;
+  limits: { memory_bytes: number; processes: number; cpus: number } | null;
 }
 
 interface Captured {
@@ -75,6 +78,7 @@ export interface RunRecord {
   artifact_hash: string | null;
   task_hash: string;
   environment_hash: string;
+  inputs_hash: string;
   isolation_mode: IsolationLabel;
   started_at: string;
   finished_at: string | null;
@@ -108,7 +112,7 @@ export class Run {
     const run_id = `run_${now.replace(/[-:]|\.\d+Z$/g, "")}_${randomBytes(4).toString("hex")}`;
     const run = new Run(join(runsDir, run_id), { schema: "run.v1", run_id, status: "running", verified: false, started_at: now, ...fields });
     mkdirSync(join(run.dir, "logs"), { recursive: true });
-    run.event("run_created", { task_id: fields.task_id, task_hash: fields.task_hash, environment_hash: fields.environment_hash, budget: fields.budget, isolation_mode: fields.isolation_mode });
+    run.event("run_created", { task_id: fields.task_id, task_hash: fields.task_hash, environment_hash: fields.environment_hash, inputs_hash: fields.inputs_hash, budget: fields.budget, isolation_mode: fields.isolation_mode });
     run.save();
     open.add(run);
     return run;
@@ -145,6 +149,7 @@ export class Run {
       writeFileSync(join(this.dir, "logs", `${name}.${stream}.txt`), kept);
       return { bytes, truncated: bytes > kept.length, sha256: sha256(kept) };
     };
+    if (execution.container) writeFileSync(join(this.dir, "logs", `${name}.container.json`), JSON.stringify(execution.container, null, 2) + "\n");
     const record: ExecutionRecord = {
       exit_code: execution.exitCode,
       signal: execution.signal,

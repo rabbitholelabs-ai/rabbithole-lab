@@ -58,20 +58,89 @@ export function containerEngine(): string | null {
 }
 
 const INSIDE = "/rabbithole";
+const GRACE_SECONDS = 2;
 
-export function containerArgs(step: Omit<Step, "limitSeconds"> & { name: string; image: string; user: string; keepId: boolean }): string[] {
+/** What every container is held to, beside the task's own time limit. */
+export const LIMITS = { memory_bytes: 1024 ** 3, processes: 128, cpus: 1 };
+
+type ContainerStep = Step & { name: string; image: string; user: string; keepId: boolean };
+
+export function containerArgs(step: ContainerStep): string[] {
   const inside = (place: Place): string => join(INSIDE, place.mount, place.path);
   return [
     "create", "--name", step.name, "--label", `rabbithole.run=${step.runId}`,
     "--init", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-    "--pids-limit", "128", "--memory", "1g", "--cpus", "1",
+    "--ipc", "none", // no /dev/shm, which would be a place to write that nobody declared
+    "--memory", String(LIMITS.memory_bytes), "--memory-swap", String(LIMITS.memory_bytes), // the same number: no swap on top
+    "--pids-limit", String(LIMITS.processes), "--cpus", String(LIMITS.cpus),
     "--user", step.user, ...(step.keepId ? ["--userns", "keep-id"] : []),
     ...(step.network ? [] : ["--network", "none"]),
     "--tmpfs", "/tmp:rw,size=64m", "--env", "HOME=/tmp", "--env", "PYTHONHASHSEED=0",
     ...step.mounts.flatMap((m) => ["--mount", `type=bind,source=${m.dir},target=${INSIDE}/${m.name}${m.writable ? "" : ",readonly"}`]),
     "--workdir", `${INSIDE}/${step.cwd}`,
-    step.image, "python3", "-s", "-B", inside(step.script), ...step.args.map((arg) => (typeof arg === "string" ? arg : inside(arg))),
+    step.image,
+    // The harness keeps the time. This is for when the harness itself is killed and nobody is left to stop the container.
+    "timeout", "--signal=KILL", String(step.limitSeconds + GRACE_SECONDS),
+    "python3", "-s", "-B", inside(step.script), ...step.args.map((arg) => (typeof arg === "string" ? arg : inside(arg))),
   ];
+}
+
+/** The part of `docker container inspect` that says what a container may do. */
+interface Container {
+  Id: string;
+  Image: string;
+  Config: { User: string; Env?: string[] | null };
+  HostConfig: {
+    Privileged: boolean; NetworkMode: string; IpcMode: string; PidMode: string; ReadonlyRootfs: boolean;
+    CapAdd: string[] | null; CapDrop: string[] | null; SecurityOpt: string[] | null;
+    Memory: number; MemorySwap: number; PidsLimit: number | null; NanoCpus: number; Devices: unknown[] | null;
+  };
+  Mounts: { Type: string; Source: string; Destination: string; RW: boolean }[];
+  State: { Status: string; ExitCode: number; OOMKilled: boolean };
+  /** Podman only. It lists what is left, where docker repeats what was dropped. */
+  EffectiveCaps?: string[] | null;
+  BoundingCaps?: string[] | null;
+}
+
+/**
+ * Where the container differs from what was asked for. An engine can drop a setting with no more than a warning
+ * (a memory limit without cgroup support, for one), so asking is not enough.
+ */
+export function settingsProblems(container: Container, step: Pick<ContainerStep, "image" | "user" | "network" | "mounts">): string[] {
+  const { Config: config, HostConfig: host } = container;
+  const mount = (from: string, to: string, writable: boolean): string => `${from} at ${to}${writable ? "" : ", read-only"}`;
+  const capabilities = container.BoundingCaps === undefined
+    ? host.CapDrop?.includes("ALL") ? [] : ["the default ones"]
+    : [...(container.BoundingCaps ?? []), ...(container.EffectiveCaps ?? [])];
+  const network = step.network && !["none", "host"].includes(host.NetworkMode) ? "its own" : host.NetworkMode;
+
+  const settings: [name: string, got: unknown, want: unknown][] = [
+    ["image", container.Image, step.image],
+    ["user", config.User, step.user],
+    ["proxy settings", (config.Env ?? []).map((entry) => entry.split("=")[0]!).filter((name) => /_proxy$/i.test(name)), []],
+    ["privileged", host.Privileged, false],
+    ["network", network, step.network ? "its own" : "none"],
+    ["shared memory", host.IpcMode, "none"],
+    ["process namespace", host.PidMode || "private", "private"],
+    ["read-only system", host.ReadonlyRootfs, true],
+    ["added capabilities", host.CapAdd ?? [], []],
+    ["capabilities", capabilities, []],
+    ["security options", host.SecurityOpt ?? [], ["no-new-privileges"]],
+    ["memory", host.Memory, LIMITS.memory_bytes],
+    ["memory and swap", host.MemorySwap, LIMITS.memory_bytes],
+    ["processes", host.PidsLimit, LIMITS.processes],
+    ["cpus", host.NanoCpus / 1e9, LIMITS.cpus],
+    ["devices", host.Devices ?? [], []],
+    [
+      "mounts",
+      container.Mounts.map((m) => mount(m.Source, m.Destination, m.RW)).sort(),
+      step.mounts.map((m) => mount(m.dir, `${INSIDE}/${m.name}`, m.writable)).sort(),
+    ],
+  ];
+  return settings
+    .map(([name, got, want]) => [name, JSON.stringify(got), JSON.stringify(want)] as const)
+    .filter(([, got, want]) => got !== want)
+    .map(([name, got, want]) => `${name}: ${got}, not ${want}`);
 }
 
 function containerRuntime(task: Task): Runtime {
@@ -89,8 +158,34 @@ function containerRuntime(task: Task): Runtime {
     const built = quiet(engine, ["build", "--tag", tag, "--file", join(folder, "Dockerfile"), folder], 600_000);
     if (!built.ok) throw new IsolationUnavailable(`could not build the task environment: ${built.err.slice(-1000)}`);
   }
+  const image = imageId(); // containers start from this, not from the tag, which could be moved in between
   const uid = process.getuid?.() ?? 0;
   const user = uid === 0 ? "65534:65534" : `${uid}:${process.getgid?.() ?? uid}`;
+
+  const inspect = (name: string): Container => {
+    const found = quiet(engine, ["container", "inspect", name]);
+    if (!found.ok) throw new Error(`could not inspect the container: ${found.err}`);
+    return (JSON.parse(found.out) as Container[])[0]!;
+  };
+
+  /** One container, from the check of what the engine made to the exit code it reports. */
+  const supervise = async (step: ContainerStep): Promise<Execution> => {
+    const problems = settingsProblems(inspect(step.name), step);
+    if (problems.length > 0) throw new IsolationUnavailable(`the container is not what was asked for (${problems.join("; ")}), so nothing was run`);
+    const execution = await execute({
+      file: engine,
+      args: ["start", "--attach", step.name],
+      env: process.env as Record<string, string>, // for the engine's own client; the container gets none of it
+      limitSeconds: step.limitSeconds,
+      stop: () => void quiet(engine, ["kill", step.name]),
+    });
+    const { Id, Image, Config, HostConfig, Mounts, State } = inspect(step.name);
+    const ran = { ...execution, container: { Id, Image, Config, HostConfig, Mounts, State } };
+    if (execution.timedOut) return ran;
+    // The client's exit code can be the client's own. Ask the engine what the program returned.
+    if (State.Status !== "exited") throw new Error(`the container did not run to an end: ${State.Status}`);
+    return { ...ran, exitCode: State.ExitCode };
+  };
 
   return {
     isolation: {
@@ -100,29 +195,23 @@ function containerRuntime(task: Task): Runtime {
       python: task.environment.python,
       python_matches_environment: true,
       engine: basename(engine),
-      image: imageId(),
+      image,
+      base_image: task.baseImage,
+      user,
+      limits: LIMITS,
     },
     async run(step) {
       const name = `rabbithole-${step.runId}-${process.hrtime.bigint()}`;
-      const created = quiet(engine, containerArgs({ ...step, name, image: tag, user, keepId: basename(engine) === "podman" && uid !== 0 }));
+      const asked = { ...step, name, image, user, keepId: basename(engine) === "podman" && uid !== 0 };
+      const created = quiet(engine, containerArgs(asked));
       if (!created.ok) throw new Error(`could not create the container: ${created.err}`);
-      const remove = (): void => void quiet(engine, ["rm", "--force", "--volumes", name]);
-      const forget = undoOnExit(remove);
+      const remove = (): { ok: boolean; err: string } => quiet(engine, ["rm", "--force", "--volumes", name]);
+      const forget = undoOnExit(() => void remove());
       try {
-        const execution = await execute({
-          file: engine,
-          args: ["start", "--attach", name],
-          env: process.env as Record<string, string>, // for the engine's own client; the container gets none of it
-          limitSeconds: step.limitSeconds,
-          stop: () => void quiet(engine, ["kill", name]),
-        });
-        if (execution.timedOut) return execution;
-        // The client's exit code can be the client's own. Ask the engine what the program returned.
-        const state = quiet(engine, ["inspect", "--format", "{{.State.Status}} {{.State.ExitCode}}", name]).out.split(" ");
-        if (state[0] !== "exited") throw new Error(`the container did not run to an end: ${state[0] || "unknown"}`);
-        return { ...execution, exitCode: Number(state[1]) };
+        return await supervise(asked);
       } finally {
-        remove();
+        const removed = remove();
+        if (!removed.ok) throw new Error(`could not remove the container ${name}: ${removed.err}`);
         forget();
       }
     },
@@ -203,6 +292,9 @@ function processRuntime(task: Task, runsDir: string): Runtime {
       python_matches_environment: python.version === task.environment.python,
       engine: null,
       image: null,
+      base_image: null,
+      user: null,
+      limits: null,
     },
     run(step) {
       const dirOf = (name: string): string => step.mounts.find((m) => m.name === name)!.dir;

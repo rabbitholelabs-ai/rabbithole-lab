@@ -1,0 +1,93 @@
+name: Harness in containers
+
+# Runs submissions and the verifier in real containers, tries to break out of what they are given, and keeps the records.
+# What a passing run does and does not show is in docs/milestone-1-report.md.
+on:
+  pull_request:
+    paths: &harness
+      - harness/**
+      - tasks/**
+      - tests/harness/**
+      - package-lock.json
+      - .github/workflows/harness.yml
+  push:
+    branches: [main]
+    paths: *harness
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # with pipefail, so a failing test is not hidden by `tee`
+
+jobs:
+  containers:
+    name: ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: harness-${{ matrix.engine }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman] # as the runner has them: Docker with a root daemon, Podman without root
+    env:
+      RABBITHOLE_ISOLATION: container
+      RABBITHOLE_CONTAINER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }} # the commit itself, so the records name one that exists
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install locked project dependencies
+        run: npm ci --cache "$RUNNER_TEMP/rabbithole-npm"
+      - name: Record the machine, the engine and the commit
+        run: |
+          mkdir -p runs/evidence
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT, $GITHUB_WORKFLOW)"
+            echo "runner image: $ImageOS $ImageVersion"
+            uname -a
+            cat /etc/os-release
+            id
+            echo "node $(node --version)"
+            "$RABBITHOLE_CONTAINER_ENGINE" version
+            "$RABBITHOLE_CONTAINER_ENGINE" info
+          } 2>&1 | tee runs/evidence/host.txt
+      - name: Acceptance matrix
+        run: node --test --test-reporter=spec tests/harness/acceptance.test.ts 2>&1 | tee runs/evidence/acceptance.txt
+        env:
+          RABBITHOLE_EVIDENCE_DIR: runs/evidence
+      - name: Probes from inside the containers
+        if: ${{ !cancelled() }}
+        run: node --test --test-reporter=spec tests/harness/container.test.ts 2>&1 | tee runs/evidence/probes.txt
+        env:
+          RABBITHOLE_EVIDENCE_DIR: runs/evidence
+      - name: The whole harness suite
+        if: ${{ !cancelled() }}
+        run: node --test --test-reporter=spec "tests/harness/*.test.ts" 2>&1 | tee runs/evidence/harness-suite.txt
+      - name: No container is left
+        if: ${{ !cancelled() }}
+        run: |
+          "$RABBITHOLE_CONTAINER_ENGINE" ps --all --filter label=rabbithole.run | tee runs/evidence/containers-left.txt
+          test -z "$("$RABBITHOLE_CONTAINER_ENGINE" ps --all --quiet --filter label=rabbithole.run)"
+      - name: Fault injection
+        if: ${{ !cancelled() }}
+        run: node tests/harness/faults.ts 2>&1 | tee runs/evidence/faults.txt
+        env:
+          RABBITHOLE_EVIDENCE_DIR: runs/evidence
+      - name: Keep the logs and run records
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: harness-evidence-${{ matrix.engine }}
+          path: runs/evidence
+          if-no-files-found: error
+          retention-days: 90

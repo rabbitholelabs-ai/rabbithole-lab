@@ -43,8 +43,11 @@ export interface Task {
   spec: TaskSpec;
   environment: Environment;
   resultSchema: z.ZodType;
+  /** The last FROM in the Dockerfile, digest included. */
+  baseImage: string;
   taskHash: string;
   environmentHash: string;
+  inputsHash: string;
 }
 
 export class TaskError extends Error {
@@ -94,7 +97,7 @@ export function loadTask(path: string): Task {
   const { files, irregular } = listFiles(dir);
   if (irregular.length > 0) fail("unsafe_path", `not a regular file: ${irregular.join(", ")}`);
 
-  const environment = loadEnvironment(dir, spec);
+  const { environment, baseImage } = loadEnvironment(dir, spec);
   let resultSchema: z.ZodType;
   try {
     resultSchema = z.fromJSONSchema(spec.submission.result_schema as Parameters<typeof z.fromJSONSchema>[0]);
@@ -106,14 +109,25 @@ export function loadTask(path: string): Task {
     dir,
     spec,
     environment,
+    baseImage,
     resultSchema,
     // README.md is for people. Everything else in the package can change a result, so it is in the hash.
     taskHash: hashFiles(dir, files.filter((file) => file !== "README.md")),
     environmentHash: hashFiles(dir, files.filter((file) => file.startsWith("environment/"))),
+    inputsHash: hashFiles(join(dir, "inputs"), inputNames(spec)),
   };
 }
 
-function loadEnvironment(dir: string, spec: TaskSpec): Environment {
+/** The declared inputs, as a step sees them: without the inputs/ in front. */
+export const inputNames = (spec: TaskSpec): string[] => spec.inputs.map((path) => path.slice("inputs/".length));
+
+/** Whether a folder holds exactly the task's inputs, unchanged. */
+export function inputsIntact(task: Task, dir: string): boolean {
+  const { files, irregular } = listFiles(dir);
+  return irregular.length === 0 && hashFiles(dir, files) === task.inputsHash;
+}
+
+function loadEnvironment(dir: string, spec: TaskSpec): { environment: Environment; baseImage: string } {
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(join(dir, spec.environment.definition), "utf8"));
@@ -130,5 +144,5 @@ function loadEnvironment(dir: string, spec: TaskSpec): Environment {
   if (!bases.at(-1)!.startsWith(`python:${checked.data.python}-`)) {
     fail("environment_mismatch", `the Dockerfile starts from ${bases.at(-1)}, but the definition says Python ${checked.data.python}`);
   }
-  return checked.data;
+  return { environment: checked.data, baseImage: bases.at(-1)! };
 }

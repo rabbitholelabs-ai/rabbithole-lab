@@ -3,13 +3,13 @@
 import { copyFileSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { lastLine } from "./attempt.ts";
+import { lastLine, requireSameInputs } from "./attempt.ts";
 import { hashFiles, isDirectory, listFiles } from "./files.ts";
 import { IsolationUnavailable, openRuntime, type Runtime } from "./isolation.ts";
 import { Run, type RunRecord } from "./records.ts";
 import { Stage } from "./stage.ts";
 import { RESULT, checkResult, checkSubmission } from "./submission.ts";
-import { loadTask, type Task } from "./task.ts";
+import { inputNames, loadTask, type Task } from "./task.ts";
 
 const Verdict = z.strictObject({
   schema: z.literal("verdict.v1"),
@@ -85,7 +85,7 @@ async function regenerateAndGrade(run: Run, task: Task, runtime: Runtime, stage:
 
   // 1. The submission's code, alone with the inputs. The reference is not on this stage yet.
   const limit = run.record.budget.wall_time_seconds;
-  const inputs = stage.readOnly("inputs", join(task.dir, "inputs"), task.spec.inputs.map((path) => path.slice("inputs/".length)));
+  const inputs = stage.readOnly("inputs", join(task.dir, "inputs"), inputNames(task.spec));
   const submission = stage.readOnly("submission", artifact);
   const output = stage.writable("output");
   run.event("execution_started", { step: "reproduction", limit_seconds: limit });
@@ -99,6 +99,7 @@ async function regenerateAndGrade(run: Run, task: Task, runtime: Runtime, stage:
     limitSeconds: limit,
   });
   run.update({ verification: { ...run.record.verification!, execution: run.keepExecution("reproduction", execution) } });
+  requireSameInputs(run, task, "reproduction", inputs.dir); // the grader is about to use the same copy
   if (execution.timedOut) return run.finish("timeout", "clean_execution_timeout", `stopped at the limit of ${limit} s`);
   if (execution.exitCode !== 0) {
     return run.finish("verification_failed", "clean_execution_failed", `exit code ${execution.exitCode}, signal ${execution.signal}: ${lastLine(execution.stderr.kept)}`);
