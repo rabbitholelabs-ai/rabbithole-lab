@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createServer, type AddressInfo } from "node:net";
-import { networkInterfaces } from "node:os";
+import { networkInterfaces, userInfo } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "../../harness/attempt.ts";
@@ -38,6 +38,7 @@ interface Survey {
   env: Record<string, string>;
   status: Record<string, string>;
   interfaces: string[];
+  accounts: string;
   cgroup: Record<string, string>;
 }
 
@@ -84,6 +85,7 @@ print(json.dumps({
     },
     "env": dict(os.environ),
     "status": dict(line.split(":\\t", 1) for line in read("/proc/self/status").splitlines() if ":\\t" in line),
+    "accounts": read("/etc/passwd"),
     "interfaces": [name for _, name in socket.if_nameindex()],
     "cgroup": {name: read("/sys/fs/cgroup/" + name).strip() for name in ("memory.max", "memory.swap.max", "pids.max", "cpu.max")},
 }))
@@ -95,11 +97,12 @@ interface Surveyed {
   steps: { attempt: Survey; reproduction: Survey };
 }
 let surveyed: Promise<Surveyed> | undefined;
+const surveyRuns = skip ? "" : evidenceDir({ after }, "probes"); // made out here, so that it lasts until the last test
 
 /** One run of the survey, shared by the tests that read it. Its workspace holds fit_helpers.py, outside the submission. */
 function survey(): Promise<Surveyed> {
   surveyed ??= (async () => {
-    const runsDir = evidenceDir({ after }, "probes");
+    const runsDir = surveyRuns;
     process.env.RABBITHOLE_TEST_SECRET = SECRET;
     process.env.AWS_SECRET_ACCESS_KEY = SECRET;
     try {
@@ -162,6 +165,7 @@ probe("host environment variables and credentials are absent", (seen) => {
   assert.doesNotMatch(JSON.stringify(seen.env), new RegExp(SECRET));
   const expected = ["GPG_KEY", "HOME", "HOSTNAME", "LANG", "PATH", "PYTHONHASHSEED", "PYTHON_SHA256", "PYTHON_VERSION", "container"]; // ours, the image's, the engine's
   assert.deepEqual(Object.keys(seen.env).filter((name) => !expected.includes(name)), []);
+  assert.doesNotMatch(seen.accounts, new RegExp(`^${userInfo().username}:`, "m"), "nor is the name of the account that runs the harness");
 });
 
 probe("the submission is not root, has no capabilities, cannot gain any, and its system calls are filtered", (seen) => {
@@ -179,7 +183,7 @@ probe("only the workspace, the output folder and /tmp can be written to", (seen)
 });
 
 probe("the declared folders are the only mounts besides the engine's own, and no socket is among them", (seen, step) => {
-  const engines = /^\/(proc|sys|dev|tmp|etc\/(hosts|hostname|resolv\.conf)|sbin\/docker-init|run\/(\.containerenv|podman-init|secrets))?(\/|$)/;
+  const engines = /^\/(proc|sys|dev|tmp|etc\/(hosts|hostname|resolv\.conf)|(usr\/)?sbin\/docker-init|run\/(\.containerenv|podman-init|secrets))?(\/|$)/;
   const declared = step === "attempt" ? ["inputs", "output", "workspace"] : ["inputs", "output", "submission", "workspace"];
   assert.deepEqual(seen.mounts.filter((path) => !engines.test(path)).sort(), declared.map((name) => `/rabbithole/${name}`));
   assert.deepEqual(seen.sockets, []);
@@ -286,12 +290,19 @@ test("a container ends by itself when the harness is killed outright", { skip },
   execFileSync("chmod", ["-R", "u+w", runsDir]); // the staging folder a killed harness could not clear
 });
 
-test("using more memory than allowed ends the program, and the engine says why", { skip }, async (t) => {
-  const { record, stdout, runsDir } = await run(t, `block = b"x" * ${LIMITS.memory_bytes + LIMITS.memory_bytes / 2}\nprint("allocated", len(block))\n`);
+test("using more memory than allowed ends the program, and the kernel says why", { skip }, async (t) => {
+  const greedy = `block = b"x" * ${LIMITS.memory_bytes + LIMITS.memory_bytes / 2}\nprint("allocated", len(block))\n`;
+  const { record, stdout } = await run(t, greedy);
   assert.equal(stdout, "");
   assert.equal(record.status, "execution_failed");
   assert.equal(record.attempt?.exit_code, 137);
-  assert.equal(readJson(join(runsDir, record.run_id, "logs/attempt.container.json")).State.OOMKilled, true);
+  // The same in a child, so that somebody is left to ask. Not the engine: Podman 4.9 does not report it.
+  const asked = await run(t, `
+import subprocess, sys
+print(subprocess.run([sys.executable, "-c", ${JSON.stringify(greedy)}]).returncode)
+print([line for line in open("/sys/fs/cgroup/memory.events") if line.startswith("oom_kill ")])
+`);
+  assert.equal(asked.stdout, "-9\n['oom_kill 1\\n']\n");
 });
 
 test("starting more processes than allowed fails", { skip }, async (t) => {

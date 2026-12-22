@@ -26,4 +26,6 @@ node harness/cli.ts verify tasks/task_001 <run_id>                              
 
 **Handing in.** An attempt is a folder with `submission/` in it. The submission holds `manifest.json` (entry point, every file, dependencies), `result.json`, the code, and how to run it. The code runs as `python3 <entry_point> --inputs <folder> --output <folder>` and writes `result.json` again. Verification compares what it wrote with the exact answer and with what was handed in.
 
+**What the code gets.** The input folder, read-only. It may write to its working folder, the output folder and `/tmp` (64 MB), and nowhere else. No network, no host environment. In a container it also has 1 GB of memory, 128 processes and one processor (`LIMITS` in `harness/isolation.ts`), and each run's record repeats them.
+
 **Claims.** `exact_fit` says every residual is zero. `noisy_linear_fit` says the residuals are real and R squared is at least the number given. A claim the residuals contradict fails the submission, however good its numbers are.

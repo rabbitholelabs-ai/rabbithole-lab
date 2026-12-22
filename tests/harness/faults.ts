@@ -47,7 +47,7 @@ const FAULTS: Fault[] = [
   { name: "new privileges allowed", only: "container", edits: [UNCHECKED, [ISO, '"--security-opt", "no-new-privileges",', ""]], test: probe("the submission is not root, has no capabilities, cannot gain any, and its system calls are filtered") },
   { name: "system folders writable", only: "container", edits: [UNCHECKED, [ISO, '"--read-only", ', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
   { name: "shared memory writable", only: "container", edits: [UNCHECKED, [ISO, '"--ipc", "none",', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
-  { name: "memory unlimited", only: "container", edits: [UNCHECKED, [ISO, '"--memory", String(LIMITS.memory_bytes), "--memory-swap", String(LIMITS.memory_bytes),', ""]], test: probe("using more memory than allowed ends the program, and the engine says why") },
+  { name: "memory unlimited", only: "container", edits: [UNCHECKED, [ISO, '"--memory", String(LIMITS.memory_bytes), "--memory-swap", String(LIMITS.memory_bytes),', ""]], test: probe("using more memory than allowed ends the program, and the kernel says why") },
   { name: "processes unlimited", only: "container", edits: [UNCHECKED, [ISO, '"--pids-limit", String(LIMITS.processes),', ""]], test: probe("starting more processes than allowed fails") },
   {
     name: "a deadline stops only the engine's client", only: "container", test: probe("a timeout leaves no child process and no container"),
@@ -125,7 +125,9 @@ try {
     for (let next = waiting.shift(); next !== undefined; next = waiting.shift()) {
       const { fault, label } = next;
       const how = (await results(label, fault.edits, [fault.test])).get(fault.test[1]);
-      report.push({ fault: fault.name, test: fault.test[1], result: how === "failed" ? "caught" : `MISSED (${how})` });
+      // A test that fails without the fault as well has caught nothing.
+      const result = control.get(fault.test[1]) !== "passed" ? "INVALID" : how === "failed" ? "caught" : `MISSED (${how})`;
+      report.push({ fault: fault.name, test: fault.test[1], result });
     }
   };
   await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));

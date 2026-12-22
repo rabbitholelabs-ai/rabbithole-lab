@@ -63,7 +63,7 @@ const GRACE_SECONDS = 2;
 /** What every container is held to, beside the task's own time limit. */
 export const LIMITS = { memory_bytes: 1024 ** 3, processes: 128, cpus: 1 };
 
-type ContainerStep = Step & { name: string; image: string; user: string; keepId: boolean };
+type ContainerStep = Step & { name: string; image: string; user: string; engineArgs: string[] };
 
 export function containerArgs(step: ContainerStep): string[] {
   const inside = (place: Place): string => join(INSIDE, place.mount, place.path);
@@ -73,9 +73,11 @@ export function containerArgs(step: ContainerStep): string[] {
     "--ipc", "none", // no /dev/shm, which would be a place to write that nobody declared
     "--memory", String(LIMITS.memory_bytes), "--memory-swap", String(LIMITS.memory_bytes), // the same number: no swap on top
     "--pids-limit", String(LIMITS.processes), "--cpus", String(LIMITS.cpus),
-    "--user", step.user, ...(step.keepId ? ["--userns", "keep-id"] : []),
+    "--user", step.user, ...step.engineArgs,
     ...(step.network ? [] : ["--network", "none"]),
-    "--tmpfs", "/tmp:rw,size=64m", "--env", "HOME=/tmp", "--env", "PYTHONHASHSEED=0",
+    "--tmpfs", "/tmp:rw,size=64m",
+    "--tmpfs", "/dev/mqueue:ro,size=4k", // in place of the message queues, which would be writable
+    "--env", "HOME=/tmp", "--env", "PYTHONHASHSEED=0",
     ...step.mounts.flatMap((m) => ["--mount", `type=bind,source=${m.dir},target=${INSIDE}/${m.name}${m.writable ? "" : ",readonly"}`]),
     "--workdir", `${INSIDE}/${step.cwd}`,
     step.image,
@@ -94,6 +96,7 @@ interface Container {
     Privileged: boolean; NetworkMode: string; IpcMode: string; PidMode: string; ReadonlyRootfs: boolean;
     CapAdd: string[] | null; CapDrop: string[] | null; SecurityOpt: string[] | null;
     Memory: number; MemorySwap: number; PidsLimit: number | null; NanoCpus: number; Devices: unknown[] | null;
+    Tmpfs: Record<string, string> | null;
   };
   Mounts: { Type: string; Source: string; Destination: string; RW: boolean }[];
   State: { Status: string; ExitCode: number; OOMKilled: boolean };
@@ -131,6 +134,7 @@ export function settingsProblems(container: Container, step: Pick<ContainerStep,
     ["processes", host.PidsLimit, LIMITS.processes],
     ["cpus", host.NanoCpus / 1e9, LIMITS.cpus],
     ["devices", host.Devices ?? [], []],
+    ["folders in memory", Object.keys(host.Tmpfs ?? {}).sort(), ["/dev/mqueue", "/tmp"]],
     [
       "mounts",
       container.Mounts.map((m) => mount(m.Source, m.Destination, m.RW)).sort(),
@@ -161,6 +165,9 @@ function containerRuntime(task: Task): Runtime {
   const image = imageId(); // containers start from this, not from the tag, which could be moved in between
   const uid = process.getuid?.() ?? 0;
   const user = uid === 0 ? "65534:65534" : `${uid}:${process.getgid?.() ?? uid}`;
+  // Left to itself, Podman makes /run and /var/tmp writable in a read-only container without listing them in what it
+  // reports, and adds the caller's account to /etc/passwd.
+  const engineArgs = basename(engine) === "podman" ? ["--read-only-tmpfs=false", "--passwd=false", ...(uid === 0 ? [] : ["--userns", "keep-id"])] : [];
 
   const inspect = (name: string): Container => {
     const found = quiet(engine, ["container", "inspect", name]);
@@ -202,7 +209,7 @@ function containerRuntime(task: Task): Runtime {
     },
     async run(step) {
       const name = `rabbithole-${step.runId}-${process.hrtime.bigint()}`;
-      const asked = { ...step, name, image, user, keepId: basename(engine) === "podman" && uid !== 0 };
+      const asked = { ...step, name, image, user, engineArgs };
       const created = quiet(engine, containerArgs(asked));
       if (!created.ok) throw new Error(`could not create the container: ${created.err}`);
       const remove = (): { ok: boolean; err: string } => quiet(engine, ["rm", "--force", "--volumes", name]);

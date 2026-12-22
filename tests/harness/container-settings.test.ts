@@ -10,7 +10,7 @@ import type { RunRecord } from "../../harness/records.ts";
 import { ATTEMPTS, TASK_DIR, tempDir } from "./support.ts";
 
 const step = {
-  runId: "run_x", name: "rabbithole-x", image: "sha256:abc", network: false, user: "1001:1001", keepId: false, limitSeconds: 10,
+  runId: "run_x", name: "rabbithole-x", image: "sha256:abc", network: false, user: "1001:1001", engineArgs: ["--of-this-engine"], limitSeconds: 10,
   mounts: [{ name: "inputs", dir: "/host/in", writable: false }, { name: "output", dir: "/host/out", writable: true }],
   cwd: "output", script: { mount: "inputs", path: "go.py" }, args: ["--output", { mount: "output", path: "" }],
 };
@@ -21,6 +21,7 @@ test("the container command shares only the listed folders, with a time limit of
     "type=bind,source=/host/in,target=/rabbithole/inputs,readonly",
     "type=bind,source=/host/out,target=/rabbithole/output",
   ]);
+  assert.ok(args.indexOf("--of-this-engine") > 0 && args.indexOf("--of-this-engine") < args.indexOf("sha256:abc"));
   assert.deepEqual(args.slice(args.indexOf("sha256:abc") + 1), [
     "timeout", "--signal=KILL", "12", "python3", "-s", "-B", "/rabbithole/inputs/go.py", "--output", "/rabbithole/output",
   ]);
@@ -34,6 +35,7 @@ const granted = () => ({
   HostConfig: {
     Privileged: false, NetworkMode: "none", IpcMode: "none", PidMode: "", ReadonlyRootfs: true, CapAdd: null as string[] | null, CapDrop: ["ALL"],
     SecurityOpt: ["no-new-privileges"], Memory: 1073741824, MemorySwap: 1073741824, PidsLimit: 128 as number | null, NanoCpus: 1000000000, Devices: [] as unknown[] | null,
+    Tmpfs: { "/tmp": "rw,size=64m", "/dev/mqueue": "ro,size=4k" } as Record<string, string>,
   },
   Mounts: [
     { Type: "bind", Source: "/host/in", Destination: "/rabbithole/inputs", RW: false },
@@ -65,6 +67,7 @@ const refusals: [string, (c: ReturnType<typeof granted>) => void][] = [
   ["no process limit", (c) => (c.HostConfig.PidsLimit = null)],
   ["no processor limit", (c) => (c.HostConfig.NanoCpus = 0)],
   ["a device", (c) => (c.HostConfig.Devices = [{ PathOnHost: "/dev/kvm" }])],
+  ["one more folder in memory to write to", (c) => (c.HostConfig.Tmpfs["/run"] = "rw")],
   ["writable inputs", (c) => (c.Mounts[0]!.RW = true)],
   ["a different folder behind a mount", (c) => (c.Mounts[0]!.Source = "/host/reference")],
   ["the engine's socket", (c) => c.Mounts.push({ Type: "bind", Source: "/var/run/docker.sock", Destination: "/var/run/docker.sock", RW: true })],
