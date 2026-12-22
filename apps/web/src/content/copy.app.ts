@@ -97,7 +97,7 @@ export const SIGN_IN = {
     "What we do" and the "Talk to us" line are the owner's own words (2026-12-22 and 2026-12-21); the leads carry no full stop, at the owner's request. */
 export const ABOUT = {
   title: "About Rabbithole",
-  lead: "A research lab for the AI agent you already use",
+  lead: "Studying what makes computational research reproducible, and what it costs",
   // The film under the lead (public/film.mp4 and its poster). The label is what a screen reader hears for the player.
   // `watch` is the small label in the poster's corner: the whole poster is its button, and pressing it starts the film.
   film: { label: "The Rabbithole film: 26 seconds, with sound.", watch: "Watch the film", length: "0:26", src: "/film.mp4", poster: "/film-poster.jpg" },
