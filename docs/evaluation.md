@@ -47,6 +47,7 @@ The partial example is a simulated cancellation of the same public lab. Its even
 | `evals/score.ts` | Pure scorer: per-question metrics, aggregate, faithfulness sample, Markdown summary |
 | `evals/run.ts` | Runner: starts runs, polls, fetches results, saves raw JSON, scores it. Also `--rescore` |
 | `evals/baseline.ts` | Single-pass baseline: same search providers, one model call, same scorer |
+| `evals/promptfoo/` | Stage-level prompt tests with promptfoo: the real plan and review prompts on fixed inputs. See its README |
 | `evals/results/<timestamp>/` | Output, ignored by git: one raw JSON per question, `summary.json`, `summary.md`, `faithfulness-sample.json` |
 | `tests/evals/` | Tests for all of the above, using hand-built fixture reports |
 
