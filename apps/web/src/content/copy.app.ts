@@ -109,7 +109,7 @@ export const ABOUT = {
     title: "What we do",
     lines: [
       "Rabbithole studies how computational research systems can produce more independently reproducible results within fixed dollar, time, and human-supervision budgets.",
-      "Its interests include adaptive compute and agent allocation, experiment memory and verification, multi-agent coordination failures, and comparisons with strong general-purpose agents on held-out tasks, adopting specialized methods only when they improve results per total cost.",
+      "Our interests include adaptive compute and agent allocation, experiment memory and verification, multi-agent coordination failures, and comparisons with strong general-purpose agents on held-out tasks, adopting specialized methods only when they improve results per total cost.",
     ],
   },
   talk: {
