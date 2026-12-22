@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 
-const SQL = readFileSync(new URL("../../supabase/migrations/20261222000000_access_requests.sql", import.meta.url), "utf8");
+const SQL = readFileSync(new URL("../../supabase/migrations/20261222081835_access_requests.sql", import.meta.url), "utf8");
 const open: PGlite[] = [];
 after(async () => { for (const pg of open) await pg.close(); });
 
