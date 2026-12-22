@@ -4,13 +4,16 @@
 import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { containerEngine } from "../../harness/isolation.ts";
 import { ISOLATION, ROOT, evidenceDir } from "./support.ts";
 
 interface Fault {
   name: string;
   /** Left out if the fault means the same in both. */
   only?: "container" | "process";
+  /** Left out if the fault opens the same hole with both engines. */
+  engine?: "docker" | "podman";
   edits: [file: string, from: string, to: string][];
   test: [file: string, name: string];
 }
@@ -46,7 +49,10 @@ const FAULTS: Fault[] = [
   { name: "capabilities kept", only: "container", edits: [UNCHECKED, [ISO, '"--cap-drop", "ALL", ', ""]], test: probe("the submission is not root, has no capabilities, cannot gain any, and its system calls are filtered") },
   { name: "new privileges allowed", only: "container", edits: [UNCHECKED, [ISO, '"--security-opt", "no-new-privileges",', ""]], test: probe("the submission is not root, has no capabilities, cannot gain any, and its system calls are filtered") },
   { name: "system folders writable", only: "container", edits: [UNCHECKED, [ISO, '"--read-only", ', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
-  { name: "shared memory writable", only: "container", edits: [UNCHECKED, [ISO, '"--ipc", "none",', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
+  // Podman makes /dev/shm read-only by itself once it is told not to add writable folders, so this opens nothing there.
+  { name: "shared memory writable", only: "container", engine: "docker", edits: [UNCHECKED, [ISO, '"--ipc", "none",', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
+  { name: "message queues writable", only: "container", edits: [UNCHECKED, [ISO, '"--tmpfs", "/dev/mqueue:ro,size=4k",', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
+  { name: "Podman's own writable folders", only: "container", engine: "podman", edits: [[ISO, '"--read-only-tmpfs=false", ', ""]], test: probe("only the workspace, the output folder and /tmp can be written to") },
   { name: "memory unlimited", only: "container", edits: [UNCHECKED, [ISO, '"--memory", String(LIMITS.memory_bytes), "--memory-swap", String(LIMITS.memory_bytes),', ""]], test: probe("using more memory than allowed ends the program, and the kernel says why") },
   { name: "processes unlimited", only: "container", edits: [UNCHECKED, [ISO, '"--pids-limit", String(LIMITS.processes),', ""]], test: probe("starting more processes than allowed fails") },
   {
@@ -114,7 +120,8 @@ async function results(label: string, edits: Fault["edits"], tests: Fault["test"
   }));
 }
 
-const faults = FAULTS.filter((fault) => fault.only === undefined || fault.only === ISOLATION);
+const engine = basename(containerEngine() ?? "");
+const faults = FAULTS.filter((fault) => (fault.only ?? ISOLATION) === ISOLATION && (fault.engine ?? engine) === engine);
 const report: { fault: string; test: string; result: string }[] = [];
 try {
   const control = await results("control", [], faults.map((fault) => fault.test));
