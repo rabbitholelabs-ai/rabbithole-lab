@@ -122,7 +122,7 @@ def check_handover(browser, origin, width):
 
             # A report opened by its address starts from an empty page, never from the homepage drawing.
             holding[0] = True
-            page.goto(origin + "/reports/encrypted-math", wait_until="commit")
+            page.goto(origin + "/library/encrypted-math", wait_until="commit")
             page.wait_for_function("() => document.querySelector('#root + script')")
             assert page.evaluate("document.documentElement.hasAttribute('data-screen') && document.getElementById('root').childElementCount === 0"), "A report address showed the drawn homepage"
             release()

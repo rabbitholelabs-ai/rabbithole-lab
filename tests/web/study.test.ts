@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ENCRYPTED, reviewOf, runHoursLong, STUDIES, studyUrl, totalHours, TRAILS } from "../../apps/web/src/content/study.ts";
+import { ENCRYPTED, recordedUrl, reviewOf, runHoursLong, STUDIES, studyUrl, totalHours, TRAILS } from "../../apps/web/src/content/study.ts";
+import { countsLine, nextPost, POSTS } from "../../apps/web/src/content/library.ts";
 import { REPORTS, STAGE } from "../../apps/web/src/content/copy.docs.ts";
 import { capital, fill, historyGot, ideaTally, runsWord } from "../../apps/web/src/content/study-markdown.ts";
-import { parse, REPORT_SLUGS } from "../../apps/web/src/route.ts";
+import { moved, parse, REPORT_SLUGS } from "../../apps/web/src/route.ts";
 
 // The two recorded studies: every fact the site states about them, and where each one's report lives.
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("each recorded study has a report at its own address", () => {
+test("each recorded study is a post at its own address in the library, and the address its record names leads there", () => {
   assert.deepEqual(STUDIES.map((study) => study.slug), REPORT_SLUGS.filter((slug) => slug !== "earworms"));
   for (const study of STUDIES) {
-    assert.equal(studyUrl(study), `/reports/${study.slug}`);
+    assert.equal(studyUrl(study), `/library/${study.slug}`);
     assert.deepEqual(parse(studyUrl(study), ""), { name: "report", slug: study.slug });
+    // The record (what went back to the agent, the Markdown copy) keeps the address it was made with; it has moved.
+    assert.equal(recordedUrl(study), `/reports/${study.slug}`);
+    assert.equal(moved(recordedUrl(study)), studyUrl(study));
   }
   const route = read("apps/web/src/routes/Report.tsx");
   assert.match(route, /STUDIES\.find\(\(s\) => s\.slug === slug\)/);
@@ -22,12 +26,24 @@ test("each recorded study has a report at its own address", () => {
   assert.match(route, /screenCode\(import\("\.\/Run"\)\)/, "the sample's run page loads like any screen, with the standard failure");
 });
 
-test("the reports index lists one report; the two the owner took off the list keep their addresses", () => {
+test("the library lists one post; the two the owner took off the list keep their addresses", () => {
   assert.deepEqual(REPORTS.order, ["encrypted-math"]);
+  assert.deepEqual(POSTS.map((post) => [post.slug, post.kind, post.href]), [["encrypted-math", "study", "/library/encrypted-math"]]);
+  // The one post's outcome and counts are the record's; a post carries no date and no byline.
+  assert.deepEqual(POSTS[0].outcome, { number: "≥ 0.5 bit", measure: "Median precision gain", word: "Target met" });
+  assert.equal(countsLine(ENCRYPTED), "61 sources · 12 searches · 3 runs · 19 to 20 hours");
+  assert.equal(countsLine(TRAILS), "26 sources · tested across 5,500 questions");
+  for (const key of Object.keys(POSTS[0])) assert.doesNotMatch(key, /date|author|byline|published/i, key);
+  // The next post: none after the only listed one; from an unlisted post, the newest listed one.
+  assert.equal(nextPost("encrypted-math"), null);
+  assert.equal(nextPost("scent-trails")?.slug, "encrypted-math");
   for (const slug of REPORTS.order) assert.ok((REPORT_SLUGS as readonly string[]).includes(slug), `${slug} is a report`);
   // Unlisted, not deleted: an old link to either still opens its report.
   for (const slug of ["scent-trails", "earworms"]) assert.ok((REPORT_SLUGS as readonly string[]).includes(slug), `${slug} still opens`);
   assert.doesNotMatch(REPORTS.lead, /earworm|sample|Two/);
+  // The index has no way in to /investigation any more (the owner's decision, 2026-12-20); that page keeps its address.
+  assert.doesNotMatch(read("apps/web/src/routes/Reports.tsx"), /investigation/);
+  assert.ok(!("investigation" in REPORTS));
 });
 
 test("the featured study states the recorded facts, and no others", () => {

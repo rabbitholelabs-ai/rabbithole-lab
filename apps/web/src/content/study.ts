@@ -132,5 +132,8 @@ export const TRAILS: Study = {
 };
 
 export const STUDIES = [ENCRYPTED, TRAILS] as const;
-/** The report's own address. */
-export const studyUrl = (study: Study) => `/reports/${study.slug}`;
+/** The post's own address, in the Technical Library. */
+export const studyUrl = (study: Study) => `/library/${study.slug}`;
+/** The address the record itself names: what went back to the agent, and the Markdown copy, say /reports/<slug>.
+    It is part of the record, so it is kept as it was; the host and the app send it on to studyUrl() for good. */
+export const recordedUrl = (study: Study) => `/reports/${study.slug}`;

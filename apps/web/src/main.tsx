@@ -10,7 +10,7 @@ import { moveFocus } from "./lib/focus";
 import { ScreenGuard } from "./lib/ScreenGuard";
 import { screenCode } from "./lib/screen-code";
 import { takeArrival, toAnchor, useRoute } from "./nav";
-import { legacy, parse, type Route } from "./route";
+import { legacy, moved, parse, type Route } from "./route";
 import { Footer } from "./ui/Footer";
 import { NotFound } from "./ui/NotFound";
 import { TopBar } from "./ui/TopBar";
@@ -20,6 +20,12 @@ import { TopBar } from "./ui/TopBar";
 if (location.pathname === "/") {
   const moved = legacy(location.search, location.hash);
   if (moved) history.replaceState(history.state, "", moved);
+}
+// A path the site has moved (/reports → /library) becomes its new one the same way. The host redirects these itself
+// (vercel.json); this covers the dev server and any copy of the page that reaches the app at the old path.
+{
+  const to = moved(location.pathname);
+  if (to) history.replaceState(history.state, "", to + location.search + location.hash);
 }
 
 /** A screen's code, kept once it has arrived. `View` draws it at once when it has arrived, and waits for it otherwise.

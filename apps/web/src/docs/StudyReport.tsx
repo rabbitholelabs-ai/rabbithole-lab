@@ -1,20 +1,23 @@
-// The report of a recorded study, as a document. It holds the same record as the Markdown copy (study-markdown.ts), in
+// A post in the Technical Library: the report of a recorded study, as a document. It holds the same record as the Markdown copy (study-markdown.ts), in
 // the same order and the same words: the goal, the review, the question, the experiment, each run, the result, the run
 // history and what went back to the agent. Every fact comes from study.ts and the study's recorded review
 // (specimens.ts). A part the record does not hold is left out, so a shorter record makes a shorter report.
-import { type MouseEvent, type ReactNode, useEffect } from "react";
-import { PAGE, SAYS } from "../content/copy.docs";
+// The top says what kind of work it is, the question, the result (the page's one orange) and the counts in one line; the
+// contents sit in a list at the right from 1024px, which follows the reader and marks the part in view, and are left
+// out below 1024px; the end gathers what a reader can check (the Markdown copy among them), the next post, and one way
+// to talk to the lab.
+import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
+import { PAGE, REPORTS, SAYS } from "../content/copy.docs";
+import { countsPieces, nextPost } from "../content/library";
+import { Counts } from "./Counts";
 import type { Idea, Specimen } from "../content/specimens";
 import {
   checksLine, DOC, fill, historyGot, ideaTally, labWords, lessonRound, ORIGIN, PARTS, resultLine, roundsOf, word,
 } from "../content/study-markdown";
-import { reviewOf, type Study, studyUrl, totalHours } from "../content/study";
+import { recordedUrl, reviewOf, type Study, studyUrl } from "../content/study";
 import { A, toAnchor } from "../nav";
 import { Download } from "./Download";
-import { Checks, Example, History, Label, Methods, Result, Runs } from "./parts";
-import { ReportList, listedBesides } from "./ReportList";
-
-const two = (n: number) => String(n).padStart(2, "0");
+import { Checks, Example, History, historyLine, Label, Methods, Result, Runs } from "./parts";
 
 /** What the browser tab says. */
 export const studyTitle = (study: Study) => `${study.name} · ${DOC.kind} | ${DOC.brand}`;
@@ -149,7 +152,8 @@ function Received({ study }: { study: Study }) {
         <div><dt>{DOC.got.checks}</dt><dd>{checksLine(study)}</dd></div>
         {study.runs.length > 0 && <div><dt>{DOC.got.history}</dt><dd>{historyGot(study)}</dd></div>}
         {study.next && <div><dt>{PARTS.next}</dt><dd>{study.next}</dd></div>}
-        <div><dt>{DOC.got.report}</dt><dd><A className="doc-inline" href={studyUrl(study)}>{ORIGIN.replace(/^https?:\/\//, "")}{studyUrl(study)}</A></dd></div>
+        {/* The address the agent was sent, as the record names it; it leads to the post's own address. */}
+        <div><dt>{DOC.got.report}</dt><dd><A className="doc-inline" href={studyUrl(study)}>{ORIGIN.replace(/^https?:\/\//, "")}{recordedUrl(study)}</A></dd></div>
       </dl>
     </>
   );
@@ -171,52 +175,133 @@ function partsOf(study: Study): Part[] {
   return parts.filter((part): part is Part => Boolean(part));
 }
 
-function Counts({ study }: { study: Study }) {
-  const ran = study.runs.length > 0;
+/** The part in view: the last one whose top has passed a line 30% down the window, and the last part of all once the
+    page is scrolled to its end. */
+function useCurrent(ids: readonly string[]): string {
+  const [current, setCurrent] = useState(ids[0]);
+  const key = ids.join(" ");
+  useEffect(() => {
+    const list = key.split(" ");
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const line = innerHeight * 0.3;
+      let at = list[0];
+      for (const id of list) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) at = id;
+      }
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = list[list.length - 1];
+      setCurrent(at);
+    };
+    const later = () => { if (!frame) frame = requestAnimationFrame(read); };
+    read();
+    addEventListener("scroll", later, { passive: true });
+    addEventListener("resize", later);
+    return () => {
+      removeEventListener("scroll", later);
+      removeEventListener("resize", later);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [key]);
+  return current;
+}
+
+/** The result at the top: the number, what it measures and the verdict on one line, the target under it. */
+function TopOutcome({ study }: { study: Study }) {
+  const r = study.result;
   return (
-    <dl className="rows">
-      <div><dt>{DOC.counts.sources}</dt><dd className="mono">{study.sources}</dd></div>
-      {study.searches !== null && <div><dt>{DOC.counts.searches}</dt><dd className="mono">{study.searches}</dd></div>}
-      {ran && <div><dt>{DOC.counts.runs}</dt><dd className="mono">{study.runs.length}</dd></div>}
-      {ran && <div><dt>{DOC.counts.compute}</dt><dd className="mono">{totalHours(study)}</dd></div>}
-      {study.sample && <div><dt>{DOC.counts.sample}</dt><dd className="mono">{study.sample}</dd></div>}
-    </dl>
+    <div className="post-outcome">
+      <p className="post-outcome-line">
+        <span className="post-number">{r.number}</span>{" "}
+        <span className="post-measure">{r.measure} <span className="doc-verdict" data-verdict={r.verdict === "pass" ? "pass" : r.verdict === "fail" ? "fail" : "unknown"}>· {r.word}</span></span>
+      </p>
+      <p className="doc-small muted">{r.target}</p>
+    </div>
+  );
+}
+
+/** The end of a post: what a reader can take away and check, each with where to find it. */
+function CheckIt({ study }: { study: Study }) {
+  const ran = study.runs.length > 0;
+  const reviewed = study.searches === null ? fill(DOC.reviewsSources, { sources: study.sources }) : fill(DOC.reviews, { sources: study.sources, searches: study.searches });
+  return (
+    <section id="check" className="doc-section" aria-labelledby="check-title">
+      <h2 id="check-title" className="doc-h2">{PAGE.check}</h2>
+      <ul className="doc-body post-takes">
+        <li>
+          <div><p className="post-take">{PAGE.record}</p><p className="doc-small muted">{PAGE.recordSays}</p></div>
+          <Download study={study} />
+        </li>
+        <li>
+          <div><a className="post-take post-take-link doc-inline" href="#review" onClick={jump}>{DOC.review}</a><p className="doc-small muted">{reviewed}</p></div>
+        </li>
+        {ran && (
+          <li>
+            <div><a className="post-take post-take-link doc-inline" href="#history" onClick={jump}>{PARTS.history}</a><p className="doc-small muted">{historyLine(study)}</p></div>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/** The next post, and one way to talk to the lab. */
+function End({ study }: { study: Study }) {
+  const next = nextPost(study.slug);
+  return (
+    <>
+      {next && (
+        <aside className="post-next" aria-labelledby="post-next-title">
+          <p id="post-next-title" className="post-kicker">{PAGE.next}</p>
+          <A className="post-next-link" href={next.href}>
+            <span className="post-next-title">{next.title}</span>
+            {next.outcome && <span className="doc-small muted">{next.outcome.number} {next.outcome.measure} · {next.outcome.word}</span>}
+          </A>
+        </aside>
+      )}
+      <aside className="post-end" aria-label={PAGE.end}>
+        <p className="post-end-line">{PAGE.end}</p>
+        <p><A className="btn" href="/talk">{PAGE.talk}</A></p>
+      </aside>
+    </>
   );
 }
 
 export function StudyReport({ study }: { study: Study }) {
   const parts = partsOf(study);
+  const current = useCurrent([...parts.map((part) => part.id), "check"]);
   useEffect(() => { document.title = studyTitle(study); }, [study]);
   return (
-    <main id="main" className="page read doc">
-      <header className="doc-head">
-        <p className="doc-kicker">{DOC.kind} · {study.field}</p>
+    <main id="main" className="page doc post">
+      <header className="doc-head post-head">
+        <p className="post-kicker">
+          <A className="post-up" href="/library">{REPORTS.title}</A><span className="post-sep" aria-hidden="true">/</span>
+          {REPORTS.kinds.study}<span className="post-sep" aria-hidden="true">·</span><span className="sr">, </span>{study.field}
+        </p>
         <h1 className="title">{study.question ?? study.goal}</h1>
-        <Result study={study} />
-        <Counts study={study} />
-        <Download study={study} />
+        <TopOutcome study={study} />
+        <p className="post-counts"><Counts pieces={countsPieces(study)} /></p>
       </header>
 
-      <nav className="doc-toc" aria-labelledby="doc-toc-title">
-        <p id="doc-toc-title" className="doc-label">{PAGE.contents}</p>
+      <nav className="post-rail" aria-label={PAGE.contents}>
         <ol>
-          {parts.map((part, k) => <li key={part.id}><a href={`#${part.id}`} onClick={jump}><span className="doc-num" aria-hidden="true">{two(k + 1)}</span> {part.title}</a></li>)}
+          {parts.map((part) => (
+            <li key={part.id}><a href={`#${part.id}`} onClick={jump} aria-current={current === part.id ? "location" : undefined}>{part.title}</a></li>
+          ))}
         </ol>
+        <p><a href="#check" onClick={jump} aria-current={current === "check" ? "location" : undefined}>{PAGE.check}</a></p>
       </nav>
 
-      {parts.map((part, k) => (
+      {parts.map((part) => (
         <section key={part.id} id={part.id} className="doc-section" aria-labelledby={`${part.id}-title`}>
-          <h2 id={`${part.id}-title`} className="doc-h2"><span className="doc-num" aria-hidden="true">{two(k + 1)}</span> {part.title}</h2>
+          <h2 id={`${part.id}-title`} className="doc-h2">{part.title}</h2>
           <div className="doc-body">{part.body}</div>
         </section>
       ))}
 
-      {listedBesides(study.slug) > 0 && (
-        <aside className="doc-section" aria-labelledby="doc-more-title">
-          <h2 id="doc-more-title" className="doc-h2">{PAGE.more}</h2>
-          <ReportList except={study.slug} label={PAGE.more} numbers />
-        </aside>
-      )}
+      <CheckIt study={study} />
+      <End study={study} />
     </main>
   );
 }

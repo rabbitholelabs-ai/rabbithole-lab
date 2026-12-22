@@ -26,7 +26,7 @@ test("llms.txt states the contract's limits", () => {
 });
 
 test("llms.txt links every listed report at its new address, and no old one", () => {
-  for (const slug of REPORTS.order) assert.ok(llms.includes(`(${SITE}/reports/${slug})`), slug);
+  for (const slug of REPORTS.order) assert.ok(llms.includes(`(${SITE}/library/${slug})`), slug);
   assert.doesNotMatch(llms, /\/\?example=/);
 });
 

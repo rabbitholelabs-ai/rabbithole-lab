@@ -3,7 +3,7 @@
 // the agent. Nothing here imports CSS or TSX, so node can build it in a test.
 // Every fact comes from study.ts and the study's recorded review (specimens.ts). A block the record does not hold is left out.
 import type { Idea, Specimen } from "./specimens.ts";
-import { reviewOf, runHoursLong, type Study, studyUrl, totalHours } from "./study.ts";
+import { recordedUrl, reviewOf, runHoursLong, type Study, totalHours } from "./study.ts";
 
 /** Fill the {placeholders} in a line of copy. */
 export const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
@@ -198,7 +198,7 @@ export function studyMarkdown(study: Study, origin = ORIGIN): string {
     `- ${DOC.got.checks}: ${checksLine(study)}`,
     runs.length > 0 && `- ${DOC.got.history}: ${historyGot(study)}`,
     study.next && `- ${P.next}: ${study.next}`,
-    `- ${DOC.got.report}: ${origin}${studyUrl(study)}`,
+    `- ${DOC.got.report}: ${origin}${recordedUrl(study)}`,
   ].filter(Boolean).join("\n"));
 
   return parts.join("\n\n") + "\n";

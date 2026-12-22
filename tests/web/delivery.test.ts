@@ -89,11 +89,11 @@ test("the 404 page, robots.txt and the sitemap are there", () => {
   assert.deepEqual(lines, ["User-agent: *", "Allow: /", `Sitemap: ${SITE}/sitemap.xml`]);
 });
 
-test("the sitemap lists the homepage, the investigation, the reports, the connect page, About and Talk to us, at their own addresses", () => {
+test("the sitemap lists the homepage, the investigation, the Technical Library and its listed posts, the connect page, About and Talk to us, at their own addresses", () => {
   const xml = read(`${WEB}/public/sitemap.xml`);
   assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;|apos;)/, "a bare & is not XML");
   const listed = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => decode(m[1]));
-  const want = ["/", "/investigation", "/reports", ...REPORTS.order.map((slug) => `/reports/${slug}`), "/connect", "/about", "/talk"];
+  const want = ["/", "/investigation", "/library", ...REPORTS.order.map((slug) => `/library/${slug}`), "/connect", "/about", "/talk"];
   assert.deepEqual(listed, want.map((path) => `${SITE}${path}`));
   // Each one is an address the app opens, not its not-found screen.
   for (const address of listed) assert.notEqual(parse(new URL(address).pathname, "").name, "notfound", address);

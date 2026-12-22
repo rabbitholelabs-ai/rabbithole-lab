@@ -9,12 +9,12 @@
     {
       "search": "?example=scent-trails",
       "hash": "",
-      "to": "/reports/scent-trails"
+      "to": "/library/scent-trails"
     },
     {
       "search": "?example=earworms",
       "hash": "",
-      "to": "/reports/earworms"
+      "to": "/library/earworms"
     },
     {
       "search": "?start=ant%20trails",
@@ -109,12 +109,12 @@
     {
       "search": "",
       "hash": "#record",
-      "to": "/reports"
+      "to": "/library"
     },
     {
       "search": "",
       "hash": "#get-title",
-      "to": "/reports"
+      "to": "/library"
     }
   ]
 }

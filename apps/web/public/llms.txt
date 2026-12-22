@@ -53,8 +53,8 @@ Limits for one dig: a spending cap of 0.05 to 2.00 USD (default 0.50), 60 to 180
 
 ## Technical Library
 
-- [Encrypted-math report](https://rabbitholelabs.dev/reports/encrypted-math): the recorded study "Rounding together", in cryptography. The goal: find a way to make encrypted calculations more accurate. The question: could rounding numbers together make encrypted math more accurate, using the same number of bits? Rabbithole reviews 61 sources in 12 searches. One launch, three runs, 19 to 20 hours of compute. The result: a median precision gain of at least 0.5 bit. The target is met, and rare errors and boundary errors both pass.
-- [Technical Library](https://rabbitholelabs.dev/reports): the listed reports, one line each.
+- [Encrypted-math report](https://rabbitholelabs.dev/library/encrypted-math): the recorded study "Rounding together", in cryptography. The goal: find a way to make encrypted calculations more accurate. The question: could rounding numbers together make encrypted math more accurate, using the same number of bits? Rabbithole reviews 61 sources in 12 searches. One launch, three runs, 19 to 20 hours of compute. The result: a median precision gain of at least 0.5 bit. The target is met, and rare errors and boundary errors both pass.
+- [Technical Library](https://rabbitholelabs.dev/library): the lab's work, newest first.
 - [The investigation](https://rabbitholelabs.dev/investigation): the encrypted-math study's seven steps, from its goal to its result, on one page.
 - [Homepage](https://rabbitholelabs.dev/): the goal box, what the research lab does, and the agents it plugs into.
 
