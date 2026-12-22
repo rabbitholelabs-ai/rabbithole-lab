@@ -73,7 +73,7 @@ const FAULTS: Fault[] = [
   // The rest of the harness, and the grader
   { name: "changed inputs accepted", edits: [["harness/attempt.ts", "if (!unchanged) throw", "if (false) throw"]], test: ["task", "a step that changed its inputs is stopped there, and the log says so"] },
   { name: "a failed run can be verified", edits: [[VERIFY, LIMIT_CHECK, ""], [VERIFY, STATUS_CHECK, ""]], test: ["verify", "a run that already failed cannot be verified, and keeps its attempt count"] },
-  { name: "the attempt lock is not exclusive", edits: [["harness/records.ts", CLAIM_CHECK, ""]], test: ["verify", "verifications started together, in processes of their own, share the one attempt"] },
+  { name: "the attempt lock is not exclusive", edits: [["harness/records.ts", CLAIM_CHECK, ""]], test: ["verify", "of two verifiers that both saw a free attempt, only the first gets it"] },
   { name: "artifact hash not checked", edits: [[VERIFY, "hashFiles(artifact, listFiles(artifact).files) !== record.artifact_hash", "false"]], test: ["verify", "an artifact changed after the attempt is refused"] },
   { name: "task hash not checked", edits: [[VERIFY, "record.task_hash !== task.taskHash", "false"]], test: ["verify", "a task changed after the attempt is refused: the run was for another task"] },
   { name: "links followed", edits: [["harness/files.ts", "  return lstatSync(path, { throwIfNoEntry: false })?.isFile() ?? false;", "  try { return readFileSync(path) !== null; } catch { return false; }"]], test: ["verify", "code that writes no result, a malformed one, or a link fails with a reason"] },

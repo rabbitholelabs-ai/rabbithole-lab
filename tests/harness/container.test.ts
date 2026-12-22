@@ -85,7 +85,7 @@ print(json.dumps({
     },
     "env": dict(os.environ),
     "status": dict(line.split(":\\t", 1) for line in read("/proc/self/status").splitlines() if ":\\t" in line),
-    "accounts": read("/etc/passwd"),
+    "accounts": read("/etc/passwd") + read("/etc/group"),
     "interfaces": [name for _, name in socket.if_nameindex()],
     "cgroup": {name: read("/sys/fs/cgroup/" + name).strip() for name in ("memory.max", "memory.swap.max", "pids.max", "cpu.max")},
 }))
@@ -165,7 +165,8 @@ probe("host environment variables and credentials are absent", (seen) => {
   assert.doesNotMatch(JSON.stringify(seen.env), new RegExp(SECRET));
   const expected = ["GPG_KEY", "HOME", "HOSTNAME", "LANG", "PATH", "PYTHONHASHSEED", "PYTHON_SHA256", "PYTHON_VERSION", "container"]; // ours, the image's, the engine's
   assert.deepEqual(Object.keys(seen.env).filter((name) => !expected.includes(name)), []);
-  assert.doesNotMatch(seen.accounts, new RegExp(`^${userInfo().username}:`, "m"), "nor is the name of the account that runs the harness");
+  // Every image has a root of its own, so this only means something for another account.
+  if (userInfo().uid !== 0) assert.doesNotMatch(seen.accounts, new RegExp(`\\b${userInfo().username}\\b`), "nor is the name of the account that runs the harness");
 });
 
 probe("the submission is not root, has no capabilities, cannot gain any, and its system calls are filtered", (seen) => {

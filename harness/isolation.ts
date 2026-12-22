@@ -164,10 +164,12 @@ function containerRuntime(task: Task): Runtime {
   }
   const image = imageId(); // containers start from this, not from the tag, which could be moved in between
   const uid = process.getuid?.() ?? 0;
-  const user = uid === 0 ? "65534:65534" : `${uid}:${process.getgid?.() ?? uid}`;
+  const podman = basename(engine) === "podman";
+  const user = podman || uid === 0 ? "65534:65534" : `${uid}:${process.getgid?.() ?? uid}`;
   // Left to itself, Podman makes /run and /var/tmp writable in a read-only container without listing them in what it
-  // reports, and adds the caller's account to /etc/passwd.
-  const engineArgs = basename(engine) === "podman" ? ["--read-only-tmpfs=false", "--passwd=false", ...(uid === 0 ? [] : ["--userns", "keep-id"])] : [];
+  // reports. Without root it also has to be told who the caller is inside. Nobody, by number: a plain keep-id would
+  // write the caller's account name into the container.
+  const engineArgs = !podman ? [] : ["--read-only-tmpfs=false", ...(uid === 0 ? [] : ["--userns", "keep-id:uid=65534,gid=65534"])];
 
   const inspect = (name: string): Container => {
     const found = quiet(engine, ["container", "inspect", name]);

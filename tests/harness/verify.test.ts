@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { chmodSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { attempt } from "../../harness/attempt.ts";
-import type { RunRecord } from "../../harness/records.ts";
+import { Run, type RunRecord } from "../../harness/records.ts";
 import { verify, type VerifyOutcome } from "../../harness/verify.ts";
 import { ATTEMPTS, CLI, ISOLATION, TASK_DIR, assertComplete, attemptFrom, editJson, editText, readEvents, readJson, readLog, taskCopy, tempDir } from "./support.ts";
 
@@ -158,6 +158,12 @@ for (const name of ["good", "wrong_result"]) {
     assert.equal(second.record.verified, name === "good");
   });
 }
+
+test("of two verifiers that both saw a free attempt, only the first gets it", async (t) => {
+  const { runsDir, runId } = await attempted(t, join(ATTEMPTS, "good"));
+  const [first, second] = [Run.open(runsDir, runId), Run.open(runsDir, runId)];
+  assert.deepEqual([first.claimVerification(), second.claimVerification()], [1, null]);
+});
 
 test("verifications started together, in processes of their own, share the one attempt", async (t) => {
   const { runsDir, runId } = await attempted(t, join(ATTEMPTS, "good"));
