@@ -13,7 +13,7 @@ The front end is `apps/web/` (Vite, React, hand-written CSS). Nothing outside it
 - **Words:** `content/copy.home.ts`, `content/copy.app.ts` and `content/copy.docs.ts`. Recorded content: `content/study.ts` (the recorded studies), `content/specimens.ts` (generated extracts of real runs, `scripts/make-specimens.mjs`) and `content/study-markdown.ts` (a report's Markdown copy). Development fixtures are in `packages/fixtures`.
 - **Helpers:** `lib/` (the screen-load guard `screen-code.ts` and `ScreenGuard.tsx`, which say so and offer a reload when a screen's code does not arrive; the shared hooks in `hooks.ts`; `focus.ts`).
 - **API:** `api/` (the Supabase client, the research API client, run logic, agent connection).
-- **Placeholders:** what is designed but not built or connected (sign-in, About, Talk to us and its `CONTACT_EMAIL`, ChatGPT in the agents row) is listed in [`docs/placeholders.md`](docs/placeholders.md); mark any new one there and in a comment at the code.
+- **Placeholders:** what is designed but not built or connected (accounts behind the access list at `/sign-in`, About, Talk to us and its `CONTACT_EMAIL`, ChatGPT in the agents row) is listed in [`docs/placeholders.md`](docs/placeholders.md); mark any new one there and in a comment at the code.
 - **The static homepage:** the build draws the homepage into `index.html` (`static.tsx`, through the `rabbithole:static-frame` plugin in `vite.config.ts`), so the headline, the lead and the goal box are there before any script runs. Whatever the homepage shows at rest has to render without a browser; anything that needs one starts in an effect.
 
 Rules:

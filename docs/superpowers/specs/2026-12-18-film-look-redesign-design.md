@@ -175,7 +175,7 @@ Rabbithole                         About   Reports   Talk to us   ( Sign in )
    this row at the owner's request.
 
 **Designed, not built or connected.** Every such part is listed in [`docs/placeholders.md`](../../placeholders.md):
-the sign-in screen (the form sends nothing; authentication is later work), the About page (template text), Talk to
+the sign-in screen (it saves an email to the access list; authentication is later work), the About page (template text), Talk to
 us (a placeholder address, `CONTACT_EMAIL`), and ChatGPT in the agents row (its OAuth connection is later work;
 `/connect#chatgpt` says so plainly).
 4. **End card and footer.** The film's end card drawn live: the wordmark between two ribbons that run from
@@ -202,7 +202,7 @@ section, the agents chat and investigations tabs, Scent Trails, the record and n
 | `/connect` | Connect an agent: seven apps (`/connect#<app>` opens that app's steps), keys, the connection test, four example tabs (prompt, MCP, SDK, curl; `#example-prompt`, `#example-mcp`, `#example-sdk`, `#example-curl`), and four FAQ entries | `Connect`, `Agents`, `Faq` |
 | `/digs` | "Your digs": runs from the research API, then any earlier labs | `Runs`, `loadMine` |
 | `/lab/<id>` | An earlier lab as a plain read-only record: its question, status and findings as rows | replaces the lab view |
-| `/sign-in` | "Join the lab" with a small α mark, a lead, one email field, "Send me an access link" (sends nothing yet), and one line about the link. No guest link (removed by the owner). The bar's button to it reads "Request lab access". On the live site; a placeholder until authentication exists. | new, placeholder |
+| `/sign-in` | "Join the lab" with a small α mark, a lead, one email field and "Request access". The email is saved to a private list (2026-12-22, `access_requests`) and the form gives way to "You’re on the list. We’ll write to you when there’s a place."; a refused or failed request keeps the address and says what to do. It promises no link and no account until they exist. No guest link (removed by the owner). The bar's button to it reads "Request lab access". Accounts are still to come. | new, accounts a placeholder |
 | `/about` | "About Rabbithole": a lead, then What we do (the founder's definition), (How it works was removed by the owner on 2026-12-21) and Talk to us. A template: nothing about the company until its own words exist. | new, placeholder |
 | `/talk` | "Talk to us": one line and the address (`CONTACT_EMAIL`, a placeholder until there is a mailbox). | new, placeholder |
 | anything else | The static 404 page, restyled | `404.html` |

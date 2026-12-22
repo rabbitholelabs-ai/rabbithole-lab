@@ -31,7 +31,7 @@ from browser_connector import check_code_examples, check_connect_keys, check_con
 from browser_frame import check_handover, check_static_frame, check_static_goal_form, check_typing_while_code_arrives
 from browser_guidance import check_guidance
 from browser_home import (check_accessible_names, check_bar, check_blank_box, check_clients, check_empty_goal, check_goal_glow,
-                          check_goal_glow_still, check_goal_to_request, check_hero_ground, check_lab_section,
+                          check_goal_glow_still, check_goal_to_request, check_hero_ground, check_lab_access, check_lab_section,
                           check_placeholder_screens, check_reduced_motion, check_to_agents)
 from browser_preview import check_request_check
 from browser_reports import (check_earworm_back_link, check_earworm_sample, check_encrypted_math, check_investigation,
@@ -162,6 +162,7 @@ def journeys():
             (f"guidance {width}", lambda b, o, w=width: check_guidance(b, o, w)),
             (f"connect picker {width}", lambda b, o, w=width: check_connect_picker(b, o, w)),
             (f"connect keys {width}", lambda b, o, w=width: check_connect_keys(b, o, w)),
+            (f"lab access {width}", lambda b, o, w=width: check_lab_access(b, o, w)),
             (f"start to run page {width}", lambda b, o, w=width: check_start_to_run(b, o, w)),
         ]
     out += [

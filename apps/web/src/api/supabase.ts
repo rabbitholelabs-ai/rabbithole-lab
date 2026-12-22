@@ -1,5 +1,5 @@
-// The website's link to Supabase: the guest account, the guided start's two calls to the `dig` function, and the
-// read-only records of earlier labs (`runs` and `nodes`), which /digs lists and /lab/<id> shows.
+// The website's link to Supabase: the guest account, the guided start's two calls to the `dig` function, the lab access
+// list (/sign-in), and the read-only records of earlier labs (`runs` and `nodes`), which /digs lists and /lab/<id> shows.
 // Ported from the old src/data.ts. Realtime, `nudge`, `openLab` and `countPapers` went with the retired lab view.
 import { createClient, type Session } from "@supabase/supabase-js";
 import type { Prepared } from "./runlogic";
@@ -44,6 +44,12 @@ export async function loadMine() {
     const { data } = await supabase.from("my_labs").select("runs(id,question,status,version)").order("created_at", { ascending: false }).limit(6);
     return ((data ?? []) as unknown as { runs: Run | null }[]).flatMap((m) => m.runs ?? []);
   } catch { return []; }
+}
+/** Puts an email on the lab access list. The answer is the same for an address already on it; "invalid" is an address the
+    list will not take (22023), "failed" anything else, a request that never arrived included. */
+export async function requestAccess(email: string): Promise<"saved" | "invalid" | "failed"> {
+  const { error } = await supabase.rpc("request_lab_access", { p_email: email }).abortSignal(AbortSignal.timeout(15_000));
+  return !error ? "saved" : error.code === "22023" ? "invalid" : "failed";
 }
 // A silent account, made only when a run is started or a key is created: one room shares an address, and sign-ups are limited.
 let joining: Promise<Session | null> | null = null;
