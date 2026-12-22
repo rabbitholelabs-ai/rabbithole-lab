@@ -94,7 +94,7 @@ export const SIGN_IN = {
 } as const;
 
 /** /about (routes/About.tsx). A template until the company's own words are written: see docs/placeholders.md.
-    "What we do" and the "Talk to us" line are the owner's own words (2026-12-21); the leads carry no full stop, at the owner's request. */
+    "What we do" and the "Talk to us" line are the owner's own words (2026-12-22 and 2026-12-21); the leads carry no full stop, at the owner's request. */
 export const ABOUT = {
   title: "About Rabbithole",
   lead: "A research lab for the AI agent you already use",
@@ -104,9 +104,8 @@ export const ABOUT = {
   what: {
     title: "What we do",
     lines: [
-      "Rabbithole is an autonomous, recursive research and engineering laboratory that conducts original scientific research, develops reproducible technical artifacts, and partners with companies on research and development.",
-      "Its AI agents formulate technically rigorous research questions, design and execute long-running experiments on dedicated computational infrastructure, and use their findings to guide subsequent investigations. Each investigation produces evidence and reproducible artifacts that researchers and engineering teams can independently verify, extend, and build upon.",
-      "Through MCP, a single agent can launch and manage multiple investigations in parallel, access their experimental histories, and integrate the resulting evidence and artifacts directly into its existing workflow.",
+      "Rabbithole studies how computational research systems can produce more independently reproducible results within fixed dollar, time, and human-supervision budgets.",
+      "Its interests include adaptive compute and agent allocation, experiment memory and verification, multi-agent coordination failures, and comparisons with strong general-purpose agents on held-out tasks, adopting specialized methods only when they improve results per total cost.",
     ],
   },
   talk: {

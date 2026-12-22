@@ -24,7 +24,7 @@ test("the film on /about plays only when asked, and its files are there and web-
   // The owner's About page: no "How it works", and a lead without a full stop.
   assert.ok(!("how" in ABOUT) && !about.includes("about-how"));
   assert.doesNotMatch(ABOUT.lead, /\.$/);
-  assert.match(ABOUT.what.lines[0], /^Rabbithole is an autonomous, recursive research and engineering laboratory/);
+  assert.match(ABOUT.what.lines[0], /^Rabbithole studies how computational research systems can produce more independently reproducible results/);
   assert.match(about, /film\.play\(\)/, "pressing it starts the film");
   // Both files are in public/ (served from the site's root), the film as MP4 and under 10 MB.
   const film = statSync(`${WEB}public${ABOUT.film.src}`), poster = statSync(`${WEB}public${ABOUT.film.poster}`);
