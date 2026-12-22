@@ -131,7 +131,7 @@ test("a submission cannot grade itself", async (t) => {
 
 test("code that behaves for its author and hangs in verification is stopped at the same limit", async (t) => {
   const script = `${GOOD}\nimport os, time\nif not os.path.isdir("submission"):\n    time.sleep(60)\n`;
-  const { record } = await pipeline(t, attemptFrom(t, { script }), TASK_DIR, 1);
+  const { record } = await pipeline(t, attemptFrom(t, { script }), TASK_DIR, 3); // room for a container to start twice
   assert.equal(record.status, "timeout");
   assert.equal(record.failure_reason, "clean_execution_timeout");
   assert.equal(record.verification?.execution?.timed_out, true);

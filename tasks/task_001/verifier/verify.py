@@ -51,6 +51,11 @@ def compare(got, want, tolerance):
     return [f"{k}: {float(got[k])!r}, expected {float(want[k])!r}" for k in want if not abs(float(got[k]) - float(want[k])) <= tolerance]
 
 
+def summarise(differences):
+    more = len(differences) - 2
+    return "; ".join(differences[:2]) + (f"; and {more} more" if more > 0 else "")
+
+
 def judge_claim(claim, fit, tolerances):
     largest, r_squared = float(fit["max_absolute"]), float(fit["r_squared"])
     exact = largest <= tolerances["exact_fit"]
@@ -92,12 +97,12 @@ def main():
 
     for name, want in expected.items():
         wrong = compare(found[name], want, tolerances["absolute"])
-        check(name, not wrong, "; ".join(wrong) or f"{len(want)} within {tolerances['absolute']}", "numerical_mismatch")
+        check(name, not wrong, summarise(wrong) or f"{len(want)} within {tolerances['absolute']}", "numerical_mismatch")
 
     differing = [f"{name} {d}" for name in expected for d in compare(handed_in[name], found[name], tolerances["absolute"])]
     if submitted["claim"] != regenerated["claim"]:
         differing.append(f"claim: handed in {submitted['claim']}, regenerated {regenerated['claim']}")
-    check("reproduces_submission", not differing, "; ".join(differing) or "the handed-in result and the regenerated one agree", "not_reproducible")
+    check("reproduces_submission", not differing, summarise(differing) or "the handed-in result and the regenerated one agree", "not_reproducible")
 
     check("claim", *judge_claim(regenerated["claim"], fit, tolerances), "claim_not_supported")
 

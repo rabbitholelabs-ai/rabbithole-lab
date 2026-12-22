@@ -80,7 +80,10 @@ function containerRuntime(task: Task): Runtime {
     throw new IsolationUnavailable("no container engine answered (tried docker and podman, or RABBITHOLE_CONTAINER_ENGINE). For development only, --isolation process runs without one");
   }
   const tag = `rabbithole-${task.spec.task_id}:${task.environmentHash.slice("sha256:".length, "sha256:".length + 16)}`;
-  const imageId = (): string => quiet(engine, ["image", "inspect", "--format", "{{.Id}}", tag]).out;
+  const imageId = (): string => {
+    const found = quiet(engine, ["image", "inspect", "--format", "{{.Id}}", tag]);
+    return found.ok ? found.out : ""; // some engines print "[]" for an image they do not have
+  };
   if (imageId() === "") {
     const folder = join(task.dir, "environment");
     const built = quiet(engine, ["build", "--tag", tag, "--file", join(folder, "Dockerfile"), folder], 600_000);
