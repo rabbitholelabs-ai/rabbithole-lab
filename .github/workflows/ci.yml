@@ -36,7 +36,11 @@ jobs:
         env:
           npm_config_cache: ${{ runner.temp }}/rabbithole-npm
       - run: npm run typecheck
+      - name: Build the harness's task image, so that no test waits for the download
+        run: node harness/cli.ts run tasks/task_001 tests/harness/fixtures/attempts/good
       - run: npm test
+        env:
+          RABBITHOLE_ISOLATION: container # the harness tests must use the real thing here, never the process fallback
       - name: Build
         run: npm run build
         env:

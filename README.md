@@ -47,6 +47,7 @@ A run also stops on its cost cap, search cap, deadline, cancellation, a clarific
 | `packages/sdk-typescript`, `packages/mcp-server` | The SDK and the stdio MCP server |
 | `apps/web/` | The website (Vite and React): one screen per address, from `apps/web/src/routes/` |
 | `evals/` | A versioned question set, a scorer and a capped runner. See [`docs/evaluation.md`](docs/evaluation.md) |
+| `harness/`, `tasks/` | Runs one task under a budget and verifies the submission in a clean environment. See [below](#run-a-verifiable-task) |
 
 Decisions are recorded in [`docs/adr/`](docs/adr), the module map and team workflow in [`docs/architecture.md`](docs/architecture.md), and the product brief in [`docs/product-direction.md`](docs/product-direction.md).
 
@@ -91,6 +92,34 @@ python3 -m venv ~/.venvs/rabbithole-journeys  # outside the repository
 ```
 
 No keys are needed for the tests. A live run costs money: keep `max_cost_usd` small.
+
+## Run a verifiable task
+
+`harness/` measures one thing: whether a submission holds up when someone else runs it. An attempt runs in a fresh workspace under a budget, only its `submission/` folder is kept, and a separate process then rebuilds the result in a clean environment and has the task's own grader judge it. The first task, [`tasks/task_001`](tasks/task_001/README.md), fits a line to ten noisy points. No agent is involved yet: the attempts are fixtures.
+
+It needs `npm ci` and a container engine (Docker or Podman; the first run builds the task's small Python image, which needs the network once). Without an engine a run ends as `runner_error`. For development only, `export RABBITHOLE_ISOLATION=process` uses a plain process and any local Python 3 instead. That is not isolation, and every record it writes says `process_non_isolated`.
+
+```sh
+# 1. Validate the task package
+node harness/cli.ts validate tasks/task_001
+
+# 2. Run and verify the good submission
+node harness/cli.ts run tasks/task_001 tests/harness/fixtures/attempts/good
+
+# 3. Run all four verification fixtures (exits 1: three of them must fail)
+node harness/cli.ts run tasks/task_001 tests/harness/fixtures/attempts/*
+
+# 4. Watch the wall-time limit end a program that never finishes, and the child it started (exits 1)
+node harness/cli.ts run tasks/task_001 tests/harness/fixtures/timeout --wall-time-seconds 1
+
+# 5. Run the harness tests in containers (also part of `npm test`), and check that they notice a broken harness
+RABBITHOLE_ISOLATION=container node --test "tests/harness/*.test.ts"
+RABBITHOLE_ISOLATION=container node tests/harness/faults.ts
+```
+
+The [Harness in containers](.github/workflows/harness.yml) workflow runs these cases and step 5 on Linux with Docker and with rootless Podman, for every pull request that touches the harness, and keeps the test output and run records as artifacts for 90 days. Once it is on `main` it can also be started by hand: `gh workflow run harness.yml`. Where both engines are installed, `RABBITHOLE_CONTAINER_ENGINE=podman` picks Podman. To keep the records of a local run, set `RABBITHOLE_EVIDENCE_DIR=runs/evidence`.
+
+Each run leaves `runs/<run_id>/` (ignored by git): `result.json`, the append-only `events.jsonl`, `logs/` and the frozen `artifact/`. A run is `verified` only after clean execution and every check. Other endings are `verification_failed`, `invalid_submission`, `execution_failed`, `timeout`, `budget_exceeded` and `runner_error`, each with a `failure_reason`. What was tested, and what was not, is in the [milestone 1 report](docs/milestone-1-report.md).
 
 ## Origin
 

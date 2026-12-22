@@ -33,6 +33,8 @@ Rabbithole is a research lab that agents and people can call. One service owns t
 | `packages/mcp-server/` | `@rabbithole/mcp`: stdio MCP server, request preview and four run lifecycle tools, backed by the SDK | contracts, SDK |
 | `apps/web/` | Website: homepage, request preparation, run report page, "Connect your agent" (API keys), earlier labs as read-only records | contracts, SDK |
 | `evals/` | Fixed question set, runner and scorer | SDK, contracts |
+| `harness/` | Runs one attempt at a task under a budget, then verifies its submission in a separate process and a clean environment; run records and event logs | `yaml`, `zod` |
+| `tasks/` | Task packages: instructions, budget, inputs, locked environment, grader, private reference | nothing |
 | `tests/` | Contract tests, execution tests (PGlite), research stage tests with fakes, web logic tests | |
 
 ## Rules that hold everywhere

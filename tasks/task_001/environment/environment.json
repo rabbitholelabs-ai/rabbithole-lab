@@ -1,0 +1,5 @@
+{
+  "schema": "environment.v1",
+  "python": "3.12.16",
+  "packages": {}
+}

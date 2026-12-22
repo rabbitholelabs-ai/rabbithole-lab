@@ -1,0 +1,7 @@
+{
+  "schema": "submission.v1",
+  "task_id": "task_001",
+  "entry_point": "reproduce.py",
+  "files": ["README.md", "reproduce.py", "result.json"],
+  "dependencies": []
+}
