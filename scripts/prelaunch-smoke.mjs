@@ -8,7 +8,7 @@ import { isDeepStrictEqual } from "node:util";
 import openapi from "../docs/openapi.json" with { type: "json" };
 import { validateRequest } from "../packages/contracts/src/request.ts";
 
-const production = "https://rabbithole-psi-ten.vercel.app/api";
+const production = "https://rabbitholelabs.dev/api";
 const previewPath = "/v1/runs/preview";
 const previewTool = "rabbithole_preview_research";
 const protocol = "2025-11-25";

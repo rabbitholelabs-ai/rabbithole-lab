@@ -133,7 +133,7 @@ test("creates a run: 202, AcceptResponse, client from header, worker woken", asy
   assert.equal(r.body.status, "queued");
   assert.equal(r.body.visibility, "private");
   assert.equal(r.body.poll_after_seconds, 3);
-  assert.equal(r.body.links.web, `https://rabbithole-psi-ten.vercel.app/?run=${r.body.run_id}`);
+  assert.equal(r.body.links.web, `https://rabbitholelabs.dev/?run=${r.body.run_id}`);
   assert.equal(store.runs.get(r.body.run_id)!.client, "sdk");
   assert.equal(wakes(), 1);
   const dflt = await start(call);
